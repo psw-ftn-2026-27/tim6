@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ReceivedFollowRequestDto, SentFollowRequestDto } from '../../api/social-api-types';
 import { FollowTabs } from '../follow-tabs/follow-tabs';
@@ -15,7 +16,7 @@ interface FollowRequestRow {
 }
 
 @Component({
-  imports: [DatePipe, FollowTabs],
+  imports: [DatePipe, FollowTabs, FormField],
   selector: 'app-follow-requests',
   styleUrl: './follow-requests.scss',
   templateUrl: './follow-requests.html',
@@ -46,6 +47,15 @@ export class FollowRequests {
       direction: 'received' as const,
     }));
     return [...sentRows, ...receivedRows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  });
+
+  private readonly filterModel = signal({ email: '' });
+  protected readonly filterForm = form(this.filterModel);
+  protected readonly visibleRows = computed(() => {
+    const filter = this.filterModel().email.trim().toLowerCase();
+    return this.rows().filter((request) =>
+      (request.email ?? request.userId).toLowerCase().includes(filter),
+    );
   });
 
   protected readonly pending = signal(false);
