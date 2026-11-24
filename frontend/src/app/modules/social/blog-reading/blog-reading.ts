@@ -26,6 +26,6 @@ export class BlogReading {
   }
 
   async sendFollowRequest(recipientId: string): Promise<string> {
-    return firstValueFrom(this.http.post<string>(`/api/social/users/${recipientId}/follow-requests`, {}));
+    return firstValueFrom(this.http.post<string>(`/api/social/follows/users/${recipientId}/requests`, {}));
   }
 }

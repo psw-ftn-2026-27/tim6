@@ -20,7 +20,7 @@ public class FollowingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
         var status = await GetAsync<FollowStatusDto>(
-            client, $"/api/social/users/{WellKnownUsers.Explorer}/follow-status");
+            client, $"/api/social/follows/users/{WellKnownUsers.Explorer}/status");
 
         status.Status.Should().Be(FollowStatus.Follow);
     }
@@ -31,7 +31,7 @@ public class FollowingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var status = await GetAsync<FollowStatusDto>(
-            client, $"/api/social/users/{WellKnownUsers.Explorer}/follow-status");
+            client, $"/api/social/follows/users/{WellKnownUsers.Explorer}/status");
 
         status.Status.Should().Be(FollowStatus.Pending);
     }
@@ -42,7 +42,7 @@ public class FollowingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
         var status = await GetAsync<FollowStatusDto>(
-            client, $"/api/social/users/{WellKnownUsers.SecondExplorer}/follow-status");
+            client, $"/api/social/follows/users/{WellKnownUsers.SecondExplorer}/status");
 
         status.Status.Should().Be(FollowStatus.Following);
     }
@@ -55,7 +55,7 @@ public class FollowingQueryTests : BaseIntegrationTest
             .Select(request => request.Id);
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
-        var requests = await GetAsync<List<SentFollowRequestDto>>(client, "/api/social/follow-requests/sent");
+        var requests = await GetAsync<List<SentFollowRequestDto>>(client, "/api/social/follows/requests/sent");
 
         requests.Select(request => request.Id).Should().BeEquivalentTo(expectedRequestIds);
     }
@@ -68,7 +68,7 @@ public class FollowingQueryTests : BaseIntegrationTest
             .Select(follow => follow.FollowedUserId);
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
-        var followedUsers = await GetAsync<List<FollowedUserDto>>(client, "/api/social/following");
+        var followedUsers = await GetAsync<List<FollowedUserDto>>(client, "/api/social/follows/following");
 
         var followedUserIds = followedUsers.Select(user => user.UserId).ToList();
         followedUserIds.Should().BeEquivalentTo(expectedUserIds);
@@ -83,7 +83,7 @@ public class FollowingQueryTests : BaseIntegrationTest
             .Select(request => request.Id);
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follow-requests/received");
+        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follows/requests/received");
 
         requests.Select(request => request.Id).Should().BeEquivalentTo(expectedRequestIds);
     }
@@ -93,7 +93,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
-        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follow-requests/received");
+        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follows/requests/received");
 
         requests.Should().BeEmpty();
     }
@@ -103,7 +103,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Select(follower => follower.UserId).Should().BeEquivalentTo([WellKnownUsers.SecondExplorer]);
     }
@@ -113,7 +113,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Should().ContainSingle(follower => follower.UserId == WellKnownUsers.SecondExplorer)
             .Which.IsFollowedBack.Should().BeTrue();
@@ -124,7 +124,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Should().BeEmpty();
     }
@@ -134,7 +134,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(FollowSeed.ThirdExplorer, "explorer");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Should().ContainSingle(follower => follower.UserId == WellKnownUsers.Administrator)
             .Which.IsFollowedBack.Should().BeFalse();
@@ -145,7 +145,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
 
-        var followedUsers = await GetAsync<List<FollowedUserDto>>(client, "/api/social/following");
+        var followedUsers = await GetAsync<List<FollowedUserDto>>(client, "/api/social/follows/following");
 
         followedUsers.Should().ContainSingle(user => user.UserId == FollowSeed.SecondDemoExplorer)
             .Which.Email.Should().Be(FollowSeed.SecondDemoExplorerEmail);
@@ -156,7 +156,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Should().ContainSingle(follower => follower.UserId == FollowSeed.DemoExplorer)
             .Which.Email.Should().Be(FollowSeed.DemoExplorerEmail);
@@ -167,7 +167,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
 
-        var requests = await GetAsync<List<SentFollowRequestDto>>(client, "/api/social/follow-requests/sent");
+        var requests = await GetAsync<List<SentFollowRequestDto>>(client, "/api/social/follows/requests/sent");
 
         requests.Should().ContainSingle(request => request.RecipientId == FollowSeed.ThirdDemoExplorer)
             .Which.Email.Should().Be(FollowSeed.ThirdDemoExplorerEmail);
@@ -178,7 +178,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
 
-        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follow-requests/received");
+        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follows/requests/received");
 
         requests.Should().ContainSingle(request => request.SenderId == FollowSeed.DemoExplorer)
             .Which.Email.Should().Be(FollowSeed.DemoExplorerEmail);
@@ -189,7 +189,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/follows/followers");
 
         followers.Should().ContainSingle(follower => follower.UserId == WellKnownUsers.SecondExplorer)
             .Which.Email.Should().BeNull();
@@ -201,7 +201,7 @@ public class FollowingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
 
         var result = await GetAsync<PageResult<FollowableUserDto>>(
-            client, "/api/social/users/search?searchTerm=explorer.dev&page=1&pageSize=100");
+            client, "/api/social/follows/users/search?searchTerm=explorer.dev&page=1&pageSize=100");
 
         result.Items.Should().ContainEquivalentOf(new FollowableUserDto(
             FollowSeed.SecondDemoExplorer, FollowSeed.SecondDemoExplorerEmail, FollowStatus.Following));
@@ -219,7 +219,7 @@ public class FollowingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
 
         var result = await GetAsync<PageResult<FollowableUserDto>>(
-            client, $"/api/social/users/search?searchTerm={FollowSeed.DemoExplorerEmail}&page=1&pageSize=100");
+            client, $"/api/social/follows/users/search?searchTerm={FollowSeed.DemoExplorerEmail}&page=1&pageSize=100");
 
         result.Items.Should().NotContain(user => user.UserId == FollowSeed.DemoExplorer);
     }

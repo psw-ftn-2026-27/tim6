@@ -28,7 +28,7 @@ export class BlogDetail {
     const authorId = this.detail.hasValue() ? this.detail.value().authorId : undefined;
     const canFollowAuthor =
       this.auth.isLoggedIn() && authorId !== undefined && authorId !== this.auth.user()?.id;
-    return canFollowAuthor ? `/api/social/users/${authorId}/follow-status` : undefined;
+    return canFollowAuthor ? `/api/social/follows/users/${authorId}/status` : undefined;
   });
 
   protected readonly myVote = httpResource<MyVoteDto>(() =>

@@ -26,7 +26,7 @@ export class FindPeople {
     const searchTerm = this.submittedSearch();
     return searchTerm.length === 0
       ? undefined
-      : `/api/social/users/search?searchTerm=${encodeURIComponent(searchTerm)}&page=1&pageSize=20`;
+      : `/api/social/follows/users/search?searchTerm=${encodeURIComponent(searchTerm)}&page=1&pageSize=20`;
   });
 
   protected readonly pending = signal(false);

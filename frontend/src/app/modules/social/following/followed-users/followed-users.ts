@@ -16,7 +16,7 @@ export class FollowedUsers {
   private readonly following = inject(Following);
 
   protected readonly followedUsers = httpResource<FollowedUserDto[]>(
-    () => '/api/social/following',
+    () => '/api/social/follows/following',
   );
 
   private readonly filterModel = signal({ email: '' });

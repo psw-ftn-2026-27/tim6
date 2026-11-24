@@ -23,10 +23,10 @@ export class FollowRequests {
   private readonly following = inject(Following);
 
   protected readonly sent = httpResource<SentFollowRequestDto[]>(
-    () => '/api/social/follow-requests/sent',
+    () => '/api/social/follows/requests/sent',
   );
   protected readonly received = httpResource<ReceivedFollowRequestDto[]>(
-    () => '/api/social/follow-requests/received',
+    () => '/api/social/follows/requests/received',
   );
 
   protected readonly rows = computed<FollowRequestRow[]>(() => {

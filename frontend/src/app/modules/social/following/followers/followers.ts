@@ -15,7 +15,7 @@ import { Following } from '../following';
 export class Followers {
   private readonly following = inject(Following);
 
-  protected readonly followers = httpResource<FollowerDto[]>(() => '/api/social/followers');
+  protected readonly followers = httpResource<FollowerDto[]>(() => '/api/social/follows/followers');
 
   private readonly filterModel = signal({ email: '' });
   protected readonly filterForm = form(this.filterModel);

@@ -20,12 +20,12 @@ public class FollowingCommandTests : BaseIntegrationTest
     public FollowingCommandTests(SocialApiFactory factory) : base(factory) { }
 
     [Theory]
-    [InlineData("POST", $"/api/social/users/{AnyId}/follow-requests")]
-    [InlineData("DELETE", $"/api/social/follow-requests/{AnyId}")]
-    [InlineData("DELETE", $"/api/social/following/{AnyId}")]
-    [InlineData("POST", $"/api/social/follow-requests/{AnyId}/accept")]
-    [InlineData("POST", $"/api/social/follow-requests/{AnyId}/reject")]
-    [InlineData("DELETE", $"/api/social/followers/{AnyId}")]
+    [InlineData("POST", $"/api/social/follows/users/{AnyId}/requests")]
+    [InlineData("DELETE", $"/api/social/follows/requests/{AnyId}")]
+    [InlineData("DELETE", $"/api/social/follows/following/{AnyId}")]
+    [InlineData("POST", $"/api/social/follows/requests/{AnyId}/accept")]
+    [InlineData("POST", $"/api/social/follows/requests/{AnyId}/reject")]
+    [InlineData("DELETE", $"/api/social/follows/followers/{AnyId}")]
     public async Task An_unauthenticated_user_cannot_change_follow_state(string method, string url)
     {
         var client = Factory.CreateClient();
@@ -124,7 +124,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/follow-requests/{requestId}");
+        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         GetStoredState().Requests.Should().NotContain(request => request.Id == requestId);
@@ -136,7 +136,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await DeleteAsync(ClientFor(Explorer), $"/api/social/follow-requests/{requestId}");
+        var response = await DeleteAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -148,7 +148,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
 
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follow-requests/{requestId}");
+        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -159,7 +159,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follow-requests/{Guid.NewGuid()}");
+        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/requests/{Guid.NewGuid()}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -172,7 +172,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var requestsBefore = GetStoredState().Requests;
 
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/following/{SecondExplorer}");
+        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/following/{SecondExplorer}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         IsFollowing(Administrator, SecondExplorer).Should().BeFalse();
@@ -185,7 +185,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/following/{Explorer}");
+        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/following/{Explorer}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -196,7 +196,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/following/{Explorer}");
+        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/follows/following/{Explorer}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -209,7 +209,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follow-requests/{requestId}/accept");
+        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Accepted);
@@ -223,7 +223,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var requestId = FollowRequestSeed.ThirdExplorerPendingRequestToExplorer.Id;
         var ownRequestId = FollowRequestSeed.ExplorerPendingRequestToThirdExplorer.Id;
 
-        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follow-requests/{requestId}/accept");
+        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Accepted);
@@ -238,7 +238,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
 
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follow-requests/{requestId}/accept");
+        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -251,7 +251,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.ExplorerRejectedRequestToSecondExplorer.Id;
 
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follow-requests/{requestId}/accept");
+        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -264,7 +264,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await PostAsync(ClientFor(Administrator), $"/api/social/follow-requests/{requestId}/accept");
+        var response = await PostAsync(ClientFor(Administrator), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -275,7 +275,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follow-requests/{Guid.NewGuid()}/accept");
+        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{Guid.NewGuid()}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -288,7 +288,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follow-requests/{requestId}/reject");
+        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/reject");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Rejected);
@@ -301,7 +301,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
 
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follow-requests/{requestId}/reject");
+        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/reject");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -314,7 +314,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var before = GetStoredState();
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
-        var response = await PostAsync(ClientFor(Administrator), $"/api/social/follow-requests/{requestId}/reject");
+        var response = await PostAsync(ClientFor(Administrator), $"/api/social/follows/requests/{requestId}/reject");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -325,7 +325,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follow-requests/{Guid.NewGuid()}/reject");
+        var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{Guid.NewGuid()}/reject");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -336,7 +336,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     [Fact]
     public async Task A_user_can_remove_a_follower()
     {
-        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/followers/{Administrator}");
+        var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/follows/followers/{Administrator}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         IsFollowing(Administrator, SecondExplorer).Should().BeFalse();
@@ -348,7 +348,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/followers/{Explorer}");
+        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/followers/{Explorer}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -359,7 +359,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var before = GetStoredState();
 
-        var response = await DeleteAsync(ClientFor(Explorer), $"/api/social/followers/{SecondExplorer}");
+        var response = await DeleteAsync(ClientFor(Explorer), $"/api/social/follows/followers/{SecondExplorer}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         GetStoredState().Should().BeEquivalentTo(before);
@@ -375,7 +375,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         Factory.CreateClientFor(userId, userId == Administrator ? "administrator" : "explorer");
 
     private static Task<HttpResponseMessage> SendRequestAsync(HttpClient client, Guid recipientId) =>
-        client.PostAsync($"/api/social/users/{recipientId}/follow-requests", null);
+        client.PostAsync($"/api/social/follows/users/{recipientId}/requests", null);
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string url) => client.PostAsync(url, null);
 

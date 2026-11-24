@@ -7,7 +7,7 @@ using Social.Application.Following;
 namespace Social.Api;
 
 [ApiController]
-[Route("api/social")]
+[Route("api/social/follows")]
 [Authorize]
 public sealed class FollowingController : ControllerBase
 {
@@ -20,13 +20,13 @@ public sealed class FollowingController : ControllerBase
         _followingQueries = followingQueries;
     }
 
-    [HttpPost("users/{recipientId:guid}/follow-requests")]
+    [HttpPost("users/{recipientId:guid}/requests")]
     public async Task<ActionResult<Guid>> SendFollowRequest(Guid recipientId)
     {
         return await _followingService.SendFollowRequestAsync(User.GetUserId(), recipientId);
     }
 
-    [HttpDelete("follow-requests/{requestId:guid}")]
+    [HttpDelete("requests/{requestId:guid}")]
     public async Task<ActionResult> CancelFollowRequest(Guid requestId)
     {
         await _followingService.CancelFollowRequestAsync(User.GetUserId(), requestId);
@@ -40,7 +40,7 @@ public sealed class FollowingController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("users/{otherUserId:guid}/follow-status")]
+    [HttpGet("users/{otherUserId:guid}/status")]
     public async Task<ActionResult<FollowStatusDto>> GetFollowStatus(Guid otherUserId)
     {
         return await _followingQueries.GetFollowStatusAsync(User.GetUserId(), otherUserId);
@@ -53,7 +53,7 @@ public sealed class FollowingController : ControllerBase
         return await _followingQueries.SearchUsersAsync(User.GetUserId(), searchTerm, page, pageSize);
     }
 
-    [HttpGet("follow-requests/sent")]
+    [HttpGet("requests/sent")]
     public async Task<ActionResult<List<SentFollowRequestDto>>> GetSentFollowRequests()
     {
         return await _followingQueries.GetSentRequestsAsync(User.GetUserId());
@@ -65,14 +65,14 @@ public sealed class FollowingController : ControllerBase
         return await _followingQueries.GetFollowedUsersAsync(User.GetUserId());
     }
 
-    [HttpPost("follow-requests/{requestId:guid}/accept")]
+    [HttpPost("requests/{requestId:guid}/accept")]
     public async Task<ActionResult> AcceptFollowRequest(Guid requestId)
     {
         await _followingService.AcceptFollowRequestAsync(User.GetUserId(), requestId);
         return NoContent();
     }
 
-    [HttpPost("follow-requests/{requestId:guid}/reject")]
+    [HttpPost("requests/{requestId:guid}/reject")]
     public async Task<ActionResult> RejectFollowRequest(Guid requestId)
     {
         await _followingService.RejectFollowRequestAsync(User.GetUserId(), requestId);
@@ -86,7 +86,7 @@ public sealed class FollowingController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("follow-requests/received")]
+    [HttpGet("requests/received")]
     public async Task<ActionResult<List<ReceivedFollowRequestDto>>> GetReceivedFollowRequests()
     {
         return await _followingQueries.GetReceivedRequestsAsync(User.GetUserId());
