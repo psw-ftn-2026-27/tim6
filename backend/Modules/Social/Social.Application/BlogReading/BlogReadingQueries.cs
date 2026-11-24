@@ -25,7 +25,7 @@ public sealed class BlogReadingQueries
             throw new NotFoundException($"Blog {id} does not exist.");
         }
 
-        var blogs = await AddCommentEmailsAsync([blog]);
+        var blogs = await AddEmailsAsync([blog]);
         return blogs.Single();
     }
 
@@ -35,20 +35,22 @@ public sealed class BlogReadingQueries
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         var blogs = await _blogReadRepository.GetPublishedAsync(page, pageSize);
-        var items = await AddCommentEmailsAsync(blogs.Items);
+        var items = await AddEmailsAsync(blogs.Items);
         return new PageResult<BlogDto>(items, blogs.TotalCount);
     }
 
-    private async Task<List<BlogDto>> AddCommentEmailsAsync(IEnumerable<BlogDto> blogs)
+    private async Task<List<BlogDto>> AddEmailsAsync(IEnumerable<BlogDto> blogs)
     {
         var dtos = blogs.ToList();
         var users = await _identityApi.GetUsersByIdsAsync(
-            dtos.SelectMany(blog => blog.Comments).Select(comment => comment.UserId)
+            dtos.Select(blog => blog.AuthorId)
+                .Concat(dtos.SelectMany(blog => blog.Comments).Select(comment => comment.UserId))
         );
 
         return dtos
             .Select(blog => blog with
             {
+                AuthorEmail = users.TryGetValue(blog.AuthorId, out var author) ? author.Email : null,
                 Comments = blog.Comments
                     .Select(comment => comment with
                     {

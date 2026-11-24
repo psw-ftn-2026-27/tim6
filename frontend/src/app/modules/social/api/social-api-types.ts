@@ -13,6 +13,7 @@ export interface CommentDto {
 export interface BlogDto {
   id: string;
   authorId: string;
+  authorEmail: string | null;
   title: string;
   description: string;
   createdAt: string;
