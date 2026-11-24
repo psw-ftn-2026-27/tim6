@@ -4,7 +4,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowableUserDto } from '../../api/social-api-types';
-import { FollowButton } from '../../blog-reading/follow-button/follow-button';
+import { FollowButton } from '../follow-button/follow-button';
 import { FollowTabs } from '../follow-tabs/follow-tabs';
 import { Following } from '../following';
 
