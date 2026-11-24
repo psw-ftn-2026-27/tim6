@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { serverMessage } from '../../../../shared/util/server-message';
@@ -14,7 +15,7 @@ interface FollowRequestRow {
 }
 
 @Component({
-  imports: [FollowTabs],
+  imports: [DatePipe, FollowTabs],
   selector: 'app-follow-requests',
   styleUrl: './follow-requests.scss',
   templateUrl: './follow-requests.html',

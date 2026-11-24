@@ -31,7 +31,7 @@
             <tr>
               <td>{{ request.email ?? request.userId }}</td>
               <td>{{ request.direction === 'sent' ? 'Sent' : 'Received' }}</td>
-              <td>{{ request.createdAt }}</td>
+              <td>{{ request.createdAt | date: 'mediumDate' }}</td>
               <td>
                 <div class="actions">
                   @if (request.direction === 'sent') {
