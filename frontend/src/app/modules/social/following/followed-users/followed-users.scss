@@ -1,0 +1,6 @@
+// The Actions column keeps one width, wide enough for "Unfollow", and sits at the
+// right edge; the User column takes the remaining space.
+.table .actions-column {
+  text-align: right;
+  width: 8rem;
+}

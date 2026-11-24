@@ -26,14 +26,14 @@
         <thead>
           <tr>
             <th scope="col">User</th>
-            <th scope="col">Actions</th>
+            <th class="actions-column" scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
           @for (follower of visibleFollowers(); track follower.userId) {
             <tr>
               <td>{{ follower.email ?? follower.userId }}</td>
-              <td>
+              <td class="actions-column">
                 <div class="actions">
                   @if (follower.isFollowedBack) {
                     <span class="badge badge--success">Following</span>

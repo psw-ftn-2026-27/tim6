@@ -26,14 +26,14 @@
         <thead>
           <tr>
             <th scope="col">User</th>
-            <th scope="col">Actions</th>
+            <th class="actions-column" scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
           @for (user of visibleUsers(); track user.userId) {
             <tr>
               <td>{{ user.email ?? user.userId }}</td>
-              <td>
+              <td class="actions-column">
                 <button
                   class="button"
                   type="button"
