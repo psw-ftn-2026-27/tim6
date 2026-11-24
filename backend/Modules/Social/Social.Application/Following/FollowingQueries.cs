@@ -1,4 +1,5 @@
 using Identity.Contracts;
+using Shared.Domain;
 
 namespace Social.Application.Following;
 
@@ -16,6 +17,18 @@ public sealed class FollowingQueries
     public async Task<FollowStatusDto> GetFollowStatusAsync(Guid userId, Guid otherUserId)
     {
         return new FollowStatusDto(await _followReadRepository.GetFollowStatusAsync(userId, otherUserId));
+    }
+
+    public async Task<PageResult<FollowableUserDto>> SearchUsersAsync(
+        Guid userId, string searchTerm, int page, int pageSize)
+    {
+        var result = await _identityApi.SearchUsersAsync(searchTerm, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
+        var otherUsers = result.Items.Where(user => user.UserId != userId).ToList();
+        var statuses = await _followReadRepository.GetFollowStatusesAsync(
+            userId, otherUsers.Select(user => user.UserId).ToList());
+        return new PageResult<FollowableUserDto>(
+            otherUsers.Select(user => new FollowableUserDto(user.UserId, user.Email, statuses[user.UserId])).ToList(),
+            result.TotalCount - (result.Items.Count - otherUsers.Count));
     }
 
     public async Task<List<SentFollowRequestDto>> GetSentRequestsAsync(Guid userId)

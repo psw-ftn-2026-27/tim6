@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
+using Shared.Domain;
 using Social.Application.Following;
 
 namespace Social.Api;
@@ -43,6 +44,13 @@ public sealed class FollowingController : ControllerBase
     public async Task<ActionResult<FollowStatusDto>> GetFollowStatus(Guid otherUserId)
     {
         return await _followingQueries.GetFollowStatusAsync(User.GetUserId(), otherUserId);
+    }
+
+    [HttpGet("users/search")]
+    public async Task<ActionResult<PageResult<FollowableUserDto>>> SearchUsers(
+        [FromQuery] string searchTerm, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        return await _followingQueries.SearchUsersAsync(User.GetUserId(), searchTerm, page, pageSize);
     }
 
     [HttpGet("follow-requests/sent")]

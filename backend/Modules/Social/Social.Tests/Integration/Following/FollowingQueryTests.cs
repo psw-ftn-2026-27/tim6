@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Shared.Domain;
 using Shared.Tests;
 using Social.Application.Following;
 using Social.Domain.Following;
@@ -192,6 +193,35 @@ public class FollowingQueryTests : BaseIntegrationTest
 
         followers.Should().ContainSingle(follower => follower.UserId == WellKnownUsers.SecondExplorer)
             .Which.Email.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Search_results_show_each_found_users_email_and_follow_status()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var result = await GetAsync<PageResult<FollowableUserDto>>(
+            client, "/api/social/users/search?searchTerm=explorer.dev&page=1&pageSize=100");
+
+        result.Items.Should().ContainEquivalentOf(new FollowableUserDto(
+            FollowSeed.SecondDemoExplorer, FollowSeed.SecondDemoExplorerEmail, FollowStatus.Following));
+        result.Items.Should().ContainEquivalentOf(new FollowableUserDto(
+            FollowSeed.ThirdDemoExplorer, FollowSeed.ThirdDemoExplorerEmail, FollowStatus.Pending));
+        result.Items
+            .Where(user => user.UserId != FollowSeed.SecondDemoExplorer && user.UserId != FollowSeed.ThirdDemoExplorer)
+            .Should().NotBeEmpty()
+            .And.OnlyContain(user => user.Status == FollowStatus.Follow);
+    }
+
+    [Fact]
+    public async Task Search_results_never_contain_the_searching_user()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var result = await GetAsync<PageResult<FollowableUserDto>>(
+            client, $"/api/social/users/search?searchTerm={FollowSeed.DemoExplorerEmail}&page=1&pageSize=100");
+
+        result.Items.Should().NotContain(user => user.UserId == FollowSeed.DemoExplorer);
     }
 
     private static async Task<T> GetAsync<T>(HttpClient client, string url)

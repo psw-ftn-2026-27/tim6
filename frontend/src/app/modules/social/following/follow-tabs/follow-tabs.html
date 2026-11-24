@@ -23,4 +23,12 @@
   >
     Following
   </a>
+  <a
+    class="tabs__link"
+    routerLink="/social/people"
+    [class.tabs__link--active]="active() === 'people'"
+    [attr.aria-current]="active() === 'people' ? 'page' : null"
+  >
+    Find people
+  </a>
 </nav>

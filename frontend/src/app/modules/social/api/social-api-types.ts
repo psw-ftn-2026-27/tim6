@@ -83,6 +83,12 @@ export interface FollowerDto {
   isFollowedBack: boolean;
   email: string | null;
 }
+
+export interface FollowableUserDto {
+  userId: string;
+  email: string | null;
+  status: FollowStatus;
+}
 export type ClubStatus = 'Active' | 'Closed';
 
 export interface ClubDto {

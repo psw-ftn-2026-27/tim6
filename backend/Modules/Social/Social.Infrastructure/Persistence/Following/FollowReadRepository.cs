@@ -29,6 +29,33 @@ internal sealed class FollowReadRepository : IFollowReadRepository
         return hasPendingRequest ? FollowStatus.Pending : FollowStatus.Follow;
     }
 
+    public async Task<Dictionary<Guid, FollowStatus>> GetFollowStatusesAsync(Guid userId, List<Guid> otherUserIds)
+    {
+        var relations = await _dbContext.Follows
+            .Where(follow => follow.FollowerId == userId && otherUserIds.Contains(follow.FollowedUserId))
+            .Select(follow => new { UserId = follow.FollowedUserId, Status = FollowStatus.Following })
+            .Concat(_dbContext.FollowRequests
+                .Where(request => request.SenderId == userId
+                    && request.Status == FollowRequestStatus.Pending
+                    && otherUserIds.Contains(request.RecipientId))
+                .Select(request => new { UserId = request.RecipientId, Status = FollowStatus.Pending }))
+            .ToListAsync();
+
+        var statuses = otherUserIds.Distinct().ToDictionary(otherUserId => otherUserId, _ => FollowStatus.Follow);
+        foreach (var relation in relations.Where(relation => relation.Status == FollowStatus.Pending))
+        {
+            statuses[relation.UserId] = FollowStatus.Pending;
+        }
+
+        // Written after Pending, so Following wins when both exist for the same user.
+        foreach (var relation in relations.Where(relation => relation.Status == FollowStatus.Following))
+        {
+            statuses[relation.UserId] = FollowStatus.Following;
+        }
+
+        return statuses;
+    }
+
     public Task<List<SentFollowRequestDto>> GetSentRequestsAsync(Guid senderId)
     {
         return _dbContext.FollowRequests
