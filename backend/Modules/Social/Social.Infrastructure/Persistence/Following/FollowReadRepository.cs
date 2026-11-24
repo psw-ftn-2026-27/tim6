@@ -34,7 +34,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
         return _dbContext.FollowRequests
             .Where(request => request.SenderId == senderId && request.Status == FollowRequestStatus.Pending)
             .OrderByDescending(request => request.CreatedAt)
-            .Select(request => new SentFollowRequestDto(request.Id, request.RecipientId, request.CreatedAt))
+            .Select(request => new SentFollowRequestDto(request.Id, request.RecipientId, request.CreatedAt, null))
             .ToListAsync();
     }
 
@@ -42,7 +42,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
     {
         return _dbContext.Follows
             .Where(follow => follow.FollowerId == followerId)
-            .Select(follow => new FollowedUserDto(follow.FollowedUserId))
+            .Select(follow => new FollowedUserDto(follow.FollowedUserId, null))
             .ToListAsync();
     }
 
@@ -51,7 +51,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
         return _dbContext.FollowRequests
             .Where(request => request.RecipientId == recipientId && request.Status == FollowRequestStatus.Pending)
             .OrderByDescending(request => request.CreatedAt)
-            .Select(request => new ReceivedFollowRequestDto(request.Id, request.SenderId, request.CreatedAt))
+            .Select(request => new ReceivedFollowRequestDto(request.Id, request.SenderId, request.CreatedAt, null))
             .ToListAsync();
     }
 
@@ -62,7 +62,8 @@ internal sealed class FollowReadRepository : IFollowReadRepository
             .Select(follow => new FollowerDto(
                 follow.FollowerId,
                 _dbContext.Follows.Any(other =>
-                    other.FollowerId == followedUserId && other.FollowedUserId == follow.FollowerId)))
+                    other.FollowerId == followedUserId && other.FollowedUserId == follow.FollowerId),
+                null))
             .ToListAsync();
     }
 }

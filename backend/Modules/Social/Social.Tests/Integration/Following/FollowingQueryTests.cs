@@ -139,6 +139,61 @@ public class FollowingQueryTests : BaseIntegrationTest
             .Which.IsFollowedBack.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Followed_users_list_shows_the_email_of_each_followed_user()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var followedUsers = await GetAsync<List<FollowedUserDto>>(client, "/api/social/following");
+
+        followedUsers.Should().ContainSingle(user => user.UserId == FollowSeed.SecondDemoExplorer)
+            .Which.Email.Should().Be(FollowSeed.SecondDemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task Followers_list_shows_the_email_of_each_follower()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+
+        followers.Should().ContainSingle(follower => follower.UserId == FollowSeed.DemoExplorer)
+            .Which.Email.Should().Be(FollowSeed.DemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task Sent_requests_list_shows_the_email_of_each_recipient()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var requests = await GetAsync<List<SentFollowRequestDto>>(client, "/api/social/follow-requests/sent");
+
+        requests.Should().ContainSingle(request => request.RecipientId == FollowSeed.ThirdDemoExplorer)
+            .Which.Email.Should().Be(FollowSeed.ThirdDemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task Received_requests_list_shows_the_email_of_each_sender()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
+
+        var requests = await GetAsync<List<ReceivedFollowRequestDto>>(client, "/api/social/follow-requests/received");
+
+        requests.Should().ContainSingle(request => request.SenderId == FollowSeed.DemoExplorer)
+            .Which.Email.Should().Be(FollowSeed.DemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task A_user_without_an_identity_record_is_listed_without_an_email()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var followers = await GetAsync<List<FollowerDto>>(client, "/api/social/followers");
+
+        followers.Should().ContainSingle(follower => follower.UserId == WellKnownUsers.SecondExplorer)
+            .Which.Email.Should().BeNull();
+    }
+
     private static async Task<T> GetAsync<T>(HttpClient client, string url)
     {
         var response = await client.GetAsync(url);

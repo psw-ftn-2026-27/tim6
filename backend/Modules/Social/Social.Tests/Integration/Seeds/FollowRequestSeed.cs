@@ -17,6 +17,9 @@ internal static class FollowRequestSeed
     public static readonly FollowRequest ExplorerPendingRequestToThirdExplorer =
         new(WellKnownUsers.Explorer, FollowSeed.ThirdExplorer);
 
+    public static readonly FollowRequest DemoExplorerPendingRequestToThirdDemoExplorer =
+        new(FollowSeed.DemoExplorer, FollowSeed.ThirdDemoExplorer);
+
     public static readonly FollowRequest ExplorerRejectedRequestToSecondExplorer;
     public static readonly FollowRequest AdministratorRejectedRequestToSecondExplorer;
     public static readonly FollowRequest AdministratorAcceptedRequestToSecondExplorer;
@@ -51,6 +54,7 @@ internal static class FollowRequestSeed
         SecondExplorerPendingRequestToExplorer,
         ThirdExplorerPendingRequestToExplorer,
         ExplorerPendingRequestToThirdExplorer,
+        DemoExplorerPendingRequestToThirdDemoExplorer,
         ExplorerRejectedRequestToSecondExplorer,
         AdministratorRejectedRequestToSecondExplorer,
         AdministratorAcceptedRequestToSecondExplorer,

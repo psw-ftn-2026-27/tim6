@@ -27,7 +27,7 @@
         <tbody>
           @for (user of followedUsers.value() ?? []; track user.userId) {
             <tr>
-              <td>{{ user.userId }}</td>
+              <td>{{ user.email ?? user.userId }}</td>
               <td>
                 <button
                   class="button"

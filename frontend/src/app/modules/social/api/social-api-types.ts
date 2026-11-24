@@ -63,21 +63,25 @@ export interface SentFollowRequestDto {
   id: string;
   recipientId: string;
   createdAt: string;
+  email: string | null;
 }
 
 export interface FollowedUserDto {
   userId: string;
+  email: string | null;
 }
 
 export interface ReceivedFollowRequestDto {
   id: string;
   senderId: string;
   createdAt: string;
+  email: string | null;
 }
 
 export interface FollowerDto {
   userId: string;
   isFollowedBack: boolean;
+  email: string | null;
 }
 export type ClubStatus = 'Active' | 'Closed';
 

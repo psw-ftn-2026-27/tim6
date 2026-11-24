@@ -8,6 +8,7 @@ import { Following } from '../following';
 interface FollowRequestRow {
   id: string;
   userId: string;
+  email: string | null;
   createdAt: string;
   direction: 'sent' | 'received';
 }
@@ -32,12 +33,14 @@ export class FollowRequests {
     const sentRows = (this.sent.value() ?? []).map((request) => ({
         id: request.id,
         userId: request.recipientId,
+        email: request.email,
         createdAt: request.createdAt,
         direction: 'sent' as const,
       }));
     const receivedRows = (this.received.value() ?? []).map((request) => ({
       id: request.id,
       userId: request.senderId,
+      email: request.email,
       createdAt: request.createdAt,
       direction: 'received' as const,
     }));

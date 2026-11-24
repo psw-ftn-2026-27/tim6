@@ -27,7 +27,7 @@
         <tbody>
           @for (follower of followers.value() ?? []; track follower.userId) {
             <tr>
-              <td>{{ follower.userId }}</td>
+              <td>{{ follower.email ?? follower.userId }}</td>
               <td>
                 <div class="actions">
                   @if (follower.isFollowedBack) {

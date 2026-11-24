@@ -29,7 +29,7 @@
         <tbody>
           @for (request of rows(); track request.direction + request.id) {
             <tr>
-              <td>{{ request.userId }}</td>
+              <td>{{ request.email ?? request.userId }}</td>
               <td>{{ request.direction === 'sent' ? 'Sent' : 'Received' }}</td>
               <td>{{ request.createdAt }}</td>
               <td>
