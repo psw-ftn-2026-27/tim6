@@ -1,4 +1,15 @@
-.search,
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+// The field grows up to the narrow width and shrinks on small screens.
+.search .field {
+  flex: 0 1 var(--narrow-width);
+}
+
 .user-result {
   display: flex;
   flex-wrap: wrap;
