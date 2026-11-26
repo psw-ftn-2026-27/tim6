@@ -21,9 +21,10 @@ public sealed class FollowingController : ControllerBase
     }
 
     [HttpPost("users/{recipientId:guid}/requests")]
-    public async Task<ActionResult<Guid>> SendFollowRequest(Guid recipientId)
+    public async Task<ActionResult> SendFollowRequest(Guid recipientId)
     {
-        return await _followingService.SendFollowRequestAsync(User.GetUserId(), recipientId);
+        await _followingService.SendFollowRequestAsync(User.GetUserId(), recipientId);
+        return NoContent();
     }
 
     [HttpDelete("requests/{requestId:guid}")]

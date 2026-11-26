@@ -15,13 +15,11 @@ internal static class FollowRequestConfiguration
     {
         builder.ToTable("FollowRequests");
         builder.Property(request => request.Id).ValueGeneratedNever();
-        builder.Property(request => request.Status).HasConversion<string>().HasMaxLength(20);
 
-        builder.HasIndex(request => request.SenderId);
-        builder.HasIndex(request => request.RecipientId);
+        // The unique index leads with SenderId, so it also serves lookups by sender alone.
         builder.HasIndex(request => new { request.SenderId, request.RecipientId })
             .IsUnique()
-            .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId_Pending")
-            .HasFilter($"\"Status\" = '{nameof(FollowRequestStatus.Pending)}'");
+            .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId");
+        builder.HasIndex(request => request.RecipientId);
     }
 }

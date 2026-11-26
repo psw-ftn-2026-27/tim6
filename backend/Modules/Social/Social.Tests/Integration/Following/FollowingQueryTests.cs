@@ -51,7 +51,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     public async Task Sent_requests_list_contains_the_users_pending_requests()
     {
         var expectedRequestIds = FollowRequestSeed.All
-            .Where(request => request.SenderId == WellKnownUsers.SecondExplorer && request.IsPending)
+            .Where(request => request.SenderId == WellKnownUsers.SecondExplorer)
             .Select(request => request.Id);
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
@@ -79,7 +79,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     public async Task Received_requests_list_contains_the_pending_requests_addressed_to_the_user()
     {
         var expectedRequestIds = FollowRequestSeed.All
-            .Where(request => request.RecipientId == WellKnownUsers.Explorer && request.IsPending)
+            .Where(request => request.RecipientId == WellKnownUsers.Explorer)
             .Select(request => request.Id);
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
@@ -89,7 +89,7 @@ public class FollowingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Received_requests_list_excludes_requests_that_were_already_answered()
+    public async Task Received_requests_list_is_empty_for_a_user_without_incoming_requests()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 

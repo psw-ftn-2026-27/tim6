@@ -12,22 +12,23 @@ public class FollowRequestProcessorTests
     private readonly FollowRequestProcessor _processor = new();
 
     [Fact]
-    public void A_request_stays_pending_when_the_recipient_does_not_follow_the_sender()
+    public void A_request_waits_for_an_answer_when_the_recipient_does_not_follow_the_sender()
     {
         var outcome = _processor.Send(_senderId, _recipientId, null, null, null);
 
-        outcome.Request.Status.Should().Be(FollowRequestStatus.Pending);
+        outcome.Request!.SenderId.Should().Be(_senderId);
+        outcome.Request.RecipientId.Should().Be(_recipientId);
         outcome.Follow.Should().BeNull();
     }
 
     [Fact]
-    public void A_request_is_accepted_immediately_if_the_recipient_already_follows_the_sender()
+    public void The_sender_follows_at_once_without_a_request_if_the_recipient_already_follows_the_sender()
     {
         var recipientFollowsSender = new Follow(_recipientId, _senderId);
 
         var outcome = _processor.Send(_senderId, _recipientId, null, null, recipientFollowsSender);
 
-        outcome.Request.Status.Should().Be(FollowRequestStatus.Accepted);
+        outcome.Request.Should().BeNull();
         outcome.Follow!.FollowerId.Should().Be(_senderId);
         outcome.Follow.FollowedUserId.Should().Be(_recipientId);
     }
@@ -59,34 +60,19 @@ public class FollowRequestProcessorTests
 
         var follows = _processor.Accept(request, _recipientId, null);
 
-        request.Status.Should().Be(FollowRequestStatus.Accepted);
         follows.Should().ContainSingle()
             .Which.Should().BeEquivalentTo(new { FollowerId = _senderId, FollowedUserId = _recipientId });
     }
 
     [Fact]
-    public void Accepting_a_request_also_accepts_the_recipients_pending_request_to_the_sender()
+    public void Accepting_a_request_also_makes_the_recipient_follow_when_they_have_a_pending_request_to_the_sender()
     {
         var request = new FollowRequest(_senderId, _recipientId);
         var reversePendingRequest = new FollowRequest(_recipientId, _senderId);
 
         var follows = _processor.Accept(request, _recipientId, reversePendingRequest);
 
-        request.Status.Should().Be(FollowRequestStatus.Accepted);
-        reversePendingRequest.Status.Should().Be(FollowRequestStatus.Accepted);
         follows.Select(follow => (follow.FollowerId, follow.FollowedUserId)).Should().BeEquivalentTo(
             [(_senderId, _recipientId), (_recipientId, _senderId)]);
-    }
-
-    [Fact]
-    public void A_reverse_pending_request_stays_pending_when_someone_other_than_the_recipient_accepts()
-    {
-        var request = new FollowRequest(_senderId, _recipientId);
-        var reversePendingRequest = new FollowRequest(_recipientId, _senderId);
-
-        var act = () => _processor.Accept(request, Guid.NewGuid(), reversePendingRequest);
-
-        act.Should().Throw<NotFoundException>();
-        reversePendingRequest.Status.Should().Be(FollowRequestStatus.Pending);
     }
 }

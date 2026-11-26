@@ -21,9 +21,12 @@ public sealed class FollowRequestProcessor
             throw new DomainException("A follow request is already pending.");
         }
 
-        var request = new FollowRequest(senderId, recipientId);
-        var follow = recipientFollowsSender is null ? null : request.AcceptAutomatically();
-        return new FollowRequestOutcome(request, follow);
+        if (recipientFollowsSender is not null)
+        {
+            return new FollowRequestOutcome(null, new Follow(senderId, recipientId));
+        }
+
+        return new FollowRequestOutcome(new FollowRequest(senderId, recipientId), null);
     }
 
     public List<Follow> Accept(FollowRequest request, Guid actorId, FollowRequest? reversePendingRequest)
@@ -32,7 +35,7 @@ public sealed class FollowRequestProcessor
 
         if (reversePendingRequest is not null)
         {
-            follows.Add(reversePendingRequest.AcceptAutomatically());
+            follows.Add(new Follow(reversePendingRequest.SenderId, reversePendingRequest.RecipientId));
         }
 
         return follows;

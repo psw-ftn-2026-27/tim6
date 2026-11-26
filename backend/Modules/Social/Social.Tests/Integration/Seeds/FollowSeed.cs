@@ -9,10 +9,9 @@ namespace Social.Tests.Integration.Seeds;
 /// Together with <see cref="FollowRequestSeed"/> it describes:
 /// <list type="bullet">
 /// <item>Administrator and Explorer have no relationship at all.</item>
-/// <item>Administrator and SecondExplorer follow each other. Administrator's first request was rejected
-/// and the second accepted; SecondExplorer's request was accepted at once.</item>
-/// <item>SecondExplorer has a request to Explorer awaiting an answer, and an older request
-/// from Explorer to SecondExplorer was rejected.</item>
+/// <item>Administrator and SecondExplorer follow each other.</item>
+/// <item>SecondExplorer has a request to Explorer awaiting an answer, and Explorer has no request to
+/// SecondExplorer.</item>
 /// <item>Administrator follows ThirdExplorer, who does not follow back.</item>
 /// <item>ThirdExplorer follows SecondExplorer, who does not follow back.</item>
 /// <item>ThirdExplorer and Explorer have requests to each other awaiting an answer, and neither follows the other.</item>

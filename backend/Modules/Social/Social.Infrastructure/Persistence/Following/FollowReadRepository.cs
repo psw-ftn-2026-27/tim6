@@ -22,9 +22,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
         }
 
         var hasPendingRequest = await _dbContext.FollowRequests.AnyAsync(request =>
-            request.SenderId == userId
-            && request.RecipientId == otherUserId
-            && request.Status == FollowRequestStatus.Pending);
+            request.SenderId == userId && request.RecipientId == otherUserId);
 
         return hasPendingRequest ? FollowStatus.Pending : FollowStatus.Follow;
     }
@@ -35,9 +33,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
             .Where(follow => follow.FollowerId == userId && otherUserIds.Contains(follow.FollowedUserId))
             .Select(follow => new { UserId = follow.FollowedUserId, Status = FollowStatus.Following })
             .Concat(_dbContext.FollowRequests
-                .Where(request => request.SenderId == userId
-                    && request.Status == FollowRequestStatus.Pending
-                    && otherUserIds.Contains(request.RecipientId))
+                .Where(request => request.SenderId == userId && otherUserIds.Contains(request.RecipientId))
                 .Select(request => new { UserId = request.RecipientId, Status = FollowStatus.Pending }))
             .ToListAsync();
 
@@ -59,7 +55,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
     public Task<List<SentFollowRequestDto>> GetSentRequestsAsync(Guid senderId)
     {
         return _dbContext.FollowRequests
-            .Where(request => request.SenderId == senderId && request.Status == FollowRequestStatus.Pending)
+            .Where(request => request.SenderId == senderId)
             .OrderByDescending(request => request.CreatedAt)
             .Select(request => new SentFollowRequestDto(request.Id, request.RecipientId, request.CreatedAt, null))
             .ToListAsync();
@@ -76,7 +72,7 @@ internal sealed class FollowReadRepository : IFollowReadRepository
     public Task<List<ReceivedFollowRequestDto>> GetReceivedRequestsAsync(Guid recipientId)
     {
         return _dbContext.FollowRequests
-            .Where(request => request.RecipientId == recipientId && request.Status == FollowRequestStatus.Pending)
+            .Where(request => request.RecipientId == recipientId)
             .OrderByDescending(request => request.CreatedAt)
             .Select(request => new ReceivedFollowRequestDto(request.Id, request.SenderId, request.CreatedAt, null))
             .ToListAsync();

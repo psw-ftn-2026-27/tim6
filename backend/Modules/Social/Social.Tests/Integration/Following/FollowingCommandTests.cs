@@ -1,8 +1,6 @@
 using System.Net;
-using System.Net.Http.Json;
 using FluentAssertions;
 using Shared.Tests;
-using Social.Domain.Following;
 using Social.Infrastructure.Persistence;
 using Social.Tests.Integration.Seeds;
 using Xunit;
@@ -42,32 +40,29 @@ public class FollowingCommandTests : BaseIntegrationTest
     {
         var response = await SendRequestAsync(ClientFor(Administrator), Explorer);
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var request = StoredRequest(await response.Content.ReadFromJsonAsync<Guid>());
-        request.SenderId.Should().Be(Administrator);
-        request.RecipientId.Should().Be(Explorer);
-        request.Status.Should().Be(FollowRequestStatus.Pending);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        HasRequest(Administrator, Explorer).Should().BeTrue();
         IsFollowing(Administrator, Explorer).Should().BeFalse();
     }
 
     [Fact]
-    public async Task A_request_is_accepted_immediately_if_the_recipient_already_follows_the_sender()
+    public async Task Sending_a_request_to_a_user_who_already_follows_the_sender_creates_only_the_follow()
     {
         var response = await SendRequestAsync(ClientFor(ThirdExplorer), Administrator);
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        StoredRequest(await response.Content.ReadFromJsonAsync<Guid>()).Status.Should().Be(FollowRequestStatus.Accepted);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         IsFollowing(ThirdExplorer, Administrator).Should().BeTrue();
+        HasRequest(ThirdExplorer, Administrator).Should().BeFalse();
     }
 
     [Fact]
-    public async Task Crossed_requests_stay_pending_instead_of_being_accepted_automatically()
+    public async Task Crossed_requests_both_wait_for_an_answer_instead_of_being_accepted_automatically()
     {
         var response = await SendRequestAsync(ClientFor(Explorer), SecondExplorer);
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        StoredRequest(await response.Content.ReadFromJsonAsync<Guid>()).Status.Should().Be(FollowRequestStatus.Pending);
-        StoredRequest(FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id).Status.Should().Be(FollowRequestStatus.Pending);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        HasRequest(Explorer, SecondExplorer).Should().BeTrue();
+        HasRequest(SecondExplorer, Explorer).Should().BeTrue();
         IsFollowing(Explorer, SecondExplorer).Should().BeFalse();
         IsFollowing(SecondExplorer, Explorer).Should().BeFalse();
     }
@@ -105,18 +100,6 @@ public class FollowingCommandTests : BaseIntegrationTest
         GetStoredState().Should().BeEquivalentTo(before);
     }
 
-    [Fact]
-    public async Task A_new_request_can_be_sent_after_the_previous_one_was_rejected()
-    {
-        var rejectedRequestId = FollowRequestSeed.ExplorerRejectedRequestToSecondExplorer.Id;
-
-        var response = await SendRequestAsync(ClientFor(Explorer), SecondExplorer);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        StoredRequest(rejectedRequestId).Status.Should().Be(FollowRequestStatus.Rejected);
-        StoredRequest(await response.Content.ReadFromJsonAsync<Guid>()).Status.Should().Be(FollowRequestStatus.Pending);
-    }
-
     // ---- Cancelling requests ----
 
     [Fact]
@@ -139,18 +122,6 @@ public class FollowingCommandTests : BaseIntegrationTest
         var response = await DeleteAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        GetStoredState().Should().BeEquivalentTo(before);
-    }
-
-    [Fact]
-    public async Task An_answered_request_cannot_be_cancelled()
-    {
-        var before = GetStoredState();
-        var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
-
-        var response = await DeleteAsync(ClientFor(Administrator), $"/api/social/follows/requests/{requestId}");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         GetStoredState().Should().BeEquivalentTo(before);
     }
 
@@ -205,20 +176,20 @@ public class FollowingCommandTests : BaseIntegrationTest
     // ---- Accepting requests ----
 
     [Fact]
-    public async Task The_recipient_can_accept_a_pending_request()
+    public async Task Accepting_a_request_makes_the_sender_follow_and_deletes_the_request()
     {
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
         var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Accepted);
+        RequestExists(requestId).Should().BeFalse();
         IsFollowing(SecondExplorer, Explorer).Should().BeTrue();
         IsFollowing(Explorer, SecondExplorer).Should().BeFalse();
     }
 
     [Fact]
-    public async Task Accepting_a_request_also_accepts_the_users_own_pending_request_to_the_sender()
+    public async Task Accepting_one_of_two_crossed_requests_makes_both_users_follow_and_deletes_both_requests()
     {
         var requestId = FollowRequestSeed.ThirdExplorerPendingRequestToExplorer.Id;
         var ownRequestId = FollowRequestSeed.ExplorerPendingRequestToThirdExplorer.Id;
@@ -226,36 +197,10 @@ public class FollowingCommandTests : BaseIntegrationTest
         var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/accept");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Accepted);
-        StoredRequest(ownRequestId).Status.Should().Be(FollowRequestStatus.Accepted);
+        RequestExists(requestId).Should().BeFalse();
+        RequestExists(ownRequestId).Should().BeFalse();
         IsFollowing(ThirdExplorer, Explorer).Should().BeTrue();
         IsFollowing(Explorer, ThirdExplorer).Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task An_accepted_request_cannot_be_accepted_again()
-    {
-        var before = GetStoredState();
-        var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
-
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/accept");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        GetStoredState().Should().BeEquivalentTo(before);
-        StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Accepted);
-    }
-
-    [Fact]
-    public async Task A_rejected_request_cannot_be_accepted()
-    {
-        var before = GetStoredState();
-        var requestId = FollowRequestSeed.ExplorerRejectedRequestToSecondExplorer.Id;
-
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/accept");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        GetStoredState().Should().BeEquivalentTo(before);
-        IsFollowing(Explorer, SecondExplorer).Should().BeFalse();
     }
 
     [Fact]
@@ -284,28 +229,15 @@ public class FollowingCommandTests : BaseIntegrationTest
     // ---- Rejecting requests ----
 
     [Fact]
-    public async Task The_recipient_can_reject_a_pending_request()
+    public async Task Rejecting_a_request_deletes_it_without_a_follow()
     {
         var requestId = FollowRequestSeed.SecondExplorerPendingRequestToExplorer.Id;
 
         var response = await PostAsync(ClientFor(Explorer), $"/api/social/follows/requests/{requestId}/reject");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        StoredRequest(requestId).Status.Should().Be(FollowRequestStatus.Rejected);
+        RequestExists(requestId).Should().BeFalse();
         IsFollowing(SecondExplorer, Explorer).Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task An_accepted_request_cannot_be_rejected()
-    {
-        var before = GetStoredState();
-        var requestId = FollowRequestSeed.AdministratorAcceptedRequestToSecondExplorer.Id;
-
-        var response = await PostAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}/reject");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        GetStoredState().Should().BeEquivalentTo(before);
-        IsFollowing(Administrator, SecondExplorer).Should().BeTrue();
     }
 
     [Fact]
@@ -368,7 +300,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     // ---- Helpers ----
 
     private sealed record StoredState(
-        List<(Guid Id, FollowRequestStatus Status, DateTime? RespondedAt)> Requests,
+        List<Guid> Requests,
         List<(Guid FollowerId, Guid FollowedUserId)> Follows);
 
     private HttpClient ClientFor(Guid userId) =>
@@ -381,10 +313,16 @@ public class FollowingCommandTests : BaseIntegrationTest
 
     private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, string url) => client.DeleteAsync(url);
 
-    private FollowRequest StoredRequest(Guid requestId)
+    private bool RequestExists(Guid requestId)
     {
         using var context = Factory.CreateContext<SocialDbContext>();
-        return context.FollowRequests.Single(request => request.Id == requestId);
+        return context.FollowRequests.Any(request => request.Id == requestId);
+    }
+
+    private bool HasRequest(Guid senderId, Guid recipientId)
+    {
+        using var context = Factory.CreateContext<SocialDbContext>();
+        return context.FollowRequests.Any(request => request.SenderId == senderId && request.RecipientId == recipientId);
     }
 
     private bool IsFollowing(Guid followerId, Guid followedUserId)
@@ -396,11 +334,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     private StoredState GetStoredState()
     {
         using var context = Factory.CreateContext<SocialDbContext>();
-        var requests = context.FollowRequests
-            .Select(request => new { request.Id, request.Status, request.RespondedAt })
-            .AsEnumerable()
-            .Select(request => (request.Id, request.Status, request.RespondedAt))
-            .ToList();
+        var requests = context.FollowRequests.Select(request => request.Id).ToList();
         var follows = context.Follows
             .Select(follow => new { follow.FollowerId, follow.FollowedUserId })
             .AsEnumerable()
