@@ -1,0 +1,40 @@
+.landing {
+  padding-block: var(--space-6);
+}
+
+.hero {
+  max-width: 42rem;
+  padding-block: var(--space-6);
+}
+
+.hero h1 {
+  font-size: calc(var(--font-size-xl) * 1.6);
+}
+
+.eyebrow {
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  margin: 0;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.experience p:last-child,
+.closing p {
+  color: var(--color-text-muted);
+  margin-bottom: 0;
+}
+
+.closing {
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.closing .actions {
+  justify-content: center;
+}

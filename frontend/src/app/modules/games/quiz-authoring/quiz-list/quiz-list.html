@@ -1,0 +1,191 @@
+@if (!isAdministrator()) {
+  <p class="notice notice--danger" role="alert">
+    You do not have access to this page. Quizzes are managed by an administrator.
+  </p>
+} @else {
+  <div class="stack">
+    <div class="page-header">
+      <h1>Quizzes</h1>
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="pending()"
+        (click)="startCreate()"
+      >
+        New quiz
+      </button>
+    </div>
+
+    @if (formOpen()) {
+      <form class="card stack" (submit)="save($event)">
+        <h2>{{ editingQuizId() === null ? 'New quiz' : 'Edit quiz' }}</h2>
+
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" [formField]="quizForm.name" />
+          @if (quizForm.name().touched()) {
+            @for (message of quizForm.name().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="instructions">Instructions</label>
+          <textarea id="instructions" rows="3" [formField]="quizForm.instructions"></textarea>
+          @if (quizForm.instructions().touched()) {
+            @for (message of quizForm.instructions().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="xp">XP</label>
+          <input id="xp" type="number" [formField]="quizForm.xp" />
+          @if (quizForm.xp().touched()) {
+            @for (message of quizForm.xp().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="stack">
+          <span class="meta">Questions</span>
+
+          @for (question of quizForm.questions; track $index; let questionIndex = $index) {
+            <fieldset class="question stack">
+              <div class="field">
+                <label for="question-{{ questionIndex }}">Question {{ questionIndex + 1 }}</label>
+                <input id="question-{{ questionIndex }}" type="text" [formField]="question.text" />
+              </div>
+
+              @for (option of question.options; track $index; let optionIndex = $index) {
+                <div class="field option">
+                  <input
+                    type="radio"
+                    name="correct-{{ questionIndex }}"
+                    aria-label="Correct answer"
+                    [checked]="option.isCorrect().value()"
+                    (change)="markCorrect(questionIndex, optionIndex)"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Answer {{ optionIndex + 1 }}"
+                    [formField]="option.text"
+                  />
+                  <button
+                    class="button"
+                    type="button"
+                    [disabled]="pending() || !canRemoveOption(questionIndex)"
+                    (click)="removeOption(questionIndex, optionIndex)"
+                  >
+                    Remove
+                  </button>
+                </div>
+              }
+
+              <div class="actions">
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="pending() || !canAddOption(questionIndex)"
+                  (click)="addOption(questionIndex)"
+                >
+                  Add answer
+                </button>
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="pending() || !canRemoveQuestion()"
+                  (click)="removeQuestion(questionIndex)"
+                >
+                  Remove question
+                </button>
+              </div>
+            </fieldset>
+          } @empty {
+            <p class="meta">The quiz has no questions yet.</p>
+          }
+
+          <div class="actions">
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending() || !canAddQuestion()"
+              (click)="addQuestion()"
+            >
+              Add question
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="meta">Location</span>
+          <app-geographic-map
+            [pins]="savedPins()"
+            [selectionEnabled]="true"
+            (locationSelected)="selectLocation($event)"
+          />
+          @if (quizForm.location().value()) {
+            <div class="actions">
+              <button
+                class="button"
+                type="button"
+                [disabled]="pending()"
+                (click)="removeLocation()"
+              >
+                Remove location
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!quizForm().valid() || pending()"
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelForm()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (quizzes.isLoading()) {
+      <p>Loading quizzes...</p>
+    } @else if (quizzes.error()) {
+      <p class="notice notice--danger" role="alert">
+        The quizzes could not be loaded. Sign in as an administrator and try again.
+      </p>
+    } @else {
+      @for (quiz of quizzes.value() ?? []; track quiz.id) {
+        <app-quiz-card
+          [quiz]="quiz"
+          [confirming]="confirmingQuizId() === quiz.id ? confirmingAction() : null"
+          [pending]="pending()"
+          (edit)="startEdit(quiz)"
+          (startAction)="startAction(quiz.id, $event)"
+          (confirmAction)="runAction(quiz, $event)"
+          (cancelAction)="cancelAction()"
+        />
+      } @empty {
+        <div class="empty">
+          <p>There are no quizzes yet.</p>
+        </div>
+      }
+    }
+  </div>
+}

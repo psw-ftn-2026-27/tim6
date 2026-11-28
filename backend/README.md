@@ -36,13 +36,18 @@ Projekat je u vlasništvu platformskog tima. Menja se kada se menja arhitektura 
 
 ## Shared
 
-Sadrži zajednički kod koji koriste svi moduli. Podeljen je na četiri projekta:
-- `Shared.Api` sadrži pomoćni kod za kontrolerski sloj (npr. metodu `GetUserId`, kojom kontroler čita identifikator prijavljenog korisnika iz tokena).
-- `Shared.Domain` sadrži klase `Entity` i `AggregateRoot`, koje nasleđuju domenske klase (vrednosni objekat se modeluje kroz C# record). Izuzecima `DomainException` i `NotFoundException` domen prijavljuje narušavanje pravila, odnosno nepostojanje traženog podatka. Klasa `PageResult` je oblik rezultata upita koji vraća stranicu liste.
-- `Shared.Infrastructure` sadrži pomoćni kod za sloj infrastrukture (npr. metoda `AddModuleDbContext`, koja registruje bazu podataka modula tako da modul dobije sopstvenu šemu i sopstvenu tabelu istorije migracija).
+Sadrži zajednički kod koji koriste svi moduli. Podeljen je na sledeće projekte:
+- `Shared.Api` sadrži pomoćni kod za kontrolerski sloj (npr. metodu `GetUserId`, kojom kontroler čita identifikator prijavljenog korisnika iz tokena), kontrolere za slike pod adresom `api/shared/images` i kontroler za poziciju istraživača pod adresom `api/shared/positions`.
+- `Shared.Domain` sadrži klase `Entity` i `AggregateRoot`, koje nasleđuju domenske klase (vrednosni objekat se modeluje kroz C# record). Izuzecima `DomainException` i `NotFoundException` domen prijavljuje narušavanje pravila, odnosno nepostojanje traženog podatka. Klasa `PageResult` je oblik rezultata upita koji vraća stranicu liste. Direktorijum `Images` sadrži agregat `Image` za upload slika, a direktorijum `Positions` agregat `ExplorerPosition` sa vrednosnim objektom `Coordinates` za poziciju istraživača.
+- `Shared.Application` sadrži aplikacioni sloj upload slika: grupe `ImageUploading` i `ImageReading` i interfejse skladišta i obrade slike. Uz to sadrži aplikacioni sloj pozicije istraživača: grupu `ExplorerPositioning` i interfejse repozitorijuma u direktorijumu `Positions`.
+- `Shared.Infrastructure` sadrži pomoćni kod za sloj infrastrukture (npr. metoda `AddModuleDbContext`, koja registruje bazu podataka modula tako da modul dobije sopstvenu šemu i sopstvenu tabelu istorije migracija). Uz to sadrži infrastrukturu upload slika: bazu na šemi `shared`, skladište fajlova u direktorijumu iz podešavanja `ImageStorage:Directory` i obradu slike bibliotekom Magick.NET. Pozicija istraživača se čuva u istoj bazi, na šemi `shared`.
 - `Shared.Tests` sadrži pomoćni kod za integracione testove: klasu `ExplorerApiFactory`, koja svakom test projektu obezbeđuje sopstvenu testnu bazu (obara je i ponovo kreira jednom po pokretanju testova), metodu `Reseed` za vraćanje podataka na početno stanje pre svakog testa, izdavanje test tokena (`CreateClientFor`), metodu `CreateContext`, kroz koju provera čita bazu, i klasu `WellKnownUsers` sa fiksnim identifikatorima korisnika koje testovi koriste.
+- `Shared.Images.Tests` sadrži jedinične i integracione testove upload slika.
+- `Shared.Positions.Tests` sadrži jedinične i integracione testove pozicije istraživača.
 
-Sva četiri projekta su u vlasništvu platformskog tima. Menjaju se samo kada se pojavi potreba koja je zaista zajednička za više modula. Premeštanje koda u zajedničke projekte je odluka koja se donosi u dogovoru sa platformskim timom, jer svaki dodatak ovde postaje zavisnost svih modula.
+Modul koji koristi sliku čuva samo njenu referencu, tekst oblika `/api/shared/images/<ime fajla>`, i ne referencira projekte upload slika. Slično tome, modul kome treba pozicija istraživača dobija je od svoje stranice, koja je čita sa adrese `api/shared/positions`, i ne referencira projekte pozicije.
+
+Svi projekti su u vlasništvu platformskog tima. Menjaju se samo kada se pojavi potreba koja je zaista zajednička za više modula. Premeštanje koda u zajedničke projekte je odluka koja se donosi u dogovoru sa platformskim timom, jer svaki dodatak ovde postaje zavisnost svih modula.
 
 ## Modules
 
@@ -50,7 +55,7 @@ Ovaj direktorijum sadrži module aplikacije. Ovde se odvija najveći deo rada ti
 
 ### Identity
 
-Modul `Identity` je izuzetak od strukture ostalih modula. To je projekat u vlasništvu platformskog tima, zadužen za registraciju i prijavu korisnika i za izdavanje JWT tokena. Ostali moduli ga ne referenciraju, već korisnika pamte samo preko njegovog identifikatora. Uz njega postoji i projekat `Identity.Tests`. Njegovi testovi koriste prave krajnje tačke za registraciju i prijavu, pa nisu uzor za testove funkcionalnih modula. Uzor su test projekti modula `Exploration` i `Social`.
+Modul `Identity` je izuzetak od strukture ostalih modula. Njegov implementacioni projekat je u vlasništvu platformskog tima, zadužen za registraciju i prijavu korisnika, izdavanje JWT tokena i čitanje osnovnog identiteta korisnika. Ostali moduli ne referenciraju implementaciju, već po potrebi koriste zaseban `Identity.Contracts` projekat da za poznati korisnički identifikator dobiju email. Uz njih postoji i projekat `Identity.Tests`. Njegovi testovi proveravaju krajnje tačke registracije i prijave i javni serverski ugovor; nisu uzor za testove funkcionalnih modula. Uzor su test projekti modula `Exploration` i `Social`.
 
 ### Funkcionalni moduli
 

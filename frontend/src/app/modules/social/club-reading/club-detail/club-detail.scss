@@ -1,0 +1,28 @@
+// The description is the paragraph right under the club name. Long lines are hard to read,
+// so it stops at about 65 characters per line.
+h1 + p {
+  max-width: 65ch;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.images img {
+  border-radius: var(--radius);
+  max-height: 16rem;
+  max-width: 100%;
+}
+
+.moderation-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// Stands where the membership section stands for an active club.
+.closed {
+  margin-top: var(--space-5);
+}

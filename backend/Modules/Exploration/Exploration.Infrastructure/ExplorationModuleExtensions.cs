@@ -1,12 +1,23 @@
 using Exploration.Application;
+using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
+using Exploration.Application.TourExecuting;
+using Exploration.Application.TourExecutions;
+using Exploration.Application.TourPreferenceEditing;
+using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
+using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Persistence;
+using Exploration.Infrastructure.Persistence.TourExecutions;
+using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
+using Exploration.Application.Conversations;
+using Exploration.Application.TourConversationMessaging;
+using Exploration.Infrastructure.Persistence.Conversations;
 
 namespace Exploration.Infrastructure;
 
@@ -21,10 +32,27 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourRepository, TourRepository>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<ExplorationDbContext>());
         services.AddScoped<ITourReadRepository, TourReadRepository>();
+        services.AddScoped<ITourPreferenceRepository, TourPreferenceRepository>();
+        services.AddScoped<ITourPreferenceReadRepository, TourPreferenceReadRepository>();
+        services.AddScoped<IConversationRepository, ConversationRepository>();
+        services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+        services.AddScoped<IConversationReadRepository, ConversationReadRepository>();
+        services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
+        services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
+        services.AddScoped<KeyPointAuthoringService>();
+        services.AddScoped<KeyPointAuthoringQueries>();
         services.AddScoped<TourBrowsingQueries>();
+        services.AddScoped<TourPreferenceEditingService>();
+        services.AddScoped<TourPreferenceEditingQueries>();
+        services.AddScoped<TourConversationMessagingService>();
+        services.AddScoped<TourConversationMessagingQueries>();
+        services.AddScoped<TourStarter>();
+        services.AddScoped<TourProgressTracker>();
+        services.AddScoped<TourExecutingService>();
+        services.AddScoped<TourExecutingQueries>();
 
         return services;
     }

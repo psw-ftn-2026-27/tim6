@@ -20,15 +20,34 @@ backend/
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
-                                   DomainException, NotFoundException       [platform]
-    Shared.Api/                    ClaimsPrincipal.GetUserId()               [platform]
+                                   DomainException, NotFoundException;
+                                   Images/ (Image aggregate); Positions/
+                                   (ExplorerPosition aggregate)              [platform]
+    Shared.Application/            image capability: ImageUploading,
+                                   ImageReading, port interfaces; position
+                                   capability: ExplorerPositioning,
+                                   Positions/ repository interfaces          [platform]
+    Shared.Api/                    ClaimsPrincipal.GetUserId(); image
+                                   controllers under api/shared/images;
+                                   position controller under
+                                   api/shared/positions                      [platform]
     Shared.Infrastructure/         AddModuleDbContext (Npgsql, schema-per-
-                                   module, per-schema migrations history)    [platform]
+                                   module, per-schema migrations history);
+                                   image capability: Persistence/ (schema
+                                   `shared`), Images/ (file storage,
+                                   Magick.NET processing); position
+                                   capability: Persistence/Positions/;
+                                   AddShared wires both                      [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
+    Shared.Images.Tests/           Unit/ and Integration/ for the image
+                                   capability                                [platform]
+    Shared.Positions.Tests/        Unit/ and Integration/ for the position
+                                   capability                                [platform]
   Modules/
     Identity/
-      Identity/                    single project, platform-owned, see below [platform]
+      Identity/                    implementation project, platform-owned, see below [platform]
+      Identity.Contracts/          inter-module user lookup contract         [platform]
       Identity.Tests/                                                        [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
@@ -40,6 +59,17 @@ backend/
                                    adapters (e.g. an external API client) get sibling folders
       <Name>.Tests/                Unit/ and Integration/ folders
 ```
+
+Shared also holds two platform-owned capabilities with a module's layering: image upload
+and the explorer position (one current position per explorer, set and read by the explorer
+under `api/shared/positions`). `Shared.Application` is their application layer. Both live
+on one `SharedDbContext` on the `shared` schema, with migrations in
+`Shared.Infrastructure/Persistence/Migrations/` (`--context SharedDbContext`); image files
+are stored in the directory set by `ImageStorage:Directory`. `Host.Api` wires Shared like a
+module, with `AddShared` and `AddSharedControllers`. `AddShared` registers what the
+capabilities share (the `SharedDbContext`, its initializer and `IUnitOfWork`) and then calls
+one internal registration class per capability, `SharedImagesExtensions` and
+`SharedPositionsExtensions`; a new capability adds its own class and one call.
 
 Tests live inside the module folder they test, so a team's ownership is one folder. There
 is no separate tests tree; the arch tests sit in `Host.Tests` beside the host.
@@ -59,9 +89,18 @@ The compiler enforces the layering instead of a reviewer having to spot it.
   `<FrameworkReference Include="Microsoft.AspNetCore.App" />`.
 - `Infrastructure` references `Application`, `Domain`, and `Shared.Infrastructure`.
 - A module may reference another module's `Contracts` project and nothing else from it.
-- No module references `Identity`. Other modules carry a `UserId` as a plain ID.
+- No module references the `Identity` implementation project. Other modules carry a
+  `UserId` as a plain ID and may reference `Identity.Contracts` when they need the
+  user's basic identity data.
 - `Host.Api` references every module's `Infrastructure` (for DI) and `Api` (for controller
-  discovery), plus the `Identity` project.
+  discovery), plus the `Identity` project, `Shared.Infrastructure`, and `Shared.Api`.
+- The Shared image and position capabilities follow the same rules: `Shared.Application`
+  references `Shared.Domain` only, `Shared.Api` references `Shared.Application`, and
+  `Shared.Infrastructure` references `Shared.Application` and `Shared.Domain`.
+- No module depends on `Shared.Application`, `Shared.Domain.Images`, or
+  `Shared.Domain.Positions`. A module stores an image only as its reference string,
+  `/api/shared/images/{fileName}`, and receives a position from its own page, which reads
+  it from `api/shared/positions`.
 
 Verified by ArchUnitNET in `Host.Tests` and run in CI. If you add a project reference,
 expect the arch tests to have an opinion about it.
@@ -77,21 +116,25 @@ carry versionless `PackageReference` lines. `Directory.Build.props` turns on nul
 reference types and treats warnings as errors, solution-wide. Both files are
 platform-owned.
 
-AutoMapper is pinned to 16.1.1 and runs without a license key; this is a settled
+AutoMapper is pinned to 16.3.0 and runs without a license key; this is a settled
 platform decision. Do not change the version or add a license key.
 
 ## Identity
 
-Identity is a deliberate exception to the module structure: one platform-owned project
-that students use but never modify or reference. It holds ASP.NET Core Identity on the
-`identity` schema, register/login endpoints issuing JWTs, and role seeding at startup
+Identity is a deliberate exception to the module structure: one platform-owned
+implementation project plus the minimal `Identity.Contracts` project that other modules
+may reference. Students never modify or reference the implementation project. It holds
+ASP.NET Core Identity on the `identity` schema, register/login endpoints issuing JWTs,
+the `IIdentityApi` implementation for basic user lookup, and role seeding at startup
 (`administrator`, `explorer`); the details live in the project itself.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
 `[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the
 caller's ID with `User.GetUserId()` from `Shared.Api` and pass it to application
 services as an explicit `Guid userId` parameter. There is no ambient current-user
-abstraction.
+abstraction. When a module needs the email associated with a stored `UserId`, its server
+code calls `IIdentityApi` from `Identity.Contracts`; the contract is not exposed to the
+frontend.
 
 Migrations are added with `dotnet ef` (tool manifest in `.config/`), e.g.
 `dotnet ef migrations add X --project Modules/Identity/Identity --startup-project Host.Api --context IdentityModuleDbContext`.
@@ -203,6 +246,16 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+SignalR notifications to connected frontend clients are not domain or integration events.
+When a feature explicitly requires live updates, its hub belongs to that feature's `Api`
+project and its notification port belongs to `Application`. A hub verifies the authenticated
+user's access through the module's application query before adding the connection to a
+conversation group. A command sends the notification only after `SaveChangesAsync` succeeds;
+reconnect recovery still uses an authorized HTTP query, because SignalR delivery is not a
+durable message log. The JavaScript client supplies its JWT with `accessTokenFactory`; the
+host's bearer authentication accepts the resulting `access_token` query parameter only for
+paths below `/hubs`.
 
 ## Controllers
 

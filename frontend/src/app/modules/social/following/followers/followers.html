@@ -1,0 +1,61 @@
+<div class="stack">
+  <h1>Followers</h1>
+
+  <app-follow-tabs active="followers" />
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (followers.isLoading()) {
+    <p>Loading your followers...</p>
+  } @else if (followers.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your followers. Log in and try again.
+    </p>
+  } @else if ((followers.value() ?? []).length === 0) {
+    <div class="empty"><p>You have no followers yet.</p></div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">User</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (follower of followers.value() ?? []; track follower.userId) {
+            <tr>
+              <td>{{ follower.userId }}</td>
+              <td>
+                <div class="actions">
+                  @if (follower.isFollowedBack) {
+                    <span class="badge badge--success">Following</span>
+                  } @else {
+                    <button
+                      class="button button--primary"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="followBack(follower.userId)"
+                    >
+                      Follow back
+                    </button>
+                  }
+                  <button
+                    class="button"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="remove(follower.userId)"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

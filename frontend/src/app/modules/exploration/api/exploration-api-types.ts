@@ -1,12 +1,17 @@
 export type TourDifficulty = 'Easy' | 'Moderate' | 'Hard';
 
-export type TourStatus = 'Draft' | 'Published';
+export type TourStatus = 'Draft' | 'Published' | 'Archived';
 
 export type TransportMode = 'Walking' | 'Bicycle' | 'Car';
 
 export interface TransportTimeDto {
   transport: TransportMode;
   minutes: number;
+}
+
+export interface RecommendedGroupSizeDto {
+  min: number;
+  max: number;
 }
 
 export interface TourDto {
@@ -18,7 +23,9 @@ export interface TourDto {
   tags: string[];
   status: TourStatus;
   publishedAt: string | null;
+  archivedAt: string | null;
   transportTimes: TransportTimeDto[];
+  recommendedGroupSize: RecommendedGroupSizeDto;
 }
 
 export interface CreateTourDto {
@@ -26,4 +33,155 @@ export interface CreateTourDto {
   description: string;
   difficulty: TourDifficulty;
   tags: string[];
+  recommendedGroupSize: RecommendedGroupSizeDto;
+}
+
+export interface TourPreferenceDto {
+  difficulties: TourDifficulty[];
+  transport: TransportMode;
+  tags: string[];
+  applyToSearch: boolean;
+}
+
+export interface TourPriceDto {
+  isFree: boolean;
+  amount: number | null;
+}
+
+export interface PublishTourDto {
+  price: TourPriceDto | null;
+}
+
+export interface LocationDto {
+  latitude: number;
+  longitude: number;
+}
+
+export interface KeyPointDto {
+  id: string;
+  order: number;
+  name: string;
+  description: string;
+  image: string;
+  secret: string | null;
+  location: LocationDto;
+  isVisibleWithoutPurchase: boolean;
+}
+
+export interface TourKeyPointsDto {
+  status: TourStatus;
+  keyPoints: KeyPointDto[];
+  lengthInKilometers: number;
+}
+
+export interface SaveKeyPointDto {
+  name: string;
+  description: string;
+  image: string;
+  secret: string | null;
+  location: LocationDto;
+  isVisibleWithoutPurchase: boolean;
+  lengthInKilometers: number;
+}
+
+export interface RemoveKeyPointDto {
+  lengthInKilometers: number;
+}
+
+export interface KeyPointPreviewDto {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  location: LocationDto;
+}
+
+export interface TourPreviewDto {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  recommendedGroupSize: RecommendedGroupSizeDto;
+  lengthInKilometers: number;
+  transportTimes: TransportTimeDto[];
+  keyPoints: KeyPointPreviewDto[];
+}
+
+export type ConversationRole = 'Participant' | 'Privileged';
+
+export interface ConversationParticipantDto {
+  userId: string;
+  userEmail: string | null;
+  role: ConversationRole;
+  mutedUntil: string | null;
+  isPermanentlyMuted: boolean;
+}
+
+export interface ConversationDto {
+  id: string;
+  tourName: string;
+  contextType: string;
+  contextId: string | null;
+  participants: ConversationParticipantDto[];
+  createdAt: string;
+}
+
+export interface ChatMessageDto {
+  id: string;
+  conversationId: string;
+  authorId: string;
+  content: string | null;
+  createdAt: string;
+  isDeleted: boolean;
+  deletedAt: string | null;
+}
+
+export interface MessageCursorDto {
+  createdAt: string;
+  id: string;
+}
+
+export interface MessagePageDto {
+  items: ChatMessageDto[];
+  nextCursor: MessageCursorDto | null;
+  hasMore: boolean;
+}
+
+export interface SendMessageDto {
+  content: string;
+}
+
+export type MuteDuration =
+  | 'FifteenMinutes'
+  | 'OneHour'
+  | 'TwentyFourHours'
+  | 'Permanent';
+
+export interface MuteParticipantDto {
+  participantId: string;
+  duration: MuteDuration;
+}
+
+export interface NextKeyPointDto {
+  name: string;
+  description: string;
+  image: string;
+  location: LocationDto;
+}
+
+export type TourExecutionStatus = 'Active' | 'Completed' | 'Abandoned';
+
+export interface UnlockedKeyPointDto {
+  name: string;
+  location: LocationDto;
+  secret: string | null;
+}
+
+export interface TourExecutionDto {
+  id: string;
+  tourId: string;
+  status: TourExecutionStatus;
+  nextKeyPoint: NextKeyPointDto | null;
+  lastReachedKeyPoint: UnlockedKeyPointDto | null;
 }

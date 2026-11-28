@@ -5,6 +5,11 @@
 
   <p class="meta">Difficulty: {{ tour().difficulty }}</p>
 
+  <p class="meta">
+    Recommended group size: {{ tour().recommendedGroupSize.min }}–{{ tour().recommendedGroupSize.max }}
+    people
+  </p>
+
   @if (tour().tags.length > 0) {
     <ul class="tags">
       @for (tag of tour().tags; track tag) {
@@ -22,4 +27,11 @@
   } @else {
     <p class="meta">No transport times yet.</p>
   }
+
+  <p>
+    <a class="button" [routerLink]="['/exploration/tours', tour().id]">Details</a>
+    @if (canStart()) {
+      <a class="button" [routerLink]="['/exploration/execution', tour().id]">Start tour</a>
+    }
+  </p>
 </article>

@@ -1,7 +1,8 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { FormField, form, min, required } from '@angular/forms/signals';
+import { FormField, form, min, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Analytics } from '../../../../shared/analytics/analytics';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { TourDto, TransportMode } from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
@@ -14,6 +15,7 @@ import { TourAuthoring } from '../tour-authoring';
 })
 export class MyTours {
   private readonly tourAuthoring = inject(TourAuthoring);
+  private readonly analytics = inject(Analytics);
 
   protected readonly tours = httpResource<TourDto[]>(() => '/api/exploration/tours/mine');
 
@@ -28,20 +30,95 @@ export class MyTours {
     min(path.minutes, 1, { message: 'Minutes must be at least 1.' });
   });
 
+  protected readonly publishingTourId = signal<string | null>(null);
+  protected readonly confirmation = signal<string | null>(null);
+
+  private readonly publishModel = signal({
+    pricing: '' as '' | 'Free' | 'Paid',
+    amount: null as number | null,
+  });
+
+  protected readonly publishForm = form(this.publishModel, (path) => {
+    required(path.pricing, { message: 'Choose Free or Paid.' });
+    required(path.amount, {
+      message: 'Amount is required.',
+      when: ({ valueOf }) => valueOf(path.pricing) === 'Paid',
+    });
+    min(path.amount, 1, {
+      message: 'Amount must be at least 1 EC.',
+      when: ({ valueOf }) => valueOf(path.pricing) === 'Paid',
+    });
+    validate(path.amount, ({ value, valueOf }) => {
+      const amount = value();
+      if (valueOf(path.pricing) !== 'Paid' || amount === null || Number.isInteger(amount)) {
+        return null;
+      }
+      return { kind: 'wholeNumber', message: 'Amount must be a whole number.' };
+    });
+  });
+
   protected select(tourId: string): void {
     this.error.set(null);
+    this.publishingTourId.set(null);
     this.selectedTourId.set(tourId);
     this.form().reset({ transport: 'Walking', minutes: 30 });
   }
 
-  protected async publish(tourId: string): Promise<void> {
+  protected selectForPublishing(tourId: string): void {
+    this.error.set(null);
+    this.selectedTourId.set(null);
+    this.publishingTourId.set(tourId);
+    this.publishForm().reset({ pricing: '', amount: null });
+  }
+
+  protected async publish(event: Event): Promise<void> {
+    event.preventDefault();
+    const tourId = this.publishingTourId();
+    if (tourId === null) {
+      return;
+    }
+    const isFree = this.publishForm.pricing().value() === 'Free';
+    this.pending.set(true);
+    this.error.set(null);
+    this.confirmation.set(null);
+    try {
+      const price = await this.tourAuthoring.publish(tourId, {
+        price: { isFree, amount: isFree ? null : this.publishForm.amount().value() },
+      });
+      this.analytics.tourPublished(tourId);
+      this.tours.reload();
+      this.publishingTourId.set(null);
+      this.confirmation.set(
+        price.isFree ? 'Tour published. Free' : `Tour published. Price: ${price.amount} EC`,
+      );
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'Could not publish the tour.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async archive(tourId: string): Promise<void> {
     this.pending.set(true);
     this.error.set(null);
     try {
-      await this.tourAuthoring.publish(tourId);
+      await this.tourAuthoring.archive(tourId);
       this.tours.reload();
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Could not publish the tour.'));
+      this.error.set(serverMessage(failure, 'Could not archive the tour.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async activate(tourId: string): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    try {
+      await this.tourAuthoring.activate(tourId);
+      this.tours.reload();
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'Could not activate the tour.'));
     } finally {
       this.pending.set(false);
     }

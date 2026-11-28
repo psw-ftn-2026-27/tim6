@@ -28,6 +28,28 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Archived_blog_is_not_listed()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published", JsonOptions);
+
+        blogs!.Items.Should().NotContain(blog => blog.Id == BlogSeed.ArchivedLakeTrip.Id);
+    }
+
+    [Fact]
+    public async Task Archived_blog_can_be_read()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDto>(
+            $"/api/social/blogs/{BlogSeed.ArchivedLakeTrip.Id}", JsonOptions);
+
+        blog!.Id.Should().Be(BlogSeed.ArchivedLakeTrip.Id);
+        blog.Status.Should().Be(BlogStatus.Closed);
+    }
+
+    [Fact]
     public async Task Published_blog_is_shown_with_its_comments()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
@@ -38,7 +60,25 @@ public class BlogReadingQueryTests : BaseIntegrationTest
         blog!.Id.Should().Be(BlogSeed.CommentedMuseumVisit.Id);
         blog.Title.Should().Be(BlogSeed.CommentedMuseumVisit.Title);
         blog.Status.Should().Be(BlogStatus.Published);
-        blog.Comments.Should().ContainSingle(comment => comment.UserId == WellKnownUsers.Administrator);
+        var seededComment = BlogSeed.CommentedMuseumVisit.Comments.Single();
+        var comment = blog.Comments.Should().ContainSingle(shown => shown.Id == seededComment.Id).Subject;
+        comment.UserId.Should().Be(WellKnownUsers.Administrator);
+        comment.LastModifiedAt.Should().BeCloseTo(seededComment.LastModifiedAt, TimeSpan.FromMilliseconds(1));
+        comment.EditableUntil.Should().BeCloseTo(
+            seededComment.CreatedAt.AddMinutes(Comment.EditWindowMinutes), TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
+    public async Task Comment_is_shown_with_its_authors_email()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDto>(
+            $"/api/social/blogs/{BlogSeed.DemoExplorerCommentedBridgeWalk.Id}", JsonOptions);
+
+        var seededComment = BlogSeed.DemoExplorerCommentedBridgeWalk.Comments.Single();
+        var comment = blog!.Comments.Should().ContainSingle(shown => shown.Id == seededComment.Id).Subject;
+        comment.UserEmail.Should().Be(BlogSeed.IdentityDemoExplorerEmail);
     }
 
     [Fact]
@@ -60,4 +100,31 @@ public class BlogReadingQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task Published_blogs_are_listed_with_their_score()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published", JsonOptions);
+
+        blogs!.Items.Should().Contain(blog => blog.Id == BlogSeed.VotedCastleTour.Id);
+        blogs.Items.Should().Contain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id && blog.Score == 0);
+        blogs.Items.Should().OnlyContain(blog =>
+            blog.Score == ExpectedScore(BlogSeed.All.Single(seeded => seeded.Id == blog.Id)));
+    }
+
+    [Fact]
+    public async Task Published_blog_is_shown_with_its_score()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDto>(
+            $"/api/social/blogs/{BlogSeed.VotedCastleTour.Id}", JsonOptions);
+
+        blog!.Score.Should().Be(1);
+    }
+
+    private static int ExpectedScore(Blog blog) =>
+        blog.Votes.Count(vote => vote.Sign == VoteSign.Up) - blog.Votes.Count(vote => vote.Sign == VoteSign.Down);
 }

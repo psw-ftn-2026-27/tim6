@@ -1,0 +1,11 @@
+.club {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.club-image {
+  border-radius: var(--radius);
+  height: 8rem;
+  object-fit: cover;
+  width: 8rem;
+}

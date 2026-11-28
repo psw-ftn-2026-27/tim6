@@ -1,6 +1,7 @@
 using AutoMapper;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
+using Payment.Contracts;
 using Shared.Domain.Exceptions;
 
 namespace Exploration.Application.TourAuthoring;
@@ -10,17 +11,21 @@ public sealed class TourAuthoringService
     private readonly ITourRepository _tourRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPaymentApi _paymentApi;
 
-    public TourAuthoringService(ITourRepository tourRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public TourAuthoringService(ITourRepository tourRepository, IUnitOfWork unitOfWork, IMapper mapper,
+        IPaymentApi paymentApi)
     {
         _tourRepository = tourRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _paymentApi = paymentApi;
     }
 
     public async Task<TourDto> CreateAsync(Guid authorId, CreateTourDto dto)
     {
-        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags);
+        var groupSize = new RecommendedGroupSize(dto.RecommendedGroupSize.Min, dto.RecommendedGroupSize.Max);
+        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, groupSize);
 
         _tourRepository.Add(tour);
         await _unitOfWork.SaveChangesAsync();
@@ -36,11 +41,39 @@ public sealed class TourAuthoringService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    public async Task PublishAsync(Guid tourId, Guid authorId)
+    public async Task<TourPriceDto> PublishAsync(Guid tourId, Guid authorId, PublishTourDto dto)
+    {
+        var tour = await GetOwnedTourAsync(tourId, authorId);
+        var price = dto.Price is null ? null : new TourPrice(dto.Price.IsFree, dto.Price.Amount);
+
+        tour.Publish(price);
+        await _paymentApi.PutProductInOfferAsync(tour.Id, tour.Name, tour.AuthorId, price!.GetOfferPrice());
+        await _unitOfWork.SaveChangesAsync();
+
+        return _mapper.Map<TourPriceDto>(price);
+    }
+
+    public async Task ArchiveAsync(Guid tourId, Guid authorId)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
 
-        tour.Publish();
+        tour.Archive();
+        if (tour.HasOfferProduct)
+        {
+            await _paymentApi.WithdrawProductFromOfferAsync(tour.Id);
+        }
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task ActivateAsync(Guid tourId, Guid authorId)
+    {
+        var tour = await GetOwnedTourAsync(tourId, authorId);
+
+        tour.Activate();
+        if (tour.HasOfferProduct)
+        {
+            await _paymentApi.ReturnProductToOfferAsync(tour.Id);
+        }
         await _unitOfWork.SaveChangesAsync();
     }
 

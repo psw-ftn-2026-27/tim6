@@ -27,13 +27,26 @@ frontend/src/
     _base.scss               reset, body, headings, links
     _layout.scss             page container, stack, grid helpers
     _components.scss         global classes: button, card, form field, table
+  environments/              environment.ts (production) and
+                             environment.development.ts (swapped in by
+                             fileReplacements): the GA4 measurement ID       [platform]
   app/
     core/                    auth (state, interceptor, login, register), home,
-                             app.routes.ts                                    [platform]
+                             privacy, app.routes.ts                           [platform]
     shared/
       util/
-      api/                   shared types (PageResult, ProblemDetails),
-                             mirror the server, no client-only fields          [platform]
+      api/                   shared types (PageResult, ProblemDetails,
+                             ImageReferenceDto, CoordinatesDto), mirror the
+                             server, no client-only fields                     [platform]
+      image-uploading/       image upload, see "Shared image upload" below     [platform]
+        image-upload/        presentational section: thumbnails, picker, errors
+        image-uploading.ts   service: upload, delete, deleteAll
+      geographic-map/        presentational Leaflet map, see "Shared map and
+                             explorer position" below                          [platform]
+      explorer-positioning/  explorer position, see "Shared map and explorer
+                             position" below                                   [platform]
+        explorer-positioning.ts  service: move
+      analytics/             consent choice and GA4 events, see its README.md  [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -93,8 +106,10 @@ nothing.
   another module's endpoints, and never shares state with it.
 - A module's route paths are its only surface toward other modules. Renaming or
   removing a path another module links to is a cross-team change; flag it.
-- The one legitimately shared state is the current user (identity, roles) in `core/`.
-  Modules read it; only the platform team writes it.
+- The legitimately shared state is the current user (identity, roles) in `core/` and
+  the analytics consent choice in `shared/analytics/`, both owned by the platform team.
+  Modules read the user and send events through `Analytics`; only the platform writes
+  either state.
 
 ## The Angular subset
 
@@ -116,12 +131,32 @@ construct means adding a lesson, so treat it as a platform decision.
   `firstValueFrom` in the group's service for writes. Functional interceptors
   (`HttpInterceptorFn`, `withInterceptors`) in `core/`.
 - Forms: Signal Forms (`form()`, `FormField`, validators from
-  `@angular/forms/signals`). No Reactive Forms, no template-driven forms.
+  `@angular/forms/signals`). No Reactive Forms, no template-driven forms. A file input
+  is not typed text: the component reads `files` from the `(change)` event's target.
+- Leaving a page: `inject(DestroyRef).onDestroy(...)` and a `host` listener
+  `'(window:pagehide)'` delete images the page uploaded and did not save; `onDestroy` also
+  stops a periodic check (next bullet). Nothing else runs on leaving a page.
+- Periodic check: a `setInterval` started on the page, stopped with `clearInterval` in
+  `inject(DestroyRef).onDestroy(...)` and when the work it serves ends; a new check does not
+  start while the previous one is pending. Used only when a card requires repetition
+  (E22, G22); the map README has the example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
-  writes, immediately awaited. No NgRx, no facades.
+  writes, immediately awaited. No NgRx, no facades. Platform exception: `Analytics` in
+  `shared/analytics/` subscribes to `router.events` to record page views; modules never
+  see RxJS.
+- Real-time conversation pages use `@microsoft/signalr` directly in the owning page.
+  The page builds an authenticated `HubConnection` with `accessTokenFactory`, joins a
+  server-authorized conversation group, and uses `withAutomaticReconnect()`. After a
+  reconnect it joins the group again and catches up through its HTTP cursor resource;
+  SignalR events are notifications to re-read state, never the source of message content.
+  Stop the connection through `DestroyRef.onDestroy`. Shared presentational components
+  never create a connection. A page with a temporary mute schedules one timeout for its
+  expiry, replaces that timeout when the server state changes, and clears it on destroy.
+- Environment files in `src/environments/` are a platform construct: they hold the GA4
+  measurement ID and nothing else, and only `shared/analytics/` imports them.
 
 ## Styling
 
@@ -158,5 +193,102 @@ assigned to the platform team, and misalignment is an accepted learning experien
 - A page component owns the interaction: it declares its read resource, injects its
   group's service for commands, and passes plain values down to presentational
   components, which take `input()`s and raise `output()`s and inject nothing.
+- An image is stored by a module as its reference string, `/api/shared/images/{fileName}`,
+  and shown with `<img [src]="reference">`.
+- A feature whose key step the team wants to see in GA4 adds one event method to
+  `Analytics` and calls it after its command succeeds; follow
+  `shared/analytics/README.md`. Page views need nothing, the service records every route.
 - Do not produce Vitest tests unless specifically instructed. Frontend testing is not
   taught; it is a platform-team assignment.
+
+## Shared image upload
+
+`shared/image-uploading/` is the one way a module form accepts images. The section
+`<app-image-upload>` is presentational: inputs `images` (`UploadedImage`: reference and
+`fileKey`, the key of the file it was uploaded from, or `null` for an image of saved
+content), `pending` (`File[]` being uploaded), `errors` (`ImageUploadError`: file name and
+reason) and `maxImages`; outputs `filesSelected` (`File[]`) and `removeImage` (a
+reference). It rejects files over 5 MB and files beyond `maxImages` itself and lists them
+with the other errors, so those never reach the page. It skips, silently, a file already
+in `images` or `pending` (same name, size and last change, see the exported `fileKey`).
+`ImageUploading` is a plain command service:
+`upload(file)` returns the reference, `delete(reference)`, and `deleteAll(references, keepalive)`,
+which fires one delete per reference without waiting and ignores failures, for leaving the
+page; with `keepalive` the request survives a closed tab (needs `withFetch()`, set in
+`app.config.ts`).
+
+The page that embeds the section wires it:
+
+- It injects `ImageUploading` and keeps `images`, `pending` and `errors` in its own signals,
+  plus the list of references uploaded from this form (on a create form, that is `images`).
+- Errors describe the latest action only: the section clears its own rejections on every
+  selection and removal, and the page empties `errors` at the start of both handlers.
+- On `filesSelected`, for each file: add the file to `pending`, `await upload(file)`, then
+  remove that file from `pending` and add `{ reference, fileKey: fileKey(file) }` to
+  `images`, or on failure add `{ fileName, reason: serverMessage(failure, ...) }` to
+  `errors`. Images of already saved content enter `images` with `fileKey: null`.
+- On `removeImage`: `await delete(reference)`, then remove it from `images`; on failure add
+  an error and keep the thumbnail. An image the form did not upload is only removed from
+  the list.
+- The save button is disabled while `pending` is not empty. After a successful save the
+  page empties the uploaded list, then navigates.
+- `inject(DestroyRef).onDestroy(...)` calls `deleteAll(uploaded, false)`; "Cancel" only
+  navigates away. Closing or reloading the tab does not destroy the page, so the page's
+  `host` listens to `'(window:pagehide)': 'onPageHide()'`, which calls
+  `deleteAll(uploaded, true)`.
+
+## Shared map and explorer position
+
+`shared/geographic-map/` is the one map a module page shows. `<app-geographic-map>` is
+presentational: inputs `pins` (`MapPin[]`), `path` (`MapCoordinate[] | null`),
+`selectionEnabled`, `showSelectedLocation` (default `true`), `simulatorEnabled`,
+`explorerPosition` (`MapCoordinate | null`), `circle` (`MapCircle | null`) and `route`
+(`MapCoordinate[] | null`); outputs `pathLengthKm` and `routeLengthKm` (both
+`number | null`), `routeFailed` (no value), `locationSelected` and `explorerMoved` (both
+`MapCoordinate`) and `pinSelected` (`string`). At most one click mode is on at a time: with
+`selectionEnabled` a click moves the selected-location marker (drawn only while
+`showSelectedLocation` is `true`, so a page that shows its points as pins can turn it off)
+and emits `locationSelected`; with `simulatorEnabled` a click only emits `explorerMoved` ("the
+explorer is here"), and the simulator wins if a page turns on both. The map shows one world
+(tiles do not repeat, panning stops at its edges), and every reported longitude is wrapped
+into −180..180. The map draws `explorerPosition` as a round "ja" marker and draws nothing
+while it is `null`; it never moves that marker on a click by itself. The README next to the
+component has the full usage, in Serbian.
+
+- `circle` is `{ center, radiusMeters }`: at most one circle, drawn exactly as given (the
+  map computes nothing), redrawn when it changes, removed on `null`. While it is set, the
+  view fits the whole circle together with the pins, the path and the route points. The
+  circle is only a drawing: a click inside it is a click on the map, and pins inside it stay
+  clickable.
+- `route` is the points of a walking route, in order, separate from `path`. The map asks the
+  public FOSSGIS walking OSRM server through `leaflet-routing-machine`'s router only when a new
+  array arrives (never on pan or zoom), draws only the line (no library markers, dragging or
+  directions panel), fits the view to the route points like the pins and the path, and emits
+  `routeLengthKm` as the server's total length. With fewer than two points it calls nothing
+  and emits `0`; on `null` it emits `null`, like `path`. On a
+  failure the line disappears and `routeFailed` is emitted; the message is the page's. The
+  old line stays until the new outcome, and an outcome for an older array is ignored.
+- A `MapPin` may carry an `id` (`string`) set by the page. Clicking such a pin emits only
+  `pinSelected` with that id: no location is selected, `explorerMoved` is not emitted, the
+  "ja" marker does not move. A pin without an `id` behaves as before: its click is a click
+  on the map. The page picks the item from the list it already read and shows it in a
+  section on the same page, never in a dialog or a map popup.
+
+The explorer position is one current position per explorer, kept by the server at
+`/api/shared/positions/mine` and set and read only by the `explorer` role. `ExplorerPositioning`
+in `shared/explorer-positioning/` is a plain command service: `move(coordinates)` saves
+it. A module page that turns on the simulator wires it:
+
+- It reads the position as `httpResource<CoordinatesDto | null>` on
+  `/api/shared/positions/mine`. The server answers 204 with no body when the explorer has
+  no position yet; the value is then `null`, which is not an error. The page passes
+  `hasValue() ? value() : null` to `explorerPosition`.
+- On `explorerMoved` it ignores the click while a `move` is pending, empties its error,
+  `await move(coordinates)`, then reloads the resource, so the marker moves only after the
+  server confirmed. On failure it sets the error with `serverMessage(failure, ...)` and the
+  marker stays where it was.
+- It shows the save error, or the read error from `serverMessage(resource.error(), ...)`,
+  under the map.
+- When its own module needs the position, the page reads it from the same resource and
+  passes it to its module's endpoints. Proximity checks and what to do without a position
+  belong to that module, never to the map or the service.

@@ -1,0 +1,54 @@
+<div class="stack">
+  <p><a routerLink="/social/clubs">Back to clubs</a></p>
+
+  @if (detail.isLoading()) {
+    <p>Loading club...</p>
+  } @else if (detail.error()) {
+    <p class="error">Club not found.</p>
+  } @else {
+    @if (detail.value(); as club) {
+      <h1>{{ club.name }}</h1>
+
+      <p>{{ club.description }}</p>
+
+      <div class="images">
+        @for (image of club.images; track image) {
+          <img [src]="image" alt="" />
+        }
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (membership.error()) {
+        <p class="error">Could not load the membership status.</p>
+      } @else if (membership.value(); as membershipDto) {
+        @if (club.status === 'Closed') {
+          <p class="closed"><span class="badge badge--danger">Closed</span></p>
+        } @else {
+          <app-club-membership
+            [status]="membershipDto.status"
+            [pending]="membershipPending()"
+            (requestToJoin)="requestToJoin()"
+            (withdraw)="withdrawJoinRequest()"
+          />
+        }
+
+        @if (membershipDto.role === 'Owner' || membershipDto.role === 'Moderator') {
+          <p class="moderation-links">
+            <a class="button" [routerLink]="['/social/clubs', club.id, 'requests']"
+              >Join requests</a
+            >
+            <a class="button" [routerLink]="['/social/clubs', club.id, 'members']">Members</a>
+            @if (membershipDto.role === 'Owner') {
+              <a class="button" [routerLink]="['/social/clubs', club.id, 'invitations']"
+                >Invitations</a
+              >
+            }
+          </p>
+        }
+      }
+    }
+  }
+</div>

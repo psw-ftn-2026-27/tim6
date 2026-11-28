@@ -5,19 +5,23 @@
     <p class="links">
       <a routerLink="/social/mine">My blogs</a>
       <a routerLink="/social/create">Create blog</a>
+      <a routerLink="/social/requests">Following</a>
+      <a routerLink="/social/clubs/mine">My clubs</a>
+      <a routerLink="/social/clubs">All clubs</a>
+      <a routerLink="/social/messages">Messages</a>
     </p>
   }
 
   @if (blogs.isLoading()) {
     <p>Loading blogs...</p>
   } @else if (blogs.error()) {
-    <p class="error">Could not load blogs. Log in and try again.</p>
+    <p class="notice notice--danger" role="alert">Could not load blogs. Log in and try again.</p>
+  } @else if ((blogs.value()?.items ?? []).length === 0) {
+    <div class="empty"><p>No blogs published yet.</p></div>
   } @else {
     <div class="grid">
       @for (blog of blogs.value()?.items ?? []; track blog.id) {
         <app-blog-card [blog]="blog" />
-      } @empty {
-        <p>No blogs published yet.</p>
       }
     </div>
   }
