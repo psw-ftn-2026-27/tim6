@@ -45,15 +45,16 @@ public sealed class GiftCardSendingService
         _giftCardRepository.Add(giftCard);
         
         await _unitOfWork.SaveChangesAsync();
-
-        await _notificationApi.SendAsync(
-            new SendNotificationDto(
-                recipient.UserId, 
-                "payment.gift-card-received", 
-                "Gift received", 
-                "You received a new gift card.",
-                giftCard.Id));
-        
+        await NotifyRecipientAsync(giftCard);
         return giftCard.Id;
     }
+    
+    private async Task NotifyRecipientAsync(GiftCard giftCard) => await _notificationApi.SendAsync(
+        new SendNotificationDto(
+            giftCard.RecipientId, 
+            "payment.gift-card-received", 
+            "Gift received", 
+            "You received a new gift card.",
+            giftCard.Id));
+
 }

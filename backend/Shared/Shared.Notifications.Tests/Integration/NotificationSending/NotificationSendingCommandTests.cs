@@ -21,7 +21,7 @@ public class NotificationSendingCommandTests : BaseIntegrationTest
         var countBefore = arrangeContext.Notifications.Count();
 
         await api.SendAsync(new SendNotificationDto(WellKnownUsers.SecondExplorer, "payment.gift-card-received",
-            "Gift received", "You got a gift", NotificationSeed.GiftCardId));
+            "Gift received", "You received a gift card", NotificationSeed.GiftCardId));
 
         await using var assertContext = Factory.CreateContext<SharedDbContext>();
         assertContext.Notifications.Count().Should().Be(countBefore + 1);
