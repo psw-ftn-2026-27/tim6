@@ -19,6 +19,7 @@ backend/
                                    exception middleware, OpenAPI + Scalar    [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
+    Shared.Contracts/             inter-module contracts for Shared capabilities [platform]
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException;
                                    Images/ (Image aggregate); Positions/
@@ -43,6 +44,8 @@ backend/
     Shared.Images.Tests/           Unit/ and Integration/ for the image
                                    capability                                [platform]
     Shared.Positions.Tests/        Unit/ and Integration/ for the position
+                                   capability                                [platform]
+    Shared.Notifications.Tests/    Unit/ and Integration/ for the notification
                                    capability                                [platform]
   Modules/
     Identity/
@@ -82,21 +85,24 @@ The compiler enforces the layering instead of a reviewer having to spot it.
 ## Reference rules
 
 - `Domain` references `Shared.Domain` and nothing else. No EF Core, no ASP.NET.
-- `Application` references `Domain` and its own `Contracts`. Never `Infrastructure`,
-  never ASP.NET.
+- `Application` references `Domain`, its own `Contracts`, and `Shared.Contracts`. Never
+  `Infrastructure`, never ASP.NET.
 - `Contracts` references nothing. Primitives, IDs, and contract types built from them.
 - `Api` references `Application` and `Shared.Api`, plus
   `<FrameworkReference Include="Microsoft.AspNetCore.App" />`.
 - `Infrastructure` references `Application`, `Domain`, and `Shared.Infrastructure`.
 - A module may reference another module's `Contracts` project and nothing else from it.
+- Only a module's `Application` project may reference `Shared.Contracts`; no module may
+  reference another `Shared` project except `Shared.Domain` where the layer rules allow it.
 - No module references the `Identity` implementation project. Other modules carry a
   `UserId` as a plain ID and may reference `Identity.Contracts` when they need the
   user's basic identity data.
 - `Host.Api` references every module's `Infrastructure` (for DI) and `Api` (for controller
   discovery), plus the `Identity` project, `Shared.Infrastructure`, and `Shared.Api`.
-- The Shared image and position capabilities follow the same rules: `Shared.Application`
-  references `Shared.Domain` only, `Shared.Api` references `Shared.Application`, and
-  `Shared.Infrastructure` references `Shared.Application` and `Shared.Domain`.
+- The Shared capabilities follow the same rules: `Shared.Contracts` references nothing,
+  `Shared.Application` references `Shared.Contracts` and `Shared.Domain`, `Shared.Api`
+  references `Shared.Application`, and `Shared.Infrastructure` references
+  `Shared.Application` and `Shared.Domain`.
 - No module depends on `Shared.Application`, `Shared.Domain.Images`, or
   `Shared.Domain.Positions`. A module stores an image only as its reference string,
   `/api/shared/images/{fileName}`, and receives a position from its own page, which reads
