@@ -15,6 +15,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Shared.Images.Tests" />
     <InternalsVisibleTo Include="Shared.Positions.Tests" />
+    <InternalsVisibleTo Include="Shared.Notifications.Tests" />
   </ItemGroup>
 
 </Project>
