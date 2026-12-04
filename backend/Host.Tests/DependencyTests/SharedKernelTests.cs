@@ -2,8 +2,8 @@ using Xunit;
 
 namespace Host.Tests.DependencyTests;
 
-// No Shared project may know about any module, Shared.Domain stays free of frameworks, and the
-// Shared image capability keeps a module's layering.
+// No Shared project may know about any module, Shared.Domain stays free of frameworks, and
+// Shared capabilities keep a module's layering.
 public class SharedKernelTests : BaseArchitectureTests
 {
     [Theory]
@@ -24,9 +24,15 @@ public class SharedKernelTests : BaseArchitectureTests
         AssertNoNamespaceDependency("Shared.Domain", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore");
     }
 
-    // The Shared image capability is layered like a module: the same rules as ModuleLayerTests.
     [Fact]
-    public void Shared_application_depends_only_on_shared_domain()
+    public void Shared_contracts_depends_on_nothing()
+    {
+        AssertNoDependency("Shared.Contracts", "Shared.Domain", "Shared.Application", "Shared.Api", "Shared.Infrastructure");
+    }
+
+    // Shared capabilities are layered like a module: the same rules as ModuleLayerTests.
+    [Fact]
+    public void Shared_application_depends_only_on_shared_domain_and_contracts()
     {
         AssertNoDependency("Shared.Application", "Shared.Infrastructure", "Shared.Api");
         AssertNoNamespaceDependency("Shared.Application", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore");
