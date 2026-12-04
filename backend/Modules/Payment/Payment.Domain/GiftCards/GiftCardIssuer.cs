@@ -4,15 +4,17 @@ namespace Payment.Domain.GiftCards;
 
 public sealed class GiftCardIssuer
 {
-    public GiftCard Issue(
-        Wallet senderWallet,
-        Wallet recipientWallet,
-        int amount,
-        string message,
-        DateTime createdAt)
+    public GiftCard Issue(Wallet senderWallet, GiftCardSendingDetails details)
     {
-        var giftCard = new GiftCard(senderWallet.UserId, recipientWallet.UserId, amount, message, createdAt);
-        senderWallet.Spend(amount, createdAt);
+        var giftCard = new GiftCard(
+            senderWallet.UserId,
+            details.RecipientId,
+            details.Amount,
+            details.Message,
+            details.CreatedAt);
+            
+        senderWallet.Spend(details.Amount, details.CreatedAt);
+
         return giftCard;
     }
 }
