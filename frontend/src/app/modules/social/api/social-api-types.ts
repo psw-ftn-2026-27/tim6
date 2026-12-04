@@ -13,6 +13,7 @@ export interface CommentDto {
 export interface BlogDto {
   id: string;
   authorId: string;
+  authorEmail: string | null;
   title: string;
   description: string;
   createdAt: string;
@@ -63,21 +64,31 @@ export interface SentFollowRequestDto {
   id: string;
   recipientId: string;
   createdAt: string;
+  email: string | null;
 }
 
 export interface FollowedUserDto {
   userId: string;
+  email: string | null;
 }
 
 export interface ReceivedFollowRequestDto {
   id: string;
   senderId: string;
   createdAt: string;
+  email: string | null;
 }
 
 export interface FollowerDto {
   userId: string;
   isFollowedBack: boolean;
+  email: string | null;
+}
+
+export interface FollowableUserDto {
+  userId: string;
+  email: string | null;
+  status: FollowStatus;
 }
 export type ClubStatus = 'Active' | 'Closed';
 

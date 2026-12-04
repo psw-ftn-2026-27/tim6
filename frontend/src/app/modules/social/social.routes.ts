@@ -3,6 +3,7 @@ import { CreateBlog } from './blog-authoring/create-blog/create-blog';
 import { MyBlogs } from './blog-authoring/my-blogs/my-blogs';
 import { BlogDetail } from './blog-reading/blog-detail/blog-detail';
 import { BlogList } from './blog-reading/blog-list/blog-list';
+import { FindPeople } from './following/find-people/find-people';
 import { FollowRequests } from './following/follow-requests/follow-requests';
 import { FollowedUsers } from './following/followed-users/followed-users';
 import { Followers } from './following/followers/followers';
@@ -24,6 +25,7 @@ export const socialRoutes: Routes = [
   { path: 'requests', component: FollowRequests },
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },
+  { path: 'people', component: FindPeople },
   { path: 'clubs', component: ClubList },
   { path: 'clubs/mine', component: MyClubs },
   { path: 'clubs/create', component: CreateClub },

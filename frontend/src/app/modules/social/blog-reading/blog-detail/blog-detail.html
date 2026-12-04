@@ -37,7 +37,7 @@
         {{ blog.lastModifiedAt.slice(0, 10) }}
       </p>
 
-      <p class="meta">Author: {{ blog.authorId }}</p>
+      <p class="meta">Author: {{ blog.authorEmail ?? blog.authorId }}</p>
 
       @if (followStatus.error()) {
         <p class="notice notice--danger" role="alert">Could not load the follow status.</p>

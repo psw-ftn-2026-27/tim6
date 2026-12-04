@@ -1,5 +1,7 @@
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ReceivedFollowRequestDto, SentFollowRequestDto } from '../../api/social-api-types';
 import { FollowTabs } from '../follow-tabs/follow-tabs';
@@ -8,12 +10,13 @@ import { Following } from '../following';
 interface FollowRequestRow {
   id: string;
   userId: string;
+  email: string | null;
   createdAt: string;
   direction: 'sent' | 'received';
 }
 
 @Component({
-  imports: [FollowTabs],
+  imports: [DatePipe, FollowTabs, FormField],
   selector: 'app-follow-requests',
   styleUrl: './follow-requests.scss',
   templateUrl: './follow-requests.html',
@@ -22,26 +25,37 @@ export class FollowRequests {
   private readonly following = inject(Following);
 
   protected readonly sent = httpResource<SentFollowRequestDto[]>(
-    () => '/api/social/follow-requests/sent',
+    () => '/api/social/follows/requests/sent',
   );
   protected readonly received = httpResource<ReceivedFollowRequestDto[]>(
-    () => '/api/social/follow-requests/received',
+    () => '/api/social/follows/requests/received',
   );
 
   protected readonly rows = computed<FollowRequestRow[]>(() => {
     const sentRows = (this.sent.value() ?? []).map((request) => ({
         id: request.id,
         userId: request.recipientId,
+        email: request.email,
         createdAt: request.createdAt,
         direction: 'sent' as const,
       }));
     const receivedRows = (this.received.value() ?? []).map((request) => ({
       id: request.id,
       userId: request.senderId,
+      email: request.email,
       createdAt: request.createdAt,
       direction: 'received' as const,
     }));
     return [...sentRows, ...receivedRows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  });
+
+  private readonly filterModel = signal({ email: '' });
+  protected readonly filterForm = form(this.filterModel);
+  protected readonly visibleRows = computed(() => {
+    const filter = this.filterModel().email.trim().toLowerCase();
+    return this.rows().filter((request) =>
+      (request.email ?? request.userId).toLowerCase().includes(filter),
+    );
   });
 
   protected readonly pending = signal(false);

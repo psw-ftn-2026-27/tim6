@@ -11,13 +11,12 @@ public class FollowRequestTests
     private readonly Guid _recipientId = Guid.NewGuid();
 
     [Fact]
-    public void A_new_request_is_pending()
+    public void A_new_request_records_who_asks_to_follow_whom()
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
-        request.Status.Should().Be(FollowRequestStatus.Pending);
-        request.IsPending.Should().BeTrue();
-        request.RespondedAt.Should().BeNull();
+        request.SenderId.Should().Be(_senderId);
+        request.RecipientId.Should().Be(_recipientId);
     }
 
     [Fact]
@@ -29,31 +28,28 @@ public class FollowRequestTests
     }
 
     [Fact]
-    public void The_recipient_can_accept_a_pending_request()
+    public void The_recipient_can_accept_a_request()
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
         var follow = request.Accept(_recipientId);
 
-        request.Status.Should().Be(FollowRequestStatus.Accepted);
         follow.FollowerId.Should().Be(_senderId);
         follow.FollowedUserId.Should().Be(_recipientId);
-        request.RespondedAt.Should().NotBeNull();
     }
 
     [Fact]
-    public void The_recipient_can_reject_a_pending_request()
+    public void The_recipient_can_reject_a_request()
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
-        request.Reject(_recipientId);
+        var act = () => request.EnsureCanBeRejectedBy(_recipientId);
 
-        request.Status.Should().Be(FollowRequestStatus.Rejected);
-        request.RespondedAt.Should().NotBeNull();
+        act.Should().NotThrow();
     }
 
     [Fact]
-    public void The_sender_can_cancel_a_pending_request()
+    public void The_sender_can_cancel_a_request()
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
@@ -63,11 +59,21 @@ public class FollowRequestTests
     }
 
     [Fact]
+    public void Only_the_recipient_can_accept_a_request()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+
+        var act = () => request.Accept(_senderId);
+
+        act.Should().Throw<NotFoundException>();
+    }
+
+    [Fact]
     public void Only_the_recipient_can_reject_a_request()
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
-        var act = () => request.Reject(_senderId);
+        var act = () => request.EnsureCanBeRejectedBy(_senderId);
 
         act.Should().Throw<NotFoundException>();
     }
@@ -80,79 +86,5 @@ public class FollowRequestTests
         var act = () => request.EnsureCanBeCancelledBy(_recipientId);
 
         act.Should().Throw<NotFoundException>();
-    }
-
-    [Fact]
-    public void An_accepted_request_cannot_be_accepted_again()
-    {
-        var request = CreateAcceptedRequest();
-
-        var act = () => request.Accept(_recipientId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void An_accepted_request_cannot_be_rejected()
-    {
-        var request = CreateAcceptedRequest();
-
-        var act = () => request.Reject(_recipientId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void A_rejected_request_cannot_be_accepted()
-    {
-        var request = CreateRejectedRequest();
-
-        var act = () => request.Accept(_recipientId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void A_rejected_request_cannot_be_rejected_again()
-    {
-        var request = CreateRejectedRequest();
-
-        var act = () => request.Reject(_recipientId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void An_accepted_request_cannot_be_cancelled()
-    {
-        var request = CreateAcceptedRequest();
-
-        var act = () => request.EnsureCanBeCancelledBy(_senderId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void A_rejected_request_cannot_be_cancelled()
-    {
-        var request = CreateRejectedRequest();
-
-        var act = () => request.EnsureCanBeCancelledBy(_senderId);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    private FollowRequest CreateAcceptedRequest()
-    {
-        var request = new FollowRequest(_senderId, _recipientId);
-        request.Accept(_recipientId);
-        return request;
-    }
-
-    private FollowRequest CreateRejectedRequest()
-    {
-        var request = new FollowRequest(_senderId, _recipientId);
-        request.Reject(_recipientId);
-        return request;
     }
 }

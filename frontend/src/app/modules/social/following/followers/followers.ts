@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowerDto } from '../../api/social-api-types';
 import { FollowTabs } from '../follow-tabs/follow-tabs';
 import { Following } from '../following';
 
 @Component({
-  imports: [FollowTabs],
+  imports: [FollowTabs, FormField],
   selector: 'app-followers',
   styleUrl: './followers.scss',
   templateUrl: './followers.html',
@@ -14,7 +15,16 @@ import { Following } from '../following';
 export class Followers {
   private readonly following = inject(Following);
 
-  protected readonly followers = httpResource<FollowerDto[]>(() => '/api/social/followers');
+  protected readonly followers = httpResource<FollowerDto[]>(() => '/api/social/follows/followers');
+
+  private readonly filterModel = signal({ email: '' });
+  protected readonly filterForm = form(this.filterModel);
+  protected readonly visibleFollowers = computed(() => {
+    const filter = this.filterModel().email.trim().toLowerCase();
+    return (this.followers.value() ?? []).filter((follower) =>
+      (follower.email ?? follower.userId).toLowerCase().includes(filter),
+    );
+  });
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);

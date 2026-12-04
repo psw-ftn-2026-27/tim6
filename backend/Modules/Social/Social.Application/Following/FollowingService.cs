@@ -22,17 +22,15 @@ public sealed class FollowingService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Guid> SendFollowRequestAsync(Guid userId, Guid recipientId)
+    public async Task SendFollowRequestAsync(Guid userId, Guid recipientId)
     {
         var existingFollow = await _followRepository.GetAsync(userId, recipientId);
-        var pendingRequest = await _requestRepository.GetPendingAsync(userId, recipientId);
+        var pendingRequest = await _requestRepository.GetAsync(userId, recipientId);
         var recipientFollowsSender = await _followRepository.GetAsync(recipientId, userId);
 
         var outcome = _requestProcessor.Send(userId, recipientId, existingFollow, pendingRequest, recipientFollowsSender);
         AddOutcome(outcome);
         await _unitOfWork.SaveChangesAsync();
-
-        return outcome.Request.Id;
     }
 
     public async Task CancelFollowRequestAsync(Guid userId, Guid requestId)
@@ -56,11 +54,17 @@ public sealed class FollowingService
     public async Task AcceptFollowRequestAsync(Guid userId, Guid requestId)
     {
         var request = await GetRequestAsync(requestId);
-        var reversePendingRequest = await _requestRepository.GetPendingAsync(userId, request.SenderId);
+        var reversePendingRequest = await _requestRepository.GetAsync(userId, request.SenderId);
 
         foreach (var follow in _requestProcessor.Accept(request, userId, reversePendingRequest))
         {
             _followRepository.Add(follow);
+        }
+
+        _requestRepository.Remove(request);
+        if (reversePendingRequest is not null)
+        {
+            _requestRepository.Remove(reversePendingRequest);
         }
 
         await _unitOfWork.SaveChangesAsync();
@@ -70,7 +74,8 @@ public sealed class FollowingService
     {
         var request = await GetRequestAsync(requestId);
 
-        request.Reject(userId);
+        request.EnsureCanBeRejectedBy(userId);
+        _requestRepository.Remove(request);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -91,7 +96,11 @@ public sealed class FollowingService
 
     private void AddOutcome(FollowRequestOutcome outcome)
     {
-        _requestRepository.Add(outcome.Request);
+        if (outcome.Request is not null)
+        {
+            _requestRepository.Add(outcome.Request);
+        }
+
         if (outcome.Follow is not null)
         {
             _followRepository.Add(outcome.Follow);
