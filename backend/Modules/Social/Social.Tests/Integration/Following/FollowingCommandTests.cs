@@ -110,7 +110,7 @@ public class FollowingCommandTests : BaseIntegrationTest
         var response = await DeleteAsync(ClientFor(SecondExplorer), $"/api/social/follows/requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        GetStoredState().Requests.Should().NotContain(request => request.Id == requestId);
+        GetStoredState().Requests.Should().NotContain(requestId);
     }
 
     [Fact]

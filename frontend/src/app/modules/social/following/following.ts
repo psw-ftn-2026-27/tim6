@@ -8,8 +8,8 @@ const BASE_URL = '/api/social/follows';
 export class Following {
   private readonly http = inject(HttpClient);
 
-  async sendFollowRequest(recipientId: string): Promise<string> {
-    return firstValueFrom(this.http.post<string>(`${BASE_URL}/users/${recipientId}/requests`, {}));
+  async sendFollowRequest(recipientId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/users/${recipientId}/requests`, {}));
   }
 
   async cancelRequest(requestId: string): Promise<void> {

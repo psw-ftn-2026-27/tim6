@@ -270,27 +270,16 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("RecipientId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("RespondedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("RecipientId");
 
-                    b.HasIndex("SenderId");
-
                     b.HasIndex("SenderId", "RecipientId")
                         .IsUnique()
-                        .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId_Pending")
-                        .HasFilter("\"Status\" = 'Pending'");
+                        .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId");
 
                     b.ToTable("FollowRequests", "social");
                 });
