@@ -60,8 +60,9 @@ frontend/src/
           create-tour/
           my-tours/
           tour-authoring.ts  the group's service: its commands, nothing else
-        <name>.routes.ts     the module's routes, lazy-loaded by core/app.routes.ts; the
-                             only module file imported from outside the module
+        <name>.routes.ts     the module's routes, lazy-loaded by core/app.routes.ts
+        notifications/       optional notification handlers owned by this module;
+          notification-providers.ts  registration entry point for app.config.ts
 ```
 
 A module is a flat list of use-case groups. A group is a flat list of component
@@ -97,6 +98,16 @@ nothing.
   the backend, nothing structurally prevents a violation.
 - Routes are lazy-loaded per module with `loadChildren` from `core/app.routes.ts`. That
   file is platform-owned and set up once.
+- A module may expose `notifications/notification-providers.ts` as a second, narrow
+  public entry point. Only platform-owned `app.config.ts` imports its provider function.
+  It registers the module's notification handlers in the root injector with `multi: true`.
+  Keep this entry point and its handler imports small: they are loaded at startup, while
+  pages and route tables remain lazy-loaded. A feature team owns its handler and string
+  type identifiers; adding a new type does not change `shared/`.
+- `shared/notifications/` owns the handler interface, injection token and dispatcher.
+  A handler declares `supportedTypes` and may build its module's public route from the
+  notification's optional `EntityId` (`Guid`). The dispatcher rejects duplicate type registrations and treats an
+  unregistered type safely. Shared never imports a feature module or its type identifiers.
 - A module uses another module in exactly two ways. To show the other module's screen,
   navigate to its route with `routerLink`; a URL is plain text, so nothing is imported.
   To show the other module's data, the module's own backend composes it through

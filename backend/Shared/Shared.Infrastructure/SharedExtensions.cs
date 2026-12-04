@@ -15,6 +15,7 @@ public static class SharedExtensions
 
         services.AddSharedImages();
         services.AddSharedPositions();
+        services.AddSharedNotifications();
 
         return services;
     }
