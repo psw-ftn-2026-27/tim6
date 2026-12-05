@@ -74,6 +74,26 @@ public class NotificationDeliveryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Reenabled_type_is_stored_and_delivered_again()
+    {
+        using var client = Factory.CreateClientFor(GiftNotification.RecipientId, "explorer");
+        var url = "/api/shared/notifications/preferences/payment.gift-card-received";
+        (await client.PutAsJsonAsync(url, new { enabled = false })).EnsureSuccessStatusCode();
+        (await client.PutAsJsonAsync(url, new { enabled = true })).EnsureSuccessStatusCode();
+        using var socket = await ConnectAsync(GiftNotification.RecipientId);
+        using var scope = Factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<INotificationApi>();
+
+        await notifications.SendAsync(GiftNotification);
+
+        await using var context = Factory.CreateContext<SharedDbContext>();
+        var stored = await context.Notifications.SingleAsync(notification => notification.Title == GiftNotification.Title);
+        stored.RecipientId.Should().Be(GiftNotification.RecipientId);
+        var expected = new NotificationCreatedDto(stored.Id, stored.Type, stored.Title, stored.Text, stored.EntityId);
+        (await ReadNotificationAsync(socket)).Should().Be(expected);
+    }
+
+    [Fact]
     public async Task A_notification_that_cannot_be_saved_is_not_delivered()
     {
         using var socket = await ConnectAsync(GiftNotification.RecipientId);
