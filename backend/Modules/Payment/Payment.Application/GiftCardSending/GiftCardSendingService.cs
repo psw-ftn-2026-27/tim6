@@ -54,7 +54,7 @@ public sealed class GiftCardSendingService
             giftCard.RecipientId, 
             "payment.gift-card-received", 
             "Gift received", 
-            "You received a new gift card.",
+            $"You received a new gift card worth {giftCard.Amount} EC.",
             giftCard.Id));
 
 }

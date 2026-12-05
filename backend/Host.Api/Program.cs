@@ -82,6 +82,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapSocialConversationHub();
 app.MapExplorationConversationHub();
+app.MapSharedNotificationsHub();
 
 app.Run();
 

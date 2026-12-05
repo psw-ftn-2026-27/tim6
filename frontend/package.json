@@ -22,6 +22,7 @@
     "leaflet": "1.9.4",
     "leaflet-routing-machine": "3.2.12",
     "marked": "18.2.0",
+    "material-symbols": "0.50.0",
     "ngx-markdown": "22.1.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
