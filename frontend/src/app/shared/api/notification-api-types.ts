@@ -15,3 +15,14 @@ export interface NotificationCreatedDto {
   text: string;
   entityId: string | null;
 }
+
+export interface NotificationPreferenceDto {
+  type: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
+export interface SetNotificationPreferenceDto {
+  enabled: boolean;
+}

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.WebSockets;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
@@ -50,6 +51,26 @@ public class NotificationDeliveryTests : BaseIntegrationTest
         await notifications.SendAsync(GiftNotification);
 
         await ExpectHubCompletionAsync(outsider);
+    }
+
+    [Fact]
+    public async Task Disabled_type_is_neither_stored_nor_delivered()
+    {
+        using var client = Factory.CreateClientFor(GiftNotification.RecipientId, "explorer");
+        var preferenceResponse = await client.PutAsJsonAsync(
+            "/api/shared/notifications/preferences/payment.gift-card-received", new { enabled = false });
+        preferenceResponse.EnsureSuccessStatusCode();
+        using var socket = await ConnectAsync(GiftNotification.RecipientId);
+        using var scope = Factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<INotificationApi>();
+        await using var arrangeContext = Factory.CreateContext<SharedDbContext>();
+        var countBefore = await arrangeContext.Notifications.CountAsync();
+
+        await notifications.SendAsync(GiftNotification);
+
+        await using var context = Factory.CreateContext<SharedDbContext>();
+        (await context.Notifications.CountAsync()).Should().Be(countBefore);
+        await ExpectHubCompletionAsync(socket);
     }
 
     [Fact]
