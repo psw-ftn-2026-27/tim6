@@ -8,6 +8,15 @@
 
     <span class="nav-user">
       @if (auth.user(); as user) {
+        @if (canReadNotifications()) {
+          <a class="notification-link" routerLink="/notifications" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            @if (!unreadCount.error() && unreadCount.hasValue() && unreadCount.value()! > 0) {
+              <span class="notification-badge">{{ unreadCount.value() }}</span>
+            }
+          </a>
+          @if (unreadCount.error()) { <span class="error notification-count-error" role="alert">Could not load the unread notification count.</span> }
+        }
         <span class="nav-user__email" [title]="user.email">{{ user.email }}</span>
         <button class="button" type="button" (click)="auth.logout()">Logout</button>
       } @else {
@@ -16,6 +25,23 @@
       }
     </span>
   </nav>
+  @if (updates.toasts().length > 0) {
+    <div class="notification-stack" aria-live="polite">
+      @for (notification of updates.toasts(); track notification.id) {
+        @if (dispatcher.hasHandler(notification)) {
+          <button class="notification-toast notification-toast--clickable" type="button" [disabled]="toastPending()" (click)="openToast(notification)">
+            <strong>{{ notification.title }}</strong>
+            <span>{{ notification.text }}</span>
+          </button>
+        } @else {
+          <div class="notification-toast">
+            <strong>{{ notification.title }}</strong>
+            <span>{{ notification.text }}</span>
+          </div>
+        }
+      }
+    </div>
+  }
 </header>
 
 <main class="container stack">

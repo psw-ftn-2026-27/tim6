@@ -171,6 +171,10 @@ construct means adding a lesson, so treat it as a platform decision.
 
 ## Styling
 
+Shared icons use the `material-symbols` outlined font loaded in `src/styles/_base.scss`.
+Render a symbol with `<span class="material-symbols-outlined" aria-hidden="true">icon_name</span>`;
+an icon-only button also needs an `aria-label` describing its action.
+
 No component library. Styling is plain SCSS, deliberately minimal: elegant defaults in
 lean files that students extend, not a design system. The four global partials in
 `src/styles/` are platform-owned and short. Theming means editing `_tokens.scss` and

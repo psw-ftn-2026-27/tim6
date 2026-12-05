@@ -2,6 +2,65 @@ header {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   margin-bottom: var(--space-5);
+  position: relative;
+  z-index: 10;
+}
+
+.notification-stack {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 70vh;
+  overflow-y: auto;
+  position: absolute;
+  right: max(var(--space-3), calc((100vw - 70rem) / 2));
+  top: calc(100% + var(--space-2));
+  width: min(26rem, calc(100vw - 2 * var(--space-3)));
+}
+
+.notification-toast {
+  background: var(--color-notification-unread);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-1);
+  font: inherit;
+  padding: var(--space-3);
+  animation: notification-arrive 180ms ease-out both;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.notification-toast--clickable { cursor: pointer; }
+
+@keyframes notification-arrive {
+  from { opacity: 0; transform: translateY(-0.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-toast { animation: none; }
+}
+
+.notification-link {
+  display: inline-flex;
+  position: relative;
+}
+
+.notification-count-error {
+  font-size: var(--font-size-sm);
+  max-width: 12rem;
+}
+
+.notification-badge {
+  background: var(--color-accent);
+  border-radius: 1rem;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  padding: 0.15rem 0.35rem;
+  position: absolute;
+  right: -0.75rem;
+  top: -0.4rem;
 }
 
 // On a narrow screen the links wrap onto a second row instead of leaving the window.

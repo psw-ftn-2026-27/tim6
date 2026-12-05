@@ -1,0 +1,35 @@
+<div class="notification-heading">
+  <h1>Notifications</h1>
+  <button class="button" type="button" [disabled]="pending()" (click)="markAllAsRead()">Mark all as read</button>
+</div>
+@if (commandError(); as error) { <p class="error" role="alert">{{ error }}</p> }
+@if (notifications.error()) { <p class="error" role="alert">Could not load notifications.</p> }
+@if (notifications.isLoading()) { <p>Loading...</p> }
+@if (notifications.value(); as result) {
+  @if (result.items.length === 0) { <p>No notifications yet.</p> }
+  <ul class="notification-list">
+    @for (notification of result.items; track notification.id) {
+      <li class="notification-card" [class.notification-card--unread]="!notification.isRead">
+        <button class="notification-card__main" type="button" [disabled]="pending()" (click)="open(notification)" [attr.aria-label]="(notification.isRead ? 'Open notification: ' : 'Open unread notification: ') + notification.title">
+          <span class="notification-card__heading">
+            <strong class="notification-card__title">{{ notification.title }}</strong>
+            <time class="notification-card__date" [attr.datetime]="notification.createdAt" [attr.title]="notification.createdAt | date:'d MMMM y, h:mm'">{{ relativeTime(notification.createdAt) }}</time>
+          </span>
+          <span class="notification-card__text">{{ notification.text }}</span>
+        </button>
+        <div class="notification-card__actions">
+          <button class="button button--primary notification-card__action" type="button" [disabled]="pending()" (click)="open(notification)">Open</button>
+          @if (!notification.isRead) {
+            <button class="button notification-card__action" type="button" [disabled]="pending()" (click)="markAsRead(notification)">Mark as read</button>
+          }
+          <button class="button notification-card__action" type="button" [disabled]="pending()" (click)="delete(notification)">Delete</button>
+        </div>
+      </li>
+    }
+  </ul>
+  <div class="notification-pagination">
+    <button class="button" type="button" [disabled]="page() === 1" (click)="previous()">Previous</button>
+    <span>Page {{ page() }}</span>
+    <button class="button" type="button" [disabled]="page() * 20 >= result.totalCount" (click)="next()">Next</button>
+  </div>
+}
