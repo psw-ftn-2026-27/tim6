@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { PageResult } from '../../../api/page-result';
 import { NotificationDto } from '../../../api/notification-api-types';
 import { serverMessage } from '../../../util/server-message';
@@ -18,30 +18,21 @@ export class NotificationList {
   private readonly reading = inject(NotificationReading);
   private readonly updates = inject(NotificationUpdates);
   private readonly relativeTimeFormatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-  private lastReceivedAt = this.updates.receivedAt();
+  private readonly openedAt = Date.now();
+  private readonly receivedAtOnOpen = this.updates.receivedAt();
   protected readonly dispatcher = inject(NotificationDispatcher);
 
   protected readonly page = signal(1);
-  protected readonly displayedAt = signal(Date.now());
+  protected readonly pageSize = 20;
+  protected readonly displayedAt = computed(() => {
+    const receivedAt = this.updates.receivedAt();
+    return receivedAt === this.receivedAtOnOpen ? this.openedAt : receivedAt;
+  });
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly notifications = httpResource<PageResult<NotificationDto>>(
-    () => `/api/shared/notifications?page=${this.page()}&pageSize=20`,
+  protected readonly notifications = httpResource<PageResult<NotificationDto>>(() =>
+    `/api/shared/notifications?page=${this.page()}&pageSize=${this.pageSize}&revision=${this.updates.revision()}`,
   );
-
-  constructor() {
-    effect(() => {
-      this.updates.revision();
-      this.notifications.reload();
-    });
-    effect(() => {
-      const receivedAt = this.updates.receivedAt();
-      if (receivedAt !== this.lastReceivedAt) {
-        this.lastReceivedAt = receivedAt;
-        this.displayedAt.set(receivedAt);
-      }
-    });
-  }
 
   protected relativeTime(createdAt: string): string {
     const elapsedSeconds = Math.max(0, Math.round((this.displayedAt() - new Date(createdAt).getTime()) / 1000));
@@ -72,7 +63,12 @@ export class NotificationList {
   }
 
   protected async delete(notification: NotificationDto): Promise<void> {
-    await this.run(() => this.reading.delete(notification.id));
+    await this.run(async () => {
+      await this.reading.delete(notification.id);
+      const notifications = this.notifications.value();
+      if (!notifications || notifications.items.length === 1)
+        this.page.update(page => Math.max(1, page - 1));
+    });
   }
 
   protected async open(notification: NotificationDto): Promise<void> {
@@ -88,7 +84,6 @@ export class NotificationList {
     this.error.set(null);
     try {
       await command();
-      this.notifications.reload();
       this.updates.refresh();
       return true;
     } catch (failure) {

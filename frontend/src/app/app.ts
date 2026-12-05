@@ -22,20 +22,18 @@ export class App {
   protected readonly dispatcher = inject(NotificationDispatcher);
   private readonly notificationReading = inject(NotificationReading);
   protected readonly toastPending = signal(false);
-  protected readonly unreadCount = httpResource<number>(() =>
-    this.canReadNotifications() ? '/api/shared/notifications/unread-count' : undefined,
-  );
+  protected readonly unreadCount = httpResource<number>(() => {
+    if (!this.canReadNotifications()) return undefined;
+    return `/api/shared/notifications/unread-count?revision=${this.updates.revision()}`;
+  });
   private connection: HubConnection | null = null;
+  private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private readonly toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
     effect(() => {
       const token = this.auth.accessToken();
       void this.connect(token);
-    });
-    effect(() => {
-      this.updates.revision();
-      this.unreadCount.reload();
     });
   }
 
@@ -63,6 +61,7 @@ export class App {
   }
 
   private async connect(token: string | null): Promise<void> {
+    this.clearReconnectTimeout();
     for (const timeout of this.toastTimeouts.values()) clearTimeout(timeout);
     this.toastTimeouts.clear();
     this.updates.clearToasts();
@@ -85,13 +84,31 @@ export class App {
       this.toastTimeouts.set(notification.id, setTimeout(() => this.dismissToast(notification.id), 6000));
     });
     connection.onreconnected(() => this.updates.refresh());
+    connection.onclose(() => this.scheduleReconnect(connection));
+    await this.start(connection);
+  }
+
+  private async start(connection: HubConnection): Promise<void> {
     try {
       await connection.start();
       if (this.connection === connection) this.updates.refresh();
       else await connection.stop();
     } catch {
-      // The saved state remains available through HTTP and on the next connection.
+      this.scheduleReconnect(connection);
     }
+  }
+
+  private scheduleReconnect(connection: HubConnection): void {
+    if (this.connection !== connection || this.reconnectTimeout) return;
+    this.reconnectTimeout = setTimeout(() => {
+      this.reconnectTimeout = null;
+      if (this.connection === connection) void this.start(connection);
+    }, 5000);
+  }
+
+  private clearReconnectTimeout(): void {
+    if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
+    this.reconnectTimeout = null;
   }
 
   private dismissToast(id: string): void {

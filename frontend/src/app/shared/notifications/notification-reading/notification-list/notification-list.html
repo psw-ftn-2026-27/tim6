@@ -30,6 +30,6 @@
   <div class="notification-pagination">
     <button class="button" type="button" [disabled]="page() === 1" (click)="previous()">Previous</button>
     <span>Page {{ page() }}</span>
-    <button class="button" type="button" [disabled]="page() * 20 >= result.totalCount" (click)="next()">Next</button>
+    <button class="button" type="button" [disabled]="page() * pageSize >= result.totalCount" (click)="next()">Next</button>
   </div>
 }
