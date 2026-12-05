@@ -2,7 +2,7 @@
   <h1>Notifications</h1>
   <button class="button" type="button" [disabled]="pending()" (click)="markAllAsRead()">Mark all as read</button>
 </div>
-@if (commandError(); as error) { <p class="error" role="alert">{{ error }}</p> }
+@if (error(); as error) { <p class="error" role="alert">{{ error }}</p> }
 @if (notifications.error()) { <p class="error" role="alert">Could not load notifications.</p> }
 @if (notifications.isLoading()) { <p>Loading...</p> }
 @if (notifications.value(); as result) {

@@ -24,7 +24,7 @@ export class NotificationList {
   protected readonly page = signal(1);
   protected readonly displayedAt = signal(Date.now());
   protected readonly pending = signal(false);
-  protected readonly commandError = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
   protected readonly notifications = httpResource<PageResult<NotificationDto>>(
     () => `/api/shared/notifications?page=${this.page()}&pageSize=20`,
   );
@@ -85,14 +85,14 @@ export class NotificationList {
 
   private async run(command: () => Promise<void>): Promise<boolean> {
     this.pending.set(true);
-    this.commandError.set(null);
+    this.error.set(null);
     try {
       await command();
       this.notifications.reload();
       this.updates.refresh();
       return true;
     } catch (failure) {
-      this.commandError.set(serverMessage(failure, 'Notification is unavailable.'));
+      this.error.set(serverMessage(failure, 'Notification is unavailable.'));
       return false;
     } finally {
       this.pending.set(false);

@@ -24,7 +24,6 @@ export class NotificationDispatcher {
   }
 
   hasHandler(notification: NotificationCreatedDto): boolean {
-    return notification.entityId !== null &&
-      this.handlers.some((handler) => handler.supportedTypes.includes(notification.type));
+    return this.handlers.some((handler) => handler.supportedTypes.includes(notification.type));
   }
 }
