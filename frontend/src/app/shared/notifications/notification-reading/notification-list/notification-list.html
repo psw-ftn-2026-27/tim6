@@ -1,6 +1,9 @@
 <div class="notification-heading">
   <h1>Notifications</h1>
-  <button class="button" type="button" [disabled]="pending()" (click)="markAllAsRead()">Mark all as read</button>
+  <div class="notification-heading__actions">
+    <a class="button" routerLink="/notifications/preferences">Preferences</a>
+    <button class="button" type="button" [disabled]="pending()" (click)="markAllAsRead()">Mark all as read</button>
+  </div>
 </div>
 @if (error(); as error) { <p class="error" role="alert">{{ error }}</p> }
 @if (notifications.error()) { <p class="error" role="alert">Could not load notifications.</p> }

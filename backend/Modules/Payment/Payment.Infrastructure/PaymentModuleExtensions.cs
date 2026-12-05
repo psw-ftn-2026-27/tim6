@@ -34,6 +34,7 @@ public static class PaymentModuleExtensions
 {
     public static IServiceCollection AddPaymentModule(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddPaymentNotificationTypes();
         services.AddModuleDbContext<PaymentDbContext>(configuration, "payment");
         services.AddHostedService<PaymentModuleInitializer>();
         services.AddAutoMapper(mapper => mapper.AddProfile<PaymentMapperProfile>());

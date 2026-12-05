@@ -27,8 +27,8 @@ public class NotificationReadingQueryTests : BaseIntegrationTest
             .Count(notification => notification.RecipientId == WellKnownUsers.Explorer));
         var expected = SharedSeed.All.OfType<Notification>()
             .Where(notification => notification.RecipientId == WellKnownUsers.Explorer)
-            .OrderByDescending(notification => notification.CreatedAt)
-            .ThenByDescending(notification => notification.Id)
+            .OrderByDescending(notification => notification.CreatedAt.Ticks / TimeSpan.TicksPerMicrosecond)
+            .ThenByDescending(notification => notification.Id.ToString("N"), StringComparer.Ordinal)
             .Take(2).Select(notification => notification.Id);
         page.Items.Select(item => item.Id).Should().Equal(expected);
     }
