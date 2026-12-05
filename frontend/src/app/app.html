@@ -15,7 +15,6 @@
               <span class="notification-badge">{{ unreadCount.value() }}</span>
             }
           </a>
-          @if (unreadCount.error()) { <span class="error notification-count-error" role="alert">Could not load the unread notification count.</span> }
         }
         <span class="nav-user__email" [title]="user.email">{{ user.email }}</span>
         <button class="button" type="button" (click)="auth.logout()">Logout</button>
