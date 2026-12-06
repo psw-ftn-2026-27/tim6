@@ -209,3 +209,9 @@ export interface ReceivedClubInvitationDto {
   clubName: string;
   sentAt: string;
 }
+
+export interface CompanionRecommendationDto {
+  userId: string;
+  email: string | null;
+  sharedClubNames: string[];
+}

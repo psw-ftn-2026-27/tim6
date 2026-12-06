@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-export type FollowTab = 'requests' | 'followers' | 'following' | 'people';
+export type FollowTab = 'requests' | 'followers' | 'following' | 'people' | 'companions';
 
 @Component({
   imports: [RouterLink],
