@@ -185,3 +185,26 @@ export interface TourExecutionDto {
   nextKeyPoint: NextKeyPointDto | null;
   lastReachedKeyPoint: UnlockedKeyPointDto | null;
 }
+
+export interface TourReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string | null;
+}
+
+export interface MyReviewStateDto {
+  isPurchased: boolean;
+  review: TourReviewDto | null;
+  canWriteOrEdit: boolean;
+  refusalReason: string | null;
+}
+
+export interface SaveTourReviewDto {
+  rating: number;
+  comment: string;
+  images: string[];
+}
