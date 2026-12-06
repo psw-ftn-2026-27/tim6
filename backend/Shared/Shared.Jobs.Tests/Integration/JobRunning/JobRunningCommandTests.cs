@@ -1,3 +1,4 @@
+using System.Net;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Application.JobRunning;
@@ -5,6 +6,7 @@ using Shared.Domain.Jobs;
 using Shared.Infrastructure.Persistence;
 using Shared.Jobs.Tests.Integration.JobHandlers;
 using Shared.Jobs.Tests.Integration.Seeds;
+using Shared.Tests;
 using Xunit;
 
 namespace Shared.Jobs.Tests.Integration.JobRunning;
@@ -63,5 +65,69 @@ public class JobRunningCommandTests : BaseIntegrationTest
             job.JobName == PeriodicJobHandler.Name && job.Status == ScheduledJobStatus.Scheduled);
         next.ScheduledFor.Should().Be(ScheduledJobSeed.DuePeriodicJob.ScheduledFor + TimeSpan.FromHours(1));
         next.Interval.Should().Be(TimeSpan.FromHours(1));
+    }
+
+    [Fact]
+    public async Task A_retried_failed_job_is_stored_as_scheduled_with_all_earlier_attempts()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.PostAsync($"/api/shared/jobs/{ScheduledJobSeed.FailedJob.Id}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        var stored = assertContext.ScheduledJobs.Single(job => job.Id == ScheduledJobSeed.FailedJob.Id);
+        stored.Status.Should().Be(ScheduledJobStatus.Scheduled);
+        stored.ScheduledFor.Should().Be(ScheduledJobSeed.FailedJob.ScheduledFor);
+        stored.Attempts.Select(attempt => attempt.Error)
+            .Should().Equal(ScheduledJobSeed.FailedJob.Attempts.Select(attempt => attempt.Error));
+    }
+
+    [Fact]
+    public async Task A_job_that_has_not_failed_cannot_be_retried_and_stays_unchanged()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.PostAsync($"/api/shared/jobs/{ScheduledJobSeed.SucceededJob.Id}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        var stored = assertContext.ScheduledJobs.Single(job => job.Id == ScheduledJobSeed.SucceededJob.Id);
+        stored.Status.Should().Be(ScheduledJobStatus.Succeeded);
+        stored.Attempts.Should().HaveSameCount(ScheduledJobSeed.SucceededJob.Attempts);
+    }
+
+    [Fact]
+    public async Task A_job_that_does_not_exist_cannot_be_retried()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        await using var arrangeContext = Factory.CreateContext<SharedDbContext>();
+        var scheduledCountBefore = arrangeContext.ScheduledJobs.Count(job => job.Status == ScheduledJobStatus.Scheduled);
+
+        var response = await client.PostAsync($"/api/shared/jobs/{Guid.NewGuid()}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        assertContext.ScheduledJobs.Count(job => job.Status == ScheduledJobStatus.Scheduled)
+            .Should().Be(scheduledCountBefore);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_retry_a_job()
+    {
+        var response = await Factory.CreateClient()
+            .PostAsync($"/api/shared/jobs/{ScheduledJobSeed.FailedJob.Id}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Explorer_cannot_retry_a_job()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/shared/jobs/{ScheduledJobSeed.FailedJob.Id}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 }

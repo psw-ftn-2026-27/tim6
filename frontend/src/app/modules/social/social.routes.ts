@@ -17,11 +17,12 @@ import { ConversationList } from './direct-conversation-messaging/conversation-l
 import { DirectConversation } from './direct-conversation-messaging/direct-conversation/direct-conversation';
 import { SentInvitations } from './club-invitations/sent-invitations/sent-invitations';
 import { MyInvitations } from './club-reading/my-invitations/my-invitations';
+import { roleGuard } from '../../core/auth/role-guard';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
-  { path: 'mine', component: MyBlogs },
-  { path: 'create', component: CreateBlog },
+  { path: 'mine', component: MyBlogs, canActivate: [roleGuard('explorer')] },
+  { path: 'create', component: CreateBlog, canActivate: [roleGuard('explorer')] },
   { path: 'requests', component: FollowRequests },
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },

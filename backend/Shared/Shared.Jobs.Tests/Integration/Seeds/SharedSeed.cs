@@ -9,6 +9,9 @@ public static class SharedSeed
         ScheduledJobSeed.DueFailingJob,
         ScheduledJobSeed.SucceededJob,
         ScheduledJobSeed.FailedJob,
-        ScheduledJobSeed.DuePeriodicJob
+        ScheduledJobSeed.DuePeriodicJob,
+        ScheduledJobSeed.FailedPeriodicJob,
+        ScheduledJobSeed.SucceededJobScheduledFortyDaysAgo,
+        ScheduledJobSeed.SucceededJobScheduledYesterday
     ];
 }

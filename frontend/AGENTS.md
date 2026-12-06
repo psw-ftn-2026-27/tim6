@@ -33,6 +33,8 @@ frontend/src/
   app/
     core/                    auth (state, interceptor, login, register), home,
                              privacy, app.routes.ts                           [platform]
+                             job-reading/: the administrator's jobs page at
+                             /admin/jobs, guarded by auth/role-guard.ts       [platform]
     shared/
       util/
       api/                   shared types (PageResult, ProblemDetails,
@@ -154,6 +156,14 @@ construct means adding a lesson, so treat it as a platform decision.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.
+- Role guard: each route whose page requires a role gets
+  `canActivate: [roleGuard('...')]` with that role, route by route, never on a whole
+  module. `roleGuard` in `core/auth/role-guard.ts` reads `Auth.user()` and sends a user
+  without the role to the home page. A page requires a role when the reads it needs on
+  load are all restricted to that role on the server, or, for a form with no read on
+  load, when its command is. Public pages have no guard, for example Social's public
+  page for a shared experience, `experiences/:id`; that exemption covers only this route,
+  not its siblings such as `experiences/mine` and `experiences/create`.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades. Platform exception: `Analytics` in
   `shared/analytics/` subscribes to `router.events` to record page views; modules never
