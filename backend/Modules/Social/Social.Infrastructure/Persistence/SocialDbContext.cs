@@ -2,9 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Social.Application;
 using Social.Domain.Blogs;
 using Social.Domain.Clubs;
+using Social.Domain.Experiences;
 using Social.Domain.Following;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
+using Social.Infrastructure.Persistence.Experiences;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Conversations;
 using Shared.Domain.Conversations;
@@ -21,6 +23,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<FollowRequest> FollowRequests => Set<FollowRequest>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<Experience> Experiences => Set<Experience>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -30,5 +33,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureFollowRequests();
         builder.ConfigureClubs();
         builder.ConfigureConversations();
+        builder.ConfigureExperiences();
     }
 }
