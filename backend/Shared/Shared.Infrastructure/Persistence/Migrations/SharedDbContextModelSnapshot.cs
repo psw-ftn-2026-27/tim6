@@ -56,6 +56,42 @@ namespace Shared.Infrastructure.Persistence.Migrations
                     b.ToTable("Images", "shared");
                 });
 
+            modelBuilder.Entity("Shared.Domain.Jobs.ScheduledJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("Interval")
+                        .HasColumnType("interval");
+
+                    b.Property<string>("JobName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("ScheduledFor")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobName", "EntityId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Scheduled'");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("JobName", "EntityId"), false);
+
+                    b.ToTable("ScheduledJobs", "shared");
+                });
+
             modelBuilder.Entity("Shared.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -137,6 +173,34 @@ namespace Shared.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Dimensions")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Domain.Jobs.ScheduledJob", b =>
+                {
+                    b.OwnsMany("Shared.Domain.Jobs.JobAttempt", "Attempts", b1 =>
+                        {
+                            b1.Property<Guid>("ScheduledJobId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("AttemptedAt");
+
+                            b1.Property<string>("Error");
+
+                            b1.HasKey("ScheduledJobId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ScheduledJobs", "shared");
+
+                            b1
+                                .ToJson("Attempts")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ScheduledJobId");
+                        });
+
+                    b.Navigation("Attempts");
                 });
 
             modelBuilder.Entity("Shared.Domain.Positions.ExplorerPosition", b =>
