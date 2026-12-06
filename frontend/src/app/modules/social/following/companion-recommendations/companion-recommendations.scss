@@ -1,0 +1,6 @@
+// A long email breaks inside the card instead of widening it.
+.recommendation-user {
+  font-size: var(--font-size-lg);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
