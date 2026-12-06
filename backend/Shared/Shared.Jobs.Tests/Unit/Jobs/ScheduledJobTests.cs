@@ -49,6 +49,63 @@ public class ScheduledJobTests
         job.Attempts.Select(attempt => attempt.Error).Should().Equal(errors);
     }
 
+    [Fact]
+    public void A_scheduled_job_cannot_be_retried()
+    {
+        var job = NewJob();
+
+        var act = () => job.Retry();
+
+        act.Should().Throw<DomainException>();
+        job.Status.Should().Be(ScheduledJobStatus.Scheduled);
+    }
+
+    [Fact]
+    public void A_succeeded_job_cannot_be_retried()
+    {
+        var job = NewJob();
+        job.RecordSuccess();
+
+        var act = () => job.Retry();
+
+        act.Should().Throw<DomainException>();
+        job.Status.Should().Be(ScheduledJobStatus.Succeeded);
+    }
+
+    [Fact]
+    public void A_failed_periodic_job_cannot_be_retried()
+    {
+        var job = new ScheduledJob("shared.cleanup", new DateTime(2027, 4, 1, 10, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(1));
+        FailFourTimes(job);
+
+        var act = () => job.Retry();
+
+        act.Should().Throw<DomainException>();
+        job.Status.Should().Be(ScheduledJobStatus.Failed);
+    }
+
+    [Fact]
+    public void A_retried_job_that_fails_again_is_failed_with_every_error()
+    {
+        var job = NewJob();
+        FailFourTimes(job);
+        job.Retry();
+
+        job.RecordFailure("Error 5");
+
+        job.Status.Should().Be(ScheduledJobStatus.Failed);
+        job.Attempts.Select(attempt => attempt.Error).Should()
+            .Equal("Error 1", "Error 2", "Error 3", "Error 4", "Error 5");
+    }
+
     private static ScheduledJob NewJob() =>
         new("payment.discount-start", Guid.NewGuid(), new DateTime(2027, 4, 1, 10, 0, 0, DateTimeKind.Utc));
+
+    private static void FailFourTimes(ScheduledJob job)
+    {
+        for (var attempt = 1; attempt <= 4; attempt++)
+        {
+            job.RecordFailure($"Error {attempt}");
+        }
+    }
 }

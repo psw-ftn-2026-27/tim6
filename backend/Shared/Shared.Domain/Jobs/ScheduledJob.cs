@@ -84,6 +84,20 @@ public sealed class ScheduledJob : AggregateRoot
         }
     }
 
+    public void Retry()
+    {
+        if (Status != ScheduledJobStatus.Failed)
+        {
+            throw new DomainException("Only a failed job can be retried.");
+        }
+        if (Interval is not null)
+        {
+            throw new DomainException("A periodic job is not retried, its next execution is already scheduled.");
+        }
+
+        Status = ScheduledJobStatus.Scheduled;
+    }
+
     public ScheduledJob? NextExecution()
     {
         if (Interval is null || Status == ScheduledJobStatus.Scheduled)
