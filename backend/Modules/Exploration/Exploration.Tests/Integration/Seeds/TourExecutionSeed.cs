@@ -14,11 +14,28 @@ internal static class TourExecutionSeed
     /// </summary>
     public static readonly Guid ThirdExplorer = Guid.Parse("00000000-0000-0000-0000-000000000004");
 
+    /// <summary>
+    /// Module-local users for sharing completed tours with other modules. Each one holds a single combination
+    /// of executions, so the sharing tests do not depend on the executions the other tests change.
+    /// </summary>
+    public static readonly Guid ExplorerWithCompletedAbandonedAndActiveExecutions = Guid.Parse("00000000-0000-0000-0000-000000000005");
+    public static readonly Guid ExplorerWhoCompletedATourTwice = Guid.Parse("00000000-0000-0000-0000-000000000006");
+    public static readonly Guid ExplorerWhoCompletedAnArchivedTour = Guid.Parse("00000000-0000-0000-0000-000000000007");
+    public static readonly Guid ExplorerWhoCompletedTheForestTrail = Guid.Parse("00000000-0000-0000-0000-000000000008");
+
     public static readonly TourExecution ExplorersActiveVineyards = new(WellKnownUsers.Explorer, TourSeed.PublishedVineyards.Id, new Location(45.2050, 19.9350));
     public static readonly TourExecution SecondExplorersAbandonedVineyards;
     public static readonly TourExecution ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint;
     public static readonly TourExecution ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints;
     public static readonly TourExecution SecondExplorersCompletedMonasteries;
+    public static readonly TourExecution MixedExplorersCompletedMonasteries;
+    public static readonly TourExecution MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint;
+    public static readonly TourExecution MixedExplorersActivePalic;
+    public static readonly TourExecution RepeatingExplorersFirstCompletedMonasteries;
+    public static readonly TourExecution RepeatingExplorersSecondCompletedMonasteries;
+    public static readonly TourExecution ArchivedTourExplorersCompletedSalashes;
+    public static readonly TourExecution ForestExplorersCompletedForestTrail;
+    public static readonly TourExecution ForestExplorersCompletedPalic;
 
     static TourExecutionSeed()
     {
@@ -37,7 +54,43 @@ internal static class TourExecutionSeed
         SecondExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id);
         SecondExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id);
         SecondExplorersCompletedMonasteries.Complete();
+
+        MixedExplorersCompletedMonasteries = new(ExplorerWithCompletedAbandonedAndActiveExecutions, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
+        MixedExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id);
+        MixedExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id);
+        MixedExplorersCompletedMonasteries.Complete();
+
+        MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint = new(ExplorerWithCompletedAbandonedAndActiveExecutions, TourSeed.PublishedForestTrailWithUntrimmedTag.Id, new Location(45.1660, 19.9030));
+        MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint.CompleteKeyPoint(TourSeed.PublishedForestTrailWithUntrimmedTag.KeyPoints[0].Id);
+        MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint.Abandon();
+
+        MixedExplorersActivePalic = new(ExplorerWithCompletedAbandonedAndActiveExecutions, TourSeed.PublishedPalicWithoutPreview.Id, new Location(46.0990, 19.7600));
+
+        RepeatingExplorersFirstCompletedMonasteries = new(ExplorerWhoCompletedATourTwice, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
+        RepeatingExplorersFirstCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id);
+        RepeatingExplorersFirstCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id);
+        RepeatingExplorersFirstCompletedMonasteries.Complete();
+
+        RepeatingExplorersSecondCompletedMonasteries = new(ExplorerWhoCompletedATourTwice, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
+        RepeatingExplorersSecondCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id);
+        RepeatingExplorersSecondCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id);
+        RepeatingExplorersSecondCompletedMonasteries.Complete();
+
+        ArchivedTourExplorersCompletedSalashes = new(ExplorerWhoCompletedAnArchivedTour, TourSeed.ArchivedSalashes.Id, new Location(45.2950, 19.7800));
+        ArchivedTourExplorersCompletedSalashes.CompleteKeyPoint(TourSeed.ArchivedSalashes.KeyPoints[0].Id);
+        ArchivedTourExplorersCompletedSalashes.CompleteKeyPoint(TourSeed.ArchivedSalashes.KeyPoints[1].Id);
+        ArchivedTourExplorersCompletedSalashes.Complete();
+
+        ForestExplorersCompletedForestTrail = new(ExplorerWhoCompletedTheForestTrail, TourSeed.PublishedForestTrailWithUntrimmedTag.Id, new Location(45.1660, 19.9030));
+        ForestExplorersCompletedForestTrail.CompleteKeyPoint(TourSeed.PublishedForestTrailWithUntrimmedTag.KeyPoints[0].Id);
+        ForestExplorersCompletedForestTrail.CompleteKeyPoint(TourSeed.PublishedForestTrailWithUntrimmedTag.KeyPoints[1].Id);
+        ForestExplorersCompletedForestTrail.Complete();
+
+        ForestExplorersCompletedPalic = new(ExplorerWhoCompletedTheForestTrail, TourSeed.PublishedPalicWithoutPreview.Id, new Location(46.0990, 19.7600));
+        ForestExplorersCompletedPalic.CompleteKeyPoint(TourSeed.PublishedPalicWithoutPreview.KeyPoints[0].Id);
+        ForestExplorersCompletedPalic.CompleteKeyPoint(TourSeed.PublishedPalicWithoutPreview.KeyPoints[1].Id);
+        ForestExplorersCompletedPalic.Complete();
     }
 
-    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries];
+    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries, MixedExplorersCompletedMonasteries, MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint, MixedExplorersActivePalic, RepeatingExplorersFirstCompletedMonasteries, RepeatingExplorersSecondCompletedMonasteries, ArchivedTourExplorersCompletedSalashes, ForestExplorersCompletedForestTrail, ForestExplorersCompletedPalic];
 }
