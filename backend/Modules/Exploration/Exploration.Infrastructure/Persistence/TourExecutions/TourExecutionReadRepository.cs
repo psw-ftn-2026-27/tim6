@@ -1,6 +1,8 @@
+using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.TourExecuting;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.Tours;
+using Exploration.Domain.TourExecutions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Exploration.Infrastructure.Persistence.TourExecutions;
@@ -29,6 +31,32 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                 keyPoint.Name,
                 new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude),
                 keyPoint.Secret))
+            .ToListAsync();
+    }
+
+    public Task<List<CompletedTourDto>> GetCompletedToursByUsersAsync(List<Guid> userIds)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => userIds.Contains(execution.TouristId)
+                && execution.Status == TourExecutionStatus.Completed)
+            .Select(execution => new { execution.TouristId, execution.TourId })
+            .Distinct()
+            .Join(_dbContext.Tours,
+                completed => completed.TourId,
+                tour => tour.Id,
+                (completed, tour) => new CompletedTourDto(completed.TouristId, tour.Id, tour.Name, tour.Tags))
+            .ToListAsync();
+    }
+
+    public Task<List<Guid>> GetUserIdsWithCompletedTourTaggedAsync(List<string> tags)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.Status == TourExecutionStatus.Completed)
+            .Where(execution => _dbContext.Tours.Any(tour => tour.Id == execution.TourId
+                && tour.Tags.Any(tourTag => tags.Any(requestedTag =>
+                    requestedTag.Trim().ToLower() == tourTag.Trim().ToLower()))))
+            .Select(execution => execution.TouristId)
+            .Distinct()
             .ToListAsync();
     }
 }

@@ -1,4 +1,5 @@
 using Exploration.Application;
+using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
@@ -7,6 +8,7 @@ using Exploration.Application.TourExecutions;
 using Exploration.Application.TourPreferenceEditing;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
+using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.TourExecutions;
@@ -53,6 +55,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourProgressTracker>();
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
+        services.AddScoped<CompletedTourSharingQueries>();
+        services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;
     }
