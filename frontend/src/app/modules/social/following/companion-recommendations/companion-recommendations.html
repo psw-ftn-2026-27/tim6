@@ -1,0 +1,48 @@
+<div class="stack">
+  <h1>Companions</h1>
+
+  <app-follow-tabs active="companions" />
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (recommendations.isLoading()) {
+    <p>Loading recommendations...</p>
+  } @else if (recommendations.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your recommendations. Log in and try again.
+    </p>
+  } @else if ((recommendations.value() ?? []).length === 0) {
+    <div class="empty">
+      <p>No new companions right now. Join more clubs or complete a tour to get new recommendations.</p>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (recommendation of recommendations.value() ?? []; track recommendation.userId) {
+        <div class="card stack">
+          <h2 class="recommendation-user">{{ recommendation.email ?? recommendation.userId }}</h2>
+          <p class="meta">Shared clubs: {{ recommendation.sharedClubNames.join(', ') }}</p>
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending()"
+              (click)="accept(recommendation.userId)"
+            >
+              Follow
+            </button>
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="decline(recommendation.userId)"
+            >
+              Not interested
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

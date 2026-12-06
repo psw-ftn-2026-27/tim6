@@ -31,4 +31,12 @@
   >
     Find people
   </a>
+  <a
+    class="tabs__link"
+    routerLink="/social/companions"
+    [class.tabs__link--active]="active() === 'companions'"
+    [attr.aria-current]="active() === 'companions' ? 'page' : null"
+  >
+    Companions
+  </a>
 </nav>

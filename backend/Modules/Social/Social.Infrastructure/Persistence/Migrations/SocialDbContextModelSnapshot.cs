@@ -237,6 +237,29 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("ClubMembers", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.DismissedRecommendations.DismissedRecommendation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DismissedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DismisserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DismisserId", "DismissedUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DismissedRecommendations_DismisserId_DismissedUserId");
+
+                    b.ToTable("DismissedRecommendations", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.Following.Follow", b =>
                 {
                     b.Property<Guid>("Id")
