@@ -35,12 +35,12 @@ public sealed class CompanionRecommendationsQueries
         var sentRequests = await _followReadRepository.GetSentRequestsAsync(userId);
         var dismissedUserIds = await _dismissedRecommendationReadRepository.GetDismissedUserIdsAsync(userId);
 
-        var recommendations = _recommender.Recommend(
-            userId,
-            clubs,
+        var exclusions = new RecommendationExclusions(
             followedUsers.Select(followed => followed.UserId).ToList(),
             sentRequests.Select(request => request.RecipientId).ToList(),
             dismissedUserIds);
+
+        var recommendations = _recommender.Recommend(userId, clubs, exclusions);
 
         var users = await _identityApi.GetUsersByIdsAsync(recommendations.Select(recommendation => recommendation.UserId));
         return recommendations.Select(recommendation => new CompanionRecommendationDto(

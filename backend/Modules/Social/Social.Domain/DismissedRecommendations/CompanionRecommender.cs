@@ -9,11 +9,9 @@ public sealed class CompanionRecommender
     public List<CompanionRecommendation> Recommend(
         Guid userId,
         List<ClubMembers> clubs,
-        List<Guid> followedUserIds,
-        List<Guid> pendingRequestRecipientIds,
-        List<Guid> dismissedUserIds)
+        RecommendationExclusions exclusions)
     {
-        var excludedUserIds = new HashSet<Guid>(followedUserIds.Concat(pendingRequestRecipientIds).Concat(dismissedUserIds))
+        var excludedUserIds = new HashSet<Guid>(exclusions.UserIds)
         {
             userId
         };

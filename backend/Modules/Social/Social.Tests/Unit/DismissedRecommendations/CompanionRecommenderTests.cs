@@ -37,7 +37,9 @@ public class CompanionRecommenderTests
         var stranger = Guid.NewGuid();
         var clubs = new List<ClubMembers> { Club(ClubStatus.Active, _userId, followed, requested, dismissed, stranger) };
 
-        var recommendations = _recommender.Recommend(_userId, clubs, [followed], [requested], [dismissed]);
+        var exclusions = new RecommendationExclusions([followed], [requested], [dismissed]);
+
+        var recommendations = _recommender.Recommend(_userId, clubs, exclusions);
 
         recommendations.Select(recommendation => recommendation.UserId).Should().Equal(stranger);
     }
@@ -86,7 +88,7 @@ public class CompanionRecommenderTests
 
     private List<CompanionRecommendation> Recommend(List<ClubMembers> clubs)
     {
-        return _recommender.Recommend(_userId, clubs, [], [], []);
+        return _recommender.Recommend(_userId, clubs, new RecommendationExclusions([], [], []));
     }
 
     private static ClubMembers Club(ClubStatus status, params Guid[] memberIds)
