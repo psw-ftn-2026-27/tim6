@@ -54,6 +54,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
         services.AddScoped<IQuestionnaireReadRepository, QuestionnaireReadRepository>();
         services.AddScoped<IQuestionnaireAnswerRepository, QuestionnaireAnswerRepository>();
+        services.AddScoped<IQuestionnaireAnswerReadRepository, QuestionnaireAnswerReadRepository>();
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
 
@@ -73,6 +74,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<QuestionnaireAuthoringService>();
         services.AddScoped<QuestionnaireAuthoringQueries>();
         services.AddScoped<QuestionnaireRespondingService>();
+        services.AddScoped<QuestionnaireRespondingQueries>();
         services.AddScoped<TourReviewer>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();

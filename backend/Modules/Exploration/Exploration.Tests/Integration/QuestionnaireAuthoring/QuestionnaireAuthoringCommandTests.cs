@@ -193,6 +193,18 @@ public class QuestionnaireAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Deleting_a_questionnaire_also_deletes_its_answers()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.DeleteAsync($"/api/exploration/questionnaires/{QuestionnaireSeed.ClosedWineToursWishes.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.QuestionnaireAnswers.Should().NotContain(answer => answer.QuestionnaireId == QuestionnaireSeed.ClosedWineToursWishes.Id);
+    }
+
+    [Fact]
     public async Task Explorer_cannot_delete_another_authors_questionnaire()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

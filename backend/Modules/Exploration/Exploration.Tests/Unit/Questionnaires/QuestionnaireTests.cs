@@ -166,4 +166,34 @@ public class QuestionnaireTests
 
         answering.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Published_questionnaire_allows_changing_answers()
+    {
+        var questionnaire = CreatePublishedQuestionnaire();
+
+        var changing = () => questionnaire.EnsureOpenForAnswers();
+
+        changing.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Draft_questionnaire_does_not_allow_changing_answers()
+    {
+        var questionnaire = CreateQuestionnaire();
+
+        var changing = () => questionnaire.EnsureOpenForAnswers();
+
+        changing.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Closed_questionnaire_does_not_allow_changing_answers()
+    {
+        var questionnaire = CreateClosedQuestionnaire();
+
+        var changing = () => questionnaire.EnsureOpenForAnswers();
+
+        changing.Should().Throw<DomainException>();
+    }
 }

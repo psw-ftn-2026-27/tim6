@@ -62,6 +62,14 @@ public sealed class Questionnaire : AggregateRoot
         }
     }
 
+    public void EnsureOpenForAnswers()
+    {
+        if (Status != QuestionnaireStatus.Published)
+        {
+            throw new DomainException("Answers can be changed only while the tour survey is published.");
+        }
+    }
+
     public void EnsureAcceptsAnswer(bool touristAlreadyAnswered)
     {
         if (Status != QuestionnaireStatus.Published)
