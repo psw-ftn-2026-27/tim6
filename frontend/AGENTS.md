@@ -47,6 +47,8 @@ frontend/src/
                              position" below                                   [platform]
         explorer-positioning.ts  service: move
       analytics/             consent choice and GA4 events, see its README.md  [platform]
+      copy-link/             "Copy link" button, see "Shared copy link and
+                             return after sign-in" below                       [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -307,3 +309,18 @@ it. A module page that turns on the simulator wires it:
 - When its own module needs the position, the page reads it from the same resource and
   passes it to its module's endpoints. Proximity checks and what to do without a position
   belong to that module, never to the map or the service.
+
+## Shared copy link and return after sign-in
+
+`shared/copy-link/` holds `<app-copy-link />`, a button that copies the full address of the
+current page and shows "Link copied" (or "Could not copy the link") for about two seconds. It
+has no inputs or outputs; a page only places it. It reads the address through `DOCUMENT` and
+writes it with `navigator.clipboard` itself, because both are outside the subset; no page or
+module touches either. Its README has the usage, in Serbian.
+
+The login and register pages accept a `returnUrl` query parameter, bound as a signal input.
+After success they navigate there instead of the home page, and each carries it on its link to
+the other. Only a path inside the application (starting with a single `/`) is accepted;
+anything else goes home (`core/auth/return-url.ts`). A page that shows a guest its own "Log in"
+or "Register" link passes its own path, built from its route parameters as plain text:
+`routerLink="/login" [queryParams]="{ returnUrl: '/social/experiences/' + id() }"`.
