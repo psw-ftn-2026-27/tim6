@@ -18,6 +18,9 @@ import { ConversationList } from './direct-conversation-messaging/conversation-l
 import { DirectConversation } from './direct-conversation-messaging/direct-conversation/direct-conversation';
 import { SentInvitations } from './club-invitations/sent-invitations/sent-invitations';
 import { MyInvitations } from './club-reading/my-invitations/my-invitations';
+import { CreateExperience } from './experience-authoring/create-experience/create-experience';
+import { MyExperiences } from './experience-authoring/my-experiences/my-experiences';
+import { ExperienceDetail } from './experience-reading/experience-detail/experience-detail';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -36,6 +39,11 @@ export const socialRoutes: Routes = [
   { path: 'clubs/:id/members', component: ClubMembers },
   { path: 'clubs/:id/invitations', component: SentInvitations },
   { path: 'clubs/:id', component: ClubDetail },
+  // mine and create stay above :id, because the router picks the first path that matches.
+  // Only experiences/:id is meant to be open to a guest.
+  { path: 'experiences/mine', component: MyExperiences },
+  { path: 'experiences/create', component: CreateExperience },
+  { path: 'experiences/:id', component: ExperienceDetail },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   { path: ':id', component: BlogDetail },
