@@ -1,5 +1,4 @@
 using Shared.Domain;
-using Shared.Domain.Exceptions;
 
 namespace Social.Domain.Experiences;
 
@@ -21,20 +20,15 @@ public sealed class Experience : AggregateRoot
         Rating = null!;
     }
 
-    public Experience(Guid authorId, Guid tourId, string tourName, string story, Rating rating, List<ExperienceMoment> moments)
+    public Experience(Guid authorId, Guid tourId, string tourName, ExperienceContent content)
         : base(Guid.NewGuid())
     {
-        if (string.IsNullOrWhiteSpace(story))
-        {
-            throw new DomainException("An experience requires a story.");
-        }
-
         AuthorId = authorId;
         TourId = tourId;
         TourName = tourName;
-        Story = story;
-        Rating = rating;
-        _moments.AddRange(moments);
+        Story = content.Story;
+        Rating = content.Rating;
+        _moments.AddRange(content.Moments);
         CreatedAt = DateTime.UtcNow;
     }
 }

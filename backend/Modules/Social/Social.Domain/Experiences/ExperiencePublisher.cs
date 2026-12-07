@@ -10,9 +10,7 @@ public sealed class ExperiencePublisher
         bool hasPurchased,
         string? completedTourName,
         Experience? existingExperience,
-        string story,
-        Rating rating,
-        List<ExperienceMoment> moments)
+        ExperienceContent content)
     {
         if (!hasPurchased)
         {
@@ -27,7 +25,7 @@ public sealed class ExperiencePublisher
             throw new DomainException("An experience about this tour has already been written.");
         }
 
-        return new Experience(authorId, tourId, completedTourName, story, rating, moments);
+        return new Experience(authorId, tourId, completedTourName, content);
     }
 
     public Dictionary<Guid, string> ToursOpenForWriting(

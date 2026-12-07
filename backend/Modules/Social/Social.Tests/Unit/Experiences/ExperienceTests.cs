@@ -30,7 +30,7 @@ public class ExperienceTests
     [Fact]
     public void An_experience_without_a_story_is_rejected()
     {
-        var act = () => new Experience(Guid.NewGuid(), Guid.NewGuid(), "Fruškogorski manastiri", "   ", new Rating(4), []);
+        var act = () => new ExperienceContent("   ", new Rating(4), []);
 
         act.Should().Throw<DomainException>();
     }

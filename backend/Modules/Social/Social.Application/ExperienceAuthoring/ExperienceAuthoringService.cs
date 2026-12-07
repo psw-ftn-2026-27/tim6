@@ -34,13 +34,13 @@ public sealed class ExperienceAuthoringService
         var completedTourName = completedTours.GetValueOrDefault(authorId, [])
             .FirstOrDefault(tour => tour.TourId == dto.TourId)?.Name;
         var existingExperience = await _experienceRepository.GetByAuthorAndTourAsync(authorId, dto.TourId);
-        var rating = new Rating(dto.Rating);
         var moments = dto.Moments
             .Select(moment => new ExperienceMoment(moment.Image, moment.Description))
             .ToList();
+        var content = new ExperienceContent(dto.Story, new Rating(dto.Rating), moments);
 
         var experience = _experiencePublisher.Publish(
-            authorId, dto.TourId, hasPurchased, completedTourName, existingExperience, dto.Story, rating, moments);
+            authorId, dto.TourId, hasPurchased, completedTourName, existingExperience, content);
         _experienceRepository.Add(experience);
         await _unitOfWork.SaveChangesAsync();
 
