@@ -21,7 +21,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
 
     public DbSet<Blog> Blogs => Set<Blog>();
     public DbSet<Club> Clubs => Set<Club>();
-    public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<FollowRequest> FollowRequests => Set<FollowRequest>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
@@ -32,7 +31,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     {
         builder.HasDefaultSchema("social");
         builder.ConfigureBlogs();
-        builder.ConfigureFollows();
         builder.ConfigureFollowRequests();
         builder.ConfigureClubs();
         builder.ConfigureConversations();

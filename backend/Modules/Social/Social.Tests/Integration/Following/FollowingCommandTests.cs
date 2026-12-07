@@ -13,6 +13,7 @@ public class FollowingCommandTests : BaseIntegrationTest
     private static readonly Guid Explorer = WellKnownUsers.Explorer;
     private static readonly Guid SecondExplorer = WellKnownUsers.SecondExplorer;
     private static readonly Guid ThirdExplorer = FollowSeed.ThirdExplorer;
+    private static readonly Guid FourthExplorer = FollowSeed.FourthExplorer;
     private const string AnyId = "00000000-0000-0000-0000-000000000000";
 
     public FollowingCommandTests(SocialApiFactory factory) : base(factory) { }
@@ -114,6 +115,18 @@ public class FollowingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Cancelling_a_request_whose_follow_was_already_written_deletes_both_the_follow_and_the_request()
+    {
+        var requestId = FollowRequestSeed.FourthExplorerPendingRequestToAlreadyFollowedThirdExplorer.Id;
+
+        var response = await DeleteAsync(ClientFor(FourthExplorer), $"/api/social/follows/requests/{requestId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        RequestExists(requestId).Should().BeFalse();
+        IsFollowing(FourthExplorer, ThirdExplorer).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Only_the_sender_can_cancel_a_request()
     {
         var before = GetStoredState();
@@ -204,6 +217,18 @@ public class FollowingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Accepting_again_a_request_whose_follow_was_already_written_deletes_the_request_and_keeps_one_follow()
+    {
+        var requestId = FollowRequestSeed.FourthExplorerPendingRequestToAlreadyFollowedThirdExplorer.Id;
+
+        var response = await PostAsync(ClientFor(ThirdExplorer), $"/api/social/follows/requests/{requestId}/accept");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        RequestExists(requestId).Should().BeFalse();
+        CountFollows(FourthExplorer, ThirdExplorer).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Only_the_recipient_can_accept_a_request()
     {
         var before = GetStoredState();
@@ -238,6 +263,18 @@ public class FollowingCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         RequestExists(requestId).Should().BeFalse();
         IsFollowing(SecondExplorer, Explorer).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Rejecting_a_request_whose_follow_was_already_written_deletes_both_the_follow_and_the_request()
+    {
+        var requestId = FollowRequestSeed.FourthExplorerPendingRequestToAlreadyFollowedThirdExplorer.Id;
+
+        var response = await PostAsync(ClientFor(ThirdExplorer), $"/api/social/follows/requests/{requestId}/reject");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        RequestExists(requestId).Should().BeFalse();
+        IsFollowing(FourthExplorer, ThirdExplorer).Should().BeFalse();
     }
 
     [Fact]
@@ -325,20 +362,33 @@ public class FollowingCommandTests : BaseIntegrationTest
         return context.FollowRequests.Any(request => request.SenderId == senderId && request.RecipientId == recipientId);
     }
 
-    private bool IsFollowing(Guid followerId, Guid followedUserId)
+    private bool IsFollowing(Guid followerId, Guid followedUserId) =>
+        CountFollows(followerId, followedUserId) > 0;
+
+    private int CountFollows(Guid followerId, Guid followedUserId)
     {
-        using var context = Factory.CreateContext<SocialDbContext>();
-        return context.Follows.Any(follow => follow.FollowerId == followerId && follow.FollowedUserId == followedUserId);
+        var result = Factory.GraphDriver.ExecutableQuery("""
+                MATCH (:User {id: $followerId})-[follows:FOLLOWS]->(:User {id: $followedUserId})
+                RETURN count(follows) AS count
+                """)
+            .WithParameters(new { followerId = followerId.ToString(), followedUserId = followedUserId.ToString() })
+            .ExecuteAsync().GetAwaiter().GetResult();
+        return (int)(long)result.Result.Single()["count"];
     }
 
     private StoredState GetStoredState()
     {
         using var context = Factory.CreateContext<SocialDbContext>();
         var requests = context.FollowRequests.Select(request => request.Id).ToList();
-        var follows = context.Follows
-            .Select(follow => new { follow.FollowerId, follow.FollowedUserId })
-            .AsEnumerable()
-            .Select(follow => (follow.FollowerId, follow.FollowedUserId))
+        var result = Factory.GraphDriver.ExecutableQuery("""
+                MATCH (follower:User)-[:FOLLOWS]->(followed:User)
+                RETURN follower.id AS followerId, followed.id AS followedUserId
+                """)
+            .ExecuteAsync().GetAwaiter().GetResult();
+        var follows = result.Result
+            .Select(record => (
+                Guid.Parse((string)record["followerId"]),
+                Guid.Parse((string)record["followedUserId"])))
             .ToList();
 
         return new StoredState(requests, follows);

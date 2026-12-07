@@ -36,10 +36,11 @@ export class FollowedUsers {
     this.error.set(null);
     try {
       await this.following.unfollow(userId);
-      this.followedUsers.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not stop following the user.'));
     } finally {
+      // A failed command may still have changed the server state, so the list is re-read either way.
+      this.followedUsers.reload();
       this.pending.set(false);
     }
   }

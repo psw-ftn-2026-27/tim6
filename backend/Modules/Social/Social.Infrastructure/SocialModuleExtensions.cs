@@ -1,5 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Neo4j.Driver;
 using Shared.Infrastructure;
 using Social.Application;
 using Social.Application.BlogAuthoring;
@@ -39,6 +41,11 @@ public static class SocialModuleExtensions
     public static IServiceCollection AddSocialModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddModuleDbContext<SocialDbContext>(configuration, "social");
+        services.AddSingleton(_ => CreateGraphDriver(configuration));
+        services.AddScoped<GraphOperations>();
+        services.AddScoped<GraphOperationsInterceptor>();
+        services.ConfigureDbContext<SocialDbContext>((provider, options) =>
+            options.AddInterceptors(provider.GetRequiredService<GraphOperationsInterceptor>()));
         services.AddHostedService<SocialModuleInitializer>();
         services.AddAutoMapper(mapper => mapper.AddProfile<SocialMapperProfile>());
 
@@ -87,5 +94,11 @@ public static class SocialModuleExtensions
         services.AddScoped<CompanionRecommendationsQueries>();
 
         return services;
+    }
+
+    private static IDriver CreateGraphDriver(IConfiguration configuration)
+    {
+        var neo4j = configuration.GetSection("Neo4j");
+        return GraphDatabase.Driver(neo4j["Uri"], AuthTokens.Basic(neo4j["Username"], neo4j["Password"]));
     }
 }
