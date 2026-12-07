@@ -19,8 +19,26 @@ internal sealed class QuestionnaireAnswerRepository : IQuestionnaireAnswerReposi
             answer.QuestionnaireId == questionnaireId && answer.TouristId == touristId);
     }
 
+    public Task<QuestionnaireAnswer?> GetAsync(Guid questionnaireId, Guid touristId)
+    {
+        return _dbContext.QuestionnaireAnswers.FirstOrDefaultAsync(answer =>
+            answer.QuestionnaireId == questionnaireId && answer.TouristId == touristId);
+    }
+
+    public Task<List<QuestionnaireAnswer>> GetByQuestionnaireAsync(Guid questionnaireId)
+    {
+        return _dbContext.QuestionnaireAnswers
+            .Where(answer => answer.QuestionnaireId == questionnaireId)
+            .ToListAsync();
+    }
+
     public void Add(QuestionnaireAnswer answer)
     {
         _dbContext.QuestionnaireAnswers.Add(answer);
+    }
+
+    public void Remove(QuestionnaireAnswer answer)
+    {
+        _dbContext.QuestionnaireAnswers.Remove(answer);
     }
 }

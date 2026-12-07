@@ -1,3 +1,4 @@
+using Exploration.Application.QuestionnaireAnswers;
 using Exploration.Application.Questionnaires;
 using Exploration.Domain.Questionnaires;
 using Shared.Domain.Exceptions;
@@ -7,11 +8,16 @@ namespace Exploration.Application.QuestionnaireAuthoring;
 public sealed class QuestionnaireAuthoringService
 {
     private readonly IQuestionnaireRepository _questionnaireRepository;
+    private readonly IQuestionnaireAnswerRepository _answerRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public QuestionnaireAuthoringService(IQuestionnaireRepository questionnaireRepository, IUnitOfWork unitOfWork)
+    public QuestionnaireAuthoringService(
+        IQuestionnaireRepository questionnaireRepository,
+        IQuestionnaireAnswerRepository answerRepository,
+        IUnitOfWork unitOfWork)
     {
         _questionnaireRepository = questionnaireRepository;
+        _answerRepository = answerRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -46,6 +52,11 @@ public sealed class QuestionnaireAuthoringService
         var questionnaire = await GetOwnedQuestionnaireAsync(questionnaireId, authorId);
 
         questionnaire.EnsureDeletable();
+        var answers = await _answerRepository.GetByQuestionnaireAsync(questionnaireId);
+        foreach (var answer in answers)
+        {
+            _answerRepository.Remove(answer);
+        }
         _questionnaireRepository.Remove(questionnaire);
         await _unitOfWork.SaveChangesAsync();
     }
