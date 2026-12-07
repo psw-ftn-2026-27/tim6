@@ -3,6 +3,7 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { FormField, form, max, min, pattern, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import { PageResult } from '../../../../shared/api/page-result';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import {
   ImageUpload,
@@ -14,14 +15,21 @@ import { ImageUploading } from '../../../../shared/image-uploading/image-uploadi
 import { serverMessage } from '../../../../shared/util/server-message';
 import {
   MyReviewStateDto,
+  PublicTourReviewDto,
   TourPreviewDto,
   TourReviewDto,
+  TourReviewSort,
+  TourReviewSummaryDto,
 } from '../../api/exploration-api-types';
 import { TourBrowsing } from '../tour-browsing';
+import { TourReviewItem } from '../tour-review-item/tour-review-item';
+import { TourReviewSummary } from '../tour-review-summary/tour-review-summary';
+
+const REVIEW_PAGE_SIZE = 10;
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, GeographicMap, ImageUpload, RouterLink],
+  imports: [FormField, GeographicMap, ImageUpload, RouterLink, TourReviewItem, TourReviewSummary],
   selector: 'app-tour-preview',
   styleUrl: './tour-preview.scss',
   templateUrl: './tour-preview.html',
@@ -42,6 +50,26 @@ export class TourPreview {
   protected readonly pins = computed<MapPin[]>(() =>
     this.tour.hasValue() ? this.tour.value().keyPoints.map((point) => point.location) : [],
   );
+
+  // The summary of everyone's reviews; sorting and paging do not change it.
+  protected readonly reviewSummary = httpResource<TourReviewSummaryDto>(
+    () => `/api/exploration/tours/${this.id()}/reviews/summary`,
+  );
+
+  // The chosen sort order and page of the review list. Both start over on every visit.
+  protected readonly reviewSortForm = form(signal<{ sort: TourReviewSort }>({ sort: 'Newest' }));
+  protected readonly reviewPage = signal(1);
+
+  protected readonly reviews = httpResource<PageResult<PublicTourReviewDto>>(
+    () =>
+      `/api/exploration/tours/${this.id()}/reviews?sort=${this.reviewSortForm.sort().value()}` +
+      `&page=${this.reviewPage()}&pageSize=${REVIEW_PAGE_SIZE}`,
+  );
+
+  protected readonly reviewPageCount = computed(() => {
+    const totalCount = this.reviews.value()?.totalCount ?? 0;
+    return Math.max(1, Math.ceil(totalCount / REVIEW_PAGE_SIZE));
+  });
 
   private readonly isExplorer = computed(
     () => this.auth.user()?.roles.includes('explorer') ?? false,
@@ -102,6 +130,19 @@ export class TourPreview {
 
   protected formatTime(value: string): string {
     return new Date(value).toLocaleString('en-GB');
+  }
+
+  // A new sort order shows the list from its first page.
+  protected sortChanged(): void {
+    this.reviewPage.set(1);
+  }
+
+  protected previousReviewPage(): void {
+    this.reviewPage.update((page) => page - 1);
+  }
+
+  protected nextReviewPage(): void {
+    this.reviewPage.update((page) => page + 1);
   }
 
   // Fills the form with the saved review; saving it then edits that review.
@@ -173,6 +214,11 @@ export class TourPreview {
       this.uploaded = [];
       this.resetForm();
       this.reviewState.reload();
+      // The saved review changes the summary and the list: both start over from page 1,
+      // with the sort order the explorer chose.
+      this.reviewPage.set(1);
+      this.reviewSummary.reload();
+      this.reviews.reload();
     } catch (failure) {
       // The form stays filled, so the explorer can try again.
       this.error.set(serverMessage(failure, 'Could not save the review.'));

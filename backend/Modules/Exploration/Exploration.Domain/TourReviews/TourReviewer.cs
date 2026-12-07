@@ -36,7 +36,7 @@ public sealed class TourReviewer
             throw new DomainException("You have already reviewed this tour.");
         }
 
-        return new TourReview(tourId, touristId, rating, comment, images, HighestCompletionPercentage(executions));
+        return new TourReview(tourId, touristId, rating, comment, images, HighestCompletionPercentage(executions), now);
     }
 
     public void Edit(TourReview review, bool isPurchased, List<TourExecution> executions, DateTime now,
@@ -44,7 +44,7 @@ public sealed class TourReviewer
     {
         EnsureAllowed(isPurchased, executions, now);
 
-        review.Edit(rating, comment, images);
+        review.Edit(rating, comment, images, now);
     }
 
     private void EnsureAllowed(bool isPurchased, List<TourExecution> executions, DateTime now)

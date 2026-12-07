@@ -222,3 +222,27 @@ export interface SaveTourReviewDto {
   comment: string;
   images: string[];
 }
+
+export type TourReviewSort = 'Newest' | 'Oldest' | 'HighestRating' | 'LowestRating';
+
+export interface RatingCountDto {
+  rating: number;
+  count: number;
+}
+
+export interface TourReviewSummaryDto {
+  averageRating: number | null;
+  totalCount: number;
+  distribution: RatingCountDto[];
+}
+
+export interface PublicTourReviewDto {
+  id: string;
+  touristId: string;
+  authorEmail: string | null;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+}

@@ -141,6 +141,64 @@
       </section>
     }
 
+    <section class="card stack">
+      <h2>Reviews</h2>
+
+      @if (reviewSummary.isLoading()) {
+        <p>Loading reviews...</p>
+      } @else if (reviewSummary.error()) {
+        <p class="notice notice--danger" role="alert">Could not load the reviews.</p>
+      } @else if (reviewSummary.hasValue()) {
+        @if (reviewSummary.value().totalCount === 0) {
+          <p>No reviews yet.</p>
+        } @else {
+          <app-tour-review-summary [summary]="reviewSummary.value()" />
+
+          <div class="field">
+            <label for="review-sort">Sort by</label>
+            <select id="review-sort" [formField]="reviewSortForm.sort" (change)="sortChanged()">
+              <option value="Newest">Newest first</option>
+              <option value="Oldest">Oldest first</option>
+              <option value="HighestRating">Highest rating</option>
+              <option value="LowestRating">Lowest rating</option>
+            </select>
+          </div>
+
+          @if (reviews.isLoading()) {
+            <p>Loading reviews...</p>
+          } @else if (reviews.error()) {
+            <p class="notice notice--danger" role="alert">Could not load the reviews.</p>
+          } @else if (reviews.hasValue()) {
+            <ul class="reviews">
+              @for (review of reviews.value().items; track review.id) {
+                <li><app-tour-review-item [review]="review" /></li>
+              }
+            </ul>
+
+            <p class="pages">
+              <button
+                class="button"
+                type="button"
+                [disabled]="reviewPage() <= 1"
+                (click)="previousReviewPage()"
+              >
+                Previous
+              </button>
+              <span class="meta">Page {{ reviewPage() }} of {{ reviewPageCount() }}</span>
+              <button
+                class="button"
+                type="button"
+                [disabled]="reviewPage() >= reviewPageCount()"
+                (click)="nextReviewPage()"
+              >
+                Next
+              </button>
+            </p>
+          }
+        }
+      }
+    </section>
+
     @if (tour.value().keyPoints.length > 0) {
       <app-geographic-map [pins]="pins()" />
 

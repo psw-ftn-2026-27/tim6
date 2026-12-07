@@ -29,4 +29,20 @@ public sealed class TourBrowsingController : ControllerBase
     {
         return await _browsingQueries.GetPreviewAsync(id);
     }
+
+    [HttpGet("{id:guid}/reviews/summary")]
+    public async Task<ActionResult<TourReviewSummaryDto>> GetReviewSummary(Guid id)
+    {
+        return await _browsingQueries.GetReviewSummaryAsync(id);
+    }
+
+    [HttpGet("{id:guid}/reviews")]
+    public async Task<ActionResult<PageResult<PublicTourReviewDto>>> GetReviews(
+        Guid id,
+        [FromQuery] TourReviewSort sort = TourReviewSort.Newest,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        return await _browsingQueries.GetReviewsAsync(id, sort, page, pageSize);
+    }
 }
