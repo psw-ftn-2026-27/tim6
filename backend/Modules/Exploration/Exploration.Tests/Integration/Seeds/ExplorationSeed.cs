@@ -9,6 +9,8 @@ internal static class ExplorationSeed
         .. ConversationSeed.All,
         .. TourExecutionSeed.All,
         .. QuestionnaireSeed.All,
-        .. QuestionnaireAnswerSeed.All
+        .. QuestionnaireAnswerSeed.All,
+        .. TourExecutionSeed.All,
+        .. TourReviewSeed.All
     ];
 }

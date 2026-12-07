@@ -93,6 +93,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
+
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -153,6 +156,43 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("TourPreferences", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourReviews.TourReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<string>>("Images")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<DateTime?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourId", "TouristId")
+                        .IsUnique();
+
+                    b.ToTable("TourReviews", "exploration");
                 });
 
             modelBuilder.Entity("Exploration.Domain.Tours.KeyPoint", b =>
@@ -372,6 +412,28 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Navigation("CompletedKeyPoints");
 
                     b.Navigation("StartPosition")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourReviews.TourReview", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.TourReviews.Rating", "Rating", b1 =>
+                        {
+                            b1.Property<Guid>("TourReviewId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("TourReviewId");
+
+                            b1.ToTable("TourReviews", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourReviewId");
+                        });
+
+                    b.Navigation("Rating")
                         .IsRequired();
                 });
 
