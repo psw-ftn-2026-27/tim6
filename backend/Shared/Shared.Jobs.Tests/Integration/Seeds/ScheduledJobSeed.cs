@@ -10,12 +10,14 @@ public static class ScheduledJobSeed
     public static readonly Guid ThirdDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000003");
     public static readonly Guid FourthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000004");
     public static readonly Guid FifthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000005");
+    public static readonly Guid SixthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000006");
     public static readonly ScheduledJob DueJob;
     public static readonly ScheduledJob FutureJob;
     public static readonly ScheduledJob DueFailingJob;
     public static readonly ScheduledJob SucceededJob;
     public static readonly ScheduledJob FailedJob;
     public static readonly ScheduledJob DuePeriodicJob;
+    public static readonly ScheduledJob DueUnhandledJob;
 
     static ScheduledJobSeed()
     {
@@ -36,5 +38,7 @@ public static class ScheduledJobSeed
         FailedJob.RecordFailure("Fourth error");
         DuePeriodicJob = new ScheduledJob(PeriodicJobHandler.Name,
             new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(1));
+        DueUnhandledJob = new ScheduledJob("test.unhandled-job", SixthDiscountId,
+            new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc));
     }
 }

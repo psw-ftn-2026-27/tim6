@@ -20,13 +20,13 @@ internal sealed class JobRunner : BackgroundService
         _serviceProvider = serviceProvider;
         _logger = logger;
 
-        var executionEnabled = configuration["Jobs:ExecutionEnabled"];
-        _executionEnabled = executionEnabled is null || bool.Parse(executionEnabled);
-
-        var pollingIntervalSeconds = configuration["Jobs:PollingIntervalSeconds"];
-        _pollingInterval = TimeSpan.FromSeconds(pollingIntervalSeconds is null
-            ? DefaultPollingIntervalSeconds
-            : int.Parse(pollingIntervalSeconds));
+        _executionEnabled = bool.TryParse(configuration["Jobs:ExecutionEnabled"], out var executionEnabled)
+            ? executionEnabled
+            : true;
+        _pollingInterval = TimeSpan.FromSeconds(
+            int.TryParse(configuration["Jobs:PollingIntervalSeconds"], out var pollingIntervalSeconds)
+                ? pollingIntervalSeconds
+                : DefaultPollingIntervalSeconds);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -36,19 +36,39 @@ internal sealed class JobRunner : BackgroundService
             return;
         }
 
-        using (var scope = _serviceProvider.CreateScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<JobRunningService>().SchedulePeriodicJobsAsync();
-        }
-
+        var periodicJobsScheduled = false;
         while (!stoppingToken.IsCancellationRequested)
         {
-            foreach (var jobId in await GetDueJobIdsAsync())
+            if (!periodicJobsScheduled)
             {
-                await RunAsync(jobId);
+                periodicJobsScheduled = await SchedulePeriodicJobsAsync();
             }
 
-            await Task.Delay(_pollingInterval);
+            await RunDueJobsAsync();
+            await Task.Delay(_pollingInterval, stoppingToken);
+        }
+    }
+
+    private async Task<bool> SchedulePeriodicJobsAsync()
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<JobRunningService>().SchedulePeriodicJobsAsync();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Periodic jobs could not be scheduled.");
+            return false;
+        }
+    }
+
+    private async Task RunDueJobsAsync()
+    {
+        foreach (var jobId in await GetDueJobIdsAsync())
+        {
+            await RunAsync(jobId);
         }
     }
 

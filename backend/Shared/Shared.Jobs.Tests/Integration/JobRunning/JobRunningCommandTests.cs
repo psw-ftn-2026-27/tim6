@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Application.JobRunning;
+using Shared.Domain.Exceptions;
 using Shared.Domain.Jobs;
 using Shared.Infrastructure.Persistence;
 using Shared.Jobs.Tests.Integration.JobHandlers;
@@ -46,12 +47,44 @@ public class JobRunningCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task A_succeeded_periodic_job_gets_its_next_execution_one_period_later()
+    public async Task A_job_without_a_registered_handler_is_recorded_as_a_failed_attempt()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<JobRunningService>();
+
+        await service.RunAsync(ScheduledJobSeed.DueUnhandledJob.Id);
+
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        var stored = assertContext.ScheduledJobs.Single(job => job.Id == ScheduledJobSeed.DueUnhandledJob.Id);
+        stored.Status.Should().Be(ScheduledJobStatus.Scheduled);
+        stored.Attempts.Should().ContainSingle().Which.Error.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task A_failed_job_cannot_run_again_and_stays_unchanged()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<JobRunningService>();
+        var handledJobs = scope.ServiceProvider.GetRequiredService<HandledJobs>();
+
+        var act = () => service.RunAsync(ScheduledJobSeed.FailedJob.Id);
+
+        await act.Should().ThrowAsync<DomainException>();
+        handledJobs.All.Should().BeEmpty();
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        var stored = assertContext.ScheduledJobs.Single(job => job.Id == ScheduledJobSeed.FailedJob.Id);
+        stored.Status.Should().Be(ScheduledJobStatus.Failed);
+        stored.Attempts.Should().HaveCount(ScheduledJobSeed.FailedJob.Attempts.Count);
+    }
+
+    [Fact]
+    public async Task A_succeeded_periodic_job_gets_its_next_execution_after_now()
     {
         using var scope = Factory.Services.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<JobRunningService>();
         await using var arrangeContext = Factory.CreateContext<SharedDbContext>();
         var countBefore = arrangeContext.ScheduledJobs.Count();
+        var runAt = DateTime.UtcNow;
 
         await service.RunAsync(ScheduledJobSeed.DuePeriodicJob.Id);
 
@@ -61,7 +94,26 @@ public class JobRunningCommandTests : BaseIntegrationTest
             .Status.Should().Be(ScheduledJobStatus.Succeeded);
         var next = assertContext.ScheduledJobs.Single(job =>
             job.JobName == PeriodicJobHandler.Name && job.Status == ScheduledJobStatus.Scheduled);
-        next.ScheduledFor.Should().Be(ScheduledJobSeed.DuePeriodicJob.ScheduledFor + TimeSpan.FromHours(1));
+        next.ScheduledFor.Should().BeAfter(runAt);
         next.Interval.Should().Be(TimeSpan.FromHours(1));
+    }
+
+    [Fact]
+    public async Task A_periodic_job_is_scheduled_only_for_a_periodic_handler_that_has_none()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<JobRunningService>();
+
+        await service.SchedulePeriodicJobsAsync();
+
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        assertContext.ScheduledJobs
+            .Where(job => job.JobName == PeriodicJobHandler.Name && job.Status == ScheduledJobStatus.Scheduled)
+            .Select(job => job.Id)
+            .Should().Equal(ScheduledJobSeed.DuePeriodicJob.Id);
+        assertContext.ScheduledJobs
+            .Where(job => job.JobName == UnscheduledPeriodicJobHandler.Name)
+            .Should().ContainSingle()
+            .Which.Interval.Should().Be(TimeSpan.FromDays(1));
     }
 }

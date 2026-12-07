@@ -105,7 +105,14 @@ public sealed class ScheduledJob : AggregateRoot
             return null;
         }
 
-        return new ScheduledJob(JobName, ScheduledFor + Interval.Value, Interval.Value);
+        // Missed periods are skipped: the next execution is the first period after now.
+        var nextScheduledFor = ScheduledFor + Interval.Value;
+        while (nextScheduledFor <= DateTime.UtcNow)
+        {
+            nextScheduledFor += Interval.Value;
+        }
+
+        return new ScheduledJob(JobName, nextScheduledFor, Interval.Value);
     }
 
     private void EnsureScheduled()
