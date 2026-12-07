@@ -29,6 +29,11 @@ public sealed class ExperienceAuthoringQueries
         return _experienceReadRepository.GetByAuthorAsync(authorId);
     }
 
+    public Task<MyExperienceStatisticsDto> GetMyExperienceStatisticsAsync(Guid authorId)
+    {
+        return _experienceReadRepository.GetStatisticsByAuthorAsync(authorId);
+    }
+
     public async Task<List<TourOpenForWritingDto>> GetToursOpenForWritingAsync(Guid authorId)
     {
         var completedToursByUser = await _explorationApi.GetCompletedToursByUsersAsync([authorId]);
