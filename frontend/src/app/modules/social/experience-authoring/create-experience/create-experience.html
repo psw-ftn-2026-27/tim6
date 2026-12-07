@@ -1,0 +1,122 @@
+<div class="card stack narrow">
+  <h1>Write an experience</h1>
+
+  <form class="stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="tour">Tour</label>
+      @if (tours.isLoading()) {
+        <p class="meta">Loading tours...</p>
+      } @else if (tours.error()) {
+        <p class="error">Could not load the tours. Log in and try again.</p>
+      } @else if (!hasTours()) {
+        <p class="notice">
+          There is no tour you can write about. You can write about a tour you bought and
+          completed, once per tour.
+        </p>
+      } @else {
+        <select id="tour" [formField]="form.tourId">
+          <option value="">Choose a tour</option>
+          @for (tour of tours.value() ?? []; track tour.tourId) {
+            <option [value]="tour.tourId">{{ tour.tourName }}</option>
+          }
+        </select>
+        @for (message of form.tourId().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="story">Story</label>
+      <textarea id="story" rows="8" [formField]="form.story"></textarea>
+      @for (message of form.story().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="rating">Rating (1 to 5)</label>
+      <input id="rating" type="number" step="1" [formField]="form.rating" />
+      @for (message of form.rating().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    </div>
+
+    <div class="stack">
+      <h2>Moments</h2>
+
+      @for (moment of moments(); track moment) {
+        <div class="moment stack">
+          <img [src]="moment.image" alt="" />
+          <p>{{ moment.description }}</p>
+          <p>
+            <button class="button" type="button" (click)="removeMoment(moment)">
+              Remove moment
+            </button>
+          </p>
+        </div>
+      }
+      @if (momentError()) {
+        <p class="error">{{ momentError() }}</p>
+      }
+
+      <div class="moment stack">
+        <h3>New moment</h3>
+        <div class="field">
+          <span>Image</span>
+          <app-image-upload
+            [images]="momentImages()"
+            [pending]="momentPendingFiles()"
+            [errors]="momentImageErrors()"
+            [maxImages]="1"
+            (filesSelected)="uploadMomentImage($event)"
+            (removeImage)="removeMomentImage($event)"
+          />
+          @if (momentStarted() && momentImages().length === 0) {
+            <p class="error">Image is required.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="moment-description">Description</label>
+          <textarea id="moment-description" rows="3" [formField]="momentForm.description"></textarea>
+          @if (momentStarted()) {
+            @for (message of momentForm.description().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <p>
+          <button
+            class="button"
+            type="button"
+            [disabled]="!canAddMoment()"
+            (click)="addMoment()"
+          >
+            Add moment
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <p class="notice">
+      Anyone you send the link to can see this experience. A published experience cannot be
+      changed or deleted later.
+    </p>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <p>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!hasTours() || !form().valid() || momentPendingFiles().length > 0 || pending()"
+      >
+        Publish
+      </button>
+    </p>
+  </form>
+</div>
