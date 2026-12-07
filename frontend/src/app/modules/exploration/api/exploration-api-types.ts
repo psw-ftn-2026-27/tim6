@@ -199,3 +199,26 @@ export interface CreateQuestionnaireDto {
   name: string;
   description: string;
 }
+
+export interface TourReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string | null;
+}
+
+export interface MyReviewStateDto {
+  isPurchased: boolean;
+  review: TourReviewDto | null;
+  canWriteOrEdit: boolean;
+  refusalReason: string | null;
+}
+
+export interface SaveTourReviewDto {
+  rating: number;
+  comment: string;
+  images: string[];
+}

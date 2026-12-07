@@ -41,6 +41,106 @@
       <p class="meta">No transport times yet.</p>
     }
 
+    @if (reviewLoadError()) {
+      <p class="notice notice--danger" role="alert">{{ reviewLoadError() }}</p>
+    } @else if (reviewState.hasValue() && reviewState.value().isPurchased) {
+      <section class="card stack">
+        <h2>Your review</h2>
+
+        @if (reviewState.value().refusalReason; as reason) {
+          <p class="notice">{{ reason }}</p>
+        }
+
+        @if (reviewState.value().review; as review) {
+          @if (!editing()) {
+            <p>Rating: {{ review.rating }} / 5</p>
+            <p>{{ review.comment }}</p>
+            @if (review.images.length > 0) {
+              <ul class="review-images">
+                @for (image of review.images; track image) {
+                  <li><img class="image" [src]="image" alt="" /></li>
+                }
+              </ul>
+            }
+            <p class="meta">Tour completed: {{ review.completionPercentage.toFixed(0) }}%</p>
+            <p class="meta">Created: {{ formatTime(review.createdAt) }}</p>
+            @if (review.lastModifiedAt; as lastModifiedAt) {
+              <p class="meta">Last modified: {{ formatTime(lastModifiedAt) }}</p>
+            }
+            @if (reviewState.value().canWriteOrEdit) {
+              <p>
+                <button class="button" type="button" (click)="startEdit(review)">Edit</button>
+              </p>
+            }
+          }
+        }
+
+        @if (showForm()) {
+          @if (error()) {
+            <p class="notice notice--danger" role="alert">{{ error() }}</p>
+          }
+
+          <form class="stack" (submit)="save($event)">
+            <div class="field">
+              <label for="rating">Rating (1–5)</label>
+              <input id="rating" type="number" step="1" [formField]="form.rating" />
+              @if (form.rating().touched()) {
+                @for (message of form.rating().errors(); track $index) {
+                  <p class="error">{{ message.message }}</p>
+                }
+              }
+            </div>
+
+            <div class="field">
+              <label for="comment">Comment</label>
+              <textarea id="comment" rows="4" [formField]="form.comment"></textarea>
+              @if (form.comment().touched()) {
+                @for (message of form.comment().errors(); track $index) {
+                  <p class="error">{{ message.message }}</p>
+                }
+              }
+            </div>
+
+            <div class="field">
+              <span>Images (optional)</span>
+              <app-image-upload
+                [images]="images()"
+                [pending]="pendingFiles()"
+                [errors]="imageErrors()"
+                [maxImages]="5"
+                (filesSelected)="uploadFiles($event)"
+                (removeImage)="removeImage($event)"
+              />
+            </div>
+
+            <div class="actions">
+              <button
+                class="button button--primary"
+                type="submit"
+                [disabled]="!form().valid() || pendingFiles().length > 0 || pending()"
+              >
+                @if (editing()) {
+                  Save
+                } @else {
+                  Leave review
+                }
+              </button>
+              @if (editing()) {
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="pending() || pendingFiles().length > 0"
+                  (click)="cancelEdit()"
+                >
+                  Cancel
+                </button>
+              }
+            </div>
+          </form>
+        }
+      </section>
+    }
+
     @if (tour.value().keyPoints.length > 0) {
       <app-geographic-map [pins]="pins()" />
 
