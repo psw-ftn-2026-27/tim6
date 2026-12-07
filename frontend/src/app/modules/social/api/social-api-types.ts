@@ -243,3 +243,9 @@ export interface ExperienceDto {
   moments: ExperienceMomentDto[];
   createdAt: string;
 }
+
+export interface CompanionRecommendationDto {
+  userId: string;
+  email: string | null;
+  sharedClubNames: string[];
+}
