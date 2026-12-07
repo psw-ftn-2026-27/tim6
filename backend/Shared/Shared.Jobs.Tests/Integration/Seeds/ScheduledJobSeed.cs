@@ -13,6 +13,7 @@ public static class ScheduledJobSeed
     public static readonly Guid SixthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000006");
     public static readonly Guid SeventhDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000007");
     public static readonly Guid EighthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000008");
+    public static readonly Guid NinthDiscountId = Guid.Parse("20000000-0000-0000-0000-000000000009");
     public static readonly ScheduledJob DueJob;
     public static readonly ScheduledJob FutureJob;
     public static readonly ScheduledJob DueFailingJob;
@@ -23,6 +24,8 @@ public static class ScheduledJobSeed
     public static readonly ScheduledJob SucceededJobScheduledFortyDaysAgo;
     public static readonly ScheduledJob SucceededJobScheduledYesterday;
     public static readonly ScheduledJob DueUnhandledJob;
+    public static readonly ScheduledJob FailedJobScheduledAgain;
+    public static readonly ScheduledJob JobScheduledAgainAfterFailure;
 
     static ScheduledJobSeed()
     {
@@ -57,5 +60,13 @@ public static class ScheduledJobSeed
         SucceededJobScheduledYesterday.RecordSuccess();
         DueUnhandledJob = new ScheduledJob("test.unhandled-job", SixthDiscountId,
             new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc));
+        FailedJobScheduledAgain = new ScheduledJob(RecordingJobHandler.Name, NinthDiscountId,
+            new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc));
+        FailedJobScheduledAgain.RecordFailure("First error");
+        FailedJobScheduledAgain.RecordFailure("Second error");
+        FailedJobScheduledAgain.RecordFailure("Third error");
+        FailedJobScheduledAgain.RecordFailure("Fourth error");
+        JobScheduledAgainAfterFailure = new ScheduledJob(RecordingJobHandler.Name, NinthDiscountId,
+            new DateTime(2099, 1, 1, 8, 0, 0, DateTimeKind.Utc));
     }
 }

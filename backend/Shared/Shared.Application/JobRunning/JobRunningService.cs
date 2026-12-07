@@ -48,8 +48,9 @@ public sealed class JobRunningService
     {
         var job = await _repository.GetAsync(jobId)
             ?? throw new NotFoundException("Scheduled job doesn't exist.");
+        var pairHasScheduledJob = await _repository.GetScheduledAsync(job.JobName, job.EntityId) is not null;
 
-        job.Retry();
+        job.Retry(pairHasScheduledJob);
 
         await _unitOfWork.SaveChangesAsync();
     }

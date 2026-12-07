@@ -150,6 +150,24 @@ public class JobRunningCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task A_failed_job_cannot_be_retried_while_the_same_job_is_scheduled_again()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.PostAsync(
+            $"/api/shared/jobs/{ScheduledJobSeed.FailedJobScheduledAgain.Id}/retry", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await using var assertContext = Factory.CreateContext<SharedDbContext>();
+        assertContext.ScheduledJobs.Single(job => job.Id == ScheduledJobSeed.FailedJobScheduledAgain.Id)
+            .Status.Should().Be(ScheduledJobStatus.Failed);
+        assertContext.ScheduledJobs
+            .Where(job => job.EntityId == ScheduledJobSeed.NinthDiscountId && job.Status == ScheduledJobStatus.Scheduled)
+            .Select(job => job.Id)
+            .Should().Equal(ScheduledJobSeed.JobScheduledAgainAfterFailure.Id);
+    }
+
+    [Fact]
     public async Task A_job_that_does_not_exist_cannot_be_retried()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
