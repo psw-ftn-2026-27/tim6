@@ -23,6 +23,7 @@ internal sealed class WalletReadRepository : IWalletReadRepository
             .OrderByDescending(transaction => transaction.CreatedAt)
             .Select(transaction => new TransactionDto(
                 transaction.Id,
+                transaction.Type,
                 transaction.Amount,
                 transaction.CreatedAt,
                 transaction.IsCancelled,
