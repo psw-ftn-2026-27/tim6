@@ -126,4 +126,44 @@ public class QuestionnaireTests
 
         deleting.Should().NotThrow();
     }
+
+    [Fact]
+    public void Published_questionnaire_accepts_an_answer_from_a_tourist_who_has_not_answered()
+    {
+        var questionnaire = CreatePublishedQuestionnaire();
+
+        var answering = () => questionnaire.EnsureAcceptsAnswer(false);
+
+        answering.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Published_questionnaire_does_not_accept_a_second_answer_from_the_same_tourist()
+    {
+        var questionnaire = CreatePublishedQuestionnaire();
+
+        var answering = () => questionnaire.EnsureAcceptsAnswer(true);
+
+        answering.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Draft_questionnaire_does_not_accept_an_answer()
+    {
+        var questionnaire = CreateQuestionnaire();
+
+        var answering = () => questionnaire.EnsureAcceptsAnswer(false);
+
+        answering.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Closed_questionnaire_does_not_accept_an_answer()
+    {
+        var questionnaire = CreateClosedQuestionnaire();
+
+        var answering = () => questionnaire.EnsureAcceptsAnswer(false);
+
+        answering.Should().Throw<DomainException>();
+    }
 }

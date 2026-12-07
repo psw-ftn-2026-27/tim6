@@ -61,4 +61,16 @@ public sealed class Questionnaire : AggregateRoot
             throw new DomainException("A published tour survey cannot be deleted.");
         }
     }
+
+    public void EnsureAcceptsAnswer(bool touristAlreadyAnswered)
+    {
+        if (Status != QuestionnaireStatus.Published)
+        {
+            throw new DomainException("Only a published tour survey accepts answers.");
+        }
+        if (touristAlreadyAnswered)
+        {
+            throw new DomainException("A tourist can answer a tour survey only once.");
+        }
+    }
 }

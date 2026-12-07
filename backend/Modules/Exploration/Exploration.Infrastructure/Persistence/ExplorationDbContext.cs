@@ -1,8 +1,10 @@
 ﻿using Exploration.Application;
+using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Questionnaires;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourPreferences;
 using Exploration.Domain.Tours;
+using Exploration.Infrastructure.Persistence.QuestionnaireAnswers;
 using Exploration.Infrastructure.Persistence.Questionnaires;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
@@ -23,6 +25,7 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<TourExecution> TourExecutions => Set<TourExecution>();
     public DbSet<Questionnaire> Questionnaires => Set<Questionnaire>();
+    public DbSet<QuestionnaireAnswer> QuestionnaireAnswers => Set<QuestionnaireAnswer>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -32,5 +35,6 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
         builder.ConfigureConversations();
         builder.ConfigureTourExecutions();
         builder.ConfigureQuestionnaires();
+        builder.ConfigureQuestionnaireAnswers();
     }
 }
