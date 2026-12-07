@@ -20,8 +20,14 @@ Instalirajte sledeće, redom kojim su navedeni:
    - port ostaje podrazumevani `5432`.
 
    Ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
-5. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
-6. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+5. **Neo4j 5.26** — preko aplikacije [Neo4j Desktop](https://neo4j.com/download/). U njoj napravite lokalnu instancu:
+   - verzija `5.26`,
+   - lozinka korisnika `neo4j` mora biti `explorer-dev`,
+   - port ostaje podrazumevani `7687` (Bolt).
+
+   Pokrenite instancu (Start). I ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: Neo4j Browser (dugme Open u Neo4j Desktop-u) izvršava upit `RETURN 1`. Graf koristi samo modul Social, za praćenja između korisnika.
+6. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
+7. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
 
 ## 2. Projekat
 
@@ -69,7 +75,7 @@ Zaustavite obe aplikacije, pa iz direktorijuma `backend` pokrenite:
 dotnet test
 ```
 
-Testovi kreiraju sopstvene testne baze i ne diraju bazu `explorer`. Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
+Testovi kreiraju sopstvene testne PostgreSQL baze i ne diraju bazu `explorer`. Graf je izuzetak: Neo4j instanca je jedna, pa testovi modula Social prazne i lokalni razvojni graf (vidi [Testna baza podataka](testna-baza.md)). Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
 
 ```
 npm run lint
@@ -82,6 +88,7 @@ Kada svi testovi i obe provere klijenta prođu, radna stanica je spremna.
 
 - **`dotnet ef` ne postoji kao komanda** — niste pokrenuli `dotnet tool restore`, ili komandu pokrećete izvan repozitorijuma (alat je lokalan za projekat).
 - **Aplikacija pada pri pokretanju uz grešku o konekciji** — PostgreSQL servis nije pokrenut, ili lozinka korisnika `postgres` nije `admin`. Lozinku možete promeniti kroz pgAdmin; ne menjajte `appsettings.Development.json`.
+- **Aplikacija pada pri pokretanju uz grešku `ServiceUnavailable` ili `Unauthorized` od Neo4j-a** — Neo4j instanca nije pokrenuta u Neo4j Desktop-u, ili lozinka korisnika `neo4j` nije `explorer-dev`. Ne menjajte `appsettings.Development.json`.
 - **Testovi padaju uz grešku o konekciji, a aplikacija radi** — vidite protokol [Testna baza podataka](testna-baza.md).
 - **Klijentska aplikacija se učitava, ali prijava i registracija ne rade** — serverska aplikacija nije pokrenuta. Klijent zahteve šalje serveru na `localhost:5000`, pa oba moraju raditi istovremeno.
 - **`ng` ili `npm` ne postoji kao komanda** — Node.js nije instaliran ili terminal je otvoren pre instalacije; otvorite nov terminal.

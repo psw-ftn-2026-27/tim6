@@ -29,7 +29,8 @@ learning outcome; the module that owns the consequence asks through the other mo
 contract — the module that owns the cause never pushes.
 
 **Stack:** ASP.NET Core on .NET 10 (backend), Angular (frontend), one repository, one
-PostgreSQL database. No Docker in this project; students run PostgreSQL natively.
+PostgreSQL database, plus a Neo4j graph that holds Social's follows (see `backend/AGENTS.md`).
+No Docker in this project; students run PostgreSQL and Neo4j natively.
 
 ## Repository layout
 
@@ -37,7 +38,8 @@ PostgreSQL database. No Docker in this project; students run PostgreSQL natively
 backend/          .NET solution (Explorer.slnx), see backend/AGENTS.md
 frontend/         Angular workspace, see frontend/AGENTS.md
 docs/             knowledge base (course material, in Serbian), see below
-.github/          CI workflow: backend restore, build, test (Postgres service container);
+.github/          CI workflow: backend restore, build, test (Postgres and Neo4j service
+                  containers);
                   frontend install, lint, build
 .config/          dotnet tool manifest (dotnet-ef)
 .claude/          shared agent settings and the psw-* skills, see below

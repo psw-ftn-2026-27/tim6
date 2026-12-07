@@ -10,6 +10,14 @@ One deployable ASP.NET Core host. One database. One schema per module. No foreig
 across schemas. A module refers to another module's data by ID only and resolves it
 through that module's public surface, never with a join.
 
+One deliberate exception: Social keeps accepted follows in a Neo4j graph (a follow is a
+directed relationship between two user nodes), because queries over the follow network
+are graph traversals. Everything else, including pending follow requests, stays in
+PostgreSQL. The graph belongs to Social; the platform provides only the infrastructure
+(the pinned `Neo4j.Driver`, the `Neo4j` configuration section, the CI service, and
+`ReseedGraph` in `Shared.Tests`). Another module that wants a graph raises it with the
+platform team first.
+
 ```
 backend/
   Explorer.slnx                    solution (slnx format)                    [platform]
@@ -40,7 +48,8 @@ backend/
                                    capability: Persistence/Positions/;
                                    AddShared wires both                      [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
-                                   reseed, test JWTs), WellKnownUsers        [platform]
+                                   reseed, graph reseed, test JWTs),
+                                   WellKnownUsers                            [platform]
     Shared.Images.Tests/           Unit/ and Integration/ for the image
                                    capability                                [platform]
     Shared.Positions.Tests/        Unit/ and Integration/ for the position
@@ -204,6 +213,16 @@ are named after what the module actually needs and return aggregates.
 `DbContext` implements it, which requires no code because the method is already there.
 Commands call it exactly once, at the end. This is the transaction boundary.
 
+**Unit of work with the graph (Social only).** The graph repository keeps the same shape
+as any write repository: synchronous `Add` and `Remove` that only record the change. A
+`SaveChangesInterceptor` registered on the module's `DbContext` applies the recorded
+graph operations, in order, before EF writes to PostgreSQL; the `DbContext` stays the
+`IUnitOfWork`, and services do not change. Each graph operation is idempotent (create the
+relationship only if it is missing, delete it only if it exists), so a retried command is
+safe. All-or-nothing holds only inside PostgreSQL: if the graph write succeeds and the
+PostgreSQL write fails, the graph change is not undone. That gap is accepted and covered
+by idempotent retries; do not add compensating machinery for it.
+
 **Read side.** `I<Aggregate>ReadRepository` is implemented in `Infrastructure` by
 projecting directly to DTOs. Aggregates may also expose side-effect-free
 query methods that return values derived from their own state; commands use them as guards,
@@ -338,6 +357,12 @@ Observation goes through `Factory.CreateContext<TContext>()`, read-only, opened 
 `using` where it is needed and never reused across Act. Never prepare state through
 another endpoint or by writing through a context.
 
+A module that stores data in the graph also calls `Factory.ReseedGraph(seed)` in its test
+base class, next to `Reseed`: it deletes the whole graph and runs the module's seed.
+Observation goes through `Factory.GraphDriver`, read-only, like a context. Neo4j Community
+has one user database, so tests and local development share the graph; running the
+module's tests empties the local development graph.
+
 **Seeds.** `Integration/Seeds/` holds one static class of named instances per aggregate
 and a module class gathering them in `All`. Instances are built only through
 constructors and domain methods, as linear statements without branching, helpers, or
@@ -378,8 +403,9 @@ is added.
   entities never get a configuration class of their own.
 - Aggregates generate their ID in the constructor (`base(Guid.NewGuid())`), never via EF
   value generation; seed data and tests depend on IDs existing before save.
-- Local development configuration (connection string with `postgres`/`admin`, dev JWT
-  key) lives in `appsettings.Development.json`. Production values are deliberately blank
+- Local development configuration (connection string with `postgres`/`admin`, Neo4j at
+  `bolt://localhost:7687` with `neo4j`/`explorer-dev`, dev JWT key) lives in
+  `appsettings.Development.json`. Production values are deliberately blank
   in `appsettings.json`.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
