@@ -123,14 +123,17 @@ Ako handler baci izuzetak, greška se beleži uz pokušaj, a posao se ponavlja u
 mehanizma, sa istim zakazanim vremenom. Posao ima najviše četiri pokušaja (prvi i tri
 ponavljanja); posle četvrtog neuspeha ostaje neuspešan. Ne hvataj izuzetak u handler-u samo
 da bi ga sakrio, jer se tada greška nigde ne vidi. Uspešan posao se nikad ne izvršava ponovo.
+Neuspešan jednokratni posao administrator može ručno da pokrene ponovo. To je jedan nov
+pokušaj, a ranije greške ostaju zabeležene.
 
 ## Periodični handler
 
 Periodični posao se izvršava jednom u svakom periodu i ne vezuje se za entitet. Definišeš ga
 handler-om koji implementira `IPeriodicJobHandler` i nosi učestalost u `Interval`. Ne zakazuješ
 ga sam: mehanizam pri pokretanju napravi prvi posao, koji se izvršava odmah, a kada se jedno
-izvršavanje završi, pravi sledeće jedan period posle zakazanog vremena prethodnog. ID entiteta
-je tada `null`.
+izvršavanje završi, pravi sledeće jedan period posle zakazanog vremena prethodnog. Ako server
+nije radio nekoliko perioda, propušteni periodi se preskaču: sledeće izvršavanje je prvi period
+posle trenutnog vremena. ID entiteta je tada `null`.
 
 ```csharp
 public sealed class ExpiredDiscountsCleanupHandler : IPeriodicJobHandler

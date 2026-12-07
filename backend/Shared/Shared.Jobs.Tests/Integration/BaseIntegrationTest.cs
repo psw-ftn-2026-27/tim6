@@ -22,6 +22,7 @@ public sealed class SharedJobsApiFactory : ExplorerApiFactory
             services.AddJobHandler<RecordingJobHandler>();
             services.AddJobHandler<FailingJobHandler>();
             services.AddJobHandler<PeriodicJobHandler>();
+            services.AddJobHandler<UnscheduledPeriodicJobHandler>();
         });
     }
 }

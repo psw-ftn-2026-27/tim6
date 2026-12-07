@@ -98,6 +98,45 @@ public class ScheduledJobTests
             .Equal("Error 1", "Error 2", "Error 3", "Error 4", "Error 5");
     }
 
+    [Fact]
+    public void A_periodic_job_gets_its_next_execution_one_period_later()
+    {
+        var scheduledFor = DateTime.UtcNow.AddMinutes(-10);
+        var job = new ScheduledJob("shared.cleanup", scheduledFor, TimeSpan.FromHours(1));
+        job.RecordSuccess();
+
+        var next = job.NextExecution();
+
+        next!.ScheduledFor.Should().Be(scheduledFor.AddHours(1));
+        next.Interval.Should().Be(TimeSpan.FromHours(1));
+        next.Status.Should().Be(ScheduledJobStatus.Scheduled);
+    }
+
+    [Fact]
+    public void A_periodic_job_skips_the_periods_it_missed()
+    {
+        var scheduledFor = DateTime.UtcNow.AddDays(-3).AddHours(-1);
+        var job = new ScheduledJob("shared.cleanup", scheduledFor, TimeSpan.FromDays(1));
+        job.RecordSuccess();
+
+        var next = job.NextExecution();
+
+        next!.ScheduledFor.Should().Be(scheduledFor.AddDays(4));
+    }
+
+    [Fact]
+    public void A_periodic_job_that_failed_four_times_still_gets_its_next_execution()
+    {
+        var scheduledFor = DateTime.UtcNow.AddMinutes(-10);
+        var job = new ScheduledJob("shared.cleanup", scheduledFor, TimeSpan.FromHours(1));
+        FailFourTimes(job);
+
+        var next = job.NextExecution();
+
+        next!.ScheduledFor.Should().Be(scheduledFor.AddHours(1));
+        next.Status.Should().Be(ScheduledJobStatus.Scheduled);
+    }
+
     private static ScheduledJob NewJob() =>
         new("payment.discount-start", Guid.NewGuid(), new DateTime(2027, 4, 1, 10, 0, 0, DateTimeKind.Utc));
 
