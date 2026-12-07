@@ -84,7 +84,7 @@ public class TourReviewerTests
     public void Tourist_who_already_reviewed_the_tour_cannot_write_another_review()
     {
         var executions = new List<TourExecution> { CreateExecution(4, 5) };
-        var existingReview = new TourReview(TourId, WellKnownUsers.Explorer, 3, "Solidna tura.", [], 80);
+        var existingReview = new TourReview(TourId, WellKnownUsers.Explorer, 3, "Solidna tura.", [], 80, DateTime.UtcNow);
 
         var writing = () => Write(true, executions, existingReview, DateTime.UtcNow);
 

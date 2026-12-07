@@ -9,7 +9,7 @@ namespace Exploration.Tests.Unit.TourReviews;
 public class TourReviewTests
 {
     private static TourReview CreateReview(int rating, string comment) =>
-        new(Guid.NewGuid(), WellKnownUsers.Explorer, rating, comment, ["/api/shared/images/sahat-kula.jpg"], 80);
+        new(Guid.NewGuid(), WellKnownUsers.Explorer, rating, comment, ["/api/shared/images/sahat-kula.jpg"], 80, DateTime.UtcNow);
 
     private static List<string> CreateImages(int count) =>
         Enumerable.Range(1, count).Select(number => $"/api/shared/images/tvrdjava-{number}.jpg").ToList();
@@ -47,7 +47,7 @@ public class TourReviewTests
     [Fact]
     public void Review_with_five_images_is_accepted()
     {
-        var review = new TourReview(Guid.NewGuid(), WellKnownUsers.Explorer, 4, "Odlična tura.", CreateImages(5), 80);
+        var review = new TourReview(Guid.NewGuid(), WellKnownUsers.Explorer, 4, "Odlična tura.", CreateImages(5), 80, DateTime.UtcNow);
 
         review.Images.Should().HaveCount(5);
     }
@@ -55,7 +55,7 @@ public class TourReviewTests
     [Fact]
     public void Review_with_six_images_is_rejected()
     {
-        var creation = () => new TourReview(Guid.NewGuid(), WellKnownUsers.Explorer, 4, "Odlična tura.", CreateImages(6), 80);
+        var creation = () => new TourReview(Guid.NewGuid(), WellKnownUsers.Explorer, 4, "Odlična tura.", CreateImages(6), 80, DateTime.UtcNow);
 
         creation.Should().Throw<DomainException>();
     }
@@ -65,7 +65,7 @@ public class TourReviewTests
     {
         var review = CreateReview(4, "Odlična tura.");
 
-        var editing = () => review.Edit(4, "Odlična tura.", CreateImages(6));
+        var editing = () => review.Edit(4, "Odlična tura.", CreateImages(6), DateTime.UtcNow);
 
         editing.Should().Throw<DomainException>();
     }
@@ -75,13 +75,14 @@ public class TourReviewTests
     {
         var review = CreateReview(3, "Solidna tura.");
         var createdAt = review.CreatedAt;
+        var editedAt = createdAt.AddDays(1);
 
-        review.Edit(5, "Ipak odlična tura.", ["/api/shared/images/podzemne-galerije.jpg", "/api/shared/images/leopoldova-kapija.jpg"]);
+        review.Edit(5, "Ipak odlična tura.", ["/api/shared/images/podzemne-galerije.jpg", "/api/shared/images/leopoldova-kapija.jpg"], editedAt);
 
         review.Rating.Value.Should().Be(5);
         review.Comment.Should().Be("Ipak odlična tura.");
         review.Images.Should().Equal("/api/shared/images/podzemne-galerije.jpg", "/api/shared/images/leopoldova-kapija.jpg");
-        review.LastModifiedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        review.LastModifiedAt.Should().Be(editedAt);
         review.CompletionPercentage.Should().Be(80);
         review.CreatedAt.Should().Be(createdAt);
     }

@@ -10,4 +10,5 @@ public interface ITourReadRepository
     Task<PageResult<TourDto>> GetPublishedAsync(int page, int pageSize);
     Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId);
     Task<TourPreviewDto?> GetPublishedPreviewAsync(Guid tourId);
+    Task<bool> IsPublishedAsync(Guid tourId);
 }

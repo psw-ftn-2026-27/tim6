@@ -109,4 +109,163 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Theory]
+    [MemberData(nameof(ToursThatAreNotPublished))]
+    public async Task Reviews_of_a_tour_that_is_not_published_cannot_be_seen(Guid tourId)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.GetAsync($"/api/exploration/tours/{tourId}/reviews");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Review_summary_of_a_tour_is_computed_only_from_the_reviews_of_that_tour()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var seeded = TourReviewSeed.All.Where(review => review.TourId == tourId).ToList();
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var summary = await client.GetFromJsonAsync<TourReviewSummaryDto>($"/api/exploration/tours/{tourId}/reviews/summary", JsonOptions);
+
+        summary!.AverageRating.Should().BeApproximately(seeded.Average(review => review.Rating.Value), 0.0001);
+        summary.AverageRating.Should().NotBe(Math.Round(summary.AverageRating!.Value));
+        summary.TotalCount.Should().Be(seeded.Count);
+        summary.Distribution.Should().Equal(
+            Enumerable.Range(1, 5).Select(rating => new RatingCountDto(rating, seeded.Count(review => review.Rating.Value == rating))));
+        summary.Distribution.Should().Contain(count => count.Count == 0);
+    }
+
+    [Fact]
+    public async Task Review_summary_of_a_tour_without_reviews_has_no_average_and_only_zero_counts()
+    {
+        var tourId = TourSeed.PublishedPalicWithoutPreview.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var summary = await client.GetFromJsonAsync<TourReviewSummaryDto>($"/api/exploration/tours/{tourId}/reviews/summary", JsonOptions);
+
+        summary!.AverageRating.Should().BeNull();
+        summary.TotalCount.Should().Be(0);
+        summary.Distribution.Select(count => count.Rating).Should().Equal(1, 2, 3, 4, 5);
+        summary.Distribution.Should().OnlyContain(count => count.Count == 0);
+    }
+
+    [Fact]
+    public async Task First_page_of_reviews_holds_only_reviews_of_the_tour_up_to_the_page_size()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var seededIds = TourReviewSeed.All.Where(review => review.TourId == tourId).Select(review => review.Id).ToList();
+        var pageSize = seededIds.Count - 1;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var firstPage = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?page=1&pageSize={pageSize}", JsonOptions);
+
+        firstPage!.Items.Should().HaveCount(pageSize);
+        firstPage.Items.Select(review => review.Id).Should().BeSubsetOf(seededIds);
+        firstPage.TotalCount.Should().Be(seededIds.Count);
+    }
+
+    [Fact]
+    public async Task Second_page_of_reviews_holds_the_remaining_reviews_of_the_tour()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var seededIds = TourReviewSeed.All.Where(review => review.TourId == tourId).Select(review => review.Id).ToList();
+        var pageSize = seededIds.Count - 1;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var secondPage = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?page=2&pageSize={pageSize}", JsonOptions);
+
+        secondPage!.Items.Should().ContainSingle();
+        secondPage.Items.Select(review => review.Id).Should().BeSubsetOf(seededIds);
+        secondPage.TotalCount.Should().Be(seededIds.Count);
+    }
+
+    [Fact]
+    public async Task Reviews_from_the_newest_come_in_descending_order_of_creation()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var reviews = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?sort=Newest&pageSize=100", JsonOptions);
+
+        reviews!.Items.Should().BeInDescendingOrder(review => review.CreatedAt);
+    }
+
+    [Fact]
+    public async Task Reviews_from_the_oldest_come_in_ascending_order_of_creation()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var reviews = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?sort=Oldest&pageSize=100", JsonOptions);
+
+        reviews!.Items.Should().BeInAscendingOrder(review => review.CreatedAt);
+    }
+
+    [Fact]
+    public async Task Reviews_from_the_highest_rating_with_the_same_rating_come_from_the_newest()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var reviews = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?sort=HighestRating&pageSize=100", JsonOptions);
+
+        var ids = reviews!.Items.Select(review => review.Id).ToList();
+        reviews.Items.Should().BeInDescendingOrder(review => review.Rating);
+        ids.IndexOf(TourReviewSeed.RepeatingExplorersMonasteriesReview.Id).Should()
+            .BeLessThan(ids.IndexOf(TourReviewSeed.SecondExplorersMonasteriesReview.Id));
+    }
+
+    [Fact]
+    public async Task Review_of_the_demo_tourist_comes_with_their_email()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var reviews = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?pageSize=100", JsonOptions);
+
+        reviews!.Items.Should().ContainSingle(review => review.Id == TourReviewSeed.IdentityDemoExplorersMonasteriesReview.Id)
+            .Which.AuthorEmail.Should().Be(TourReviewSeed.IdentityDemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task Review_of_an_author_unknown_to_the_system_comes_without_an_email()
+    {
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var reviews = await client.GetFromJsonAsync<PageResult<PublicTourReviewDto>>(
+            $"/api/exploration/tours/{tourId}/reviews?pageSize=100", JsonOptions);
+
+        reviews!.Items.Should().ContainSingle(review => review.Id == TourReviewSeed.SecondExplorersMonasteriesReview.Id)
+            .Which.AuthorEmail.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_the_review_summary_of_a_tour()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/exploration/tours/{TourSeed.PublishedMonasteries.Id}/reviews/summary");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_the_reviews_of_a_tour()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/exploration/tours/{TourSeed.PublishedMonasteries.Id}/reviews");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
 }

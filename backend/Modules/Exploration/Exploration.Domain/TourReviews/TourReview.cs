@@ -23,7 +23,8 @@ public sealed class TourReview : AggregateRoot
         Images = null!;
     }
 
-    public TourReview(Guid tourId, Guid touristId, int rating, string comment, List<string> images, double completionPercentage)
+    public TourReview(Guid tourId, Guid touristId, int rating, string comment, List<string> images, double completionPercentage,
+        DateTime createdAt)
         : base(Guid.NewGuid())
     {
         EnsureValidContent(comment, images);
@@ -34,17 +35,17 @@ public sealed class TourReview : AggregateRoot
         Comment = comment;
         Images = images;
         CompletionPercentage = completionPercentage;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = createdAt;
     }
 
-    public void Edit(int rating, string comment, List<string> images)
+    public void Edit(int rating, string comment, List<string> images, DateTime now)
     {
         EnsureValidContent(comment, images);
 
         Rating = new Rating(rating);
         Comment = comment;
         Images = images;
-        LastModifiedAt = DateTime.UtcNow;
+        LastModifiedAt = now;
     }
 
     private static void EnsureValidContent(string comment, List<string> images)
