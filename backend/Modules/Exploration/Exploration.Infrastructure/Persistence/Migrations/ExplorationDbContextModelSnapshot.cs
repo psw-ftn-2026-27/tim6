@@ -24,6 +24,69 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<string[]>("Difficulties")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("QuestionnaireId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<string>>("Tags")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Transport")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionnaireId", "TouristId")
+                        .IsUnique();
+
+                    b.ToTable("QuestionnaireAnswers", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.Questionnaires.Questionnaire", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Questionnaires", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
                     b.Property<Guid>("Id")
@@ -235,6 +298,31 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ConversationParticipants", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("QuestionnaireAnswerId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("QuestionnaireAnswerId");
+
+                            b1.ToTable("QuestionnaireAnswers", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionnaireAnswerId");
+                        });
+
+                    b.Navigation("Location")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
