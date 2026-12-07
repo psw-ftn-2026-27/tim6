@@ -10,6 +10,10 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'privacy', component: Privacy },
   {
+    path: 'notifications',
+    loadComponent: () => import('../shared/notifications/notification-reading/notification-list/notification-list').then((m) => m.NotificationList),
+  },
+  {
     path: 'exploration',
     loadChildren: () =>
       import('../modules/exploration/exploration.routes').then((m) => m.explorationRoutes),

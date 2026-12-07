@@ -1,4 +1,5 @@
 using Exploration.Application;
+using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.QuestionnaireAuthoring;
 using Exploration.Application.Questionnaires;
@@ -9,6 +10,7 @@ using Exploration.Application.TourExecutions;
 using Exploration.Application.TourPreferenceEditing;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
+using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.Questionnaires;
@@ -60,6 +62,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutingQueries>();
         services.AddScoped<QuestionnaireAuthoringService>();
         services.AddScoped<QuestionnaireAuthoringQueries>();
+        services.AddScoped<CompletedTourSharingQueries>();
+        services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;
     }

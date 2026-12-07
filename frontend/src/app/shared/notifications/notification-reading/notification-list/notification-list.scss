@@ -1,0 +1,68 @@
+.notification-heading,
+.notification-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.notification-heading { margin-bottom: var(--space-4); }
+
+.notification-list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+}
+
+.notification-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  position: relative;
+}
+
+.notification-card--unread { background: var(--color-notification-unread); }
+
+.notification-card__main {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: left;
+  width: 100%;
+}
+
+.notification-card__heading {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+}
+
+.notification-card__date {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.notification-card__title { font-size: var(--font-size-lg); }
+.notification-card__text { color: var(--color-text-muted); font-size: var(--font-size-md); }
+
+.notification-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.notification-card__action {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+

@@ -4,6 +4,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideMarkdown } from 'ngx-markdown';
 import { routes } from './core/app.routes';
 import { authInterceptor } from './core/auth/auth-interceptor';
+import { providePaymentNotificationHandlers } from './modules/payment/notifications/notification-providers';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,5 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideMarkdown(),
+    ...providePaymentNotificationHandlers(),
   ],
 };
