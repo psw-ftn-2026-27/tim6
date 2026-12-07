@@ -246,3 +246,30 @@ export interface PublicTourReviewDto {
   completionPercentage: number;
   createdAt: string;
 }
+
+export interface PublishedQuestionnaireDto {
+  id: string;
+  name: string;
+  answered: boolean;
+}
+
+export interface QuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}
+
+export interface OpenQuestionnaireDto {
+  id: string;
+  name: string;
+  description: string;
+  answer: QuestionnaireAnswerDto | null;
+}
+
+export interface SaveQuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}

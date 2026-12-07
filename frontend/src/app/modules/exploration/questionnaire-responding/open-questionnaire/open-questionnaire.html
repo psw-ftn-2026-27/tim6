@@ -1,0 +1,27 @@
+<div class="card stack narrow">
+  <p><a routerLink="/exploration/open-questionnaires">Back to tour surveys</a></p>
+
+  @if (questionnaire.isLoading() && !questionnaire.hasValue()) {
+    <p>Loading the tour survey...</p>
+  } @else if (loadError()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (questionnaire.hasValue()) {
+    <h1>{{ questionnaire.value().name }}</h1>
+
+    <p>{{ questionnaire.value().description }}</p>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <app-questionnaire-answer
+      [answer]="questionnaire.value().answer"
+      [editing]="editing()"
+      [pending]="pending()"
+      (send)="send($event)"
+      (startEdit)="startEdit()"
+      (cancelEdit)="cancelEdit()"
+      (delete)="delete()"
+    />
+  }
+</div>
