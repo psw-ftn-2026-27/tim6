@@ -1,6 +1,10 @@
 using Exploration.Application;
 using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
+using Exploration.Application.QuestionnaireAnswers;
+using Exploration.Application.QuestionnaireAuthoring;
+using Exploration.Application.QuestionnaireResponding;
+using Exploration.Application.Questionnaires;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourExecuting;
@@ -14,6 +18,8 @@ using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence;
+using Exploration.Infrastructure.Persistence.QuestionnaireAnswers;
+using Exploration.Infrastructure.Persistence.Questionnaires;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.TourReviews;
@@ -45,6 +51,9 @@ public static class ExplorationModuleExtensions
         services.AddScoped<IConversationReadRepository, ConversationReadRepository>();
         services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
         services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
+        services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
+        services.AddScoped<IQuestionnaireReadRepository, QuestionnaireReadRepository>();
+        services.AddScoped<IQuestionnaireAnswerRepository, QuestionnaireAnswerRepository>();
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
 
@@ -61,6 +70,9 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourProgressTracker>();
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
+        services.AddScoped<QuestionnaireAuthoringService>();
+        services.AddScoped<QuestionnaireAuthoringQueries>();
+        services.AddScoped<QuestionnaireRespondingService>();
         services.AddScoped<TourReviewer>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();

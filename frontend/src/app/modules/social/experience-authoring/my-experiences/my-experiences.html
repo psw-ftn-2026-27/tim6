@@ -1,0 +1,44 @@
+<div class="stack">
+  <h1>My experiences</h1>
+
+  <p>
+    <a class="button button--primary" routerLink="/social/experiences/create">
+      Write an experience
+    </a>
+  </p>
+
+  @if (experiences.isLoading()) {
+    <p>Loading your experiences...</p>
+  } @else if (experiences.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your experiences. Log in and try again.
+    </p>
+  } @else if ((experiences.value() ?? []).length === 0) {
+    <div class="empty"><p>You have no experiences yet.</p></div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tour</th>
+            <th scope="col">Rating</th>
+            <th scope="col">Published</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (experience of experiences.value() ?? []; track experience.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/social/experiences', experience.id]">
+                  {{ experience.tourName }}
+                </a>
+              </td>
+              <td>{{ experience.rating }} / 5</td>
+              <td>{{ experience.createdAt.slice(0, 10) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

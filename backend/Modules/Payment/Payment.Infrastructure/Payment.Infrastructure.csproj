@@ -9,6 +9,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Payment.Tests" />
     <InternalsVisibleTo Include="Exploration.Tests" />
+    <InternalsVisibleTo Include="Social.Tests" />
   </ItemGroup>
 
 </Project>

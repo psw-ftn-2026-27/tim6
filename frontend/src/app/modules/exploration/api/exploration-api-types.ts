@@ -186,6 +186,20 @@ export interface TourExecutionDto {
   lastReachedKeyPoint: UnlockedKeyPointDto | null;
 }
 
+export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
+
+export interface QuestionnaireDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestionnaireStatus;
+}
+
+export interface CreateQuestionnaireDto {
+  name: string;
+  description: string;
+}
+
 export interface TourReviewDto {
   id: string;
   rating: number;
