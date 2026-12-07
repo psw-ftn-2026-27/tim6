@@ -237,38 +237,6 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("ClubMembers", "social");
                 });
 
-            modelBuilder.Entity("Social.Domain.Experiences.Experience", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Story")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("TourId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("TourName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuthorId", "TourId")
-                        .IsUnique();
-
-                    b.ToTable("Experiences", "social");
-                });
-
             modelBuilder.Entity("Social.Domain.Following.Follow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -484,55 +452,6 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .WithMany("Members")
                         .HasForeignKey("ClubId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Social.Domain.Experiences.Experience", b =>
-                {
-                    b.OwnsMany("Social.Domain.Experiences.ExperienceMoment", "Moments", b1 =>
-                        {
-                            b1.Property<Guid>("ExperienceId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<string>("Description")
-                                .IsRequired();
-
-                            b1.Property<string>("Image")
-                                .IsRequired();
-
-                            b1.HasKey("ExperienceId", "__synthesizedOrdinal");
-
-                            b1.ToTable("Experiences", "social");
-
-                            b1
-                                .ToJson("Moments")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ExperienceId");
-                        });
-
-                    b.OwnsOne("Social.Domain.Experiences.Rating", "Rating", b1 =>
-                        {
-                            b1.Property<Guid>("ExperienceId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Value")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ExperienceId");
-
-                            b1.ToTable("Experiences", "social");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ExperienceId");
-                        });
-
-                    b.Navigation("Moments");
-
-                    b.Navigation("Rating")
                         .IsRequired();
                 });
 
