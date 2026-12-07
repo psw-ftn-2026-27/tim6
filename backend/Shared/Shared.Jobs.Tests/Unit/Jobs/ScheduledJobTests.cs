@@ -54,7 +54,7 @@ public class ScheduledJobTests
     {
         var job = NewJob();
 
-        var act = () => job.Retry();
+        var act = () => job.Retry(false);
 
         act.Should().Throw<DomainException>();
         job.Status.Should().Be(ScheduledJobStatus.Scheduled);
@@ -66,7 +66,7 @@ public class ScheduledJobTests
         var job = NewJob();
         job.RecordSuccess();
 
-        var act = () => job.Retry();
+        var act = () => job.Retry(false);
 
         act.Should().Throw<DomainException>();
         job.Status.Should().Be(ScheduledJobStatus.Succeeded);
@@ -78,7 +78,19 @@ public class ScheduledJobTests
         var job = new ScheduledJob("shared.cleanup", new DateTime(2027, 4, 1, 10, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(1));
         FailFourTimes(job);
 
-        var act = () => job.Retry();
+        var act = () => job.Retry(false);
+
+        act.Should().Throw<DomainException>();
+        job.Status.Should().Be(ScheduledJobStatus.Failed);
+    }
+
+    [Fact]
+    public void A_failed_job_cannot_be_retried_while_the_same_job_is_scheduled_again()
+    {
+        var job = NewJob();
+        FailFourTimes(job);
+
+        var act = () => job.Retry(true);
 
         act.Should().Throw<DomainException>();
         job.Status.Should().Be(ScheduledJobStatus.Failed);
@@ -89,7 +101,7 @@ public class ScheduledJobTests
     {
         var job = NewJob();
         FailFourTimes(job);
-        job.Retry();
+        job.Retry(false);
 
         job.RecordFailure("Error 5");
 

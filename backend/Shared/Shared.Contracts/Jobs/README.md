@@ -123,8 +123,9 @@ Ako handler baci izuzetak, greška se beleži uz pokušaj, a posao se ponavlja u
 mehanizma, sa istim zakazanim vremenom. Posao ima najviše četiri pokušaja (prvi i tri
 ponavljanja); posle četvrtog neuspeha ostaje neuspešan. Ne hvataj izuzetak u handler-u samo
 da bi ga sakrio, jer se tada greška nigde ne vidi. Uspešan posao se nikad ne izvršava ponovo.
-Neuspešan jednokratni posao administrator može ručno da pokrene ponovo. To je jedan nov
-pokušaj, a ranije greške ostaju zabeležene.
+Neuspešan jednokratni posao administrator može ručno da pokrene ponovo, osim ako je za isti
+par u međuvremenu zakazan nov posao. To je jedan nov pokušaj, a ranije greške ostaju
+zabeležene.
 
 ## Periodični handler
 
