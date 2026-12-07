@@ -1,0 +1,138 @@
+<div class="stack">
+  <p><a routerLink="/exploration/questionnaires">Back to my tour surveys</a></p>
+
+  @if (results.isLoading() && !results.hasValue()) {
+    <p>Loading the tour survey results...</p>
+  } @else if (loadError()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (results.hasValue()) {
+    <h1>{{ results.value().name }}</h1>
+
+    <p>{{ results.value().description }}</p>
+
+    <p class="meta">
+      <span class="badge" [class.badge--success]="results.value().status === 'Published'">
+        {{ results.value().status }}
+      </span>
+      Answers: {{ results.value().answerCount }}
+    </p>
+
+    @if (results.value().answerCount === 0) {
+      <div class="empty">
+        <p>No responses yet.</p>
+      </div>
+    } @else {
+      <section class="stack">
+        <h2>Difficulties</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Difficulty</th>
+                <th scope="col">Votes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (vote of results.value().difficultyVotes; track vote.difficulty) {
+                <tr>
+                  <td>{{ vote.difficulty }}</td>
+                  <td>{{ vote.count }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stack">
+        <h2>Tags</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tag</th>
+                <th scope="col">Votes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (vote of results.value().tagVotes; track vote.tag) {
+                <tr>
+                  <td>{{ vote.tag }}</td>
+                  <td>{{ vote.count }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stack">
+        <h2>Transport</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Transport</th>
+                <th scope="col">Answers</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (vote of results.value().transportVotes; track vote.transport) {
+                <tr>
+                  <td>{{ vote.transport }}</td>
+                  <td>{{ vote.count }}</td>
+                </tr>
+              }
+              <tr>
+                <td>Bez prevoza</td>
+                <td>{{ results.value().withoutTransportCount }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stack">
+        <h2>Locations</h2>
+        <app-geographic-map [pins]="pins()" [circle]="circle()" />
+        @if (results.value().mostRequestedArea; as area) {
+          <p class="meta">
+            The most-requested 2 km area covers {{ area.answerCount }} of
+            {{ results.value().answerCount }} answers.
+          </p>
+        }
+      </section>
+
+      <section class="stack">
+        <h2>Answers</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Difficulties</th>
+                <th scope="col">Tags</th>
+                <th scope="col">Location</th>
+                <th scope="col">Transport</th>
+                <th scope="col">Submitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (answer of results.value().answers; track $index) {
+                <tr>
+                  <td>{{ answer.difficulties.join(', ') }}</td>
+                  <td>{{ answer.tags.join(', ') }}</td>
+                  <td>
+                    {{ answer.location.latitude.toFixed(5) }},
+                    {{ answer.location.longitude.toFixed(5) }}
+                  </td>
+                  <td>{{ answer.transport ?? 'Bez prevoza' }}</td>
+                  <td>{{ formatTime(answer.submittedAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>
