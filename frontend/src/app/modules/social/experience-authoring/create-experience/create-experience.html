@@ -1,7 +1,7 @@
 <div class="card stack narrow">
   <h1>Write an experience</h1>
 
-  <form class="stack" (submit)="submit($event)">
+  <form class="stack" novalidate (submit)="submit($event)">
     <div class="field">
       <label for="tour">Tour</label>
       @if (tours.isLoading()) {
