@@ -1,0 +1,83 @@
+@if (answer(); as saved) {
+  @if (!editing()) {
+    <dl class="stack">
+      <div>
+        <dt>Difficulties</dt>
+        <dd>{{ saved.difficulties.join(', ') }}</dd>
+      </div>
+      <div>
+        <dt>Tags</dt>
+        <dd>{{ saved.tags.join(', ') }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ saved.location.latitude.toFixed(5) }}, {{ saved.location.longitude.toFixed(5) }}</dd>
+      </div>
+      <div>
+        <dt>Transport</dt>
+        <dd>{{ saved.transport ?? 'Not chosen' }}</dd>
+      </div>
+    </dl>
+
+    <p class="actions">
+      <button class="button" type="button" [disabled]="pending()" (click)="openEdit(saved)">
+        Edit
+      </button>
+      <button class="button" type="button" [disabled]="pending()" (click)="deleteAnswer()">
+        Delete
+      </button>
+    </p>
+  }
+}
+
+@if (answer() === null || editing()) {
+  <form class="stack" (submit)="submit($event)">
+    <fieldset class="choices">
+      <legend>Difficulties</legend>
+      <label><input type="checkbox" [formField]="form.easy" /> Easy</label>
+      <label><input type="checkbox" [formField]="form.moderate" /> Moderate</label>
+      <label><input type="checkbox" [formField]="form.hard" /> Hard</label>
+    </fieldset>
+
+    <div class="field">
+      <label for="tags">Tags, separated by commas</label>
+      <input id="tags" type="text" [formField]="form.tags" />
+    </div>
+
+    <div class="field">
+      <span>Location</span>
+      <app-geographic-map
+        [pins]="pins()"
+        [selectionEnabled]="true"
+        [showSelectedLocation]="false"
+        (locationSelected)="location.set($event)"
+      />
+      @if (location(); as chosen) {
+        <p class="meta">{{ chosen.latitude.toFixed(5) }}, {{ chosen.longitude.toFixed(5) }}</p>
+      } @else {
+        <p class="meta">Choose the location by clicking on the map.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="transport">Transport (optional)</label>
+      <select id="transport" [formField]="form.transport">
+        <option value="">Not chosen</option>
+        <option value="Walking">Walking</option>
+        <option value="Bicycle">Bicycle</option>
+        <option value="Car">Car</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button class="button button--primary" type="submit" [disabled]="!canSend() || pending()">
+        Send
+      </button>
+      @if (editing()) {
+        <button class="button" type="button" [disabled]="pending()" (click)="cancelEdit.emit()">
+          Cancel
+        </button>
+      }
+    </div>
+  </form>
+}

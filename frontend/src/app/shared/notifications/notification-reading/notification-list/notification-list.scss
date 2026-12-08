@@ -8,6 +8,7 @@
 }
 
 .notification-heading { margin-bottom: var(--space-4); }
+.notification-heading__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .notification-list {
   display: grid;

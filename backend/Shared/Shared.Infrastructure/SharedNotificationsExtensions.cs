@@ -14,10 +14,14 @@ internal static class SharedNotificationsExtensions
     {
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationReadRepository, NotificationReadRepository>();
+        services.AddScoped<INotificationPreferencesRepository, NotificationPreferencesRepository>();
+        services.AddScoped<INotificationPreferencesReadRepository, NotificationPreferencesReadRepository>();
+        services.AddSingleton<NotificationTypeCatalog>();
         services.AddScoped<NotificationSendingService>();
         services.AddScoped<INotificationApi>(provider => provider.GetRequiredService<NotificationSendingService>());
         services.AddScoped<NotificationReadingQueries>();
         services.AddScoped<NotificationManagementService>();
+        services.AddScoped<NotificationManagementQueries>();
         return services;
     }
 }

@@ -5,7 +5,8 @@ namespace Payment.Domain.Wallets;
 
 public sealed class Transaction : Entity
 {
-    public Guid AdministratorId { get; private set; }
+    public TransactionType Type { get; private set; }
+    public Guid? AdministratorId { get; private set; }
     public int Amount { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public bool IsCancelled { get; private set; }
@@ -14,13 +15,14 @@ public sealed class Transaction : Entity
 
     private Transaction() { }
 
-    internal Transaction(Guid administratorId, int amount, DateTime createdAt) : base(Guid.NewGuid())
+    internal Transaction(TransactionType type, Guid? administratorId, int amount, DateTime createdAt) : base(Guid.NewGuid())
     {
         if (amount < 1)
         {
             throw new DomainException("A deposit requires an amount of at least 1.");
         }
 
+        Type = type;
         AdministratorId = administratorId;
         Amount = amount;
         CreatedAt = createdAt;
@@ -33,7 +35,7 @@ public sealed class Transaction : Entity
             throw new DomainException("Spending requires an amount of at least 1.");
         }
 
-        AdministratorId = Guid.Empty;
+        Type = TransactionType.Spending;
         Amount = -amount;
         CreatedAt = createdAt;
     }

@@ -86,6 +86,11 @@ internal sealed class TourReadRepository : ITourReadRepository
             .FirstOrDefaultAsync();
     }
 
+    public Task<bool> IsPublishedAsync(Guid tourId)
+    {
+        return _dbContext.Tours.AnyAsync(tour => tour.Id == tourId && tour.Status == TourStatus.Published);
+    }
+
     private static IQueryable<TourDto> ProjectToDtos(IQueryable<Tour> tours)
     {
         return tours

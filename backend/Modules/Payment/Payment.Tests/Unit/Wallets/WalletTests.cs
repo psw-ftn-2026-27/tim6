@@ -93,6 +93,17 @@ public class WalletTests
     }
 
     [Fact]
+    public void Top_up_records_a_transaction_of_the_top_up_type_with_its_amount_and_time()
+    {
+        var wallet = new Wallet(WellKnownUsers.Explorer);
+
+        wallet.TopUp(250, DepositedAt);
+
+        wallet.Transactions.Should().ContainSingle(transaction =>
+            transaction.Type == TransactionType.TopUp && transaction.Amount == 250 && transaction.CreatedAt == DepositedAt);
+    }
+
+    [Fact]
     public void Cancellation_exactly_24_hours_after_the_deposit_records_the_mark_time_and_reason()
     {
         var wallet = CreateWalletWithOneDeposit();

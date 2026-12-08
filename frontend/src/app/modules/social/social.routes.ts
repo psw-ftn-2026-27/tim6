@@ -3,6 +3,7 @@ import { CreateBlog } from './blog-authoring/create-blog/create-blog';
 import { MyBlogs } from './blog-authoring/my-blogs/my-blogs';
 import { BlogDetail } from './blog-reading/blog-detail/blog-detail';
 import { BlogList } from './blog-reading/blog-list/blog-list';
+import { CompanionRecommendations } from './following/companion-recommendations/companion-recommendations';
 import { FindPeople } from './following/find-people/find-people';
 import { FollowRequests } from './following/follow-requests/follow-requests';
 import { FollowedUsers } from './following/followed-users/followed-users';
@@ -18,6 +19,9 @@ import { DirectConversation } from './direct-conversation-messaging/direct-conve
 import { SentInvitations } from './club-invitations/sent-invitations/sent-invitations';
 import { MyInvitations } from './club-reading/my-invitations/my-invitations';
 import { roleGuard } from '../../core/auth/role-guard';
+import { CreateExperience } from './experience-authoring/create-experience/create-experience';
+import { MyExperiences } from './experience-authoring/my-experiences/my-experiences';
+import { ExperienceDetail } from './experience-reading/experience-detail/experience-detail';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -27,6 +31,7 @@ export const socialRoutes: Routes = [
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },
   { path: 'people', component: FindPeople },
+  { path: 'companions', component: CompanionRecommendations },
   { path: 'clubs', component: ClubList },
   { path: 'clubs/mine', component: MyClubs },
   { path: 'clubs/create', component: CreateClub },
@@ -35,6 +40,11 @@ export const socialRoutes: Routes = [
   { path: 'clubs/:id/members', component: ClubMembers },
   { path: 'clubs/:id/invitations', component: SentInvitations },
   { path: 'clubs/:id', component: ClubDetail },
+  // mine and create stay above :id, because the router picks the first path that matches.
+  // Only experiences/:id is meant to be open to a guest.
+  { path: 'experiences/mine', component: MyExperiences },
+  { path: 'experiences/create', component: CreateExperience },
+  { path: 'experiences/:id', component: ExperienceDetail },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   { path: ':id', component: BlogDetail },

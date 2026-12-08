@@ -29,7 +29,12 @@ public sealed class Wallet : AggregateRoot
 
     public void Deposit(Guid administratorId, int amount, DateTime createdAt)
     {
-        _transactions.Add(new Transaction(administratorId, amount, createdAt));
+        _transactions.Add(new Transaction(TransactionType.AdministratorDeposit, administratorId, amount, createdAt));
+    }
+
+    public void TopUp(int amount, DateTime createdAt)
+    {
+        _transactions.Add(new Transaction(TransactionType.TopUp, null, amount, createdAt));
     }
 
     public void Spend(int amount, DateTime createdAt)

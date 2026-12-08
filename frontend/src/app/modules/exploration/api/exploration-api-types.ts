@@ -185,3 +185,91 @@ export interface TourExecutionDto {
   nextKeyPoint: NextKeyPointDto | null;
   lastReachedKeyPoint: UnlockedKeyPointDto | null;
 }
+
+export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
+
+export interface QuestionnaireDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestionnaireStatus;
+}
+
+export interface CreateQuestionnaireDto {
+  name: string;
+  description: string;
+}
+
+export interface TourReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string | null;
+}
+
+export interface MyReviewStateDto {
+  isPurchased: boolean;
+  review: TourReviewDto | null;
+  canWriteOrEdit: boolean;
+  refusalReason: string | null;
+}
+
+export interface SaveTourReviewDto {
+  rating: number;
+  comment: string;
+  images: string[];
+}
+
+export type TourReviewSort = 'Newest' | 'Oldest' | 'HighestRating' | 'LowestRating';
+
+export interface RatingCountDto {
+  rating: number;
+  count: number;
+}
+
+export interface TourReviewSummaryDto {
+  averageRating: number | null;
+  totalCount: number;
+  distribution: RatingCountDto[];
+}
+
+export interface PublicTourReviewDto {
+  id: string;
+  touristId: string;
+  authorEmail: string | null;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+}
+
+export interface PublishedQuestionnaireDto {
+  id: string;
+  name: string;
+  answered: boolean;
+}
+
+export interface QuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}
+
+export interface OpenQuestionnaireDto {
+  id: string;
+  name: string;
+  description: string;
+  answer: QuestionnaireAnswerDto | null;
+}
+
+export interface SaveQuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}

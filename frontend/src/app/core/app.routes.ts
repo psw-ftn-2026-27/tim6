@@ -11,6 +11,10 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'privacy', component: Privacy },
   {
+    path: 'notifications/preferences',
+    loadComponent: () => import('../shared/notifications/notification-reading/notification-preferences/notification-preferences').then((m) => m.NotificationPreferences),
+  },
+  {
     path: 'notifications',
     loadComponent: () => import('../shared/notifications/notification-reading/notification-list/notification-list').then((m) => m.NotificationList),
   },

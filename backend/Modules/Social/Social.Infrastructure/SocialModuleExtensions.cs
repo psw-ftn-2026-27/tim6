@@ -14,14 +14,23 @@ using Social.Application.ClubMembership;
 using Social.Application.ClubModeration;
 using Social.Application.ClubReading;
 using Social.Application.Clubs;
+using Social.Application.CompanionRecommendations;
+using Social.Application.DismissedRecommendations;
+using Social.Application.ExperienceAuthoring;
+using Social.Application.ExperienceReading;
+using Social.Application.Experiences;
+using Social.Domain.DismissedRecommendations;
+using Social.Domain.Experiences;
 using Social.Domain.Following;
 using Social.Infrastructure.Persistence;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Clubs;
+using Social.Infrastructure.Persistence.Experiences;
 using Social.Application.Conversations;
 using Social.Application.DirectConversationMessaging;
 using Social.Infrastructure.Persistence.Conversations;
+using Social.Infrastructure.Persistence.DismissedRecommendations;
 
 namespace Social.Infrastructure;
 
@@ -44,6 +53,10 @@ public static class SocialModuleExtensions
         services.AddScoped<IConversationRepository, ConversationRepository>();
         services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
         services.AddScoped<IConversationReadRepository, ConversationReadRepository>();
+        services.AddScoped<IExperienceRepository, ExperienceRepository>();
+        services.AddScoped<IExperienceReadRepository, ExperienceReadRepository>();
+        services.AddScoped<IDismissedRecommendationRepository, DismissedRecommendationRepository>();
+        services.AddScoped<IDismissedRecommendationReadRepository, DismissedRecommendationReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -65,6 +78,13 @@ public static class SocialModuleExtensions
         services.AddScoped<DirectConversationMessagingQueries>();
         services.AddScoped<ClubInvitationsService>();
         services.AddScoped<ClubInvitationsQueries>();
+        services.AddScoped<ExperiencePublisher>();
+        services.AddScoped<ExperienceAuthoringService>();
+        services.AddScoped<ExperienceAuthoringQueries>();
+        services.AddScoped<ExperienceReadingQueries>();
+        services.AddScoped<CompanionRecommender>();
+        services.AddScoped<CompanionRecommendationsService>();
+        services.AddScoped<CompanionRecommendationsQueries>();
 
         return services;
     }
