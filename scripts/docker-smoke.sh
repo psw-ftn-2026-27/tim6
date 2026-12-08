@@ -37,6 +37,8 @@ required_variables=(
   POSTGRES_PORT
   BACKEND_PORT
   FRONTEND_PORT
+  MAILPIT_SMTP_PORT
+  MAILPIT_UI_PORT
   JWT_KEY
 )
 
@@ -50,6 +52,8 @@ write_environment() {
   [[ "$omitted_variable" == "POSTGRES_PORT" ]] || echo "POSTGRES_PORT=0" >>"$2"
   [[ "$omitted_variable" == "BACKEND_PORT" ]] || echo "BACKEND_PORT=0" >>"$2"
   [[ "$omitted_variable" == "FRONTEND_PORT" ]] || echo "FRONTEND_PORT=0" >>"$2"
+  [[ "$omitted_variable" == "MAILPIT_SMTP_PORT" ]] || echo "MAILPIT_SMTP_PORT=0" >>"$2"
+  [[ "$omitted_variable" == "MAILPIT_UI_PORT" ]] || echo "MAILPIT_UI_PORT=0" >>"$2"
   [[ "$omitted_variable" == "JWT_KEY" ]] || echo "JWT_KEY=smoke-only-jwt-key-that-is-longer-than-32-characters" >>"$2"
 }
 
@@ -59,7 +63,7 @@ assert_configuration_fails() {
 
   if output=$(env \
     -u POSTGRES_DB -u POSTGRES_USER -u POSTGRES_PASSWORD -u POSTGRES_PORT \
-    -u BACKEND_PORT -u FRONTEND_PORT -u JWT_KEY \
+    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u JWT_KEY \
     docker compose --project-name "$project_name" --env-file "$env_file" \
       --file "$compose_file" config 2>&1); then
     echo "Configuration unexpectedly succeeded without $expected." >&2
@@ -81,7 +85,7 @@ assert_configuration_fails() {
 assert_missing_environment_fails() {
   if output=$(cd "$temporary_directory" && env \
     -u POSTGRES_DB -u POSTGRES_USER -u POSTGRES_PASSWORD -u POSTGRES_PORT \
-    -u BACKEND_PORT -u FRONTEND_PORT -u JWT_KEY \
+    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u JWT_KEY \
     docker compose --project-name "$project_name" --project-directory "$temporary_directory" \
       --file "$compose_file" config 2>&1); then
     echo "Configuration unexpectedly succeeded without .env." >&2
@@ -119,6 +123,25 @@ docker run --rm --entrypoint sh "$backend_image" -c \
   'test -z "$(dotnet --list-sdks)" && test ! -d /src'
 docker run --rm --entrypoint sh "$frontend_image" -c \
   'test -z "$(command -v node)" && test -z "$(command -v npm)" && test ! -d /app && test -f /usr/share/nginx/html/index.html'
+
+docker compose --project-name "$project_name" --env-file "$environment_file" \
+  --file "$compose_file" exec --no-TTY backend sh -c \
+  'test "$Email__SmtpHost" = "mailpit" && test "$Email__SmtpPort" = "1025"'
+
+mailpit_ui_port="$(docker compose --project-name "$project_name" --env-file "$environment_file" \
+  --file "$compose_file" port mailpit 8025 | tail -n 1 | sed 's/.*://')"
+curl --fail --silent --show-error "http://127.0.0.1:$mailpit_ui_port/readyz" >/dev/null
+
+mailpit_smtp_port="$(docker compose --project-name "$project_name" --env-file "$environment_file" \
+  --file "$compose_file" port mailpit 1025 | tail -n 1 | sed 's/.*://')"
+exec 3<>"/dev/tcp/127.0.0.1/$mailpit_smtp_port"
+IFS= read -r smtp_greeting <&3
+printf 'QUIT\r\n' >&3
+exec 3>&-
+if [[ "$smtp_greeting" != 220* ]]; then
+  echo "Mailpit SMTP did not return a 220 greeting." >&2
+  exit 1
+fi
 
 frontend_port="$(docker compose --project-name "$project_name" --env-file "$environment_file" \
   --file "$compose_file" port frontend 8080 | tail -n 1 | sed 's/.*://')"

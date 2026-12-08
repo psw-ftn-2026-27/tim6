@@ -45,7 +45,7 @@ docs/             knowledge base (course material, in Serbian), see below
 .agents/          the same psw-* skills for Codex
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
-docker-compose.yml complete local environment: frontend, backend and PostgreSQL
+docker-compose.yml complete local environment: frontend, backend, PostgreSQL and Mailpit
 scripts/          platform-owned local and CI utility scripts
 ```
 

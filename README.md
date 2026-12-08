@@ -17,8 +17,10 @@ docker compose up --build --wait
 Na PowerShell-u prvi korak je `Copy-Item .env.example .env`. Ako `.env` ili obavezna
 promenljiva nedostaje, Compose prekida pokretanje i poruka upućuje na `.env.example`.
 Kada su servisi spremni, frontend je na `http://localhost:<FRONTEND_PORT>`; početna
-vrednost iz šablona je `http://localhost:4200`. Stanje servisa proverava se komandom
-`docker compose ps`.
+vrednost iz šablona je `http://localhost:4200`. Mailpit presreće razvojne poruke na
+SMTP portu `<MAILPIT_SMTP_PORT>`, a njihov web prikaz je na
+`http://localhost:<MAILPIT_UI_PORT>`; početne vrednosti su `1025` i `8025`. Stanje sva
+četiri servisa proverava se komandom `docker compose ps`.
 
 Za demonstraciju otvorite `/login` i prijavite se nalogom
 `explorer1@explorer.dev` / `Password1!`. Na `/social` se nalazi početni blog
@@ -35,8 +37,9 @@ inicijalizatoru: migracije se prvo primene, a podaci tog modula dodaju se samo k
 njegova tabela prazna. Ne menjajte inicijalizatore ni početne podatke drugih modula.
 
 Platformski Docker smoke test može lokalno da se pokrene sa
-`bash scripts/docker-smoke.sh`. Test zahteva Docker Compose, `curl` i `jq`, koristi
-izolovan Compose projekat i volumen i po završetku uklanja svoje resurse.
+`bash scripts/docker-smoke.sh`. Test zahteva Docker Compose, `curl` i `jq`, proverava i
+Mailpit web/SMTP dostupnost, koristi izolovan Compose projekat i volumen i po završetku
+uklanja svoje resurse.
 
 ## Moduli
 
