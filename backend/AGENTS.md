@@ -20,14 +20,19 @@ backend/
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Contracts/             inter-module contracts for Shared capabilities [platform]
+                                   Jobs/ (IJobScheduler, IJobHandler,
+                                   IPeriodicJobHandler, README)
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException;
                                    Images/ (Image aggregate); Positions/
-                                   (ExplorerPosition aggregate)              [platform]
+                                   (ExplorerPosition aggregate); Jobs/
+                                   (ScheduledJob aggregate)                  [platform]
     Shared.Application/            image capability: ImageUploading,
                                    ImageReading, port interfaces; position
                                    capability: ExplorerPositioning,
-                                   Positions/ repository interfaces          [platform]
+                                   Positions/ repository interfaces; job
+                                   capability: JobScheduling, JobRunning,
+                                   Jobs/ repository interfaces               [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(); image
                                    controllers under api/shared/images;
                                    position controller under
@@ -37,15 +42,21 @@ backend/
                                    image capability: Persistence/ (schema
                                    `shared`), Images/ (file storage,
                                    Magick.NET processing); position
-                                   capability: Persistence/Positions/;
+                                   capability: Persistence/Positions/; job
+                                   capability: Persistence/Jobs/, Jobs/
+                                   (BackgroundService runner), public
+                                   AddJobHandler<THandler>();
                                    AddShared wires both                      [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
-                                   reseed, test JWTs), WellKnownUsers        [platform]
+                                   reseed, test JWTs, job execution off),
+                                   WellKnownUsers                            [platform]
     Shared.Images.Tests/           Unit/ and Integration/ for the image
                                    capability                                [platform]
     Shared.Positions.Tests/        Unit/ and Integration/ for the position
                                    capability                                [platform]
     Shared.Notifications.Tests/    Unit/ and Integration/ for the notification
+                                   capability                                [platform]
+    Shared.Jobs.Tests/             Unit/ and Integration/ for the job
                                    capability                                [platform]
   Modules/
     Identity/
@@ -73,6 +84,15 @@ module, with `AddShared` and `AddSharedControllers`. `AddShared` registers what 
 capabilities share (the `SharedDbContext`, its initializer and `IUnitOfWork`) and then calls
 one internal registration class per capability, `SharedImagesExtensions` and
 `SharedPositionsExtensions`; a new capability adds its own class and one call.
+
+The scheduled-job capability registers through `SharedJobsExtensions`. A module schedules,
+moves, and cancels a job through `IJobScheduler`, and implements `IJobHandler` (or
+`IPeriodicJobHandler`) in its `Application`; it registers the handler with
+`services.AddJobHandler<THandler>()` from `Shared.Infrastructure`, called in its own
+`AddXxxModule`, so the line naming `IJobHandler` stays in Shared. Jobs are rows on the
+`shared` schema, run by a `BackgroundService` one at a time; `Jobs:ExecutionEnabled`
+(default `true`) and `Jobs:PollingIntervalSeconds` (default `5`) configure it. The how-to
+for module teams is `Shared.Contracts/Jobs/README.md`.
 
 Tests live inside the module folder they test, so a team's ownership is one folder. There
 is no separate tests tree; the arch tests sit in `Host.Tests` beside the host.
@@ -240,6 +260,11 @@ middleware in `Host.Api` maps `DomainException` to 400, `NotFoundException` to 4
 anything else to a logged 500, all as ProblemDetails. Services and controllers contain no
 try/catch and no validation code.
 
+The one exception is `JobRunningService.RunAsync` in Shared: it catches a job handler's
+exception and records it as a failed attempt, because a failing handler is an outcome to
+store, not an error for a caller. The job runner's loop in `Shared.Infrastructure` likewise
+logs an exception and moves on to the next job instead of stopping the host.
+
 ## Events
 
 There are none. Modules communicate synchronously through `I<Name>Api` in `Contracts`.
@@ -252,6 +277,13 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+Scheduled jobs are not events either. A module schedules a job through `IJobScheduler`, and
+at the scheduled time Shared calls module code through `IJobHandler` from
+`Shared.Contracts/Jobs`, which the module implements in its `Application` and registers with
+`AddJobHandler<THandler>()`. The interface reverses the dependency arrow, so Shared knows no
+module. A job runs in its own transaction: the handler saves through its module's unit of
+work, and Shared records the outcome separately.
 
 SignalR notifications to connected frontend clients are not domain or integration events.
 When a feature explicitly requires live updates, its hub belongs to that feature's `Api`
@@ -331,6 +363,10 @@ status code. Arrange, Act, and Assert are separated by blank lines, without comm
 is one call, or one HTTP request; needing two means the aggregate lacks a method,
 otherwise split the test. Repeated unit-test setup goes into a private method of the test
 class; variations of primitive inputs use `[Theory]`. Tests share no mutable state.
+
+**Scheduled jobs in tests.** `ExplorerApiFactory` turns job execution off
+(`Jobs:ExecutionEnabled` is `false`) for every module's tests; scheduling still works. A test
+that needs a job to run calls `JobRunningService.RunAsync` itself.
 
 **Integration tests.** Each concern has one channel. State enters only through seeds,
 restored by `Reseed` before every test. The action is the single HTTP request.
