@@ -2,11 +2,12 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import { CopyLink } from '../../../../shared/copy-link/copy-link';
 import { ExperienceDto } from '../../api/social-api-types';
 
 // The page anyone with the link can open, logged in or not.
 @Component({
-  imports: [RouterLink],
+  imports: [CopyLink, RouterLink],
   selector: 'app-experience-detail',
   styleUrl: './experience-detail.scss',
   templateUrl: './experience-detail.html',
