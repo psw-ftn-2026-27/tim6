@@ -273,3 +273,52 @@ export interface SaveQuestionnaireAnswerDto {
   location: LocationDto;
   transport: TransportMode | null;
 }
+
+export interface DifficultyVoteDto {
+  difficulty: TourDifficulty;
+  count: number;
+}
+
+export interface TagVoteDto {
+  tag: string;
+  count: number;
+}
+
+export interface TransportVoteDto {
+  transport: TransportMode;
+  count: number;
+}
+
+export interface MostRequestedAreaDto {
+  center: LocationDto;
+  answerCount: number;
+}
+
+export interface SubmittedAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+  submittedAt: string;
+}
+
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  center: LocationDto;
+}
+
+export interface QuestionnaireResultsDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestionnaireStatus;
+  answerCount: number;
+  difficultyVotes: DifficultyVoteDto[];
+  tagVotes: TagVoteDto[];
+  transportVotes: TransportVoteDto[];
+  withoutTransportCount: number;
+  mostRequestedArea: MostRequestedAreaDto | null;
+  tourSuggestion: TourSuggestionDto | null;
+  answers: SubmittedAnswerDto[];
+}

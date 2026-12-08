@@ -53,4 +53,16 @@ public sealed class QuestionnaireAuthoringController : ControllerBase
     {
         return await _authoringQueries.GetMineAsync(User.GetUserId());
     }
+
+    [HttpGet("{id:guid}/results")]
+    public async Task<ActionResult<QuestionnaireResultsDto>> GetResults(Guid id)
+    {
+        return await _authoringQueries.GetResultsAsync(id, User.GetUserId());
+    }
+
+    [HttpGet("{id:guid}/tour-suggestion")]
+    public async Task<ActionResult<TourSuggestionDto>> GetTourSuggestion(Guid id)
+    {
+        return await _authoringQueries.GetTourSuggestionAsync(id, User.GetUserId());
+    }
 }

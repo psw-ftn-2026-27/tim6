@@ -1,6 +1,8 @@
 using AutoMapper;
+using Exploration.Application.QuestionnaireAuthoring;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.Tours;
+using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Tours;
 
 namespace Exploration.Application;
@@ -13,5 +15,11 @@ public sealed class ExplorationMapperProfile : Profile
         CreateMap<TransportTime, TransportTimeDto>();
         CreateMap<RecommendedGroupSize, RecommendedGroupSizeDto>();
         CreateMap<TourPrice, TourPriceDto>();
+        CreateMap<Location, LocationDto>();
+        CreateMap<DifficultyVote, DifficultyVoteDto>();
+        CreateMap<TagVote, TagVoteDto>();
+        CreateMap<TransportVote, TransportVoteDto>();
+        CreateMap<MostRequestedArea, MostRequestedAreaDto>();
+        CreateMap<TourSuggestion, TourSuggestionDto>();
     }
 }
