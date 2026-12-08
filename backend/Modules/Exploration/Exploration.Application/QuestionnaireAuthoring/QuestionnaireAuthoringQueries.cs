@@ -35,14 +35,9 @@ public sealed class QuestionnaireAuthoringQueries
 
     public async Task<QuestionnaireResultsDto> GetResultsAsync(Guid questionnaireId, Guid authorId)
     {
-        var questionnaire = await _questionnaireReadRepository.GetOwnedAsync(questionnaireId, authorId);
-        if (questionnaire is null)
-        {
-            throw new NotFoundException($"Tour survey {questionnaireId} does not exist.");
-        }
+        var questionnaire = await GetOwnedQuestionnaireAsync(questionnaireId, authorId);
 
-        var answers = await _answerRepository.GetByQuestionnaireAsync(questionnaireId);
-        var results = _resultsCalculator.Calculate(answers);
+        var results = await CalculateResultsAsync(questionnaireId);
         var submittedAnswers = await _answerReadRepository.GetByQuestionnaireAsync(questionnaireId);
 
         return new QuestionnaireResultsDto(
@@ -56,6 +51,33 @@ public sealed class QuestionnaireAuthoringQueries
             _mapper.Map<List<TransportVoteDto>>(results.TransportVotes),
             results.WithoutTransportCount,
             _mapper.Map<MostRequestedAreaDto?>(results.MostRequestedArea),
+            results.HasTourSuggestion ? _mapper.Map<TourSuggestionDto>(results.SuggestTour()) : null,
             submittedAnswers);
+    }
+
+    public async Task<TourSuggestionDto> GetTourSuggestionAsync(Guid questionnaireId, Guid authorId)
+    {
+        await GetOwnedQuestionnaireAsync(questionnaireId, authorId);
+
+        var results = await CalculateResultsAsync(questionnaireId);
+
+        return _mapper.Map<TourSuggestionDto>(results.SuggestTour());
+    }
+
+    private async Task<QuestionnaireDto> GetOwnedQuestionnaireAsync(Guid questionnaireId, Guid authorId)
+    {
+        var questionnaire = await _questionnaireReadRepository.GetOwnedAsync(questionnaireId, authorId);
+        if (questionnaire is null)
+        {
+            throw new NotFoundException($"Tour survey {questionnaireId} does not exist.");
+        }
+
+        return questionnaire;
+    }
+
+    private async Task<QuestionnaireResults> CalculateResultsAsync(Guid questionnaireId)
+    {
+        var answers = await _answerRepository.GetByQuestionnaireAsync(questionnaireId);
+        return _resultsCalculator.Calculate(answers);
     }
 }
