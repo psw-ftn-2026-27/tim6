@@ -249,3 +249,16 @@ export interface CompanionRecommendationDto {
   email: string | null;
   sharedClubNames: string[];
 }
+
+export interface RatingCountDto {
+  rating: number;
+  experienceCount: number;
+}
+
+export interface MyExperienceStatisticsDto {
+  experienceCount: number;
+  momentCount: number;
+  averageRating: number | null;
+  highestRatedTourName: string | null;
+  ratingDistribution: RatingCountDto[];
+}

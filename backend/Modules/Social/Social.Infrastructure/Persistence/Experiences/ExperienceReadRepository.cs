@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Social.Application.ExperienceAuthoring;
 using Social.Application.ExperienceReading;
 using Social.Application.Experiences;
+using Social.Domain.Experiences;
 
 namespace Social.Infrastructure.Persistence.Experiences;
 
@@ -42,6 +43,35 @@ internal sealed class ExperienceReadRepository : IExperienceReadRepository
                 experience.Rating.Value,
                 experience.CreatedAt))
             .ToListAsync();
+    }
+
+    public async Task<MyExperienceStatisticsDto> GetStatisticsByAuthorAsync(Guid authorId)
+    {
+        var experiences = await _dbContext.Experiences
+            .Where(experience => experience.AuthorId == authorId)
+            .OrderByDescending(experience => experience.Rating.Value)
+            .ThenByDescending(experience => experience.CreatedAt)
+            .Select(experience => new
+            {
+                experience.TourName,
+                Rating = experience.Rating.Value,
+                MomentCount = experience.Moments.Count
+            })
+            .ToListAsync();
+
+        return new MyExperienceStatisticsDto(
+            experiences.Count,
+            experiences.Sum(experience => experience.MomentCount),
+            experiences.Count == 0 ? null : experiences.Average(experience => experience.Rating),
+            experiences.FirstOrDefault()?.TourName,
+            CountByRating(experiences.Select(experience => experience.Rating)));
+    }
+
+    private static List<RatingCountDto> CountByRating(IEnumerable<int> ratings)
+    {
+        return Enumerable.Range(Rating.Min, Rating.Max - Rating.Min + 1)
+            .Select(rating => new RatingCountDto(rating, ratings.Count(value => value == rating)))
+            .ToList();
     }
 
     public Task<List<Guid>> GetTourIdsByAuthorAsync(Guid authorId)
