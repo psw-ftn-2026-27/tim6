@@ -244,10 +244,26 @@ export interface ExperienceDto {
   createdAt: string;
 }
 
+export type RecommendationSource = 'Tags' | 'Clubs';
+
+export interface LatestExperienceDto {
+  experienceId: string;
+  tourName: string;
+  rating: number;
+}
+
 export interface CompanionRecommendationDto {
   userId: string;
   email: string | null;
+  source: RecommendationSource;
+  sharedTags: string[];
   sharedClubNames: string[];
+  latestExperience: LatestExperienceDto | null;
+}
+
+export interface CompanionRecommendationsDto {
+  hasCompletedTours: boolean;
+  recommendations: CompanionRecommendationDto[];
 }
 
 export interface RatingCountDto {

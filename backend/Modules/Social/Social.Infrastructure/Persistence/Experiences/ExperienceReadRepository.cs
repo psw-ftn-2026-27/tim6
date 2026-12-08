@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Social.Application.CompanionRecommendations;
 using Social.Application.ExperienceAuthoring;
 using Social.Application.ExperienceReading;
 using Social.Application.Experiences;
@@ -80,5 +81,22 @@ internal sealed class ExperienceReadRepository : IExperienceReadRepository
             .Where(experience => experience.AuthorId == authorId)
             .Select(experience => experience.TourId)
             .ToListAsync();
+    }
+
+    public async Task<Dictionary<Guid, LatestExperienceDto>> GetLatestByAuthorsAsync(List<Guid> authorIds)
+    {
+        var experiences = await _dbContext.Experiences
+            .Where(experience => authorIds.Contains(experience.AuthorId))
+            .OrderByDescending(experience => experience.CreatedAt)
+            .Select(experience => new
+            {
+                experience.AuthorId,
+                Latest = new LatestExperienceDto(experience.Id, experience.TourName, experience.Rating.Value)
+            })
+            .ToListAsync();
+
+        return experiences
+            .GroupBy(experience => experience.AuthorId)
+            .ToDictionary(group => group.Key, group => group.First().Latest);
     }
 }
