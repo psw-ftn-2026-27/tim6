@@ -1,6 +1,7 @@
 using Games.Application;
 using Games.Application.ChallengeMap;
 using Games.Application.ChallengeProgresses;
+using Games.Application.CompletedChallenges;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengePublishing;
@@ -15,6 +16,7 @@ using Games.Application.SocialChallengeAuthoring;
 using Games.Application.SocialChallengePublishing;
 using Games.Application.SocialChallengeSolving;
 using Games.Application.SocialChallenges;
+using Games.Contracts;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
@@ -45,6 +47,7 @@ public static class GamesModuleExtensions
         services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
         services.AddScoped<IQuizAttemptReadRepository, QuizAttemptReadRepository>();
         services.AddScoped<IChallengeProgressRepository, ChallengeProgressRepository>();
+        services.AddScoped<IChallengeProgressReadRepository, ChallengeProgressReadRepository>();
         services.AddScoped<ILocationChallengeRepository, LocationChallengeRepository>();
         services.AddScoped<ILocationChallengeReadRepository, LocationChallengeReadRepository>();
         services.AddScoped<ILocationChallengeAttemptRepository, LocationChallengeAttemptRepository>();
@@ -67,6 +70,8 @@ public static class GamesModuleExtensions
         services.AddScoped<LocationChallengeSolver>();
         services.AddScoped<LocationChallengeSolvingService>();
         services.AddScoped<LocationChallengeSolvingQueries>();
+        services.AddScoped<CompletedChallengesQueries>();
+        services.AddScoped<IGamesApi, GamesApi>();
 
         return services;
     }

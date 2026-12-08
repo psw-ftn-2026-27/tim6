@@ -137,7 +137,7 @@ export interface UpdateLocationChallengeDto {
   location: LocationDto | null;
 }
 
-export type ChallengeKind = 'Quiz' | 'SocialChallenge';
+export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge';
 
 export interface ChallengeOnMapDto {
   id: string;
@@ -188,4 +188,13 @@ export interface LocationChallengeAttemptDto {
   hiddenPoints: AttemptHiddenPointDto[];
   completedAt: string | null;
   earnedXp: number | null;
+}
+
+export interface CompletedChallengeDto {
+  touristId: string;
+  challengeId: string;
+  name: string;
+  kind: ChallengeKind;
+  earnedXp: number;
+  solvedAt: string;
 }
