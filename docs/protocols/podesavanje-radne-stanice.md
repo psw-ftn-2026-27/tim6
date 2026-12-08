@@ -22,6 +22,11 @@ Instalirajte sledeće, redom kojim su navedeni:
    Ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
 5. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
 6. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+7. **Mailpit** — testni mail server, koji mejl aplikacije zadržava kod sebe umesto da ga isporuči primaocu. Sa [stranice izdanja](https://github.com/axllent/mailpit/releases) preuzmite `mailpit-windows-amd64.zip` i raspakujte ga u direktorijum van projekta. Pokrećete ga iz PowerShell-a, sa putanjom do raspakovanog direktorijuma:
+   ```
+   & "<putanja>\mailpit.exe" --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025
+   ```
+   Mailpit radi dok je taj prozor otvoren, pa ga ostavite otvorenim dok radite i dok pokrećete testove. Provera: `http://localhost:8025` prikazuje sanduče Mailpit-a.
 
 ## 2. Projekat
 
@@ -63,7 +68,7 @@ U pregledaču otvorite `http://localhost:4200` i prijavite se nalogom koji ste u
 
 ## 4. Završna provera
 
-Zaustavite obe aplikacije, pa iz direktorijuma `backend` pokrenite:
+Zaustavite obe aplikacije, proverite da Mailpit radi, pa iz direktorijuma `backend` pokrenite:
 
 ```
 dotnet test
