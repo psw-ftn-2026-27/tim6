@@ -32,6 +32,8 @@ primalac trenutno prijavljen.
 `SendNotificationDto` prima `RecipientId` (`Guid` korisnika), `Type` (string koji
 poseduje tvoj modul, npr. `payment.gift-card-received`), `Title`, `Text` i opcionu
 `EntityId` (opcioni `Guid` povezanog sadržaja). Tip nije centralni enum.
+Prilikom pravljenja DTO-a za slanje koristi named argumente, da bi svaka vrednost
+bila jasno povezana sa svojim poljem.
 Klijentski handler odgovarajućeg tipa od identifikatora sastavlja javnu rutu.
 Identifikator ne daje pravo pristupa sadržaju; odredišna stranica i njen server
 primenjuju svoja uobičajena pravila.
@@ -72,11 +74,11 @@ public sealed class GiftCardSendingService
     // U stvarnoj komandi pozovi ovo pošto je poklon uspešno sačuvan.
     public Task NotifyRecipientAsync(Guid recipientId, Guid giftCardId) =>
         _notifications.SendAsync(new SendNotificationDto(
-            recipientId,
-            "payment.gift-card-received",
-            "Gift received",
-            "You received a new gift card.",
-            giftCardId));
+            RecipientId: recipientId,
+            Type: "payment.gift-card-received",
+            Title: "Gift received",
+            Text: "You received a new gift card.",
+            EntityId: giftCardId));
 }
 ```
 
