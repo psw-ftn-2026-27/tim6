@@ -302,6 +302,12 @@ export interface SubmittedAnswerDto {
   submittedAt: string;
 }
 
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  center: LocationDto;
+}
+
 export interface QuestionnaireResultsDto {
   id: string;
   name: string;
@@ -313,5 +319,6 @@ export interface QuestionnaireResultsDto {
   transportVotes: TransportVoteDto[];
   withoutTransportCount: number;
   mostRequestedArea: MostRequestedAreaDto | null;
+  tourSuggestion: TourSuggestionDto | null;
   answers: SubmittedAnswerDto[];
 }

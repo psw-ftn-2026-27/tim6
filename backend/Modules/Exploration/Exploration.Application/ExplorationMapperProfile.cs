@@ -20,5 +20,6 @@ public sealed class ExplorationMapperProfile : Profile
         CreateMap<TagVote, TagVoteDto>();
         CreateMap<TransportVote, TransportVoteDto>();
         CreateMap<MostRequestedArea, MostRequestedAreaDto>();
+        CreateMap<TourSuggestion, TourSuggestionDto>();
     }
 }

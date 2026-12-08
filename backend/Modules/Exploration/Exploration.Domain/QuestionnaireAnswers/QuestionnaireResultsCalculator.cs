@@ -11,6 +11,7 @@ public sealed class QuestionnaireResultsCalculator
         var answersBySubmission = answers.OrderBy(answer => answer.SubmittedAt).ToList();
 
         return new QuestionnaireResults(
+            answersBySubmission.Count,
             CountDifficultyVotes(answersBySubmission),
             CountTagVotes(answersBySubmission),
             CountTransportVotes(answersBySubmission),

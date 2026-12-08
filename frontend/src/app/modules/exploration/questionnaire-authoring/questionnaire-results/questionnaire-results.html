@@ -103,6 +103,29 @@
         }
       </section>
 
+      @if (results.value().tourSuggestion; as suggestion) {
+        <section class="stack">
+          <h2>Tour suggestion</h2>
+          <dl class="stack">
+            <div>
+              <dt>Difficulty</dt>
+              <dd>{{ suggestion.difficulty }}</dd>
+            </div>
+            <div>
+              <dt>Tags</dt>
+              <dd>{{ suggestion.tags.join(', ') }}</dd>
+            </div>
+            <div>
+              <dt>Most-requested location</dt>
+              <dd>
+                {{ suggestion.center.latitude.toFixed(5) }},
+                {{ suggestion.center.longitude.toFixed(5) }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      }
+
       <section class="stack">
         <h2>Answers</h2>
         <div class="table-wrap">
