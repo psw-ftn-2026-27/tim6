@@ -17,6 +17,7 @@ export const explorationRoutes: Routes = [
   { path: 'mine', component: MyTours },
   { path: 'mine/:id/key-points', component: TourKeyPoints },
   { path: 'create', component: CreateTour },
+  { path: 'create/:questionnaireId', component: CreateTour },
   { path: 'questionnaires', component: MyQuestionnaires },
   { path: 'questionnaires/:id', component: QuestionnaireResults },
   { path: 'open-questionnaires', component: OpenQuestionnaires },

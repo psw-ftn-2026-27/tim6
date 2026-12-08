@@ -8,6 +8,7 @@ internal static class TourSeed
     public static readonly Tour FortressWalk = new(WellKnownUsers.Explorer, "Šetnja tvrđavom", "Šetnja počinje na Gornjem platou Petrovaradinske tvrđave, vodi pored Sahat kule i podzemnih vojnih galerija, a završava se pogledom na Dunav.", TourDifficulty.Easy, ["istorija", "priroda"], new RecommendedGroupSize(2, 6));
     public static readonly Tour CityStroll = new(WellKnownUsers.Explorer, "Šetnja centrom", "Kratak opis gradske šetnje.", TourDifficulty.Moderate, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour SecondExplorersTrail = new(WellKnownUsers.SecondExplorer, "Tuđa staza", "Kratak opis staze drugog autora.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(2, 6));
+    public static readonly Tour DraftFortressViewsFromFortressToursWishes = new(WellKnownUsers.Explorer, "Vidikovci tvrđave", "Kratak opis ture po vidikovcima tvrđave.", TourDifficulty.Moderate, ["tvrđava", "istorija", "pogled"], new RecommendedGroupSize(2, 6), QuestionnaireSeed.ClosedFortressToursWishesWithFiveAnswers.Id);
     public static readonly Tour PublishableRiverside;
     public static readonly Tour PublishedVineyards;
     public static readonly Tour PublishedMonasteries;
@@ -71,5 +72,5 @@ internal static class TourSeed
         PublishedForestTrailWithUntrimmedTag.Publish(new TourPrice(false, 250));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
 }

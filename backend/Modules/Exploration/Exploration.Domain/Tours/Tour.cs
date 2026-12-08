@@ -26,6 +26,7 @@ public sealed class Tour : AggregateRoot
     public RecommendedGroupSize RecommendedGroupSize { get; private set; }
     public IReadOnlyList<KeyPoint> KeyPoints => _keyPoints;
     public TourLength Length { get; private set; }
+    public Guid? QuestionnaireId { get; private set; }
 
     private Tour()
     {
@@ -37,7 +38,7 @@ public sealed class Tour : AggregateRoot
     }
 
     public Tour(Guid authorId, string name, string description, TourDifficulty difficulty, List<string> tags,
-        RecommendedGroupSize recommendedGroupSize)
+        RecommendedGroupSize recommendedGroupSize, Guid? questionnaireId = null)
         : base(Guid.NewGuid())
     {
         EnsureValidDetails(name, description, tags, recommendedGroupSize);
@@ -50,6 +51,7 @@ public sealed class Tour : AggregateRoot
         RecommendedGroupSize = recommendedGroupSize;
         Status = TourStatus.Draft;
         Length = new TourLength(0);
+        QuestionnaireId = questionnaireId;
     }
 
     public void AddTransportTime(TransportMode transport, int minutes)
