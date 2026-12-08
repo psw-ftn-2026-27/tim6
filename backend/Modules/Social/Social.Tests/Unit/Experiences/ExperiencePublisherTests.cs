@@ -30,7 +30,7 @@ public class ExperiencePublisherTests
     [Fact]
     public void A_second_experience_of_the_same_author_about_the_same_tour_is_rejected()
     {
-        var existingExperience = new Experience(_authorId, _tourId, "Fruškogorski manastiri", new ExperienceContent("Prva priča.", new Rating(4), []));
+        var existingExperience = new Experience(_authorId, _tourId, "Fruškogorski manastiri", new ExperienceContent("Prva priča.", new Rating(4), []), DateTime.UtcNow);
 
         var act = () => Publish(hasPurchased: true, completedTourName: "Fruškogorski manastiri", existingExperience: existingExperience);
 
