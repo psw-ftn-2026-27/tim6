@@ -3,7 +3,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, min, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { WalletDetailsDto } from '../../api/payment-api-types';
+import { TransactionType, WalletDetailsDto } from '../../api/payment-api-types';
 import { WalletManagement } from '../wallet-management';
 
 @Component({
@@ -98,6 +98,18 @@ export class WalletDetails {
       this.cancelError.set(serverMessage(failure, 'Uplatu nije moguće stornirati.'));
     } finally {
       this.pending.set(false);
+    }
+  }
+
+  // Every transaction shows its type (P5), so the administrator tells top-ups from deposits.
+  protected typeLabel(type: TransactionType): string {
+    switch (type) {
+      case 'TopUp':
+        return 'dopuna';
+      case 'AdministratorDeposit':
+        return 'uplata administratora';
+      case 'Spending':
+        return 'trošenje';
     }
   }
 

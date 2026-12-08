@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../api/page-result';
 import { NotificationDto } from '../../../api/notification-api-types';
 import { serverMessage } from '../../../util/server-message';
@@ -9,7 +10,7 @@ import { NotificationUpdates } from '../../notification-updates';
 import { NotificationReading } from '../notification-reading';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   selector: 'app-notification-list',
   templateUrl: './notification-list.html',
   styleUrl: './notification-list.scss',

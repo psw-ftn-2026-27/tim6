@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Exploration.Infrastructure.Persistence;
+using Payment.Infrastructure.Persistence;
 using Shared.Tests;
 using Social.Infrastructure.Persistence;
 using Social.Tests.Integration.Seeds;
@@ -26,5 +28,7 @@ public abstract class BaseIntegrationTest
     {
         Factory = factory;
         Factory.Reseed<SocialDbContext>(SocialSeed.All);
+        Factory.Reseed<ExplorationDbContext>([.. TourSeed.All, .. TourExecutionSeed.All]);
+        Factory.Reseed<PaymentDbContext>(PurchaseTokenSeed.All);
     }
 }

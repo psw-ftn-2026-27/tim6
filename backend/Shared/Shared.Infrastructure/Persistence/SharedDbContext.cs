@@ -18,6 +18,7 @@ internal sealed class SharedDbContext : DbContext, IUnitOfWork
     public DbSet<Image> Images => Set<Image>();
     public DbSet<ExplorerPosition> ExplorerPositions => Set<ExplorerPosition>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationPreferences> NotificationPreferences => Set<NotificationPreferences>();
     public DbSet<ScheduledJob> ScheduledJobs => Set<ScheduledJob>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -26,6 +27,7 @@ internal sealed class SharedDbContext : DbContext, IUnitOfWork
         builder.ConfigureImages();
         builder.ConfigureExplorerPositions();
         builder.ConfigureNotifications();
+        builder.ConfigureNotificationPreferences();
         builder.ConfigureScheduledJobs();
     }
 }

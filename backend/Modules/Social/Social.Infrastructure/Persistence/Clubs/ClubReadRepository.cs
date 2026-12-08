@@ -5,6 +5,7 @@ using Social.Application.ClubMembership;
 using Social.Application.ClubModeration;
 using Social.Application.Clubs;
 using Social.Domain.Clubs;
+using Social.Domain.DismissedRecommendations;
 
 namespace Social.Infrastructure.Persistence.Clubs;
 
@@ -89,6 +90,15 @@ internal sealed class ClubReadRepository : IClubReadRepository
             .SelectMany(club => club.Invitations
                 .Where(invitation => invitation.UserId == userId)
                 .Select(invitation => new ReceivedClubInvitationDto(club.Id, club.Name, invitation.SentAt)))
+            .ToListAsync();
+    }
+
+    public Task<List<ClubMembers>> GetClubsOfMemberAsync(Guid userId)
+    {
+        return _dbContext.Clubs
+            .Where(club => club.Members.Any(member => member.UserId == userId))
+            .Select(club => new ClubMembers(
+                club.Id, club.Name, club.Status, club.Members.Select(member => member.UserId).ToList()))
             .ToListAsync();
     }
 

@@ -1,0 +1,14 @@
+<article class="card stack">
+  <p class="author">{{ review().authorEmail ?? 'Unknown user' }}</p>
+  <p>Rating: {{ review().rating }} / 5</p>
+  <p>{{ review().comment }}</p>
+  @if (review().images.length > 0) {
+    <ul class="images">
+      @for (image of review().images; track image) {
+        <li><img class="image" [src]="image" alt="" /></li>
+      }
+    </ul>
+  }
+  <p class="meta">Tour completed: {{ review().completionPercentage.toFixed(0) }}%</p>
+  <p class="meta">{{ formatDate(review().createdAt) }}</p>
+</article>

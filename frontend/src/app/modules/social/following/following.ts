@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 const BASE_URL = '/api/social/follows';
+const RECOMMENDATIONS_URL = '/api/social/companion-recommendations';
 
 @Injectable({ providedIn: 'root' })
 export class Following {
@@ -30,5 +31,9 @@ export class Following {
 
   async removeFollower(followerId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/followers/${followerId}`));
+  }
+
+  async dismissRecommendation(dismissedUserId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${RECOMMENDATIONS_URL}/${dismissedUserId}/dismiss`, {}));
   }
 }

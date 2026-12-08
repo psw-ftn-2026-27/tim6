@@ -209,3 +209,43 @@ export interface ReceivedClubInvitationDto {
   clubName: string;
   sentAt: string;
 }
+
+export interface ExperienceMomentDto {
+  image: string;
+  description: string;
+}
+
+export interface PublishExperienceDto {
+  tourId: string;
+  story: string;
+  rating: number;
+  moments: ExperienceMomentDto[];
+}
+
+export interface MyExperienceDto {
+  id: string;
+  tourName: string;
+  rating: number;
+  createdAt: string;
+}
+
+export interface TourOpenForWritingDto {
+  tourId: string;
+  tourName: string;
+}
+
+export interface ExperienceDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  story: string;
+  rating: number;
+  moments: ExperienceMomentDto[];
+  createdAt: string;
+}
+
+export interface CompanionRecommendationDto {
+  userId: string;
+  email: string | null;
+  sharedClubNames: string[];
+}

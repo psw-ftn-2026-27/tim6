@@ -26,6 +26,13 @@ public sealed class MyWalletController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("mine/top-ups")]
+    public async Task<ActionResult> TopUp(TopUpDto dto)
+    {
+        await _myWalletService.TopUpAsync(User.GetUserId(), dto);
+        return NoContent();
+    }
+
     [HttpGet("mine")]
     public async Task<ActionResult<WalletDto>> Get()
     {

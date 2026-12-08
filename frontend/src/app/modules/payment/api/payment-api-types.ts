@@ -1,5 +1,8 @@
+export type TransactionType = 'AdministratorDeposit' | 'TopUp' | 'Spending';
+
 export interface TransactionDto {
   id: string;
+  type: TransactionType;
   amount: number;
   createdAt: string;
   isCancelled: boolean;
@@ -35,6 +38,10 @@ export interface WalletDetailsDto {
 }
 
 export interface DepositDto {
+  amount: number;
+}
+
+export interface TopUpDto {
   amount: number;
 }
 
