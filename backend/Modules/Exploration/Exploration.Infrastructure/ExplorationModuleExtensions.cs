@@ -15,6 +15,7 @@ using Exploration.Application.TourReviewing;
 using Exploration.Application.TourReviews;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
+using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence;
@@ -71,6 +72,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourProgressTracker>();
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
+        services.AddScoped<QuestionnaireResultsCalculator>();
         services.AddScoped<QuestionnaireAuthoringService>();
         services.AddScoped<QuestionnaireAuthoringQueries>();
         services.AddScoped<QuestionnaireRespondingService>();

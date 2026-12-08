@@ -1,4 +1,5 @@
 using Exploration.Application.QuestionnaireAnswers;
+using Exploration.Application.QuestionnaireAuthoring;
 using Exploration.Application.QuestionnaireResponding;
 using Exploration.Application.Tours;
 using Microsoft.EntityFrameworkCore;
@@ -24,5 +25,19 @@ internal sealed class QuestionnaireAnswerReadRepository : IQuestionnaireAnswerRe
                 new LocationDto(answer.Location.Latitude, answer.Location.Longitude),
                 answer.Transport))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<List<SubmittedAnswerDto>> GetByQuestionnaireAsync(Guid questionnaireId)
+    {
+        return _dbContext.QuestionnaireAnswers
+            .Where(answer => answer.QuestionnaireId == questionnaireId)
+            .OrderBy(answer => answer.SubmittedAt)
+            .Select(answer => new SubmittedAnswerDto(
+                answer.Difficulties,
+                answer.Tags,
+                new LocationDto(answer.Location.Latitude, answer.Location.Longitude),
+                answer.Transport,
+                answer.SubmittedAt))
+            .ToListAsync();
     }
 }
