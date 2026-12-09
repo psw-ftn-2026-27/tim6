@@ -42,6 +42,8 @@ export class QuizList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  // The "i" section that explains the four statuses; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
   // The map shows the saved location as a pin; a click places the chosen one beside it.
   protected readonly savedPins = signal<MapPin[]>([]);
 
@@ -72,6 +74,14 @@ export class QuizList {
 
   protected canRemoveOption(questionIndex: number): boolean {
     return this.quizForm.questions().value()[questionIndex].options.length > MIN_OPTIONS;
+  }
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
   }
 
   protected startCreate(): void {
