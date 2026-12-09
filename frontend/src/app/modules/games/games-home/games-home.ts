@@ -9,7 +9,7 @@ import {
   ExplorerLevelDto,
   PartiallySolvedQuizDto,
 } from '../api/games-api-types';
-import { LevelSummary } from './level-summary/level-summary';
+import { LevelSummary } from '../explorer-experiences/level-summary/level-summary';
 
 @Component({
   imports: [LevelSummary, RouterLink],

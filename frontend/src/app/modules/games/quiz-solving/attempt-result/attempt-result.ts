@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QuizAttemptResultDto } from '../../api/games-api-types';
-import { SolvedPanel } from '../../games-home/solved-panel/solved-panel';
-import { XpAwardLine } from '../../games-home/xp-award-line/xp-award-line';
+import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
+import { XpAwardLine } from '../../explorer-experiences/xp-award-line/xp-award-line';
 
 // The result of a finished attempt. A quiz that is not solved offers a new attempt.
 @Component({

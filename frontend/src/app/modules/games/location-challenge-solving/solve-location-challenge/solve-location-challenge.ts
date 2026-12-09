@@ -12,7 +12,7 @@ import {
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { LocationChallengeAttemptDto } from '../../api/games-api-types';
-import { SolvedPanel } from '../../games-home/solved-panel/solved-panel';
+import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
 import { findCondition } from '../available-challenge-card/available-challenge-card';
 import { LocationChallengeSolving } from '../location-challenge-solving';
 

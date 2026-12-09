@@ -11,7 +11,7 @@ import {
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { SocialChallengeRunStateDto } from '../../api/games-api-types';
-import { SolvedPanel } from '../../games-home/solved-panel/solved-panel';
+import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
 import { shortTime } from '../../social-challenge-authoring/challenge-card/challenge-card';
 import { SocialChallengeSolving } from '../social-challenge-solving';
 
