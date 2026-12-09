@@ -8,6 +8,7 @@ namespace Social.Tests.Unit.Stories;
 public class StoryTests
 {
     private readonly Guid _authorId = Guid.NewGuid();
+    private readonly Guid _viewerId = Guid.NewGuid();
 
     [Theory]
     [InlineData("")]
@@ -60,9 +61,88 @@ public class StoryTests
         act.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void A_repeated_view_of_the_same_story_by_the_same_user_is_not_recorded_again()
+    {
+        var story = PublishStory(DateTime.UtcNow);
+        story.RecordView(_viewerId, DateTime.UtcNow);
+
+        story.RecordView(_viewerId, DateTime.UtcNow);
+
+        story.Views.Should().ContainSingle(view => view.ViewerId == _viewerId);
+    }
+
+    [Fact]
+    public void The_authors_view_of_their_own_story_is_not_recorded()
+    {
+        var story = PublishStory(DateTime.UtcNow);
+
+        story.RecordView(_authorId, DateTime.UtcNow);
+
+        story.Views.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_view_of_an_expired_story_that_is_not_a_highlight_is_rejected()
+    {
+        var story = PublishStory(DateTime.UtcNow.AddDays(-2));
+
+        var act = () => story.RecordView(_viewerId, DateTime.UtcNow);
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void An_expired_highlight_can_be_viewed()
+    {
+        var story = PublishExpiredHighlight();
+
+        story.RecordView(_viewerId, DateTime.UtcNow);
+
+        story.Views.Should().ContainSingle(view => view.ViewerId == _viewerId);
+    }
+
+    [Fact]
+    public void A_like_of_an_expired_story_that_is_not_a_highlight_is_rejected()
+    {
+        var story = PublishStory(DateTime.UtcNow.AddDays(-2));
+
+        var act = () => story.Like(_viewerId, DateTime.UtcNow);
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void An_expired_highlight_can_be_liked()
+    {
+        var story = PublishExpiredHighlight();
+
+        story.Like(_viewerId, DateTime.UtcNow);
+
+        story.Likes.Should().ContainSingle(like => like.UserId == _viewerId);
+    }
+
+    [Fact]
+    public void The_same_user_cannot_like_the_same_story_twice()
+    {
+        var story = PublishStory(DateTime.UtcNow);
+        story.Like(_viewerId, DateTime.UtcNow);
+
+        var act = () => story.Like(_viewerId, DateTime.UtcNow);
+
+        act.Should().Throw<DomainException>();
+    }
+
     private Story PublishStory(DateTime publishedAt)
     {
         return new Story(_authorId, "/api/shared/images/krusedol.jpg", TourReference(), publishedAt);
+    }
+
+    private Story PublishExpiredHighlight()
+    {
+        var story = PublishStory(DateTime.UtcNow.AddDays(-2));
+        story.MarkAsHighlight(_authorId);
+        return story;
     }
 
     private static StoryReference TourReference()

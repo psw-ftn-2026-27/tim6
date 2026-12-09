@@ -23,6 +23,7 @@ using Social.Application.Experiences;
 using Social.Application.Stories;
 using Social.Application.StoryAuthoring;
 using Social.Application.StoryHighlighting;
+using Social.Application.StoryViewing;
 using Social.Contracts;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
@@ -98,6 +99,9 @@ public static class SocialModuleExtensions
         services.AddScoped<StoryAuthoringService>();
         services.AddScoped<StoryAuthoringQueries>();
         services.AddScoped<StoryHighlightingService>();
+        services.AddScoped<StoryLikeProcessor>();
+        services.AddScoped<StoryViewingService>();
+        services.AddScoped<StoryViewingQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 

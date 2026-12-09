@@ -21,5 +21,15 @@ internal static class StoryConfiguration
             reference.Property(storyReference => storyReference.Name).HasMaxLength(200);
         });
         builder.Navigation(story => story.Reference).IsRequired();
+
+        builder.OwnsMany(story => story.Views, views =>
+        {
+            views.ToJson();
+        });
+
+        builder.OwnsMany(story => story.Likes, likes =>
+        {
+            likes.ToJson();
+        });
     }
 }
