@@ -1,5 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { CoordinatesDto } from '../../../../shared/api/coordinates-dto';
 import { ExplorerPositioning } from '../../../../shared/explorer-positioning/explorer-positioning';
@@ -10,14 +11,36 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ChallengeOnMapDto } from '../../api/games-api-types';
+import { ChallengeKind, ChallengeOnMapDto } from '../../api/games-api-types';
 import { ChallengeMapCommands } from '../challenge-map';
 import { ChallengeDetails } from '../challenge-details/challenge-details';
+
+// The filters as the explorer chose them; '' means "All".
+interface ChallengeFilters {
+  name: string;
+  kind: ChallengeKind | '';
+  state: 'solved' | 'unsolved' | '';
+}
+
+const NO_FILTERS: ChallengeFilters = { name: '', kind: '', state: '' };
+
+// Prepares a name for comparison: no case, no surrounding spaces, and the Serbian letters
+// written the way they are often typed ("Tvrđava" and "tvrdjava", "Čačak" and "cacak").
+function searchable(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replaceAll('đ', 'dj')
+    .replaceAll('č', 'c')
+    .replaceAll('ć', 'c')
+    .replaceAll('š', 's')
+    .replaceAll('ž', 'z');
+}
 
 // The published challenges on a map. A click on a pin shows that challenge below the map;
 // a click elsewhere marks where the explorer is.
 @Component({
-  imports: [ChallengeDetails, GeographicMap, RouterLink],
+  imports: [ChallengeDetails, FormField, GeographicMap, RouterLink],
   selector: 'app-challenge-map',
   styleUrl: './challenge-map.scss',
   templateUrl: './challenge-map.html',
@@ -57,8 +80,36 @@ export class ChallengeMap {
       ? serverMessage(this.challenges.error(), 'The challenges could not be loaded.')
       : null,
   );
+  // The server returns all published challenges, so the kind, state and name filters run here and combine.
+  private readonly filterModel = signal<ChallengeFilters>(NO_FILTERS);
+  protected readonly filterForm = form(this.filterModel);
+
+  protected readonly visibleChallenges = computed<ChallengeOnMapDto[]>(() => {
+    const all = this.challenges.hasValue() ? this.challenges.value() : [];
+    const name = searchable(this.filterModel().name);
+    const kind = this.filterModel().kind;
+    const state = this.filterModel().state;
+    return all.filter(
+      (challenge) =>
+        searchable(challenge.name).includes(name) &&
+        (kind === '' || challenge.kind === kind) &&
+        (state === '' || challenge.isSolved === (state === 'solved')),
+    );
+  });
+  // The names under the search field, shown only while something is typed.
+  protected readonly searchResults = computed(() =>
+    searchable(this.filterModel().name) === '' ? [] : this.visibleChallenges(),
+  );
+  // Challenges exist, but none of them matches the filters.
+  protected readonly noneMatch = computed(
+    () =>
+      this.challenges.hasValue() &&
+      this.challenges.value().length > 0 &&
+      this.visibleChallenges().length === 0,
+  );
+
   protected readonly pins = computed<MapPin[]>(() =>
-    (this.challenges.hasValue() ? this.challenges.value() : []).map((challenge) => ({
+    this.visibleChallenges().map((challenge) => ({
       id: challenge.id,
       latitude: challenge.location.latitude,
       longitude: challenge.location.longitude,
@@ -70,13 +121,14 @@ export class ChallengeMap {
   // with activation off until the server says again whether it is possible.
   private readonly picked = signal<ChallengeOnMapDto | null>(null);
   // The selected challenge is taken from the list read last, so it shows the new distance after a move.
+  // A challenge the filters hide is not selected, so its details and circle disappear.
   protected readonly selected = computed(() => {
     const picked = this.picked();
     if (picked === null) {
       return null;
     }
     return this.challenges.hasValue()
-      ? (this.challenges.value().find((challenge) => challenge.id === picked.id) ?? null)
+      ? (this.visibleChallenges().find((challenge) => challenge.id === picked.id) ?? null)
       : { ...picked, canActivate: false };
   });
   // A circle of the selected challenge's activation radius around it.
@@ -100,6 +152,10 @@ export class ChallengeMap {
     this.activateError.set(null);
     // The details stay on screen with another challenge, so the explanation is closed explicitly.
     this.infoOpen.set(false);
+  }
+
+  protected clearFilters(): void {
+    this.filterModel.set(NO_FILTERS);
   }
 
   protected toggleInfo(): void {
