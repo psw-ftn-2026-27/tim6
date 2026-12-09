@@ -24,7 +24,7 @@ export class UserProfile {
     () => `/api/social/follows/users/${this.userId()}`,
   );
   protected readonly loadError = computed(() =>
-    this.user.error() ? serverMessage(this.user.error(), 'Could not load the user. Log in and try again.') : null,
+    this.user.error() ? serverMessage(this.user.error(), 'Could not load the user.') : null,
   );
 
   protected readonly pending = signal(false);
