@@ -1,0 +1,120 @@
+// A compact story: a tall 9:16 image with a small caption and icon actions under it.
+// Every card has the same fixed width, so a long reference name never widens it.
+:host {
+  display: block;
+  flex: 0 0 180px;
+  min-width: 0;
+  width: 180px;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+// Every image is 180 x 320 (9:16), whatever the size of the original.
+// The highlight frame is an outline drawn over the image, so it takes no room from it.
+.story__frame {
+  background: var(--color-border);
+  border-radius: var(--radius);
+  height: 320px;
+  width: 180px;
+  overflow: hidden;
+  position: relative;
+}
+
+.story--highlight .story__frame {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.story__image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.story__badge {
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  color: var(--color-accent-text);
+  display: inline-flex;
+  padding: var(--space-1);
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+}
+
+.story__badge .material-symbols-outlined {
+  font-size: var(--font-size-md);
+}
+
+.story__caption p,
+.story__question {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.story__reference,
+.story__time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story__time {
+  color: var(--color-text-muted);
+}
+
+.story__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.story__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.story__error {
+  font-size: var(--font-size-sm);
+}
+
+.icon-button {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-accent);
+}
+
+.icon-button--danger:hover:not(:disabled) {
+  color: var(--color-danger);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.icon-button--active {
+  color: var(--color-accent);
+}
+
+// The filled variant of the outlined symbol font.
+.icon--filled {
+  font-variation-settings: 'FILL' 1;
+}
