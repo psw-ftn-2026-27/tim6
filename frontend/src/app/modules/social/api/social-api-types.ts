@@ -262,3 +262,33 @@ export interface MyExperienceStatisticsDto {
   highestRatedTourName: string | null;
   ratingDistribution: RatingCountDto[];
 }
+
+export type StoryReferenceType = 'Tour' | 'Challenge' | 'Blog';
+
+export interface PublishStoryDto {
+  image: string;
+  referenceType: StoryReferenceType;
+  referenceId: string;
+}
+
+export interface MyStoryDto {
+  id: string;
+  image: string;
+  referenceType: StoryReferenceType;
+  referenceId: string;
+  referenceName: string;
+  publishedAt: string;
+  isActive: boolean;
+  isHighlight: boolean;
+}
+
+export interface StoryReferenceOptionDto {
+  id: string;
+  name: string;
+}
+
+export interface StoryReferenceOptionsDto {
+  tours: StoryReferenceOptionDto[];
+  challenges: StoryReferenceOptionDto[];
+  blogs: StoryReferenceOptionDto[];
+}

@@ -339,6 +339,30 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("FollowRequests", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsHighlight")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Stories", "social");
+                });
+
             modelBuilder.Entity("Shared.Domain.Conversations.ChatMessage", b =>
                 {
                     b.HasOne("Shared.Domain.Conversations.Conversation", null)
@@ -556,6 +580,38 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.Navigation("Moments");
 
                     b.Navigation("Rating")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.OwnsOne("Social.Domain.Stories.StoryReference", "Reference", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<Guid>("ReferenceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("StoryId");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.Navigation("Reference")
                         .IsRequired();
                 });
 

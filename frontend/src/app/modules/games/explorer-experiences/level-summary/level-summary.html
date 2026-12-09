@@ -1,0 +1,20 @@
+<section class="card stack">
+  <div class="heading">
+    <app-level-badge [level]="level().level" />
+    <div>
+      <h2>Level {{ level().level }} · {{ level().title }}</h2>
+      <p class="meta">{{ level().totalXp }} XP</p>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div class="progress__track">
+      <div class="progress__fill" [style.width.%]="progressPercent()"></div>
+    </div>
+    @if (xpToNextLevel() !== null) {
+      <p class="meta">{{ xpToNextLevel() }} XP to Level {{ level().level + 1 }}</p>
+    } @else {
+      <p class="meta">Max level</p>
+    }
+  </div>
+</section>

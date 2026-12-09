@@ -8,6 +8,9 @@ namespace Games.Domain.Challenges;
 // validation and editing.
 public abstract class Challenge : AggregateRoot
 {
+    // The most XP one challenge rewards, so that one challenge does not skip several levels (P9).
+    public const int MaxXp = 100;
+
     public Location? Location { get; private set; }
     public ChallengeStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }

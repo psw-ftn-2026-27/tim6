@@ -1,0 +1,103 @@
+<div class="stack">
+  <p>
+    <a class="button" routerLink="/games/location-challenges/available">Back to challenges</a>
+  </p>
+
+  @if (attemptError()) {
+    <p class="error">{{ attemptError() }}</p>
+  } @else if (attempt.hasValue()) {
+    @if (attempt.value(); as active) {
+      <div class="title">
+        <h1>{{ active.name }}</h1>
+        <button
+          class="button"
+          type="button"
+          aria-label="About location challenges"
+          [attr.aria-expanded]="infoOpen()"
+          (click)="toggleInfo()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        </button>
+      </div>
+
+      @if (infoOpen()) {
+        <section class="card stack">
+          <h2>About location challenges</h2>
+          <p>
+            A location challenge is a photo hunt in the city. Each photo shows a place inside the
+            circle on the map, and your goal is to find where every photo was taken.
+          </p>
+          <p>
+            Walk to the place you recognise and press "Check location". When you stand within 5 m
+            of a hidden place, its photo is revealed. Reveal all of them to solve the challenge and
+            earn its XP. You can leave at any time and continue later from anywhere.
+          </p>
+          <div class="actions">
+            <button class="button" type="button" (click)="closeInfo()">Close</button>
+          </div>
+        </section>
+      }
+
+      <p>{{ findCondition(active.hiddenPoints.length) }}</p>
+
+      <app-geographic-map
+        [pins]="pins()"
+        [circle]="circle()"
+        [simulatorEnabled]="true"
+        [explorerPosition]="explorerPosition()"
+        (explorerMoved)="onExplorerMoved($event)"
+      />
+
+      @if (moveError()) {
+        <p class="error">{{ moveError() }}</p>
+      } @else if (loadError()) {
+        <p class="error">{{ loadError() }}</p>
+      } @else if (explorerPosition() === null) {
+        <p class="meta">Click on the map to set your position.</p>
+      }
+
+      @if (active.completedAt !== null) {
+        <app-solved-panel [award]="active.xpAward" [earnedXp]="active.earnedXp ?? 0" />
+      } @else {
+        <p class="meta">
+          Find the places where these photos were taken. They are all inside the circle.
+        </p>
+      }
+
+      <div class="grid">
+        @for (point of active.hiddenPoints; track point.id) {
+          <figure class="hidden-point">
+            <img class="photo" [src]="point.image" alt="" />
+            <figcaption>
+              @if (point.isRevealed) {
+                <span class="badge badge--success">Revealed</span>
+              } @else {
+                <span class="badge">Hidden</span>
+              }
+            </figcaption>
+          </figure>
+        }
+      </div>
+
+      @if (active.completedAt === null) {
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="explorerPosition() === null || checking()"
+            (click)="checkLocation()"
+          >
+            Check location
+          </button>
+          @if (checkError()) {
+            <p class="error">{{ checkError() }}</p>
+          }
+        </div>
+      }
+    } @else {
+      <p>You haven't activated this challenge yet.</p>
+    }
+  } @else {
+    <p>Loading the attempt...</p>
+  }
+</div>

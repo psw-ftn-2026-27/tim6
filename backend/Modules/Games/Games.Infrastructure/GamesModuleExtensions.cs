@@ -2,6 +2,7 @@ using Games.Application;
 using Games.Application.ChallengeMap;
 using Games.Application.ChallengeProgresses;
 using Games.Application.CompletedChallenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengePublishing;
@@ -17,9 +18,11 @@ using Games.Application.SocialChallengePublishing;
 using Games.Application.SocialChallengeSolving;
 using Games.Application.SocialChallenges;
 using Games.Contracts;
+using Games.Domain.ExplorerExperiences;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
+using Games.Infrastructure.Persistence.ExplorerExperiences;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
@@ -52,6 +55,8 @@ public static class GamesModuleExtensions
         services.AddScoped<ILocationChallengeReadRepository, LocationChallengeReadRepository>();
         services.AddScoped<ILocationChallengeAttemptRepository, LocationChallengeAttemptRepository>();
         services.AddScoped<ILocationChallengeAttemptReadRepository, LocationChallengeAttemptReadRepository>();
+        services.AddScoped<IExplorerExperienceRepository, ExplorerExperienceRepository>();
+        services.AddScoped<IExplorerExperienceReadRepository, ExplorerExperienceReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -71,6 +76,9 @@ public static class GamesModuleExtensions
         services.AddScoped<LocationChallengeSolvingService>();
         services.AddScoped<LocationChallengeSolvingQueries>();
         services.AddScoped<CompletedChallengesQueries>();
+        services.AddScoped<ExperienceAwarding>();
+        services.AddScoped<ExplorerExperienceLoader>();
+        services.AddScoped<ExplorerExperiencesQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         return services;

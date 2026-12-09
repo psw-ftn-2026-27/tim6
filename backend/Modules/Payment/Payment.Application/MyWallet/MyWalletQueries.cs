@@ -24,6 +24,7 @@ public sealed class MyWalletQueries
 
         var transactions = await _walletReadRepository.GetTransactionsAsync(wallet.Id);
         var payments = await _walletReadRepository.GetPaymentsAsync(wallet.Id);
-        return new WalletDto(wallet.Balance(), transactions, payments);
+        var saleIncomes = await _walletReadRepository.GetSaleIncomesAsync(wallet.Id);
+        return new WalletDto(wallet.Balance(), transactions, payments, saleIncomes);
     }
 }

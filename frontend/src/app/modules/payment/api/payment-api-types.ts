@@ -18,10 +18,18 @@ export interface PaymentDto {
   paidAt: string;
 }
 
+export interface SaleIncomeDto {
+  id: string;
+  amount: number;
+  receivedAt: string;
+  productNames: string[];
+}
+
 export interface WalletDto {
   balance: number;
   transactions: TransactionDto[];
   payments: PaymentDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface WalletSummaryDto {
@@ -35,6 +43,7 @@ export interface WalletDetailsDto {
   email: string | null;
   balance: number;
   transactions: TransactionDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface DepositDto {

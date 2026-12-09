@@ -38,6 +38,30 @@ public class WalletTests
     }
 
     [Fact]
+    public void Balance_includes_the_sale_incomes()
+    {
+        var wallet = CreateWalletWithOneDeposit();
+        wallet.ReceiveSaleIncome(70, ["Bački salaši"], DepositedAt.AddHours(1));
+        wallet.ReceiveSaleIncome(30, ["Šetnja tvrđavom", "Vinogradi Sremskih Karlovaca"], DepositedAt.AddHours(2));
+
+        var balance = wallet.Balance();
+
+        balance.Should().Be(200);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Sale_income_of_less_than_one_is_rejected(int amount)
+    {
+        var wallet = new Wallet(WellKnownUsers.Explorer);
+
+        var saleIncome = () => wallet.ReceiveSaleIncome(amount, ["Bački salaši"], DepositedAt);
+
+        saleIncome.Should().Throw<DomainException>();
+    }
+
+    [Fact]
     public void Payment_greater_than_the_balance_is_rejected_and_no_payment_is_added()
     {
         var wallet = CreateWalletWithOneDeposit();

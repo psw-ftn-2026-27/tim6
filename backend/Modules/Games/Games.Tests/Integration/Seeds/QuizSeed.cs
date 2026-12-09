@@ -23,6 +23,8 @@ internal static class QuizSeed
     public static readonly Quiz PublishedFortressGates;
     public static readonly Quiz PublishedMuseumStreet;
     public static readonly Quiz ArchivedFortressLegends;
+    public static readonly Quiz PublishedCathedralSquare;
+    public static readonly Quiz PublishedSynagogueYard;
 
     static QuizSeed()
     {
@@ -80,7 +82,22 @@ internal static class QuizSeed
         ArchivedFortressLegends.Publish();
         ArchivedFortressLegends.Retire();
         ArchivedFortressLegends.Archive();
+
+        PublishedCathedralSquare = new("Trg kod katedrale", "Obiđite trg kod katedrale i odgovorite na pitanja.", 60,
+        [
+            new Question("Kako se zove katedrala na trgu?", [new AnswerOption("Crkva imena Marijinog", true), new AnswerOption("Saborna crkva", false)])
+        ]);
+        PublishedCathedralSquare.PlaceAt(new Location(45.2556, 19.8457));
+        PublishedCathedralSquare.Publish();
+
+        PublishedSynagogueYard = new("Dvorište sinagoge", "Obiđite dvorište sinagoge i odgovorite na pitanja.", 80,
+        [
+            new Question("Koje godine je sagrađena sinagoga?", [new AnswerOption("1909", true), new AnswerOption("1859", false)]),
+            new Question("Ko je projektovao sinagogu?", [new AnswerOption("Lipot Baumhorn", true), new AnswerOption("Đorđe Tabaković", false)])
+        ]);
+        PublishedSynagogueYard.PlaceAt(new Location(45.2539, 19.8411));
+        PublishedSynagogueYard.Publish();
     }
 
-    public static Quiz[] All => [DraftFortressHistory, DraftCityCenter, LocatedDraftDanubeBridges, PublishedOldTown, RetiredRiversideParks, ArchivedWinterFair, PublishedFortressGates, PublishedMuseumStreet, ArchivedFortressLegends];
+    public static Quiz[] All => [DraftFortressHistory, DraftCityCenter, LocatedDraftDanubeBridges, PublishedOldTown, RetiredRiversideParks, ArchivedWinterFair, PublishedFortressGates, PublishedMuseumStreet, ArchivedFortressLegends, PublishedCathedralSquare, PublishedSynagogueYard];
 }

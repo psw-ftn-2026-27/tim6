@@ -224,6 +224,28 @@ public class FollowingQueryTests : BaseIntegrationTest
         result.Items.Should().NotContain(user => user.UserId == FollowSeed.DemoExplorer);
     }
 
+    [Fact]
+    public async Task User_page_shows_the_other_users_email_and_the_users_follow_status_toward_them()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var user = await GetAsync<FollowableUserDto>(
+            client, $"/api/social/follows/users/{FollowSeed.SecondDemoExplorer}");
+
+        user.Should().Be(new FollowableUserDto(
+            FollowSeed.SecondDemoExplorer, FollowSeed.SecondDemoExplorerEmail, FollowStatus.Following));
+    }
+
+    [Fact]
+    public async Task User_page_of_an_unknown_user_is_not_found()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.DemoExplorer, "explorer");
+
+        var response = await client.GetAsync($"/api/social/follows/users/{Guid.NewGuid()}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
     private static async Task<T> GetAsync<T>(HttpClient client, string url)
     {
         var response = await client.GetAsync(url);

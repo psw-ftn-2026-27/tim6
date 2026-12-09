@@ -15,5 +15,7 @@ internal static class ChallengeProgressConfiguration
     {
         builder.ToTable("ChallengeProgresses");
         builder.HasIndex(progress => new { progress.ChallengeId, progress.TouristId }).IsUnique();
+
+        builder.OwnsOne(progress => progress.LastXpAward);
     }
 }

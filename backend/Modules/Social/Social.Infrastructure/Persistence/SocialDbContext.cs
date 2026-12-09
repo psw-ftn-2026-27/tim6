@@ -5,11 +5,13 @@ using Social.Domain.Clubs;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
 using Social.Domain.Following;
+using Social.Domain.Stories;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.DismissedRecommendations;
 using Social.Infrastructure.Persistence.Experiences;
 using Social.Infrastructure.Persistence.Following;
+using Social.Infrastructure.Persistence.Stories;
 using Social.Infrastructure.Persistence.Conversations;
 using Shared.Domain.Conversations;
 
@@ -27,6 +29,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<Experience> Experiences => Set<Experience>();
     public DbSet<DismissedRecommendation> DismissedRecommendations => Set<DismissedRecommendation>();
+    public DbSet<Story> Stories => Set<Story>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -38,5 +41,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureConversations();
         builder.ConfigureExperiences();
         builder.ConfigureDismissedRecommendations();
+        builder.ConfigureStories();
     }
 }
