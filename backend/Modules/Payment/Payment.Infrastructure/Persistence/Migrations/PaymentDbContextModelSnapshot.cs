@@ -80,6 +80,30 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Coupons", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Discounts.Discount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsEndedEarly")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Percentage")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<Guid[]>("ProductIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Discounts", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.GiftCards.GiftCard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -296,6 +320,31 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Discounts.Discount", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Discounts.DiscountPeriod", "Period", b1 =>
+                        {
+                            b1.Property<Guid>("DiscountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateOnly>("End")
+                                .HasColumnType("date");
+
+                            b1.Property<DateOnly>("Start")
+                                .HasColumnType("date");
+
+                            b1.HasKey("DiscountId");
+
+                            b1.ToTable("Discounts", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DiscountId");
+                        });
+
+                    b.Navigation("Period")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Payment", b =>

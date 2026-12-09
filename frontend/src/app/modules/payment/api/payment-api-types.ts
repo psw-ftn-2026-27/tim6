@@ -118,3 +118,21 @@ export interface PurchaseDto {
   name: string;
   purchasedAt: string;
 }
+
+export interface SaveDiscountDto {
+  productIds: string[];
+  percentage: number;
+  start: string;
+  end: string;
+}
+
+export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
+
+export interface DiscountDto {
+  id: string;
+  products: ProductDto[];
+  percentage: number;
+  start: string;
+  end: string;
+  status: DiscountStatus;
+}
