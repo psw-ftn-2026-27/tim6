@@ -9,6 +9,8 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress ExplorerSolvedMuseumStreet;
     public static readonly ChallengeProgress ExplorerSolvedRiversidePicnic;
     public static readonly ChallengeProgress ExplorerSolvedSquareStatues;
+    public static readonly ChallengeProgress SecondExplorerSolvedArchivedFortressLegends;
+    public static readonly ChallengeProgress SecondExplorerSolvedDeletedChallenge;
 
     static ChallengeProgressSeed()
     {
@@ -24,8 +26,17 @@ internal static class ChallengeProgressSeed
         // Goes with the explorer's completed attempt in LocationChallengeAttemptSeed.
         ExplorerSolvedSquareStatues = new(LocationChallengeSeed.PublishedSquareStatues.Id, WellKnownUsers.Explorer);
         ExplorerSolvedSquareStatues.RecordResult(LocationChallengeSeed.PublishedSquareStatues.Xp, true, new DateTime(2026, 11, 3, 10, 0, 0, DateTimeKind.Utc));
+
+        // The quiz was archived after the second explorer solved it.
+        SecondExplorerSolvedArchivedFortressLegends = new(QuizSeed.ArchivedFortressLegends.Id, WellKnownUsers.SecondExplorer);
+        SecondExplorerSolvedArchivedFortressLegends.RecordResult(QuizSeed.ArchivedFortressLegends.Xp, true, new DateTime(2026, 10, 20, 9, 15, 0, DateTimeKind.Utc));
+
+        // The challenge was deleted after the second explorer solved it, so no challenge has this ID.
+        SecondExplorerSolvedDeletedChallenge = new(Guid.NewGuid(), WellKnownUsers.SecondExplorer);
+        SecondExplorerSolvedDeletedChallenge.RecordResult(90, true, new DateTime(2026, 10, 25, 16, 45, 0, DateTimeKind.Utc));
     }
 
     public static ChallengeProgress[] All =>
-        [ExplorerHalfwayThroughFortressGates, ExplorerSolvedMuseumStreet, ExplorerSolvedRiversidePicnic, ExplorerSolvedSquareStatues];
+        [ExplorerHalfwayThroughFortressGates, ExplorerSolvedMuseumStreet, ExplorerSolvedRiversidePicnic, ExplorerSolvedSquareStatues,
+        SecondExplorerSolvedArchivedFortressLegends, SecondExplorerSolvedDeletedChallenge];
 }

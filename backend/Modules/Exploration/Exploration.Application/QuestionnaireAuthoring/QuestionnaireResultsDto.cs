@@ -13,4 +13,5 @@ public sealed record QuestionnaireResultsDto(
     List<TransportVoteDto> TransportVotes,
     int WithoutTransportCount,
     MostRequestedAreaDto? MostRequestedArea,
+    TourSuggestionDto? TourSuggestion,
     List<SubmittedAnswerDto> Answers);
