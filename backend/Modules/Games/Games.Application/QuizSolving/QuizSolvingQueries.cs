@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.QuizAttempts;
 using Games.Application.Quizzes;
 using Games.Domain.Challenges;
@@ -55,6 +56,12 @@ public sealed class QuizSolvingQueries
         {
             throw new NotFoundException($"Quiz attempt {attemptId} does not exist.");
         }
-        return result;
+
+        // The level comes from the award recorded with the attempt, so it stays as it was then (P10).
+        var award = await _attemptReadRepository.GetXpAwardAsync(attemptId);
+        return result with
+        {
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter)
+        };
     }
 }

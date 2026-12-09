@@ -1,5 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { Analytics } from '../../../../shared/analytics/analytics';
 import { CoordinatesDto } from '../../../../shared/api/coordinates-dto';
@@ -16,11 +17,12 @@ import {
   AvailableLocationChallengeDto,
   LocationChallengeAttemptDto,
 } from '../../api/games-api-types';
+import { XpAwardLine } from '../../games-home/xp-award-line/xp-award-line';
 import { AvailableChallengeCard } from '../available-challenge-card/available-challenge-card';
 import { LocationChallengeSolving } from '../location-challenge-solving';
 
 @Component({
-  imports: [AvailableChallengeCard, GeographicMap],
+  imports: [AvailableChallengeCard, GeographicMap, RouterLink, XpAwardLine],
   selector: 'app-available-challenges',
   styleUrl: './available-challenges.scss',
   templateUrl: './available-challenges.html',

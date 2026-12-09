@@ -1,3 +1,5 @@
+using Games.Application.ChallengeProgresses;
+using Games.Application.ExplorerExperiences;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallenges;
 using Shared.Domain;
@@ -8,13 +10,16 @@ public sealed class LocationChallengeSolvingQueries
 {
     private readonly ILocationChallengeReadRepository _challengeReadRepository;
     private readonly ILocationChallengeAttemptReadRepository _attemptReadRepository;
+    private readonly IChallengeProgressReadRepository _progressReadRepository;
 
     public LocationChallengeSolvingQueries(
         ILocationChallengeReadRepository challengeReadRepository,
-        ILocationChallengeAttemptReadRepository attemptReadRepository)
+        ILocationChallengeAttemptReadRepository attemptReadRepository,
+        IChallengeProgressReadRepository progressReadRepository)
     {
         _challengeReadRepository = challengeReadRepository;
         _attemptReadRepository = attemptReadRepository;
+        _progressReadRepository = progressReadRepository;
     }
 
     public Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId, int page, int pageSize)
@@ -25,8 +30,20 @@ public sealed class LocationChallengeSolvingQueries
         return _challengeReadRepository.GetAvailableAsync(explorerId, page, pageSize);
     }
 
-    public Task<LocationChallengeAttemptDto?> GetAttemptAsync(Guid explorerId, Guid challengeId)
+    // The award is recorded in the explorer's progress only once the attempt is completed, and the
+    // level comes from it, so it stays as it was then (P10).
+    public async Task<LocationChallengeAttemptDto?> GetAttemptAsync(Guid explorerId, Guid challengeId)
     {
-        return _attemptReadRepository.GetByChallengeAndExplorerAsync(challengeId, explorerId);
+        var attempt = await _attemptReadRepository.GetByChallengeAndExplorerAsync(challengeId, explorerId);
+        if (attempt is null)
+        {
+            return null;
+        }
+
+        var award = await _progressReadRepository.GetLastXpAwardAsync(challengeId, explorerId);
+        return attempt with
+        {
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter)
+        };
     }
 }

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.QuizSolving;
+using Games.Domain.ExplorerExperiences;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -64,6 +65,27 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
             stored.ChallengeId == quiz.Id && stored.TouristId == WellKnownUsers.Explorer);
         progress.EarnedXp.Should().Be(quiz.Xp);
         progress.SolvedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Explorer_without_a_recorded_total_xp_gets_one_of_the_xp_earned_before_plus_the_award_and_the_attempt_records_the_award()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var earnedBefore = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer)
+            .Sum(progress => progress.EarnedXp);
+        var awardedXp = QuizSeed.PublishedFortressGates.Xp - ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedFortressGates.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var attemptId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences.Single(stored => stored.TouristId == WellKnownUsers.Explorer);
+        experience.TotalXp.Should().Be(earnedBefore + awardedXp);
+        var attempt = assertContext.QuizAttempts.Single(stored => stored.Id == attemptId);
+        attempt.XpAward.Should().Be(new XpAward(awardedXp, earnedBefore, earnedBefore + awardedXp));
     }
 
     [Fact]

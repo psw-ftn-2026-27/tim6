@@ -4,6 +4,8 @@
   </p>
 } @else {
   <div class="stack">
+    <p><a class="button" routerLink="/games">Back to Games</a></p>
+
     <h1>Location challenges</h1>
 
     <app-geographic-map
@@ -36,6 +38,8 @@
               <p class="notice notice--success">
                 Challenge solved! You earned {{ active.earnedXp }} XP.
               </p>
+              <app-xp-award-line [award]="active.xpAward" />
+              <p><a class="button" routerLink="/games">Back to Games</a></p>
             } @else {
               <p class="meta">
                 Find the places where these photos were taken. They are all inside the circle.

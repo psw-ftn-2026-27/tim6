@@ -11,13 +11,14 @@ import {
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { SocialChallengeRunStateDto } from '../../api/games-api-types';
+import { XpAwardLine } from '../../games-home/xp-award-line/xp-award-line';
 import { SocialChallengeSolving } from '../social-challenge-solving';
 
 // The run of a social challenge the explorer activated on the challenge map. Every 10 s the
 // page reports the explorer's position and reads the run state again. Opening the page does
 // not activate the challenge; it shows whatever state the server returns.
 @Component({
-  imports: [GeographicMap, RouterLink],
+  imports: [GeographicMap, RouterLink, XpAwardLine],
   selector: 'app-solve-social-challenge',
   styleUrl: './solve-social-challenge.scss',
   templateUrl: './solve-social-challenge.html',

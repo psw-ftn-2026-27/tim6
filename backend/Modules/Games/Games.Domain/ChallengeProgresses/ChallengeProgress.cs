@@ -1,3 +1,4 @@
+using Games.Domain.ExplorerExperiences;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -11,6 +12,9 @@ public sealed class ChallengeProgress : AggregateRoot
     public Guid TouristId { get; private set; }
     public int EarnedXp { get; private set; }
     public DateTime? SolvedAt { get; private set; }
+    // Recorded for social and location challenges, which are solved with a single success; a
+    // progress from before levels were introduced has none.
+    public XpAward? LastXpAward { get; private set; }
 
     private ChallengeProgress() { }
 
@@ -50,5 +54,10 @@ public sealed class ChallengeProgress : AggregateRoot
         }
 
         return awardedXp;
+    }
+
+    public void RecordAward(XpAward award)
+    {
+        LastXpAward = award;
     }
 }

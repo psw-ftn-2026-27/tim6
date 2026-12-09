@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.LocationChallengeSolving;
 using Games.Domain.Challenges;
 using Games.Tests.Integration.Seeds;
@@ -63,8 +64,23 @@ public class LocationChallengeSolvingQueryTests : BaseIntegrationTest
                     : new AttemptHiddenPointDto(point.Id, point.Image, false, null))
                 .ToList(),
             null,
+            null,
             null);
         attempt.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers());
         attempt!.HiddenPoints.Should().Contain(point => point.Location == null);
+    }
+
+    [Fact]
+    public async Task Completed_attempt_shows_the_award_total_xp_and_level_recorded_in_the_explorers_progress()
+    {
+        var challenge = LocationChallengeSeed.PublishedSquareStatues;
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var award = ExplorerExperienceSeed.SquareStatuesAward;
+
+        var attempt = await client.GetFromJsonAsync<LocationChallengeAttemptDto>(
+            $"/api/games/location-challenges/{challenge.Id}/attempt", JsonOptions);
+
+        attempt!.Id.Should().Be(LocationChallengeAttemptSeed.ExplorerWithRecordedTotalXpsCompletedSquareStatues.Id);
+        attempt.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", true));
     }
 }

@@ -100,6 +100,22 @@ export interface SubmitAttemptDto {
   answers: SelectedAnswerDto[];
 }
 
+export interface XpAwardDto {
+  awardedXp: number;
+  totalXp: number;
+  level: number;
+  title: string;
+  raisedLevel: boolean;
+}
+
+export interface ExplorerLevelDto {
+  totalXp: number;
+  level: number;
+  title: string;
+  levelThreshold: number;
+  nextLevelThreshold: number | null;
+}
+
 export interface QuizAttemptResultDto {
   correctAnswers: number;
   questionCount: number;
@@ -107,6 +123,7 @@ export interface QuizAttemptResultDto {
   earnedXp: number;
   quizXp: number;
   solvedQuiz: boolean;
+  xpAward: XpAwardDto | null;
 }
 
 export interface HiddenPointDto {
@@ -163,6 +180,7 @@ export interface SocialChallengeRunStateDto {
   requiredPeople: number;
   earnedXp: number | null;
   exitMessage: string | null;
+  xpAward: XpAwardDto | null;
 }
 
 export interface AvailableLocationChallengeDto {
@@ -188,6 +206,7 @@ export interface LocationChallengeAttemptDto {
   hiddenPoints: AttemptHiddenPointDto[];
   completedAt: string | null;
   earnedXp: number | null;
+  xpAward: XpAwardDto | null;
 }
 
 export interface CompletedChallengeDto {

@@ -38,7 +38,8 @@ internal sealed class LocationChallengeAttemptReadRepository : ILocationChalleng
                     _dbContext.ChallengeProgresses
                         .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == explorerId)
                         .Select(progress => (int?)progress.EarnedXp)
-                        .FirstOrDefault()))
+                        .FirstOrDefault(),
+                    null))
             .FirstOrDefaultAsync();
     }
 }

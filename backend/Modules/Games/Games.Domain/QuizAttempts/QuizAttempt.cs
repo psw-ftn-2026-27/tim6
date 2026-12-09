@@ -1,3 +1,4 @@
+using Games.Domain.ExplorerExperiences;
 using Games.Domain.Quizzes;
 using Shared.Domain;
 
@@ -15,11 +16,13 @@ public sealed class QuizAttempt : AggregateRoot
     public int QuestionCount { get; private set; }
     public int AwardedXp { get; private set; }
     public bool SolvedQuiz { get; private set; }
+    // An attempt from before levels were introduced has none.
+    public XpAward? XpAward { get; private set; }
     public DateTime FinishedAt { get; private set; }
 
     private QuizAttempt() { }
 
-    public QuizAttempt(Guid quizId, Guid touristId, List<SelectedAnswer> answers, QuizScore score, int awardedXp,
+    public QuizAttempt(Guid quizId, Guid touristId, List<SelectedAnswer> answers, QuizScore score, XpAward xpAward,
         DateTime finishedAt)
         : base(Guid.NewGuid())
     {
@@ -28,8 +31,9 @@ public sealed class QuizAttempt : AggregateRoot
         _answers.AddRange(answers);
         CorrectAnswers = score.CorrectAnswers;
         QuestionCount = answers.Count;
-        AwardedXp = awardedXp;
+        AwardedXp = xpAward.Amount;
         SolvedQuiz = score.AllCorrect;
+        XpAward = xpAward;
         FinishedAt = finishedAt;
     }
 }

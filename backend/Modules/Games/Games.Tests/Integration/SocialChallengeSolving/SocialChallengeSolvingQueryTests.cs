@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Games.Application.ExplorerExperiences;
 using Games.Application.SocialChallengeSolving;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -25,6 +26,19 @@ public class SocialChallengeSolvingQueryTests : BaseIntegrationTest
         state.Status.Should().Be(SolvingStatus.Solved);
         state.EarnedXp.Should().Be(ChallengeProgressSeed.ExplorerSolvedRiversidePicnic.EarnedXp);
         state.ExitMessage.Should().Be(challenge.ExitMessage);
+    }
+
+    [Fact]
+    public async Task Explorer_who_solved_a_social_challenge_sees_the_award_total_xp_and_level_recorded_in_their_progress()
+    {
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var award = ExplorerExperienceSeed.RiversidePicnicAward;
+
+        var state = await client.GetFromJsonAsync<SocialChallengeRunStateDto>(
+            $"/api/games/social-challenges/{SocialChallengeSeed.PublishedRiversidePicnic.Id}/run-state", JsonOptions);
+
+        state!.Status.Should().Be(SolvingStatus.Solved);
+        state.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", false));
     }
 
     [Fact]

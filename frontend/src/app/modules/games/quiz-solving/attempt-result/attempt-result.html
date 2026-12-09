@@ -3,6 +3,7 @@
   <p>Correct answers: {{ result().correctAnswers }} of {{ result().questionCount }}</p>
   <p>XP earned on this quiz: {{ result().earnedXp }} of {{ result().quizXp }}</p>
   <p>Added by this attempt: {{ result().awardedXp }} XP</p>
+  <app-xp-award-line [award]="result().xpAward" />
   @if (result().solvedQuiz) {
     <p>The quiz is solved.</p>
   } @else {
@@ -13,4 +14,5 @@
       </button>
     </div>
   }
+  <p><a class="button" routerLink="/games">Back to Games</a></p>
 </section>

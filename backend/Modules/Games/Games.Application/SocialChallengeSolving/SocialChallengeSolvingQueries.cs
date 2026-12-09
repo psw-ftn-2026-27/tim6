@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.SocialChallenges;
 using Games.Domain.SocialChallenges;
 using Shared.Domain.Exceptions;
@@ -32,6 +33,9 @@ public sealed class SocialChallengeSolvingQueries
 
         var runState = challenge.RunStateFor(touristId, DateTime.UtcNow);
         var solved = progress is not null && progress.IsSolved();
+        // The progress is already loaded to tell whether the tourist solved the challenge, so the award
+        // recorded in it is read from there.
+        var award = solved ? progress!.LastXpAward : null;
 
         return new SocialChallengeRunStateDto(
             challenge.Id,
@@ -42,7 +46,8 @@ public sealed class SocialChallengeSolvingQueries
             runState.ActiveCount,
             challenge.RequiredPeople,
             solved ? progress!.EarnedXp : null,
-            solved ? challenge.ExitMessage : null);
+            solved ? challenge.ExitMessage : null,
+            award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter));
     }
 
     private static SolvingStatus ToSolvingStatus(RunStatus status)

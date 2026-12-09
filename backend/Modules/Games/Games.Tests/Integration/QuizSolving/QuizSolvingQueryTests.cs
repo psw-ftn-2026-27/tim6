@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Games.Application.ExplorerExperiences;
 using Games.Application.QuizSolving;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -37,10 +38,11 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Attempt_result_shows_the_xp_earned_on_the_quiz_out_of_the_quiz_xp()
+    public async Task Attempt_result_opened_after_a_later_award_shows_the_xp_earned_on_the_quiz_and_the_total_xp_and_level_from_the_moment_of_the_attempt()
     {
-        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var attempt = QuizAttemptSeed.ExplorerHalfCorrectOnFortressGates;
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var attempt = QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates;
+        var award = ExplorerExperienceSeed.FortressGatesAward;
 
         var result = await client.GetFromJsonAsync<QuizAttemptResultDto>(
             $"/api/games/quizzes/attempts/{attempt.Id}", JsonOptions);
@@ -49,9 +51,10 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             attempt.CorrectAnswers,
             attempt.QuestionCount,
             attempt.AwardedXp,
-            ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp,
+            ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp,
             QuizSeed.PublishedFortressGates.Xp,
-            attempt.SolvedQuiz);
+            attempt.SolvedQuiz,
+            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false));
         result.Should().Be(expected);
     }
 
@@ -96,7 +99,7 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var response = await client.GetAsync(
-            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerHalfCorrectOnFortressGates.Id}");
+            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates.Id}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

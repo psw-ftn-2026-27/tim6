@@ -29,7 +29,9 @@
       @case ('Solved') {
         <p>You solved this challenge.</p>
         <p>Earned XP: {{ state.earnedXp }}</p>
+        <app-xp-award-line [award]="state.xpAward" />
         <p>{{ state.exitMessage }}</p>
+        <p><a class="button" routerLink="/games">Back to Games</a></p>
       }
       @case ('Left') {
         <p>You left the run. Return to the challenge's range and rejoin.</p>

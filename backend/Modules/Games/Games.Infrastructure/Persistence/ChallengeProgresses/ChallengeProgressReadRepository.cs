@@ -1,6 +1,7 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
 using Games.Application.CompletedChallenges;
+using Games.Application.ExplorerExperiences;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence.ChallengeProgresses;
@@ -55,5 +56,15 @@ internal sealed class ChallengeProgressReadRepository : IChallengeProgressReadRe
             .Select(completed => new CompletedChallengeDto(
                 completed.TouristId, completed.ChallengeId, completed.Name, completed.Kind, completed.EarnedXp, completed.SolvedAt!.Value))
             .ToList();
+    }
+
+    public Task<RecordedXpAwardDto?> GetLastXpAwardAsync(Guid challengeId, Guid touristId)
+    {
+        return _dbContext.ChallengeProgresses
+            .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == touristId
+                && progress.LastXpAward != null)
+            .Select(progress => new RecordedXpAwardDto(
+                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter))
+            .FirstOrDefaultAsync();
     }
 }

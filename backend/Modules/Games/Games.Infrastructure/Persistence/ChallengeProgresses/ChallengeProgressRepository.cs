@@ -19,6 +19,13 @@ internal sealed class ChallengeProgressRepository : IChallengeProgressRepository
             .FirstOrDefaultAsync(progress => progress.ChallengeId == challengeId && progress.TouristId == touristId);
     }
 
+    public Task<int> GetTotalEarnedXpAsync(Guid touristId)
+    {
+        return _dbContext.ChallengeProgresses
+            .Where(progress => progress.TouristId == touristId)
+            .SumAsync(progress => progress.EarnedXp);
+    }
+
     public void Add(ChallengeProgress progress)
     {
         _dbContext.ChallengeProgresses.Add(progress);

@@ -1,0 +1,10 @@
+.level-badge {
+  align-items: center;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--font-size-lg);
+  height: var(--control-height);
+  justify-content: center;
+  width: var(--control-height);
+}
