@@ -29,4 +29,18 @@ public class CompanionRecommendationsQueryTests : BaseIntegrationTest
         recommendations.Select(recommendation => recommendation.UserId)
             .Should().NotContain([dismissedMember, followedMember]);
     }
+
+    [Fact]
+    public async Task Explorer_with_completed_tours_is_recommended_a_companion_by_shared_tags_with_the_newer_of_their_two_experiences()
+    {
+        var newerExperience = ExperienceSeed.SecondExplorersSalashesRatedAsVineyards;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetFromJsonAsync<CompanionRecommendationsDto>(
+            "/api/social/companion-recommendations", JsonOptions);
+
+        response!.Recommendations.Should().ContainEquivalentOf(new CompanionRecommendationDto(
+            WellKnownUsers.SecondExplorer, null, RecommendationSource.Tags, ["priroda", "vino"], [],
+            new LatestExperienceDto(newerExperience.Id, newerExperience.TourName, newerExperience.Rating.Value)));
+    }
 }
