@@ -54,6 +54,8 @@ public sealed class StoryAuthoringService
 
     private Task<StoryReference> ReferenceAsync(Guid authorId, PublishStoryDto dto)
     {
+        _referenceVerifier.EnsureSupportedType(dto.ReferenceType);
+
         return dto.ReferenceType switch
         {
             StoryReferenceType.Tour => ReferenceCompletedTourAsync(authorId, dto.ReferenceId),

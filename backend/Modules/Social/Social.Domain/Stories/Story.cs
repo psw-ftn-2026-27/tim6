@@ -5,6 +5,9 @@ namespace Social.Domain.Stories;
 
 public sealed class Story : AggregateRoot
 {
+    // A story is active for this long after it is published (P7).
+    public static readonly TimeSpan ActiveDuration = TimeSpan.FromHours(24);
+
     public Guid AuthorId { get; private set; }
     public string Image { get; private set; }
     public DateTime PublishedAt { get; private set; }

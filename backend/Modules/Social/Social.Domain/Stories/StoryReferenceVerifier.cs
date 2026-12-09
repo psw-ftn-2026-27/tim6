@@ -5,6 +5,14 @@ namespace Social.Domain.Stories;
 
 public sealed class StoryReferenceVerifier
 {
+    public void EnsureSupportedType(StoryReferenceType type)
+    {
+        if (!Enum.IsDefined(type))
+        {
+            throw new DomainException("A story can reference only a tour, a challenge or a blog.");
+        }
+    }
+
     public StoryReference ReferenceCompletedTour(Guid tourId, Dictionary<Guid, string> completedTours)
     {
         if (!completedTours.TryGetValue(tourId, out var tourName))

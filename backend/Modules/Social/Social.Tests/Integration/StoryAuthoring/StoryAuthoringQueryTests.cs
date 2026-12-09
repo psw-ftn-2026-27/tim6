@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using FluentAssertions;
+using Exploration.Domain.TourExecutions;
 using Shared.Tests;
+using Social.Domain.Blogs;
 using Social.Application.StoryAuthoring;
 using Social.Tests.Integration.Seeds;
 using Xunit;
@@ -31,5 +33,25 @@ public class StoryAuthoringQueryTests : BaseIntegrationTest
         var highlight = stories.Single(story => story.Id == StorySeed.ExplorersExpiredHighlightedRiverbankStory.Id);
         highlight.IsActive.Should().BeFalse();
         highlight.IsHighlight.Should().BeTrue();
+    }
+    [Fact]
+    public async Task Reference_options_hold_the_authors_completed_tours_solved_challenges_and_only_published_blogs()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var expectedTourIds = TourExecutionSeed.All
+            .Where(execution => execution.TouristId == WellKnownUsers.Explorer && execution.Status == TourExecutionStatus.Completed)
+            .Select(execution => execution.TourId);
+        var expectedChallengeIds = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer && progress.SolvedAt != null)
+            .Select(progress => progress.ChallengeId);
+        var expectedBlogIds = BlogSeed.All
+            .Where(blog => blog.AuthorId == WellKnownUsers.Explorer && blog.Status == BlogStatus.Published)
+            .Select(blog => blog.Id);
+
+        var options = (await client.GetFromJsonAsync<StoryReferenceOptionsDto>("/api/social/stories/reference-options", JsonOptions))!;
+
+        options.Tours.Select(tour => tour.Id).Should().BeEquivalentTo(expectedTourIds);
+        options.Challenges.Select(challenge => challenge.Id).Should().BeEquivalentTo(expectedChallengeIds);
+        options.Blogs.Select(blog => blog.Id).Should().BeEquivalentTo(expectedBlogIds);
     }
 }

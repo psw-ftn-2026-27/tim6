@@ -36,10 +36,72 @@ public class StoryAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Story_about_a_solved_challenge_is_published_with_the_challenge_name()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var challenge = LocationChallengeSeed.PublishedFortressGate;
+        var request = new PublishStoryDto("/api/shared/images/kapija.jpg", StoryReferenceType.Challenge, challenge.Id);
+
+        var response = await client.PostAsJsonAsync("/api/social/stories", request, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var storyId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Stories.Single(story => story.Id == storyId);
+        stored.Reference.Should().Be(new StoryReference(StoryReferenceType.Challenge, challenge.Id, challenge.Name));
+    }
+
+    [Fact]
+    public async Task Story_about_the_authors_published_blog_is_published_with_the_blog_title()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var blog = BlogSeed.PublishedRiverbank;
+        var request = new PublishStoryDto("/api/shared/images/kej.jpg", StoryReferenceType.Blog, blog.Id);
+
+        var response = await client.PostAsJsonAsync("/api/social/stories", request, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var storyId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Stories.Single(story => story.Id == storyId);
+        stored.Reference.Should().Be(new StoryReference(StoryReferenceType.Blog, blog.Id, blog.Title));
+    }
+
+    [Fact]
+    public async Task Story_about_a_blog_that_does_not_exist_is_rejected_and_nothing_is_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new PublishStoryDto("/api/shared/images/kej.jpg", StoryReferenceType.Blog, Guid.NewGuid());
+        using var arrangeContext = Factory.CreateContext<SocialDbContext>();
+        var storyCountBefore = arrangeContext.Stories.Count();
+
+        var response = await client.PostAsJsonAsync("/api/social/stories", request, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Stories.Count().Should().Be(storyCountBefore);
+    }
+
+    [Fact]
     public async Task Story_about_a_tour_the_author_has_not_completed_is_rejected_and_nothing_is_stored()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         var request = new PublishStoryDto("/api/shared/images/strazilovo.jpg", StoryReferenceType.Tour, TourSeed.PublishedForestTrail.Id);
+        using var arrangeContext = Factory.CreateContext<SocialDbContext>();
+        var storyCountBefore = arrangeContext.Stories.Count();
+
+        var response = await client.PostAsJsonAsync("/api/social/stories", request, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Stories.Count().Should().Be(storyCountBefore);
+    }
+
+    [Fact]
+    public async Task Story_with_an_unknown_reference_type_is_rejected_and_nothing_is_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new { image = "/api/shared/images/strazilovo.jpg", referenceType = 7, referenceId = TourSeed.PublishedMonasteries.Id };
         using var arrangeContext = Factory.CreateContext<SocialDbContext>();
         var storyCountBefore = arrangeContext.Stories.Count();
 

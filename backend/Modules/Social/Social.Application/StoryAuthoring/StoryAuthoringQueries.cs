@@ -3,13 +3,12 @@ using Games.Contracts;
 using Social.Application.Blogs;
 using Social.Application.Stories;
 using Social.Domain.Blogs;
+using Social.Domain.Stories;
 
 namespace Social.Application.StoryAuthoring;
 
 public sealed class StoryAuthoringQueries
 {
-    private const int ActiveHours = 24;
-
     private readonly IStoryReadRepository _storyReadRepository;
     private readonly IBlogReadRepository _blogReadRepository;
     private readonly IExplorationApi _explorationApi;
@@ -29,7 +28,7 @@ public sealed class StoryAuthoringQueries
 
     public Task<List<MyStoryDto>> GetMyStoriesAsync(Guid authorId)
     {
-        return _storyReadRepository.GetByAuthorAsync(authorId, DateTime.UtcNow.AddHours(-ActiveHours));
+        return _storyReadRepository.GetByAuthorAsync(authorId, DateTime.UtcNow - Story.ActiveDuration);
     }
 
     public async Task<StoryReferenceOptionsDto> GetReferenceOptionsAsync(Guid authorId)
