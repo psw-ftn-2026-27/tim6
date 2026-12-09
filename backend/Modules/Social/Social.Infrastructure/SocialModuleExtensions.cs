@@ -8,6 +8,7 @@ using Social.Application.BlogReading;
 using Social.Application.BlogVoting;
 using Social.Application.Blogs;
 using Social.Application.Following;
+using Social.Application.FollowStatusSharing;
 using Social.Application.ClubAuthoring;
 using Social.Application.ClubInvitations;
 using Social.Application.ClubMembership;
@@ -23,6 +24,7 @@ using Social.Application.Stories;
 using Social.Application.StoryAuthoring;
 using Social.Application.StoryHighlighting;
 using Social.Application.StoryViewing;
+using Social.Contracts;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
 using Social.Domain.Following;
@@ -100,6 +102,8 @@ public static class SocialModuleExtensions
         services.AddScoped<StoryLikeProcessor>();
         services.AddScoped<StoryViewingService>();
         services.AddScoped<StoryViewingQueries>();
+        services.AddScoped<FollowStatusSharingQueries>();
+        services.AddScoped<ISocialApi, SocialApi>();
 
         return services;
     }

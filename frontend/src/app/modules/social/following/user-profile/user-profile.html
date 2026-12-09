@@ -1,0 +1,24 @@
+<div class="stack">
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (user.isLoading()) {
+    <p>Loading...</p>
+  } @else if (loadError()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (user.hasValue()) {
+    <div class="profile">
+      <h1>{{ user.value().email ?? user.value().userId }}</h1>
+      @if (isOwnPage()) {
+        <p>This is you.</p>
+      } @else {
+        <app-follow-button
+          [status]="user.value().status"
+          [pending]="pending()"
+          (follow)="follow()"
+        />
+      }
+    </div>
+  }
+</div>

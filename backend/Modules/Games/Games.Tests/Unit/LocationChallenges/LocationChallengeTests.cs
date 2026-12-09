@@ -93,6 +93,42 @@ public class LocationChallengeTests
     }
 
     [Fact]
+    public void Location_challenge_rewarding_one_hundred_xp_is_created()
+    {
+        var challenge = new LocationChallenge("Skrivene fasade", 100, CreateHiddenPoints(1));
+
+        challenge.Xp.Should().Be(100);
+    }
+
+    [Fact]
+    public void Location_challenge_rewarding_more_than_one_hundred_xp_is_rejected()
+    {
+        var creation = () => new LocationChallenge("Skrivene fasade", 101, CreateHiddenPoints(1));
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Draft_edited_to_reward_one_hundred_xp_rewards_it()
+    {
+        var challenge = new LocationChallenge("Skrivene fasade", 50, CreateHiddenPoints(1));
+
+        challenge.Edit("Skrivene fasade", 100, CreateHiddenPoints(1));
+
+        challenge.Xp.Should().Be(100);
+    }
+
+    [Fact]
+    public void Draft_edited_to_reward_more_than_one_hundred_xp_is_rejected()
+    {
+        var challenge = CreateChallenge();
+
+        var edit = () => challenge.Edit("Skrivene fasade", 101, CreateHiddenPoints(1));
+
+        edit.Should().Throw<DomainException>();
+    }
+
+    [Fact]
     public void Published_location_challenge_cannot_be_edited()
     {
         var challenge = CreatePublishedChallenge();
@@ -103,10 +139,10 @@ public class LocationChallengeTests
     }
 
     [Theory]
-    [InlineData(0, 200, 2)]
-    [InlineData(201, 200, 2)]
+    [InlineData(0, 100, 2)]
+    [InlineData(201, 100, 2)]
     [InlineData(11, 0, 2)]
-    [InlineData(11, 200, 0)]
+    [InlineData(11, 100, 0)]
     public void Draft_edited_with_invalid_data_keeps_its_previous_data_and_hidden_points(int nameLength, int xp,
         int hiddenPointCount)
     {

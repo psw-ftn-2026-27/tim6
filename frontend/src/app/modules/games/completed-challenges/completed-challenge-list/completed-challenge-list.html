@@ -8,7 +8,15 @@
   <div class="filters">
     <div class="field">
       <label for="name-search">Search by name</label>
-      <input id="name-search" type="search" [formField]="form.name" />
+      <div class="search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          id="name-search"
+          type="search"
+          placeholder="Search by name..."
+          [formField]="form.name"
+        />
+      </div>
     </div>
 
     <div class="field">

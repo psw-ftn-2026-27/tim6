@@ -9,9 +9,11 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { LocationDto, SocialChallengeDto } from '../../api/games-api-types';
-import { ChallengeAction, ChallengeCard } from '../challenge-card/challenge-card';
+import { ChallengeStatus, LocationDto, SocialChallengeDto } from '../../api/games-api-types';
+import { ChallengeAction, ChallengeCard, shortTime } from '../challenge-card/challenge-card';
 import { SocialChallengeAuthoring } from '../social-challenge-authoring';
+
+type ChallengeSort = 'newest' | 'oldest' | 'name' | 'xp';
 
 @Component({
   imports: [ChallengeCard, FormField, GeographicMap, RouterLink],
@@ -30,6 +32,42 @@ export class ChallengeList {
   protected readonly challenges = httpResource<SocialChallengeDto[]>(
     () => '/api/games/social-challenges',
   );
+
+  // The "i" section that explains social challenges; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
+
+  // The server returns the whole list, so search, status filter and sort run here and combine.
+  private readonly filterModel = signal<{
+    name: string;
+    status: ChallengeStatus | '';
+    sort: ChallengeSort;
+  }>({ name: '', status: '', sort: 'newest' });
+
+  protected readonly filterForm = form(this.filterModel);
+
+  protected readonly visibleChallenges = computed<SocialChallengeDto[]>(() => {
+    const all = this.challenges.value() ?? [];
+    const name = this.filterModel().name.trim().toLowerCase();
+    const status = this.filterModel().status;
+    const sort = this.filterModel().sort;
+    const matching = all.filter(
+      (challenge) =>
+        challenge.name.toLowerCase().includes(name) &&
+        (status === '' || challenge.status === status),
+    );
+    return matching.sort((a, b) => {
+      switch (sort) {
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'oldest':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'xp':
+          return b.xp - a.xp;
+      }
+    });
+  });
 
   protected readonly editingChallengeId = signal<string | null>(null);
   protected readonly confirmingChallengeId = signal<string | null>(null);
@@ -56,21 +94,30 @@ export class ChallengeList {
       exitMessage: '',
     }),
     (path) => {
-      required(path.name, { message: 'Naziv je obavezan.' });
-      maxLength(path.name, 200, { message: 'Naziv može imati najviše 200 znakova.' });
-      required(path.start, { message: 'Početak je obavezan.' });
-      required(path.end, { message: 'Kraj je obavezan.' });
-      required(path.requiredPeople, { message: 'Potreban broj ljudi je obavezan.' });
-      min(path.requiredPeople, 2, { message: 'Potrebno je najmanje 2 osobe.' });
-      max(path.requiredPeople, 30, { message: 'Može najviše 30 osoba.' });
-      required(path.rangeInMeters, { message: 'Opseg je obavezan.' });
-      min(path.rangeInMeters, 20, { message: 'Opseg je najmanje 20 m.' });
-      max(path.rangeInMeters, 300, { message: 'Opseg je najviše 300 m.' });
-      required(path.xp, { message: 'XP je obavezan.' });
-      min(path.xp, 1, { message: 'XP mora biti veći od 0.' });
-      required(path.exitMessage, { message: 'Izlazna poruka je obavezna.' });
+      required(path.name, { message: 'Name is required.' });
+      maxLength(path.name, 200, { message: 'Name can have at most 200 characters.' });
+      required(path.start, { message: 'Start is required.' });
+      required(path.end, { message: 'End is required.' });
+      required(path.requiredPeople, { message: 'Number of people is required.' });
+      min(path.requiredPeople, 2, { message: 'At least 2 people are required.' });
+      max(path.requiredPeople, 30, { message: 'At most 30 people are allowed.' });
+      required(path.rangeInMeters, { message: 'Range is required.' });
+      min(path.rangeInMeters, 20, { message: 'Range is at least 20 m.' });
+      max(path.rangeInMeters, 300, { message: 'Range is at most 300 m.' });
+      required(path.xp, { message: 'XP is required.' });
+      min(path.xp, 1, { message: 'XP must be between 1 and 100.' });
+      max(path.xp, 100, { message: 'XP must be between 1 and 100.' });
+      required(path.exitMessage, { message: 'Exit message is required.' });
     },
   );
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
+  }
 
   protected startEdit(challenge: SocialChallengeDto): void {
     this.cancelAction();
@@ -80,8 +127,9 @@ export class ChallengeList {
     this.editSavedPins.set(challenge.location === null ? [] : [challenge.location]);
     this.editForm().reset({
       name: challenge.name,
-      start: challenge.timeWindow.start,
-      end: challenge.timeWindow.end,
+      // The form takes "HH:mm" and sends it back that way.
+      start: shortTime(challenge.timeWindow.start),
+      end: shortTime(challenge.timeWindow.end),
       requiredPeople: challenge.requiredPeople,
       rangeInMeters: challenge.rangeInMeters,
       xp: challenge.xp,
@@ -111,7 +159,7 @@ export class ChallengeList {
       this.editingChallengeId.set(null);
       this.challenges.reload();
     } catch (failure) {
-      this.editError.set(serverMessage(failure, 'Izmena nije sačuvana.'));
+      this.editError.set(serverMessage(failure, 'The changes were not saved.'));
     } finally {
       this.pending.set(false);
     }
@@ -160,7 +208,7 @@ export class ChallengeList {
       this.cancelAction();
       this.challenges.reload();
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Radnja nije izvršena.'));
+      this.error.set(serverMessage(failure, 'The action was not completed.'));
     } finally {
       this.pending.set(false);
     }

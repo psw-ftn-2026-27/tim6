@@ -3,6 +3,8 @@ import { MyCart } from './cart/my-cart/my-cart';
 import { ProductList } from './catalog/product-list/product-list';
 import { CreateCoupon } from './coupon-authoring/create-coupon/create-coupon';
 import { CouponList } from './coupon-authoring/coupon-list/coupon-list';
+import { CreateDiscount } from './discount-authoring/create-discount/create-discount';
+import { DiscountList } from './discount-authoring/discount-list/discount-list';
 import { GiftCardList } from './gift-card-browsing/gift-card-list/gift-card-list';
 import { CreateGiftCard } from './gift-card-sending/create-gift-card/create-gift-card';
 import { Wallet } from './my-wallet/wallet/wallet';
@@ -21,6 +23,8 @@ export const paymentRoutes: Routes = [
   { path: 'catalog', component: ProductList },
   { path: 'coupons/new', component: CreateCoupon },
   { path: 'coupons', component: CouponList },
+  { path: 'discounts/new', component: CreateDiscount },
+  { path: 'discounts', component: DiscountList },
   { path: 'cart', component: MyCart },
   { path: 'purchases', component: MyPurchases },
 ];
