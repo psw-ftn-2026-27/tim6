@@ -22,13 +22,16 @@ public sealed class LocationChallengeSolvingQueries
         _progressReadRepository = progressReadRepository;
     }
 
-    public Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId, string? searchTerm,
-        AvailableLocationChallengeState state, AvailableLocationChallengeSort sort, int page, int pageSize)
+    public Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId,
+        AvailableLocationChallengeQuery query)
     {
-        page = Math.Max(page, 1);
-        pageSize = Math.Clamp(pageSize, 1, 100);
+        var clampedQuery = query with
+        {
+            Page = Math.Max(query.Page, 1),
+            PageSize = Math.Clamp(query.PageSize, 1, 100)
+        };
 
-        return _challengeReadRepository.GetAvailableAsync(explorerId, searchTerm, state, sort, page, pageSize);
+        return _challengeReadRepository.GetAvailableAsync(explorerId, clampedQuery);
     }
 
     // The award is recorded in the explorer's progress only once the attempt is completed, and the

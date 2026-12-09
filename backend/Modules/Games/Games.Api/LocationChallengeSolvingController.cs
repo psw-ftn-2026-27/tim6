@@ -31,7 +31,8 @@ public sealed class LocationChallengeSolvingController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
-        return await _solvingQueries.GetAvailableAsync(User.GetUserId(), searchTerm, state, sort, page, pageSize);
+        return await _solvingQueries.GetAvailableAsync(User.GetUserId(),
+            new AvailableLocationChallengeQuery(searchTerm, state, sort, page, pageSize));
     }
 
     [HttpGet("{id:guid}/attempt")]
