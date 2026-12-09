@@ -27,19 +27,42 @@ Za demonstraciju otvorite `/login` i prijavite se nalogom
 „Šta je Explorer“. Novi blog može da se napravi na `/social/create`, a blogovi
 prijavljenog autora vide se na `/social/mine`.
 
-Kontejneri se zaustavljaju sa `docker compose down`. Imenovani PostgreSQL volumen čuva
-podatke, pa `docker compose up --build --wait` pri sledećem pokretanju zadržava novi
-blog i ne dodaje demo podatke ponovo. Komanda `docker compose down --volumes` namerno
-briše lokalne podatke i pri narednom pokretanju pravi i popunjava novu bazu.
+Kontejneri se zaustavljaju sa `docker compose down`. Imenovani volumeni čuvaju
+PostgreSQL podatke i otpremljene slike, pa `docker compose up --build --wait` pri
+sledećem pokretanju zadržava novi blog i slike i ne dodaje demo podatke ponovo. Komanda
+`docker compose down --volumes` namerno briše lokalne podatke i slike i pri narednom
+pokretanju pravi i popunjava novu bazu.
+
+Mailpit se otvara na `http://localhost:<MAILPIT_UI_PORT>`. Njegova SMTP i web
+dostupnost automatski se proveravaju smoke testom. Ručno slanje probne poruke iz
+PowerShell-a izgleda ovako:
+
+```powershell
+@'
+From: no-reply@explorer.dev
+To: explorer1@explorer.dev
+Subject: Mailpit provera
+
+Mailpit radi.
+'@ | docker compose exec -T mailpit sendmail
+```
+
+## Lokalno pokretanje bez Docker-a
+
+Direktno pokretanje backend-a i frontend-a ostaje podržano za fokusiran razvoj.
+Konekcioni string i JWT ključ nisu u `appsettings` datotekama, pa se pre `dotnet run`
+postavljaju kao promenljive trenutnog PowerShell terminala. Tačne komande i kompletan
+postupak nalaze se u protokolu
+[Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md#3-prvo-pokretanje).
 
 Svaki modul može da proširi početni skup u svom postojećem infrastrukturnom
 inicijalizatoru: migracije se prvo primene, a podaci tog modula dodaju se samo kada je
 njegova tabela prazna. Ne menjajte inicijalizatore ni početne podatke drugih modula.
 
 Platformski Docker smoke test može lokalno da se pokrene sa
-`bash scripts/docker-smoke.sh`. Test zahteva Docker Compose, `curl` i `jq`, proverava i
-Mailpit web/SMTP dostupnost, koristi izolovan Compose projekat i volumen i po završetku
-uklanja svoje resurse.
+`bash scripts/docker-smoke.sh`. Test zahteva Docker Compose, `curl` i `jq`; proverava
+Mailpit web/SMTP dostupnost i opstanak datoteka u image-storage volumenu nakon restarta.
+Koristi izolovan Compose projekat i volumene i po završetku uklanja svoje resurse.
 
 ## Moduli
 

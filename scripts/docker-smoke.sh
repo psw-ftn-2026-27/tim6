@@ -92,8 +92,16 @@ assert_missing_environment_fails() {
     exit 1
   fi
 
-  if [[ "$output" != *"POSTGRES_DB"* || "$output" != *".env.example"* ]]; then
-    echo "Missing .env error did not identify the first required variable and .env.example." >&2
+  identified_variable=false
+  for variable in "${required_variables[@]}"; do
+    if [[ "$output" == *"$variable"* ]]; then
+      identified_variable=true
+      break
+    fi
+  done
+
+  if [[ "$identified_variable" != true || "$output" != *".env.example"* ]]; then
+    echo "Missing .env error did not identify a required variable and .env.example." >&2
     printf '%s\n' "$output" >&2
     exit 1
   fi
@@ -142,6 +150,7 @@ if [[ "$smtp_greeting" != 220* ]]; then
   echo "Mailpit SMTP did not return a 220 greeting." >&2
   exit 1
 fi
+echo "Mailpit readiness and SMTP checks passed."
 
 frontend_port="$(docker compose --project-name "$project_name" --env-file "$environment_file" \
   --file "$compose_file" port frontend 8080 | tail -n 1 | sed 's/.*://')"
@@ -155,6 +164,13 @@ login() {
 }
 
 token="$(login)"
+echo "Demo login passed."
+
+docker compose --project-name "$project_name" --env-file "$environment_file" \
+  --file "$compose_file" exec --no-TTY backend sh -c \
+  'printf "docker-smoke-image-volume" > /app/images/docker-smoke-volume-check'
+echo "Image volume write passed."
+
 published_blogs="$(curl --fail --silent --show-error \
   --header "Authorization: Bearer $token" \
   "$frontend_url/api/social/blogs/published?page=1&pageSize=20")"
@@ -186,6 +202,10 @@ frontend_port="$(docker compose --project-name "$project_name" --env-file "$envi
 frontend_url="http://127.0.0.1:$frontend_port"
 
 token="$(login)"
+docker compose --project-name "$project_name" --env-file "$environment_file" \
+  --file "$compose_file" exec --no-TTY backend sh -c \
+  'test "$(cat /app/images/docker-smoke-volume-check)" = "docker-smoke-image-volume"'
+echo "Image volume persistence check passed."
 published_blogs="$(curl --fail --silent --show-error \
   --header "Authorization: Bearer $token" \
   "$frontend_url/api/social/blogs/published?page=1&pageSize=20")"

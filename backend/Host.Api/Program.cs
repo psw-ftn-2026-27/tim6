@@ -94,7 +94,8 @@ static void RequireConfiguration(IConfiguration configuration, string key, strin
     if (string.IsNullOrWhiteSpace(configuration[key]))
     {
         throw new InvalidOperationException(
-            $"Required environment variable {environmentVariable} is not set. Copy .env.example to .env and provide a value.");
+            $"Required environment variable {environmentVariable} is not set. " +
+            "For Docker, copy .env.example to .env. For native startup, set the variable in the current terminal.");
     }
 }
 
