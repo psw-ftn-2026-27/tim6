@@ -14,6 +14,8 @@ public sealed class QuizAttempt : AggregateRoot
     public IReadOnlyList<SelectedAnswer> Answers => _answers;
     public int CorrectAnswers { get; private set; }
     public int QuestionCount { get; private set; }
+    // Equal to XpAward.Amount for every new attempt. It stays because an attempt from before levels
+    // were introduced has no XpAward, and its result still shows what it added.
     public int AwardedXp { get; private set; }
     public bool SolvedQuiz { get; private set; }
     // An attempt from before levels were introduced has none.
