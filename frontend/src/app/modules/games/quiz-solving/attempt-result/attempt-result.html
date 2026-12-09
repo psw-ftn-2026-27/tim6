@@ -2,7 +2,9 @@
   <h1>Result</h1>
   <p>Correct answers: {{ result().correctAnswers }} of {{ result().questionCount }}</p>
   <p>XP earned on this quiz: {{ result().earnedXp }} of {{ result().quizXp }}</p>
-  <p>Added by this attempt: {{ result().awardedXp }} XP</p>
+  @if (!result().xpAward) {
+    <p>Added by this attempt: {{ result().awardedXp }} XP</p>
+  }
   @if (result().solvedQuiz) {
     <app-solved-panel [award]="result().xpAward" [earnedXp]="result().awardedXp" />
   } @else {
