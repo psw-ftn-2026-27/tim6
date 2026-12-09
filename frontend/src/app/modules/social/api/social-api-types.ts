@@ -292,3 +292,24 @@ export interface StoryReferenceOptionsDto {
   challenges: StoryReferenceOptionDto[];
   blogs: StoryReferenceOptionDto[];
 }
+
+export interface FollowedStoryAuthorDto {
+  userId: string;
+  email: string | null;
+  hasUnviewedStories: boolean;
+  latestStoryPublishedAt: string;
+  latestStoryImage: string;
+}
+
+export interface StoryDto {
+  id: string;
+  authorId: string;
+  authorEmail: string | null;
+  image: string;
+  referenceType: StoryReferenceType;
+  referenceId: string;
+  referenceName: string;
+  publishedAt: string;
+  isViewed: boolean;
+  isLiked: boolean;
+}

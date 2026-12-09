@@ -13,6 +13,10 @@ public sealed class Story : AggregateRoot
     public DateTime PublishedAt { get; private set; }
     public bool IsHighlight { get; private set; }
     public StoryReference Reference { get; private set; }
+    private readonly List<StoryView> _views = [];
+    public IReadOnlyList<StoryView> Views => _views;
+    private readonly List<StoryLike> _likes = [];
+    public IReadOnlyList<StoryLike> Likes => _likes;
 
     private Story()
     {
@@ -55,6 +59,44 @@ public sealed class Story : AggregateRoot
     public void EnsureCanBeDeletedBy(Guid userId)
     {
         EnsureAuthor(userId);
+    }
+
+    public void RecordView(Guid viewerId, DateTime now)
+    {
+        EnsureActiveOrHighlightAt(now);
+        if (viewerId == AuthorId || _views.Any(view => view.ViewerId == viewerId))
+        {
+            return;
+        }
+
+        _views.Add(new StoryView(viewerId, now));
+    }
+
+    public void Like(Guid userId, DateTime now)
+    {
+        EnsureActiveOrHighlightAt(now);
+        if (_likes.Any(like => like.UserId == userId))
+        {
+            throw new DomainException("A user can like a story only once.");
+        }
+
+        _likes.Add(new StoryLike(userId, now));
+    }
+
+    public void RemoveLike(Guid userId)
+    {
+        var like = _likes.FirstOrDefault(like => like.UserId == userId)
+            ?? throw new NotFoundException($"User {userId} has not liked story {Id}.");
+
+        _likes.Remove(like);
+    }
+
+    private void EnsureActiveOrHighlightAt(DateTime now)
+    {
+        if (PublishedAt <= now - ActiveDuration && !IsHighlight)
+        {
+            throw new DomainException("Only an active story or a highlight can be viewed and liked.");
+        }
     }
 
     private void EnsureAuthor(Guid userId)
