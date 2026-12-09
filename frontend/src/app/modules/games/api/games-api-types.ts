@@ -20,6 +20,7 @@ export interface SocialChallengeDto {
   xp: number;
   exitMessage: string;
   location: LocationDto | null;
+  createdAt: string;
 }
 
 export interface CreateSocialChallengeDto {
@@ -138,6 +139,7 @@ export interface LocationChallengeDto {
   status: ChallengeStatus;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  createdAt: string;
 }
 
 export interface CreateLocationChallengeDto {

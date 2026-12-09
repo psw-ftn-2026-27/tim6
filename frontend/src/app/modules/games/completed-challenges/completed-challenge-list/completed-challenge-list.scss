@@ -25,3 +25,26 @@
 .details dd {
   margin: 0;
 }
+
+// Room between the controls and the cards below them.
+.filters {
+  margin-bottom: var(--space-5);
+}
+
+// The magnifier sits inside the search field, on its left.
+.search {
+  position: relative;
+
+  .material-symbols-outlined {
+    color: var(--color-text-muted);
+    left: var(--space-2);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: var(--space-6);
+  }
+}

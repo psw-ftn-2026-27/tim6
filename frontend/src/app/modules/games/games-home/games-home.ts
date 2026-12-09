@@ -12,10 +12,23 @@ import { LevelSummary } from './level-summary/level-summary';
     <div class="stack">
       <h1>Games</h1>
       @if (isAdministrator()) {
-        <div class="actions">
-          <a class="button" routerLink="/games/challenges">Upravljanje izazovima</a>
-          <a class="button" routerLink="/games/quizzes">Manage quizzes</a>
-          <a class="button" routerLink="/games/location-challenges">Manage location challenges</a>
+        <p>Create and manage the challenges explorers solve in the city.</p>
+        <div class="grid">
+          <section class="card stack">
+            <h2>Social challenges</h2>
+            <p>Explorers gather at a place during a time of day to solve it together.</p>
+            <a class="button" routerLink="/games/challenges">Manage</a>
+          </section>
+          <section class="card stack">
+            <h2>Location challenges</h2>
+            <p>Explorers find hidden places from their photos, starting from a location.</p>
+            <a class="button" routerLink="/games/location-challenges">Manage</a>
+          </section>
+          <section class="card stack">
+            <h2>Quizzes</h2>
+            <p>Explorers answer questions at a place to earn XP.</p>
+            <a class="button" routerLink="/games/quizzes">Manage</a>
+          </section>
         </div>
       }
       @if (isExplorer()) {

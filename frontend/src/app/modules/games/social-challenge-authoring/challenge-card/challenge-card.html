@@ -5,34 +5,24 @@
       class="badge"
       [class.badge--success]="challenge().status === 'Published'"
       [class.badge--warning]="challenge().status === 'Retired'"
+      [class.badge--archived]="challenge().status === 'Archived'"
     >
-      @switch (challenge().status) {
-        @case ('Draft') {
-          Nacrt
-        }
-        @case ('Published') {
-          Objavljen
-        }
-        @case ('Retired') {
-          Povučen
-        }
-        @case ('Archived') {
-          Arhiviran
-        }
-      }
+      {{ challenge().status }}
     </span>
   </div>
 
   <dl class="details">
     <div>
-      <dt>Doba dana</dt>
-      <dd>
-        {{ shortTime(challenge().timeWindow.start) }}–{{ shortTime(challenge().timeWindow.end) }}
-      </dd>
+      <dt>Time of day</dt>
+      <dd>{{ timeWindowText() }}</dd>
     </div>
     <div>
-      <dt>Potreban broj ljudi</dt>
+      <dt>People</dt>
       <dd>{{ challenge().requiredPeople }}</dd>
+    </div>
+    <div>
+      <dt>Range</dt>
+      <dd>{{ challenge().rangeInMeters }} m</dd>
     </div>
     <div>
       <dt>XP</dt>
@@ -40,35 +30,37 @@
     </div>
   </dl>
 
+  <p class="meta">Created {{ challenge().createdAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
+
   @if (challenge().location) {
     <app-geographic-map [pins]="pins()" />
   } @else if (challenge().status === 'Draft') {
-    <p class="meta">Izazov nema lokaciju, dodaj je kroz Izmeni</p>
+    <p class="meta">The challenge has no location; add it through Edit to publish it.</p>
   }
 
   @if (confirming()) {
     <p>
       @switch (confirming()) {
         @case ('publish') {
-          Da li sigurno želiš da objaviš izazov „{{ challenge().name }}”?
+          Are you sure you want to publish the challenge “{{ challenge().name }}”?
         }
         @case ('republish') {
-          Da li sigurno želiš da ponovo objaviš izazov „{{ challenge().name }}”?
+          Are you sure you want to republish the challenge “{{ challenge().name }}”?
         }
         @case ('retire') {
-          Da li sigurno želiš da povučeš izazov „{{ challenge().name }}”?
+          Are you sure you want to retire the challenge “{{ challenge().name }}”?
         }
         @case ('archive') {
-          Da li sigurno želiš da arhiviraš izazov „{{ challenge().name }}”?
+          Are you sure you want to archive the challenge “{{ challenge().name }}”?
         }
         @case ('delete') {
-          Da li sigurno želiš da obrišeš izazov „{{ challenge().name }}”?
+          Are you sure you want to delete the challenge “{{ challenge().name }}”?
         }
       }
     </p>
     <div class="actions">
       <button class="button" type="button" [disabled]="pending()" (click)="cancelAction.emit()">
-        Otkaži
+        Cancel
       </button>
       <button
         class="button"
@@ -78,7 +70,7 @@
         [disabled]="pending()"
         (click)="confirm()"
       >
-        Potvrdi
+        Confirm
       </button>
     </div>
   } @else {
@@ -86,7 +78,7 @@
       @switch (challenge().status) {
         @case ('Draft') {
           <button class="button" type="button" [disabled]="pending()" (click)="edit.emit()">
-            Izmeni
+            Edit
           </button>
           <button
             class="button"
@@ -94,7 +86,7 @@
             [disabled]="pending()"
             (click)="startAction.emit('delete')"
           >
-            Obriši
+            Delete
           </button>
           <button
             class="button"
@@ -102,7 +94,7 @@
             [disabled]="pending() || !challenge().location"
             (click)="startAction.emit('publish')"
           >
-            Objavi
+            Publish
           </button>
         }
         @case ('Published') {
@@ -112,7 +104,7 @@
             [disabled]="pending()"
             (click)="startAction.emit('retire')"
           >
-            Povuci
+            Retire
           </button>
         }
         @case ('Retired') {
@@ -122,7 +114,7 @@
             [disabled]="pending()"
             (click)="startAction.emit('republish')"
           >
-            Ponovo objavi
+            Republish
           </button>
           <button
             class="button"
@@ -130,7 +122,7 @@
             [disabled]="pending()"
             (click)="startAction.emit('archive')"
           >
-            Arhiviraj
+            Archive
           </button>
         }
         @case ('Archived') {
@@ -140,7 +132,7 @@
             [disabled]="pending()"
             (click)="startAction.emit('delete')"
           >
-            Obriši
+            Delete
           </button>
         }
       }
