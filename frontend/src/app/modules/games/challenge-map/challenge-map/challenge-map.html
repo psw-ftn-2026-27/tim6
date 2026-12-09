@@ -33,7 +33,10 @@
       [challenge]="challenge"
       [activating]="activating()"
       [activateError]="activateError()"
+      [infoOpen]="infoOpen()"
       (activate)="onActivate($event)"
+      (toggleInfo)="toggleInfo()"
+      (closeInfo)="closeInfo()"
     />
   }
 </div>

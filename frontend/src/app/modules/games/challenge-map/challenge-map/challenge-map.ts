@@ -91,10 +91,23 @@ export class ChallengeMap {
   // A refused activation, shown in the section of the selected challenge.
   protected readonly activateError = signal<string | null>(null);
 
+  // The short explanation of the selected challenge's kind; closed until its "i" is clicked.
+  protected readonly infoOpen = signal(false);
+
   protected onPinSelected(id: string): void {
     const challenges = this.challenges.hasValue() ? this.challenges.value() : [];
     this.picked.set(challenges.find((challenge) => challenge.id === id) ?? null);
     this.activateError.set(null);
+    // The details stay on screen with another challenge, so the explanation is closed explicitly.
+    this.infoOpen.set(false);
+  }
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
   }
 
   // Activates a social challenge with the current position and opens its solving page;

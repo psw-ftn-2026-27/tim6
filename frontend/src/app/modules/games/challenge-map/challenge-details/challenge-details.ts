@@ -14,7 +14,11 @@ export class ChallengeDetails {
   readonly challenge = input.required<ChallengeOnMapDto>();
   readonly activating = input(false);
   readonly activateError = input<string | null>(null);
+  // Whether the short explanation of the challenge's kind is open; the page closes it on a new pin.
+  readonly infoOpen = input(false);
 
   // The id of the social challenge to activate.
   readonly activate = output<string>();
+  readonly toggleInfo = output<void>();
+  readonly closeInfo = output<void>();
 }

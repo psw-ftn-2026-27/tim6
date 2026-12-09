@@ -24,3 +24,16 @@
 .details dd {
   margin: 0;
 }
+
+// The kind and its "i" button sit side by side.
+.kind {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+// The explanation opens inside the details, set apart by a line above it.
+.info {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
