@@ -25,7 +25,7 @@ public sealed class ExperiencePublisher
             throw new DomainException("An experience about this tour has already been written.");
         }
 
-        return new Experience(authorId, tourId, completedTourName, content);
+        return new Experience(authorId, tourId, completedTourName, content, DateTime.UtcNow);
     }
 
     public Dictionary<Guid, string> ToursOpenForWriting(
