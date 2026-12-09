@@ -11,6 +11,8 @@ public sealed class Wallet : AggregateRoot
     public IReadOnlyList<Transaction> Transactions => _transactions;
     private readonly List<Payment> _payments = [];
     public IReadOnlyList<Payment> Payments => _payments;
+    private readonly List<SaleIncome> _saleIncomes = [];
+    public IReadOnlyList<SaleIncome> SaleIncomes => _saleIncomes;
 
     private Wallet() { }
 
@@ -24,7 +26,8 @@ public sealed class Wallet : AggregateRoot
         return _transactions
             .Where(transaction => !transaction.IsCancelled)
             .Sum(transaction => transaction.Amount)
-            - _payments.Sum(payment => payment.Price);
+            - _payments.Sum(payment => payment.Price)
+            + _saleIncomes.Sum(saleIncome => saleIncome.Amount);
     }
 
     public void Deposit(Guid administratorId, int amount, DateTime createdAt)
@@ -35,6 +38,11 @@ public sealed class Wallet : AggregateRoot
     public void TopUp(int amount, DateTime createdAt)
     {
         _transactions.Add(new Transaction(TransactionType.TopUp, null, amount, createdAt));
+    }
+
+    public void ReceiveSaleIncome(int amount, List<string> productNames, DateTime receivedAt)
+    {
+        _saleIncomes.Add(new SaleIncome(amount, productNames, receivedAt));
     }
 
     public void Spend(int amount, DateTime createdAt)

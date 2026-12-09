@@ -11,6 +11,7 @@ internal static class WalletConfiguration
         ConfigureWallet(modelBuilder.Entity<Wallet>());
         ConfigureTransaction(modelBuilder.Entity<Transaction>());
         ConfigurePayment(modelBuilder.Entity<Payment.Domain.Wallets.Payment>());
+        ConfigureSaleIncome(modelBuilder.Entity<SaleIncome>());
     }
 
     private static void ConfigureWallet(EntityTypeBuilder<Wallet> builder)
@@ -30,6 +31,13 @@ internal static class WalletConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(wallet => wallet.Payments).AutoInclude();
+
+        builder.HasMany(wallet => wallet.SaleIncomes)
+            .WithOne()
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(wallet => wallet.SaleIncomes).AutoInclude();
     }
 
     private static void ConfigureTransaction(EntityTypeBuilder<Transaction> builder)
@@ -42,5 +50,11 @@ internal static class WalletConfiguration
     {
         builder.ToTable("Payments");
         builder.Property(payment => payment.Id).ValueGeneratedNever();
+    }
+
+    private static void ConfigureSaleIncome(EntityTypeBuilder<SaleIncome> builder)
+    {
+        builder.ToTable("SaleIncomes");
+        builder.Property(saleIncome => saleIncome.Id).ValueGeneratedNever();
     }
 }

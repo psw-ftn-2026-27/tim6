@@ -339,6 +339,30 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("FollowRequests", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsHighlight")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Stories", "social");
+                });
+
             modelBuilder.Entity("Shared.Domain.Conversations.ChatMessage", b =>
                 {
                     b.HasOne("Shared.Domain.Conversations.Conversation", null)
@@ -557,6 +581,88 @@ namespace Social.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Rating")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.OwnsMany("Social.Domain.Stories.StoryLike", "Likes", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("LikedAt");
+
+                            b1.Property<Guid>("UserId");
+
+                            b1.HasKey("StoryId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1
+                                .ToJson("Likes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.OwnsOne("Social.Domain.Stories.StoryReference", "Reference", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<Guid>("ReferenceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("StoryId");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.OwnsMany("Social.Domain.Stories.StoryView", "Views", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("ViewedAt");
+
+                            b1.Property<Guid>("ViewerId");
+
+                            b1.HasKey("StoryId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1
+                                .ToJson("Views")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.Navigation("Likes");
+
+                    b.Navigation("Reference")
+                        .IsRequired();
+
+                    b.Navigation("Views");
                 });
 
             modelBuilder.Entity("Shared.Domain.Conversations.Conversation", b =>

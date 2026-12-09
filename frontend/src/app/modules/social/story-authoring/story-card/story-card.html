@@ -1,0 +1,104 @@
+<article class="story" [class.story--highlight]="story().isHighlight">
+  <div class="story__frame">
+    <img class="story__image" [src]="story().image" alt="" />
+    @if (story().isHighlight) {
+      <span class="story__badge" role="img" aria-label="Highlight" title="Highlight">
+        <span class="material-symbols-outlined" aria-hidden="true">star</span>
+      </span>
+    }
+  </div>
+
+  <div class="story__caption">
+    <p class="story__reference">
+      <!-- A tour and a blog open by their stored id; a challenge shows only its name. -->
+      @switch (story().referenceType) {
+        @case ('Tour') {
+          <a
+            [routerLink]="['/exploration/tours', story().referenceId]"
+            [title]="story().referenceName"
+          >
+            {{ story().referenceName }}
+          </a>
+        }
+        @case ('Blog') {
+          <a [routerLink]="['/social', story().referenceId]" [title]="story().referenceName">
+            {{ story().referenceName }}
+          </a>
+        }
+        @case ('Challenge') {
+          <span [title]="story().referenceName">{{ story().referenceName }}</span>
+        }
+      }
+    </p>
+    <p class="story__time">{{ publishedAt() }}</p>
+  </div>
+
+  @if (confirmingDelete()) {
+    <div class="story__confirm">
+      <p class="story__question">Delete this story?</p>
+      <div class="story__actions">
+        <button
+          class="icon-button"
+          type="button"
+          title="Cancel"
+          aria-label="Cancel"
+          [disabled]="pending()"
+          (click)="cancelDelete.emit()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+        <button
+          class="icon-button icon-button--danger"
+          type="button"
+          title="Confirm delete"
+          aria-label="Confirm delete"
+          [disabled]="pending()"
+          (click)="confirmDelete.emit()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="story__actions">
+      <!-- The star toggles: an empty star marks the story, a filled one removes the mark. -->
+      @if (story().isHighlight) {
+        <button
+          class="icon-button icon-button--active"
+          type="button"
+          title="Remove highlight"
+          aria-label="Remove highlight"
+          [disabled]="pending()"
+          (click)="removeHighlight.emit()"
+        >
+          <span class="material-symbols-outlined icon--filled" aria-hidden="true">star</span>
+        </button>
+      } @else {
+        <button
+          class="icon-button"
+          type="button"
+          title="Mark as highlight"
+          aria-label="Mark as highlight"
+          [disabled]="pending()"
+          (click)="markAsHighlight.emit()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">star</span>
+        </button>
+      }
+      <button
+        class="icon-button icon-button--danger"
+        type="button"
+        title="Delete"
+        aria-label="Delete"
+        [disabled]="pending()"
+        (click)="startDelete.emit()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+      </button>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger story__error" role="alert">{{ error() }}</p>
+  }
+</article>

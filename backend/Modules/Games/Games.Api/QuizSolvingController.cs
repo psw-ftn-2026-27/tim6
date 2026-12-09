@@ -26,6 +26,12 @@ public sealed class QuizSolvingController : ControllerBase
         return await _solvingQueries.GetQuizForSolvingAsync(id, User.GetUserId(), position);
     }
 
+    [HttpGet("partially-solved")]
+    public async Task<ActionResult<List<PartiallySolvedQuizDto>>> GetPartiallySolved()
+    {
+        return await _solvingQueries.GetPartiallySolvedAsync(User.GetUserId());
+    }
+
     [HttpPost("{id:guid}/attempts")]
     public async Task<ActionResult<Guid>> SubmitAttempt(Guid id, SubmitAttemptDto dto)
     {

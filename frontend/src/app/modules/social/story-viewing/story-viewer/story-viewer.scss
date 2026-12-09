@@ -1,0 +1,138 @@
+// One story at a time: a white card between the two arrows. On the card, from the top:
+// the progress bars, the author with the close button, the 9:16 image, and the caption
+// with the heart right under the image.
+.viewer {
+  display: flex;
+  justify-content: center;
+}
+
+.viewer__row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.viewer__card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--space-1) var(--space-3) var(--color-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  width: calc(270px + 2 * var(--space-3));
+}
+
+// One bar per story; the bars up to the story on screen are filled.
+.viewer__bars {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.viewer__bar {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  flex: 1;
+  height: 3px;
+}
+
+.viewer__bar--filled {
+  background: var(--color-accent);
+}
+
+.viewer__header {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.viewer__author {
+  font-size: var(--font-size-sm);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer__label {
+  color: var(--color-text-muted);
+  font-weight: normal;
+  margin-left: var(--space-1);
+}
+
+// Every image is 270 x 480 (9:16), whatever the size of the original.
+.viewer__frame {
+  background: var(--color-border);
+  border-radius: var(--radius);
+  height: 480px;
+  overflow: hidden;
+  width: 270px;
+}
+
+.viewer__image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.viewer__caption {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.viewer__text {
+  min-width: 0;
+}
+
+.viewer__text p {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.viewer__reference,
+.viewer__time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer__time {
+  color: var(--color-text-muted);
+}
+
+.icon-button {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--space-1);
+  text-decoration: none;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-accent);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.icon-button--active {
+  color: var(--color-danger);
+}
+
+// The filled variant of the outlined symbol font.
+.icon--filled {
+  font-variation-settings: 'FILL' 1;
+}

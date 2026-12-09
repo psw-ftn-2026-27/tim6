@@ -23,6 +23,11 @@ internal sealed class WalletRepository : IWalletRepository
         return _dbContext.Wallets.FirstOrDefaultAsync(wallet => wallet.UserId == userId);
     }
 
+    public Task<List<Wallet>> GetByUserIdsAsync(IReadOnlyList<Guid> userIds)
+    {
+        return _dbContext.Wallets.Where(wallet => userIds.Contains(wallet.UserId)).ToListAsync();
+    }
+
     public void Add(Wallet wallet)
     {
         _dbContext.Wallets.Add(wallet);

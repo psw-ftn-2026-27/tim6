@@ -8,6 +8,7 @@ import { FindPeople } from './following/find-people/find-people';
 import { FollowRequests } from './following/follow-requests/follow-requests';
 import { FollowedUsers } from './following/followed-users/followed-users';
 import { Followers } from './following/followers/followers';
+import { UserProfile } from './following/user-profile/user-profile';
 import { CreateClub } from './club-authoring/create-club/create-club';
 import { MyClubs } from './club-authoring/my-clubs/my-clubs';
 import { ClubDetail } from './club-reading/club-detail/club-detail';
@@ -21,6 +22,10 @@ import { MyInvitations } from './club-reading/my-invitations/my-invitations';
 import { CreateExperience } from './experience-authoring/create-experience/create-experience';
 import { MyExperiences } from './experience-authoring/my-experiences/my-experiences';
 import { ExperienceDetail } from './experience-reading/experience-detail/experience-detail';
+import { CreateStory } from './story-authoring/create-story/create-story';
+import { MyStories } from './story-authoring/my-stories/my-stories';
+import { UserHighlights } from './story-viewing/user-highlights/user-highlights';
+import { UserStories } from './story-viewing/user-stories/user-stories';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -30,6 +35,8 @@ export const socialRoutes: Routes = [
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },
   { path: 'people', component: FindPeople },
+  // Linked from other modules (Games' group hunt); renaming it is a cross-team change.
+  { path: 'people/:userId', component: UserProfile },
   { path: 'companions', component: CompanionRecommendations },
   { path: 'clubs', component: ClubList },
   { path: 'clubs/mine', component: MyClubs },
@@ -44,6 +51,10 @@ export const socialRoutes: Routes = [
   { path: 'experiences/mine', component: MyExperiences },
   { path: 'experiences/create', component: CreateExperience },
   { path: 'experiences/:id', component: ExperienceDetail },
+  { path: 'stories/mine', component: MyStories },
+  { path: 'stories/create', component: CreateStory },
+  { path: 'stories/users/:userId', component: UserStories },
+  { path: 'stories/users/:userId/highlights', component: UserHighlights },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   { path: ':id', component: BlogDetail },

@@ -49,6 +49,26 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ChallengeProgresses", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.ExplorerExperiences.ExplorerExperience", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TotalXp")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId")
+                        .IsUnique();
+
+                    b.ToTable("ExplorerExperiences", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallengeAttempts.LocationChallengeAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -268,6 +288,33 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SocialChallengeRuns", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.ChallengeProgresses.ChallengeProgress", b =>
+                {
+                    b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "LastXpAward", b1 =>
+                        {
+                            b1.Property<Guid>("ChallengeProgressId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalAfter")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalBefore")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("ChallengeProgressId");
+
+                            b1.ToTable("ChallengeProgresses", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ChallengeProgressId");
+                        });
+
+                    b.Navigation("LastXpAward");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -325,6 +372,28 @@ namespace Games.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Games.Domain.QuizAttempts.QuizAttempt", b =>
                 {
+                    b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "XpAward", b1 =>
+                        {
+                            b1.Property<Guid>("QuizAttemptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalAfter")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalBefore")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("QuizAttemptId");
+
+                            b1.ToTable("QuizAttempts", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuizAttemptId");
+                        });
+
                     b.OwnsMany("Games.Domain.Quizzes.SelectedAnswer", "Answers", b1 =>
                         {
                             b1.Property<Guid>("QuizAttemptId");
@@ -349,6 +418,8 @@ namespace Games.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Answers");
+
+                    b.Navigation("XpAward");
                 });
 
             modelBuilder.Entity("Games.Domain.Quizzes.Quiz", b =>

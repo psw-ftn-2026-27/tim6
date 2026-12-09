@@ -1,0 +1,50 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+}
+
+// Room between the controls and the cards below them.
+.filters {
+  margin-bottom: var(--space-5);
+}
+
+// The magnifier sits inside the search field, on its left.
+.search {
+  position: relative;
+
+  .material-symbols-outlined {
+    color: var(--color-text-muted);
+    left: var(--space-2);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: var(--space-6);
+  }
+}
