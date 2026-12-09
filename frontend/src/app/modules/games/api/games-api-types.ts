@@ -117,6 +117,13 @@ export interface ExplorerLevelDto {
   nextLevelThreshold: number | null;
 }
 
+export interface PartiallySolvedQuizDto {
+  id: string;
+  name: string;
+  earnedXp: number;
+  quizXp: number;
+}
+
 export interface QuizAttemptResultDto {
   correctAnswers: number;
   questionCount: number;
@@ -177,6 +184,8 @@ export interface SocialChallengeRunStateDto {
   name: string;
   location: LocationDto | null;
   rangeInMeters: number;
+  timeWindowStart: string;
+  timeWindowEnd: string;
   status: SolvingStatus;
   activeCount: number;
   requiredPeople: number;
@@ -192,7 +201,13 @@ export interface AvailableLocationChallengeDto {
   xp: number;
   hasAttemptInProgress: boolean;
   isSolved: boolean;
+  foundHiddenPointCount: number;
+  hiddenPointCount: number;
 }
+
+export type AvailableLocationChallengeState = 'All' | 'Available' | 'InProgress' | 'Completed';
+
+export type AvailableLocationChallengeSort = 'Name' | 'HighestXp';
 
 export interface AttemptHiddenPointDto {
   id: string;
@@ -203,6 +218,7 @@ export interface AttemptHiddenPointDto {
 
 export interface LocationChallengeAttemptDto {
   id: string;
+  name: string;
   center: LocationDto;
   radiusInMeters: number;
   hiddenPoints: AttemptHiddenPointDto[];

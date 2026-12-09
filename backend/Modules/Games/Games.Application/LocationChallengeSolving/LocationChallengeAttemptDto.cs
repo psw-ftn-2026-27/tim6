@@ -7,6 +7,7 @@ namespace Games.Application.LocationChallengeSolving;
 // is completed, and XpAward also for an attempt completed before levels were introduced.
 public sealed record LocationChallengeAttemptDto(
     Guid Id,
+    string Name,
     LocationDto Center,
     double RadiusInMeters,
     List<AttemptHiddenPointDto> HiddenPoints,

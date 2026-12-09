@@ -3,16 +3,16 @@
   <p>Correct answers: {{ result().correctAnswers }} of {{ result().questionCount }}</p>
   <p>XP earned on this quiz: {{ result().earnedXp }} of {{ result().quizXp }}</p>
   <p>Added by this attempt: {{ result().awardedXp }} XP</p>
-  <app-xp-award-line [award]="result().xpAward" />
   @if (result().solvedQuiz) {
-    <p>The quiz is solved.</p>
+    <app-solved-panel [award]="result().xpAward" [earnedXp]="result().awardedXp" />
   } @else {
+    <app-xp-award-line [award]="result().xpAward" />
     <p>The quiz is not solved yet.</p>
     <div>
       <button class="button button--primary" type="button" (click)="tryAgain.emit()">
         Try again
       </button>
     </div>
+    <p><a class="button" routerLink="/games">Back to Games</a></p>
   }
-  <p><a class="button" routerLink="/games">Back to Games</a></p>
 </section>

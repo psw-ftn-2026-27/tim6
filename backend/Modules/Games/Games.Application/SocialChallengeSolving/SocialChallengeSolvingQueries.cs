@@ -42,6 +42,8 @@ public sealed class SocialChallengeSolvingQueries
             challenge.Name,
             challenge.Location is null ? null : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
             challenge.RangeInMeters,
+            challenge.TimeWindow.Start,
+            challenge.TimeWindow.End,
             solved ? SolvingStatus.Solved : ToSolvingStatus(runState.Status),
             runState.ActiveCount,
             challenge.RequiredPeople,

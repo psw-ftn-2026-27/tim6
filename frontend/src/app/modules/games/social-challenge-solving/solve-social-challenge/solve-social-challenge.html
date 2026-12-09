@@ -1,5 +1,40 @@
 <div class="stack">
-  <p><a routerLink="/games/challenge-map">Back to challenges</a></p>
+  <p><a routerLink="/games/challenge-map">Back to challenge map</a></p>
+
+  @if (state(); as state) {
+    <div class="title">
+      <h1>{{ state.name }}</h1>
+      <button
+        class="button"
+        type="button"
+        aria-label="About social challenges"
+        [attr.aria-expanded]="infoOpen()"
+        (click)="toggleInfo()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+      </button>
+    </div>
+
+    @if (infoOpen()) {
+      <section class="card stack">
+        <h2>About social challenges</h2>
+        <p>
+          A social challenge brings explorers together. It is open during the same time of day,
+          every day, and is solved by gathering with other explorers at its place.
+        </p>
+        <p>
+          Be within range of the challenge during its time window. Your position is checked every
+          10 seconds; once enough explorers are there at the same moment, each of them earns the XP.
+          If you step out of range, you can return and rejoin while the time window is open.
+        </p>
+        <div class="actions">
+          <button class="button" type="button" (click)="closeInfo()">Close</button>
+        </div>
+      </section>
+    }
+
+    <p>{{ condition() }}</p>
+  }
 
   <app-geographic-map
     [simulatorEnabled]="true"
@@ -21,17 +56,16 @@
   @if (runStateError()) {
     <p class="error">{{ runStateError() }}</p>
   } @else if (state(); as state) {
-    <h1>{{ state.name }}</h1>
     @switch (state.status) {
       @case ('Active') {
         <p>Active {{ state.activeCount }} of {{ state.requiredPeople }}</p>
       }
       @case ('Solved') {
-        <p>You solved this challenge.</p>
-        <p>Earned XP: {{ state.earnedXp }}</p>
-        <app-xp-award-line [award]="state.xpAward" />
-        <p>{{ state.exitMessage }}</p>
-        <p><a class="button" routerLink="/games">Back to Games</a></p>
+        <app-solved-panel
+          [award]="state.xpAward"
+          [earnedXp]="state.earnedXp ?? 0"
+          [message]="state.exitMessage"
+        />
       }
       @case ('Left') {
         <p>You left the run. Return to the challenge's range and rejoin.</p>

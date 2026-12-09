@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.ExplorerExperiences;
 using Games.Application.QuizSolving;
+using Games.Domain.Challenges;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -56,6 +57,55 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             attempt.SolvedQuiz,
             new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false));
         result.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Partially_solved_quizzes_hold_each_published_quiz_the_explorer_submitted_but_did_not_solve_with_the_earned_and_total_xp_even_when_nothing_was_earned()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var quizzes = await client.GetFromJsonAsync<List<PartiallySolvedQuizDto>>(
+            "/api/games/quizzes/partially-solved", JsonOptions);
+
+        var expected = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer && !progress.IsSolved())
+            .Join(QuizSeed.All.Where(quiz => quiz.Status == ChallengeStatus.Published),
+                progress => progress.ChallengeId,
+                quiz => quiz.Id,
+                (progress, quiz) => new PartiallySolvedQuizDto(quiz.Id, quiz.Name, progress.EarnedXp, quiz.Xp));
+        quizzes.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers());
+        quizzes.Should().Contain(new PartiallySolvedQuizDto(
+            QuizSeed.PublishedFortressGates.Id,
+            QuizSeed.PublishedFortressGates.Name,
+            ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp,
+            QuizSeed.PublishedFortressGates.Xp));
+        quizzes.Should().Contain(new PartiallySolvedQuizDto(
+            QuizSeed.PublishedCathedralSquare.Id,
+            QuizSeed.PublishedCathedralSquare.Name,
+            0,
+            QuizSeed.PublishedCathedralSquare.Xp));
+    }
+
+    public static TheoryData<Guid> QuizzesTheExplorerCannotTryAgain => new()
+    {
+        QuizSeed.PublishedMuseumStreet.Id,
+        QuizSeed.PublishedOldTown.Id,
+        QuizSeed.RetiredRiversideParks.Id,
+        QuizSeed.ArchivedWinterFair.Id,
+        QuizSeed.PublishedSynagogueYard.Id
+    };
+
+    [Theory]
+    [MemberData(nameof(QuizzesTheExplorerCannotTryAgain))]
+    public async Task Partially_solved_quizzes_leave_out_a_solved_quiz_a_quiz_without_progress_a_retired_or_archived_quiz_and_another_explorers_quiz(
+        Guid quizId)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var quizzes = await client.GetFromJsonAsync<List<PartiallySolvedQuizDto>>(
+            "/api/games/quizzes/partially-solved", JsonOptions);
+
+        quizzes.Should().NotContain(quiz => quiz.Id == quizId);
     }
 
     [Fact]

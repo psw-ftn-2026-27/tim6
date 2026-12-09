@@ -14,6 +14,10 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress ExplorerWithRecordedTotalXpSolvedSquareStatues;
     public static readonly ChallengeProgress ExplorerWithRecordedTotalXpHalfwayThroughFortressGates;
     public static readonly ChallengeProgress ExplorerWithRecordedTotalXpSolvedRiversidePicnic;
+    public static readonly ChallengeProgress ExplorerScoredNothingOnCathedralSquare;
+    public static readonly ChallengeProgress ExplorerHalfwayThroughRetiredRiversideParks;
+    public static readonly ChallengeProgress ExplorerHalfwayThroughArchivedWinterFair;
+    public static readonly ChallengeProgress SecondExplorerHalfwayThroughSynagogueYard;
 
     static ChallengeProgressSeed()
     {
@@ -50,10 +54,26 @@ internal static class ChallengeProgressSeed
         ExplorerWithRecordedTotalXpSolvedRiversidePicnic = new(SocialChallengeSeed.PublishedRiversidePicnic.Id, ExplorerExperienceSeed.ExplorerWithRecordedTotalXp);
         ExplorerWithRecordedTotalXpSolvedRiversidePicnic.RecordResult(SocialChallengeSeed.PublishedRiversidePicnic.Xp, true, new DateTime(2026, 11, 6, 12, 30, 0, DateTimeKind.Utc));
         ExplorerWithRecordedTotalXpSolvedRiversidePicnic.RecordAward(ExplorerExperienceSeed.RiversidePicnicAward);
+
+        // The explorer answered every question wrong, so the progress exists with no XP.
+        ExplorerScoredNothingOnCathedralSquare = new(QuizSeed.PublishedCathedralSquare.Id, WellKnownUsers.Explorer);
+        ExplorerScoredNothingOnCathedralSquare.RecordResult(0, false, new DateTime(2026, 11, 7, 10, 0, 0, DateTimeKind.Utc));
+
+        // The quiz was retired after the explorer submitted it.
+        ExplorerHalfwayThroughRetiredRiversideParks = new(QuizSeed.RetiredRiversideParks.Id, WellKnownUsers.Explorer);
+        ExplorerHalfwayThroughRetiredRiversideParks.RecordResult(20, false, new DateTime(2026, 10, 10, 10, 0, 0, DateTimeKind.Utc));
+
+        // The quiz was archived after the explorer submitted it.
+        ExplorerHalfwayThroughArchivedWinterFair = new(QuizSeed.ArchivedWinterFair.Id, WellKnownUsers.Explorer);
+        ExplorerHalfwayThroughArchivedWinterFair.RecordResult(30, false, new DateTime(2026, 10, 12, 10, 0, 0, DateTimeKind.Utc));
+
+        SecondExplorerHalfwayThroughSynagogueYard = new(QuizSeed.PublishedSynagogueYard.Id, WellKnownUsers.SecondExplorer);
+        SecondExplorerHalfwayThroughSynagogueYard.RecordResult(40, false, new DateTime(2026, 11, 8, 10, 0, 0, DateTimeKind.Utc));
     }
 
     public static ChallengeProgress[] All =>
         [ExplorerHalfwayThroughFortressGates, ExplorerSolvedMuseumStreet, ExplorerSolvedRiversidePicnic, ExplorerSolvedSquareStatues,
         SecondExplorerSolvedArchivedFortressLegends, SecondExplorerSolvedDeletedChallenge, ExplorerWithRecordedTotalXpHalfwayThroughFortressGates,
-        ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic];
+        ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic, ExplorerScoredNothingOnCathedralSquare,
+        ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard];
 }

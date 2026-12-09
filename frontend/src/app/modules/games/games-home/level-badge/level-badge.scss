@@ -8,3 +8,9 @@
   justify-content: center;
   width: var(--control-height);
 }
+
+.level-badge--large {
+  font-size: var(--font-size-xl);
+  height: calc(var(--control-height) * 1.5);
+  width: calc(var(--control-height) * 1.5);
+}

@@ -15,6 +15,7 @@ internal static class LocationChallengeSeed
     public static readonly LocationChallenge PublishedRiversideDetails;
     public static readonly LocationChallenge PublishedBridgeViews;
     public static readonly LocationChallenge PublishedSquareStatues;
+    public static readonly LocationChallenge PublishedCityArcades;
     public static readonly LocationChallenge RetiredParkSculptures;
     public static readonly LocationChallenge ArchivedOldGates;
 
@@ -49,6 +50,14 @@ internal static class LocationChallengeSeed
         PublishedSquareStatues.PlaceAt(new Location(45.2551, 19.8451));
         PublishedSquareStatues.Publish();
 
+        PublishedCityArcades = new("Arkade u centru", 70,
+        [
+            new HiddenPoint("/api/shared/images/arkade-1.jpg", new Location(45.2572, 19.8441)),
+            new HiddenPoint("/api/shared/images/arkade-2.jpg", new Location(45.2576, 19.8436))
+        ]);
+        PublishedCityArcades.PlaceAt(new Location(45.2574, 19.8439));
+        PublishedCityArcades.Publish();
+
         RetiredParkSculptures = new("Skulpture u parku", 90,
         [
             new HiddenPoint("/api/shared/images/park-1.jpg", new Location(45.2543, 19.8505)),
@@ -68,5 +77,5 @@ internal static class LocationChallengeSeed
         ArchivedOldGates.Archive();
     }
 
-    public static LocationChallenge[] All => [DraftHiddenFacades, LocatedDraftFortressCorners, PublishedRiversideDetails, PublishedBridgeViews, PublishedSquareStatues, RetiredParkSculptures, ArchivedOldGates];
+    public static LocationChallenge[] All => [DraftHiddenFacades, LocatedDraftFortressCorners, PublishedRiversideDetails, PublishedBridgeViews, PublishedSquareStatues, PublishedCityArcades, RetiredParkSculptures, ArchivedOldGates];
 }

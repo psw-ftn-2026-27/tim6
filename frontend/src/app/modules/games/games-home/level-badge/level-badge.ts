@@ -12,6 +12,8 @@ const levelEmojis = ['🌱', '🥾', '🧭', '🔭', '🗺️', '⛵', '🏔️'
 })
 export class LevelBadge {
   readonly level = input.required<number>();
+  // A larger circle, for the level-up part of a result.
+  readonly large = input(false);
 
   protected readonly emoji = computed(() => levelEmojis[this.level() - 1] ?? levelEmojis[0]);
 

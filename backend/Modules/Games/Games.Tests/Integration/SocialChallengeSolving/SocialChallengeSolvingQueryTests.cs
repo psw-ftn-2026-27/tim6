@@ -26,6 +26,8 @@ public class SocialChallengeSolvingQueryTests : BaseIntegrationTest
         state.Status.Should().Be(SolvingStatus.Solved);
         state.EarnedXp.Should().Be(ChallengeProgressSeed.ExplorerSolvedRiversidePicnic.EarnedXp);
         state.ExitMessage.Should().Be(challenge.ExitMessage);
+        state.TimeWindowStart.Should().Be(challenge.TimeWindow.Start);
+        state.TimeWindowEnd.Should().Be(challenge.TimeWindow.End);
     }
 
     [Fact]
