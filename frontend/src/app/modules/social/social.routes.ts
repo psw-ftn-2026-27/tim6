@@ -8,6 +8,7 @@ import { FindPeople } from './following/find-people/find-people';
 import { FollowRequests } from './following/follow-requests/follow-requests';
 import { FollowedUsers } from './following/followed-users/followed-users';
 import { Followers } from './following/followers/followers';
+import { UserProfile } from './following/user-profile/user-profile';
 import { CreateClub } from './club-authoring/create-club/create-club';
 import { MyClubs } from './club-authoring/my-clubs/my-clubs';
 import { ClubDetail } from './club-reading/club-detail/club-detail';
@@ -32,6 +33,8 @@ export const socialRoutes: Routes = [
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },
   { path: 'people', component: FindPeople },
+  // Linked from other modules (Games' group hunt); renaming it is a cross-team change.
+  { path: 'people/:userId', component: UserProfile },
   { path: 'companions', component: CompanionRecommendations },
   { path: 'clubs', component: ClubList },
   { path: 'clubs/mine', component: MyClubs },
