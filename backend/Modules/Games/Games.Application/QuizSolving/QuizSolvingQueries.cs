@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.QuizAttempts;
 using Games.Application.Quizzes;
 using Games.Domain.Challenges;
@@ -12,15 +13,23 @@ public sealed class QuizSolvingQueries
     private readonly IQuizRepository _quizRepository;
     private readonly IChallengeProgressRepository _progressRepository;
     private readonly IQuizAttemptReadRepository _attemptReadRepository;
+    private readonly IQuizReadRepository _quizReadRepository;
 
     public QuizSolvingQueries(
         IQuizRepository quizRepository,
         IChallengeProgressRepository progressRepository,
-        IQuizAttemptReadRepository attemptReadRepository)
+        IQuizAttemptReadRepository attemptReadRepository,
+        IQuizReadRepository quizReadRepository)
     {
         _quizRepository = quizRepository;
         _progressRepository = progressRepository;
         _attemptReadRepository = attemptReadRepository;
+        _quizReadRepository = quizReadRepository;
+    }
+
+    public Task<List<PartiallySolvedQuizDto>> GetPartiallySolvedAsync(Guid touristId)
+    {
+        return _quizReadRepository.GetPartiallySolvedAsync(touristId);
     }
 
     public async Task<QuizForSolvingDto> GetQuizForSolvingAsync(Guid quizId, Guid touristId, LocationDto position)
@@ -55,6 +64,12 @@ public sealed class QuizSolvingQueries
         {
             throw new NotFoundException($"Quiz attempt {attemptId} does not exist.");
         }
-        return result;
+
+        // The level comes from the award recorded with the attempt, so it stays as it was then (P10).
+        var award = await _attemptReadRepository.GetXpAwardAsync(attemptId);
+        return result with
+        {
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter)
+        };
     }
 }

@@ -1,6 +1,7 @@
 using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
 using Games.Application.QuizAuthoring;
+using Games.Application.QuizSolving;
 using Games.Application.Quizzes;
 using Games.Domain.Challenges;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +57,22 @@ internal sealed class QuizReadRepository : IQuizReadRepository
                 new LocationDto(quiz.Location!.Latitude, quiz.Location.Longitude),
                 _dbContext.ChallengeProgresses.Any(progress =>
                     progress.ChallengeId == quiz.Id && progress.TouristId == touristId && progress.SolvedAt != null)))
+            .ToListAsync();
+    }
+
+    // Only a published quiz can be tried again, so a retired, archived or deleted one drops out (P14).
+    // A progress exists from the first submission, so a quiz on which the tourist earned nothing is here too.
+    public Task<List<PartiallySolvedQuizDto>> GetPartiallySolvedAsync(Guid touristId)
+    {
+        return _dbContext.ChallengeProgresses
+            .Where(progress => progress.TouristId == touristId && progress.SolvedAt == null)
+            .Join(_dbContext.Quizzes.Where(quiz => quiz.Status == ChallengeStatus.Published),
+                progress => progress.ChallengeId,
+                quiz => quiz.Id,
+                (progress, quiz) => new { quiz.Id, quiz.Name, progress.EarnedXp, quiz.Xp })
+            .OrderBy(quiz => quiz.Name)
+            .ThenBy(quiz => quiz.Id)
+            .Select(quiz => new PartiallySolvedQuizDto(quiz.Id, quiz.Name, quiz.EarnedXp, quiz.Xp))
             .ToListAsync();
     }
 }

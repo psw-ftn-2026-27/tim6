@@ -11,13 +11,15 @@ import {
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { SocialChallengeRunStateDto } from '../../api/games-api-types';
+import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
+import { shortTime } from '../../social-challenge-authoring/challenge-card/challenge-card';
 import { SocialChallengeSolving } from '../social-challenge-solving';
 
 // The run of a social challenge the explorer activated on the challenge map. Every 10 s the
 // page reports the explorer's position and reads the run state again. Opening the page does
 // not activate the challenge; it shows whatever state the server returns.
 @Component({
-  imports: [GeographicMap, RouterLink],
+  imports: [GeographicMap, RouterLink, SolvedPanel],
   selector: 'app-solve-social-challenge',
   styleUrl: './solve-social-challenge.scss',
   templateUrl: './solve-social-challenge.html',
@@ -56,6 +58,18 @@ export class SolveSocialChallenge {
       ? serverMessage(this.runState.error(), 'The challenge could not be loaded.')
       : null,
   );
+  // The completion condition, built from the challenge's data.
+  protected readonly condition = computed(() => {
+    const state = this.state();
+    return state === null
+      ? ''
+      : `Gather ${state.requiredPeople} people within ${state.rangeInMeters} m between ` +
+          `${shortTime(state.timeWindowStart)} and ${shortTime(state.timeWindowEnd)}`;
+  });
+
+  // The "i" section that explains social challenges; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
+
   // A circle of the challenge's range around it.
   protected readonly rangeCircle = computed<MapCircle | null>(() => {
     const state = this.state();
@@ -86,6 +100,14 @@ export class SolveSocialChallenge {
         this.analytics.challengeSolved(this.id(), 'social');
       }
     });
+  }
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
   }
 
   protected async onExplorerMoved(coordinates: MapCoordinate): Promise<void> {

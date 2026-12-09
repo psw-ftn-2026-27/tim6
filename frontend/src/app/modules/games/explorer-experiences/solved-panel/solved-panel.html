@@ -1,0 +1,22 @@
+<section class="solved-panel" role="status">
+  <h2 class="headline">Challenge solved! 🎉</h2>
+
+  @if (award(); as award) {
+    <p class="xp">+{{ award.awardedXp }} XP</p>
+    <p class="total">Total: {{ award.totalXp }} XP · Level {{ award.level }}</p>
+    @if (award.raisedLevel) {
+      <div class="level-up">
+        <app-level-badge [level]="award.level" [large]="true" />
+        <p>Level up! You are now Level {{ award.level }} · {{ award.title }}</p>
+      </div>
+    }
+  } @else {
+    <p class="xp">+{{ earnedXp() }} XP</p>
+  }
+
+  @if (message()) {
+    <p class="message">{{ message() }}</p>
+  }
+</section>
+
+<p><a class="button" routerLink="/games">Back to Games</a></p>

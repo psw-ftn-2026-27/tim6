@@ -240,6 +240,42 @@ public class SocialChallengeTests
     }
 
     [Fact]
+    public void Social_challenge_rewarding_one_hundred_xp_is_created()
+    {
+        var challenge = new SocialChallenge("Okupljanje na trgu", CreateTimeWindow(), 5, 50, 100, "Svi ste se okupili!");
+
+        challenge.Xp.Should().Be(100);
+    }
+
+    [Fact]
+    public void Social_challenge_rewarding_more_than_one_hundred_xp_is_rejected()
+    {
+        var creation = () => new SocialChallenge("Okupljanje na trgu", CreateTimeWindow(), 5, 50, 101, "Svi ste se okupili!");
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Draft_edited_to_reward_one_hundred_xp_rewards_it()
+    {
+        var challenge = new SocialChallenge("Okupljanje na trgu", CreateTimeWindow(), 5, 50, 50, "Svi ste se okupili!");
+
+        challenge.Edit("Okupljanje na trgu", CreateTimeWindow(), 5, 50, 100, "Svi ste se okupili!");
+
+        challenge.Xp.Should().Be(100);
+    }
+
+    [Fact]
+    public void Draft_edited_to_reward_more_than_one_hundred_xp_is_rejected()
+    {
+        var challenge = CreateChallenge();
+
+        var edit = () => challenge.Edit("Okupljanje na trgu", CreateTimeWindow(), 5, 50, 101, "Svi ste se okupili!");
+
+        edit.Should().Throw<DomainException>();
+    }
+
+    [Fact]
     public void Published_social_challenge_cannot_be_edited()
     {
         var challenge = CreatePublishedChallenge();

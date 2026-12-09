@@ -35,19 +35,20 @@ export class CreateChallenge {
       exitMessage: '',
     }),
     (path) => {
-      required(path.name, { message: 'Naziv je obavezan.' });
-      maxLength(path.name, 200, { message: 'Naziv može imati najviše 200 znakova.' });
-      required(path.start, { message: 'Početak je obavezan.' });
-      required(path.end, { message: 'Kraj je obavezan.' });
-      required(path.requiredPeople, { message: 'Potreban broj ljudi je obavezan.' });
-      min(path.requiredPeople, 2, { message: 'Potrebno je najmanje 2 osobe.' });
-      max(path.requiredPeople, 30, { message: 'Može najviše 30 osoba.' });
-      required(path.rangeInMeters, { message: 'Opseg je obavezan.' });
-      min(path.rangeInMeters, 20, { message: 'Opseg je najmanje 20 m.' });
-      max(path.rangeInMeters, 300, { message: 'Opseg je najviše 300 m.' });
-      required(path.xp, { message: 'XP je obavezan.' });
-      min(path.xp, 1, { message: 'XP mora biti veći od 0.' });
-      required(path.exitMessage, { message: 'Izlazna poruka je obavezna.' });
+      required(path.name, { message: 'Name is required.' });
+      maxLength(path.name, 200, { message: 'Name can have at most 200 characters.' });
+      required(path.start, { message: 'Start is required.' });
+      required(path.end, { message: 'End is required.' });
+      required(path.requiredPeople, { message: 'Number of people is required.' });
+      min(path.requiredPeople, 2, { message: 'At least 2 people are required.' });
+      max(path.requiredPeople, 30, { message: 'At most 30 people are allowed.' });
+      required(path.rangeInMeters, { message: 'Range is required.' });
+      min(path.rangeInMeters, 20, { message: 'Range is at least 20 m.' });
+      max(path.rangeInMeters, 300, { message: 'Range is at most 300 m.' });
+      required(path.xp, { message: 'XP is required.' });
+      min(path.xp, 1, { message: 'XP must be between 1 and 100.' });
+      max(path.xp, 100, { message: 'XP must be between 1 and 100.' });
+      required(path.exitMessage, { message: 'Exit message is required.' });
     },
   );
 
@@ -77,7 +78,7 @@ export class CreateChallenge {
       });
       await this.router.navigate(['/games/challenges']);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Izazov nije sačuvan.'));
+      this.error.set(serverMessage(failure, 'The challenge was not saved.'));
     } finally {
       this.pending.set(false);
     }
