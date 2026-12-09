@@ -17,7 +17,7 @@ public sealed class LocationChallengeSolvingService
     private readonly ILocationChallengeRepository _challengeRepository;
     private readonly ILocationChallengeAttemptRepository _attemptRepository;
     private readonly IChallengeProgressRepository _progressRepository;
-    private readonly IExplorerExperienceRepository _experienceRepository;
+    private readonly ExplorerExperienceLoader _experienceLoader;
     private readonly LocationChallengeSolver _solver;
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly IUnitOfWork _unitOfWork;
@@ -26,7 +26,7 @@ public sealed class LocationChallengeSolvingService
         ILocationChallengeRepository challengeRepository,
         ILocationChallengeAttemptRepository attemptRepository,
         IChallengeProgressRepository progressRepository,
-        IExplorerExperienceRepository experienceRepository,
+        ExplorerExperienceLoader experienceLoader,
         LocationChallengeSolver solver,
         ExperienceAwarding experienceAwarding,
         IUnitOfWork unitOfWork)
@@ -34,7 +34,7 @@ public sealed class LocationChallengeSolvingService
         _challengeRepository = challengeRepository;
         _attemptRepository = attemptRepository;
         _progressRepository = progressRepository;
-        _experienceRepository = experienceRepository;
+        _experienceLoader = experienceLoader;
         _solver = solver;
         _experienceAwarding = experienceAwarding;
         _unitOfWork = unitOfWork;
@@ -77,13 +77,7 @@ public sealed class LocationChallengeSolvingService
                 progress = new ChallengeProgress(challenge.Id, explorerId);
                 _progressRepository.Add(progress);
             }
-            // An explorer who has not earned XP since levels were introduced starts from what they earned before (P7).
-            var experience = await _experienceRepository.GetByTouristAsync(explorerId);
-            if (experience is null)
-            {
-                experience = new ExplorerExperience(explorerId, await _progressRepository.GetTotalEarnedXpAsync(explorerId));
-                _experienceRepository.Add(experience);
-            }
+            var experience = await _experienceLoader.LoadOrStartAsync(explorerId);
             _experienceAwarding.Award(progress, experience, challenge.Xp, true, completedAt);
         }
         await _unitOfWork.SaveChangesAsync();

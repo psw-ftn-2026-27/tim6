@@ -16,7 +16,7 @@ public sealed class QuizSolvingService
     private readonly IQuizRepository _quizRepository;
     private readonly IChallengeProgressRepository _progressRepository;
     private readonly IQuizAttemptRepository _attemptRepository;
-    private readonly IExplorerExperienceRepository _experienceRepository;
+    private readonly ExplorerExperienceLoader _experienceLoader;
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -24,14 +24,14 @@ public sealed class QuizSolvingService
         IQuizRepository quizRepository,
         IChallengeProgressRepository progressRepository,
         IQuizAttemptRepository attemptRepository,
-        IExplorerExperienceRepository experienceRepository,
+        ExplorerExperienceLoader experienceLoader,
         ExperienceAwarding experienceAwarding,
         IUnitOfWork unitOfWork)
     {
         _quizRepository = quizRepository;
         _progressRepository = progressRepository;
         _attemptRepository = attemptRepository;
-        _experienceRepository = experienceRepository;
+        _experienceLoader = experienceLoader;
         _experienceAwarding = experienceAwarding;
         _unitOfWork = unitOfWork;
     }
@@ -56,13 +56,7 @@ public sealed class QuizSolvingService
             progress = new ChallengeProgress(quiz.Id, touristId);
             _progressRepository.Add(progress);
         }
-        // A tourist who has not earned XP since levels were introduced starts from what they earned before (P7).
-        var experience = await _experienceRepository.GetByTouristAsync(touristId);
-        if (experience is null)
-        {
-            experience = new ExplorerExperience(touristId, await _progressRepository.GetTotalEarnedXpAsync(touristId));
-            _experienceRepository.Add(experience);
-        }
+        var experience = await _experienceLoader.LoadOrStartAsync(touristId);
         var finishedAt = DateTime.UtcNow;
         var xpAward = _experienceAwarding.Award(progress, experience, score.Xp, score.AllCorrect, finishedAt);
 

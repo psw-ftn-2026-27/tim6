@@ -76,6 +76,7 @@ public static class GamesModuleExtensions
         services.AddScoped<LocationChallengeSolvingQueries>();
         services.AddScoped<CompletedChallengesQueries>();
         services.AddScoped<ExperienceAwarding>();
+        services.AddScoped<ExplorerExperienceLoader>();
         services.AddScoped<ExplorerExperiencesQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
