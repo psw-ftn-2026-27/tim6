@@ -14,6 +14,7 @@ internal static class SocialChallengeSeed
     public static readonly SocialChallenge ArchivedHarvestFestival;
     public static readonly SocialChallenge PublishedOpenNowCityPark;
     public static readonly SocialChallenge PublishedOpenNowFountainWithFullRun;
+    public static readonly SocialChallenge PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp;
 
     static SocialChallengeSeed()
     {
@@ -53,7 +54,14 @@ internal static class SocialChallengeSeed
         PublishedOpenNowFountainWithFullRun.Publish();
         PublishedOpenNowFountainWithFullRun.Activate(WellKnownUsers.Explorer, new Location(45.2600, 19.8300), DateTime.UtcNow.AddMinutes(30));
         PublishedOpenNowFountainWithFullRun.Activate(WellKnownUsers.SecondExplorer, new Location(45.2600, 19.8300), DateTime.UtcNow.AddMinutes(30));
+
+        // Like the fountain, but one of the two explorers already has a recorded total XP.
+        PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp = new("Susret kod jezera", new DailyTimeWindow(cityNow.AddHours(-1), cityNow.AddHours(1)), 2, 100, 90, "Sreli ste se kod jezera!");
+        PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp.PlaceAt(new Location(45.2400, 19.8200));
+        PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp.Publish();
+        PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp.Activate(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, new Location(45.2400, 19.8200), DateTime.UtcNow.AddMinutes(30));
+        PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp.Activate(WellKnownUsers.SecondExplorer, new Location(45.2400, 19.8200), DateTime.UtcNow.AddMinutes(30));
     }
 
-    public static SocialChallenge[] All => [DraftSquareGathering, DraftMidnightWalk, LocatedDraftFortressSunset, PublishedRiversidePicnic, RetiredWinterSkating, ArchivedHarvestFestival, PublishedOpenNowCityPark, PublishedOpenNowFountainWithFullRun];
+    public static SocialChallenge[] All => [DraftSquareGathering, DraftMidnightWalk, LocatedDraftFortressSunset, PublishedRiversidePicnic, RetiredWinterSkating, ArchivedHarvestFestival, PublishedOpenNowCityPark, PublishedOpenNowFountainWithFullRun, PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp];
 }

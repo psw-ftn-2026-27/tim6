@@ -9,6 +9,7 @@ internal static class LocationChallengeAttemptSeed
     public static readonly LocationChallengeAttempt ExplorersCompletedSquareStatues;
     public static readonly LocationChallengeAttempt ExplorersOpenCityArcadesWithNothingRevealed;
     public static readonly LocationChallengeAttempt ExplorerWithRecordedTotalXpsCompletedSquareStatues;
+    public static readonly LocationChallengeAttempt ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed;
 
     static LocationChallengeAttemptSeed()
     {
@@ -25,7 +26,10 @@ internal static class LocationChallengeAttemptSeed
         ExplorerWithRecordedTotalXpsCompletedSquareStatues = new(LocationChallengeSeed.PublishedSquareStatues.Id, ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, 90);
         ExplorerWithRecordedTotalXpsCompletedSquareStatues.Reveal(LocationChallengeSeed.PublishedSquareStatues.HiddenPoints[0].Id);
         ExplorerWithRecordedTotalXpsCompletedSquareStatues.Complete();
+
+        ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed = new(LocationChallengeSeed.PublishedBridgeViews.Id, ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, 150);
+        ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed.Reveal(LocationChallengeSeed.PublishedBridgeViews.HiddenPoints[0].Id);
     }
 
-    public static LocationChallengeAttempt[] All => [ExplorersOpenBridgeViewsWithFirstPointRevealed, ExplorersCompletedSquareStatues, ExplorersOpenCityArcadesWithNothingRevealed, ExplorerWithRecordedTotalXpsCompletedSquareStatues];
+    public static LocationChallengeAttempt[] All => [ExplorersOpenBridgeViewsWithFirstPointRevealed, ExplorersCompletedSquareStatues, ExplorersOpenCityArcadesWithNothingRevealed, ExplorerWithRecordedTotalXpsCompletedSquareStatues, ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed];
 }

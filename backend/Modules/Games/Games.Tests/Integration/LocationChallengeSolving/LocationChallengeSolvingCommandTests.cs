@@ -173,6 +173,29 @@ public class LocationChallengeSolvingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_with_a_recorded_total_xp_who_completes_a_location_challenge_gets_exactly_the_award_added_to_it_and_no_second_total_is_stored()
+    {
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences
+            .Where(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .Should().ContainSingle().Subject;
+        experience.TotalXp.Should().Be(totalBefore + challenge.Xp);
+        assertContext.ChallengeProgresses
+            .Single(stored => stored.ChallengeId == challenge.Id
+                && stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .LastXpAward.Should().Be(new XpAward(challenge.Xp, totalBefore, totalBefore + challenge.Xp));
+    }
+
+    [Fact]
     public async Task Check_far_from_every_hidden_point_leaves_the_attempt_unchanged()
     {
         var openAttempt = LocationChallengeAttemptSeed.ExplorersOpenBridgeViewsWithFirstPointRevealed;

@@ -87,6 +87,28 @@ public class SocialChallengeSolvingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_with_a_recorded_total_xp_who_solves_a_social_challenge_gets_exactly_the_award_added_to_it_and_no_second_total_is_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp;
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/social-challenges/{challenge.Id}/check-position",
+            new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences
+            .Where(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .Should().ContainSingle().Subject;
+        experience.TotalXp.Should().Be(totalBefore + challenge.Xp);
+        assertContext.ChallengeProgresses
+            .Single(progress => progress.ChallengeId == challenge.Id
+                && progress.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .LastXpAward.Should().Be(new XpAward(challenge.Xp, totalBefore, totalBefore + challenge.Xp));
+    }
+
+    [Fact]
     public async Task Position_check_in_a_social_challenge_that_is_no_longer_published_is_rejected_and_no_progress_is_stored()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
