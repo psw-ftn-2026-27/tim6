@@ -1,0 +1,77 @@
+<div class="stack">
+  <h1>Games</h1>
+  @if (isAdministrator()) {
+    <p>Create and manage the challenges explorers solve in the city.</p>
+    <div class="grid">
+      <section class="card stack">
+        <h2>Social challenges</h2>
+        <p>Explorers gather at a place during a time of day to solve it together.</p>
+        <a class="button" routerLink="/games/challenges">Manage</a>
+      </section>
+      <section class="card stack">
+        <h2>Location challenges</h2>
+        <p>Explorers find hidden places from their photos, starting from a location.</p>
+        <a class="button" routerLink="/games/location-challenges">Manage</a>
+      </section>
+      <section class="card stack">
+        <h2>Quizzes</h2>
+        <p>Explorers answer questions at a place to earn XP.</p>
+        <a class="button" routerLink="/games/quizzes">Manage</a>
+      </section>
+    </div>
+  }
+  @if (isExplorer()) {
+    <p>Solve challenges around the city, earn XP and level up.</p>
+
+    @if (level.hasValue()) {
+      <app-level-summary [level]="level.value()" />
+    }
+
+    @if (inProgress().length > 0) {
+      <app-continue-challenges [challenges]="inProgress()" />
+    }
+
+    @if (partiallySolved().length > 0) {
+      <app-try-again-quizzes [quizzes]="partiallySolved()" />
+    }
+
+    @if (recentlyFinished().length > 0) {
+      <section class="card stack">
+        <h2>Recently finished</h2>
+        <ul>
+          @for (challenge of recentlyFinished(); track challenge.challengeId) {
+            <li>
+              {{ challenge.name }} ·
+              @switch (challenge.kind) {
+                @case ('SocialChallenge') {
+                  Social
+                }
+                @case ('LocationChallenge') {
+                  Location
+                }
+                @case ('Quiz') {
+                  Quiz
+                }
+              }
+              · {{ challenge.earnedXp }} XP
+            </li>
+          }
+        </ul>
+        <a class="button" routerLink="/games/completed-challenges">See all</a>
+      </section>
+    }
+
+    <div class="grid">
+      <section class="card stack">
+        <h2>Location challenges</h2>
+        <p>Find the places in the photos.</p>
+        <a class="button" routerLink="/games/location-challenges/available">Open</a>
+      </section>
+      <section class="card stack">
+        <h2>Challenge map</h2>
+        <p>Find quizzes and social challenges near you on the map.</p>
+        <a class="button" routerLink="/games/challenge-map">Open</a>
+      </section>
+    </div>
+  }
+</div>

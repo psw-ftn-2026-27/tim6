@@ -10,122 +10,14 @@ import {
   PartiallySolvedQuizDto,
 } from '../api/games-api-types';
 import { LevelSummary } from '../explorer-experiences/level-summary/level-summary';
+import { ContinueChallenges } from './continue-challenges/continue-challenges';
+import { TryAgainQuizzes } from './try-again-quizzes/try-again-quizzes';
 
 @Component({
-  imports: [LevelSummary, RouterLink],
+  imports: [ContinueChallenges, LevelSummary, RouterLink, TryAgainQuizzes],
   selector: 'app-games-home',
-  template: `
-    <div class="stack">
-      <h1>Games</h1>
-      @if (isAdministrator()) {
-        <p>Create and manage the challenges explorers solve in the city.</p>
-        <div class="grid">
-          <section class="card stack">
-            <h2>Social challenges</h2>
-            <p>Explorers gather at a place during a time of day to solve it together.</p>
-            <a class="button" routerLink="/games/challenges">Manage</a>
-          </section>
-          <section class="card stack">
-            <h2>Location challenges</h2>
-            <p>Explorers find hidden places from their photos, starting from a location.</p>
-            <a class="button" routerLink="/games/location-challenges">Manage</a>
-          </section>
-          <section class="card stack">
-            <h2>Quizzes</h2>
-            <p>Explorers answer questions at a place to earn XP.</p>
-            <a class="button" routerLink="/games/quizzes">Manage</a>
-          </section>
-        </div>
-      }
-      @if (isExplorer()) {
-        <p>Solve challenges around the city, earn XP and level up.</p>
-
-        @if (level.hasValue()) {
-          <app-level-summary [level]="level.value()" />
-        }
-
-        @if (inProgress().length > 0) {
-          <section class="stack">
-            <h2>Continue where you left off</h2>
-            <div class="grid">
-              @for (challenge of inProgress(); track challenge.id) {
-                <article class="card stack">
-                  <h3>{{ challenge.name }}</h3>
-                  <p>
-                    {{ challenge.foundHiddenPointCount }}/{{ challenge.hiddenPointCount }} places
-                    found
-                  </p>
-                  <a
-                    class="button button--primary"
-                    [routerLink]="['/games/location-challenges', challenge.id, 'solve']"
-                  >
-                    Continue
-                  </a>
-                </article>
-              }
-            </div>
-          </section>
-        }
-
-        @if (partiallySolved().length > 0) {
-          <section class="stack">
-            <h2>Try again</h2>
-            <div class="grid">
-              @for (quiz of partiallySolved(); track quiz.id) {
-                <article class="card stack">
-                  <h3>{{ quiz.name }}</h3>
-                  <p>{{ quiz.earnedXp }}/{{ quiz.quizXp }} XP</p>
-                  <p class="meta">Go to the quiz location to try again</p>
-                  <a class="button button--primary" [routerLink]="['/games/quizzes', quiz.id, 'solve']">
-                    Try again
-                  </a>
-                </article>
-              }
-            </div>
-          </section>
-        }
-
-        @if (recentlyFinished().length > 0) {
-          <section class="card stack">
-            <h2>Recently finished</h2>
-            <ul>
-              @for (challenge of recentlyFinished(); track challenge.challengeId) {
-                <li>
-                  {{ challenge.name }} ·
-                  @switch (challenge.kind) {
-                    @case ('SocialChallenge') {
-                      Social
-                    }
-                    @case ('LocationChallenge') {
-                      Location
-                    }
-                    @case ('Quiz') {
-                      Quiz
-                    }
-                  }
-                  · {{ challenge.earnedXp }} XP
-                </li>
-              }
-            </ul>
-            <a class="button" routerLink="/games/completed-challenges">See all</a>
-          </section>
-        }
-
-        <div class="grid">
-          <section class="card stack">
-            <h2>Location challenges</h2>
-            <p>Find the places in the photos.</p>
-            <a class="button" routerLink="/games/location-challenges/available">Open</a>
-          </section>
-          <section class="card stack">
-            <h2>Challenge map</h2>
-            <p>Find quizzes and social challenges near you on the map.</p>
-            <a class="button" routerLink="/games/challenge-map">Open</a>
-          </section>
-        </div>
-      }
-    </div>
-  `,
+  styleUrl: './games-home.scss',
+  templateUrl: './games-home.html',
 })
 export class GamesHome {
   private readonly auth = inject(Auth);
