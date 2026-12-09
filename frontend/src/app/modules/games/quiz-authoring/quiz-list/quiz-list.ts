@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -55,6 +55,7 @@ export class QuizList {
       required(path.instructions, { message: 'The instructions are required.' });
       required(path.xp, { message: 'The XP is required.' });
       min(path.xp, 1, { message: 'The XP must be greater than 0.' });
+      max(path.xp, 100, { message: 'A quiz rewards at most 100 XP.' });
     },
   );
 

@@ -5,7 +5,7 @@ namespace Games.Tests.Integration.Seeds;
 
 internal static class QuizSeed
 {
-    public static readonly Quiz DraftFortressHistory = new("Istorija tvrđave", "Prošetajte tvrđavom i odgovorite na pitanja o njenoj prošlosti.", 150,
+    public static readonly Quiz DraftFortressHistory = new("Istorija tvrđave", "Prošetajte tvrđavom i odgovorite na pitanja o njenoj prošlosti.", 90,
     [
         new Question("Koje godine je počela izgradnja tvrđave?", [new AnswerOption("1692", true), new AnswerOption("1780", false), new AnswerOption("1848", false)]),
         new Question("Kako se zove čuveni sat na tvrđavi?", [new AnswerOption("Pijani sat", true), new AnswerOption("Zlatni sat", false)])
@@ -34,7 +34,7 @@ internal static class QuizSeed
         ]);
         LocatedDraftDanubeBridges.PlaceAt(new Location(45.2532, 19.8636));
 
-        PublishedOldTown = new("Stari grad", "Obiđite stari grad i odgovorite na pitanja.", 120,
+        PublishedOldTown = new("Stari grad", "Obiđite stari grad i odgovorite na pitanja.", 100,
         [
             new Question("Kako se zove glavni trg?", [new AnswerOption("Trg slobode", true), new AnswerOption("Trg mladenaca", false)])
         ]);
@@ -74,7 +74,7 @@ internal static class QuizSeed
         PublishedMuseumStreet.Publish();
 
         // Solved by the second explorer before it was retired and archived, see ChallengeProgressSeed.
-        ArchivedFortressLegends = new("Legende tvrđave", "Istražite tvrđavu i odgovorite na pitanje o njenim legendama.", 110,
+        ArchivedFortressLegends = new("Legende tvrđave", "Istražite tvrđavu i odgovorite na pitanje o njenim legendama.", 95,
         [
             new Question("Koja legenda se vezuje za tvrđavu?", [new AnswerOption("Legenda o Pijanom satu", true), new AnswerOption("Legenda o zlatnom mostu", false)])
         ]);
