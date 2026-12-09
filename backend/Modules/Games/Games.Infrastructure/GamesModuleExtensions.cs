@@ -56,6 +56,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ILocationChallengeAttemptRepository, LocationChallengeAttemptRepository>();
         services.AddScoped<ILocationChallengeAttemptReadRepository, LocationChallengeAttemptReadRepository>();
         services.AddScoped<IExplorerExperienceRepository, ExplorerExperienceRepository>();
+        services.AddScoped<IExplorerExperienceReadRepository, ExplorerExperienceReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();

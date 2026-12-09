@@ -58,6 +58,13 @@ internal sealed class ChallengeProgressReadRepository : IChallengeProgressReadRe
             .ToList();
     }
 
+    public Task<int> GetTotalEarnedXpAsync(Guid touristId)
+    {
+        return _dbContext.ChallengeProgresses
+            .Where(progress => progress.TouristId == touristId)
+            .SumAsync(progress => progress.EarnedXp);
+    }
+
     public Task<RecordedXpAwardDto?> GetLastXpAwardAsync(Guid challengeId, Guid touristId)
     {
         return _dbContext.ChallengeProgresses
