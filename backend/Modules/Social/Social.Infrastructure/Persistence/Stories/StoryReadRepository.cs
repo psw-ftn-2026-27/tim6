@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Social.Application.Stories;
 using Social.Application.StoryAuthoring;
 using Social.Application.StoryViewing;
+using Social.Domain.Stories;
 
 namespace Social.Infrastructure.Persistence.Stories;
 
@@ -63,34 +64,32 @@ internal sealed class StoryReadRepository : IStoryReadRepository
 
     public Task<List<StoryDto>> GetActiveByAuthorForFollowerAsync(Guid viewerId, Guid authorId, DateTime activeSince)
     {
-        return _dbContext.Stories
+        var stories = _dbContext.Stories
             .Where(story => story.AuthorId == authorId
                 && story.PublishedAt > activeSince
                 && _dbContext.Follows.Any(follow =>
                     follow.FollowerId == viewerId && follow.FollowedUserId == authorId))
-            .OrderBy(story => story.PublishedAt)
-            .Select(story => new StoryDto(
-                story.Id,
-                story.AuthorId,
-                null,
-                story.Image,
-                story.Reference.Type,
-                story.Reference.ReferenceId,
-                story.Reference.Name,
-                story.PublishedAt,
-                story.Views.Any(view => view.ViewerId == viewerId),
-                story.Likes.Any(like => like.UserId == viewerId)))
-            .ToListAsync();
+            .OrderBy(story => story.PublishedAt);
+
+        return ToStoryDtosAsync(stories, viewerId);
     }
 
     public Task<List<StoryDto>> GetHighlightsByAuthorForAuthorOrFollowerAsync(Guid viewerId, Guid authorId)
     {
-        return _dbContext.Stories
+        var stories = _dbContext.Stories
             .Where(story => story.AuthorId == authorId
                 && story.IsHighlight
                 && (viewerId == authorId || _dbContext.Follows.Any(follow =>
                     follow.FollowerId == viewerId && follow.FollowedUserId == authorId)))
-            .OrderBy(story => story.PublishedAt)
+            .OrderBy(story => story.PublishedAt);
+
+        return ToStoryDtosAsync(stories, viewerId);
+    }
+
+    // Shared by the active stories and the highlights: IsViewed and IsLiked are computed for the viewer.
+    private static Task<List<StoryDto>> ToStoryDtosAsync(IQueryable<Story> stories, Guid viewerId)
+    {
+        return stories
             .Select(story => new StoryDto(
                 story.Id,
                 story.AuthorId,
