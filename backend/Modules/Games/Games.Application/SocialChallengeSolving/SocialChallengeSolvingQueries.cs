@@ -21,7 +21,8 @@ public sealed class SocialChallengeSolvingQueries
     }
 
     // A tourist who solved the challenge sees the earned XP and the exit message; everyone else
-    // sees their place in the active run.
+    // sees their place in the active run. Whether the window is open and the run still going is
+    // decided by the challenge in RunStateFor.
     public async Task<SocialChallengeRunStateDto> GetRunStateAsync(Guid challengeId, Guid touristId)
     {
         var challenge = await _challengeRepository.GetByIdAsync(challengeId);
@@ -44,7 +45,7 @@ public sealed class SocialChallengeSolvingQueries
             challenge.RangeInMeters,
             challenge.TimeWindow.Start,
             challenge.TimeWindow.End,
-            solved ? SolvingStatus.Solved : ToSolvingStatus(runState.Status),
+            StatusFor(solved, runState),
             runState.ActiveCount,
             challenge.RequiredPeople,
             solved ? progress!.EarnedXp : null,
@@ -52,9 +53,14 @@ public sealed class SocialChallengeSolvingQueries
             award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter));
     }
 
-    private static SolvingStatus ToSolvingStatus(RunStatus status)
+    // A solved challenge stays solved whatever the run is doing now.
+    private static SolvingStatus StatusFor(bool solved, RunState runState)
     {
-        return status switch
+        if (solved)
+        {
+            return SolvingStatus.Solved;
+        }
+        return runState.Status switch
         {
             RunStatus.Active => SolvingStatus.Active,
             RunStatus.Left => SolvingStatus.Left,
