@@ -7,6 +7,8 @@ using Payment.Application.Wallets;
 using Payment.Domain.Carts;
 using Payment.Domain.Coupons;
 using Payment.Domain.GiftCards;
+using Payment.Domain.Products;
+using Payment.Domain.Wallets;
 using Shared.Domain.Exceptions;
 
 namespace Payment.Application.Purchase;
@@ -56,12 +58,35 @@ public sealed class PurchaseService
         var products = await _productRepository.GetByEntityIdsAsync(cart.Items.Select(item => item.EntityId).ToList());
         var coupon = await GetCouponAsync(couponCode);
         var giftCard = await GetGiftCardAsync(giftCardId);
+        var authorWallets = await GetAuthorWalletsAsync(products, wallet);
 
-        var tokens = _cartCheckout.Purchase(cart, wallet, products, coupon, giftCard, DateTime.UtcNow);
+        var tokens = _cartCheckout.Purchase(cart, wallet, authorWallets, products, coupon, giftCard, DateTime.UtcNow);
         foreach (var token in tokens)
             _purchaseTokenRepository.Add(token);
 
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task<List<Wallet>> GetAuthorWalletsAsync(IReadOnlyList<Product> products, Wallet buyersWallet)
+    {
+        var authorIds = products.Select(product => product.OwnerId).Distinct().ToList();
+        var otherAuthorIds = authorIds.Where(authorId => authorId != buyersWallet.UserId).ToList();
+        var authorWallets = await _walletRepository.GetByUserIdsAsync(otherAuthorIds);
+
+        var authorIdsWithoutWallet = otherAuthorIds
+            .Where(authorId => authorWallets.All(authorWallet => authorWallet.UserId != authorId))
+            .ToList();
+        foreach (var authorId in authorIdsWithoutWallet)
+        {
+            var newWallet = new Wallet(authorId);
+            _walletRepository.Add(newWallet);
+            authorWallets.Add(newWallet);
+        }
+
+        if (authorIds.Contains(buyersWallet.UserId))
+            authorWallets.Add(buyersWallet);
+
+        return authorWallets;
     }
 
     private async Task<Coupon?> GetCouponAsync(string? code)
