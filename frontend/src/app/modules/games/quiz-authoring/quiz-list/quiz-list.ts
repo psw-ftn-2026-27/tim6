@@ -8,8 +8,8 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { CreateQuizDto, QuizDto } from '../../api/games-api-types';
-import { QuizAction, QuizCard } from '../quiz-card/quiz-card';
+import { ChallengeStatus, CreateQuizDto, QuizDto } from '../../api/games-api-types';
+import { QuizAction, QuizCard, quizStatusDescriptions } from '../quiz-card/quiz-card';
 import { QuizAuthoring } from '../quiz-authoring';
 
 // The limits only disable the add and remove buttons; the server checks the rules.
@@ -44,6 +44,9 @@ export class QuizList {
   protected readonly formError = signal<string | null>(null);
   // The "i" section that explains the four statuses; closed until the "i" button is clicked.
   protected readonly infoOpen = signal(false);
+  // The section lists the statuses in the order a quiz moves through them.
+  protected readonly statuses: ChallengeStatus[] = ['Draft', 'Published', 'Retired', 'Archived'];
+  protected readonly statusDescriptions = quizStatusDescriptions;
   // The map shows the saved location as a pin; a click places the chosen one beside it.
   protected readonly savedPins = signal<MapPin[]>([]);
 

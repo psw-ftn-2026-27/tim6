@@ -1,6 +1,16 @@
 import { Component, computed, input, output } from '@angular/core';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
-import { QuizDto } from '../../api/games-api-types';
+import { ChallengeStatus, QuizDto } from '../../api/games-api-types';
+
+// What each status means for explorers and which actions remain. The card shows its quiz's
+// line under the status, and the quiz list shows all four in its "About quiz statuses" section.
+export const quizStatusDescriptions: Record<ChallengeStatus, string> = {
+  Draft:
+    'Explorers do not see it. It can be edited, deleted and published; publishing needs a location.',
+  Published: 'Explorers see it. It can no longer be edited; it can only be retired.',
+  Retired: 'Explorers do not see it. It cannot be edited; it can be republished or archived.',
+  Archived: 'Explorers do not see it. It can only be deleted.',
+};
 
 // An action on the card that asks for confirmation first. "republish" and "publish" call
 // the same server command; they differ only in the button and the question.
@@ -21,6 +31,8 @@ export class QuizCard {
   readonly startAction = output<QuizAction>();
   readonly confirmAction = output<QuizAction>();
   readonly cancelAction = output<void>();
+
+  protected readonly statusDescription = computed(() => quizStatusDescriptions[this.quiz().status]);
 
   protected readonly pins = computed<MapPin[]>(() => {
     const location = this.quiz().location;

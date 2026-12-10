@@ -23,23 +23,7 @@
     </span>
   </div>
 
-  <p class="meta">
-    @switch (quiz().status) {
-      @case ('Draft') {
-        Explorers do not see it. It can be edited, deleted and published; publishing needs a
-        location.
-      }
-      @case ('Published') {
-        Explorers see it. It can no longer be edited; it can only be retired.
-      }
-      @case ('Retired') {
-        Explorers do not see it. It cannot be edited; it can be republished or archived.
-      }
-      @case ('Archived') {
-        Explorers do not see it. It can only be deleted.
-      }
-    }
-  </p>
+  <p class="meta">{{ statusDescription() }}</p>
 
   <dl class="details">
     <div>

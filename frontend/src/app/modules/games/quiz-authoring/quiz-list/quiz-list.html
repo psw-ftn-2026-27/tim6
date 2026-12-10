@@ -35,27 +35,12 @@
           so check the quiz before you publish it.
         </p>
         <dl class="stack">
-          <div>
-            <dt>Draft</dt>
-            <dd>
-              Explorers do not see it. It can be edited, deleted and published; publishing needs a
-              location.
-            </dd>
-          </div>
-          <div>
-            <dt>Published</dt>
-            <dd>Explorers see it. It can no longer be edited; it can only be retired.</dd>
-          </div>
-          <div>
-            <dt>Retired</dt>
-            <dd>
-              Explorers do not see it. It cannot be edited; it can be republished or archived.
-            </dd>
-          </div>
-          <div>
-            <dt>Archived</dt>
-            <dd>Explorers do not see it. It can only be deleted.</dd>
-          </div>
+          @for (status of statuses; track status) {
+            <div>
+              <dt>{{ status }}</dt>
+              <dd>{{ statusDescriptions[status] }}</dd>
+            </div>
+          }
         </dl>
         <div class="actions">
           <button class="button" type="button" (click)="closeInfo()">Close</button>
