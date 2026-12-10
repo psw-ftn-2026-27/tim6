@@ -102,7 +102,7 @@ public class QuestionnaireTests
     {
         var questionnaire = CreatePublishedQuestionnaire();
 
-        var deleting = () => questionnaire.EnsureDeletable();
+        var deleting = () => questionnaire.EnsureDeletable(false);
 
         deleting.Should().Throw<DomainException>();
     }
@@ -112,7 +112,7 @@ public class QuestionnaireTests
     {
         var questionnaire = CreateQuestionnaire();
 
-        var deleting = () => questionnaire.EnsureDeletable();
+        var deleting = () => questionnaire.EnsureDeletable(false);
 
         deleting.Should().NotThrow();
     }
@@ -122,9 +122,19 @@ public class QuestionnaireTests
     {
         var questionnaire = CreateClosedQuestionnaire();
 
-        var deleting = () => questionnaire.EnsureDeletable();
+        var deleting = () => questionnaire.EnsureDeletable(false);
 
         deleting.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Closed_questionnaire_from_which_a_tour_was_created_cannot_be_deleted()
+    {
+        var questionnaire = CreateClosedQuestionnaire();
+
+        var deleting = () => questionnaire.EnsureDeletable(true);
+
+        deleting.Should().Throw<DomainException>();
     }
 
     [Fact]

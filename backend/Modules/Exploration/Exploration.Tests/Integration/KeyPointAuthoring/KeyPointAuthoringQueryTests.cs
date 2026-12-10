@@ -27,6 +27,17 @@ public class KeyPointAuthoringQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Key_points_of_a_tour_created_from_a_questionnaire_come_with_the_questionnaire()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var tour = TourSeed.DraftFortressViewsFromFortressToursWishes;
+
+        var result = await client.GetFromJsonAsync<TourKeyPointsDto>($"/api/exploration/tours/{tour.Id}/key-points", JsonOptions);
+
+        result!.QuestionnaireId.Should().Be(tour.QuestionnaireId);
+    }
+
+    [Fact]
     public async Task Author_does_not_get_the_key_points_of_another_authors_tour()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

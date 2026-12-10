@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Neo4j.Driver;
 using Npgsql;
 
 namespace Shared.Tests;
@@ -21,6 +22,7 @@ namespace Shared.Tests;
 public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
 {
     private readonly NpgsqlConnectionStringBuilder _connection;
+    private IDriver? _graphDriver;
 
     protected ExplorerApiFactory()
     {
@@ -36,6 +38,7 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
         builder.UseSetting("Jwt:Key", "explorer-integration-test-signing-key");
+        builder.UseSetting("Neo4j:Password", "explorer-dev");
         builder.UseSetting("Jobs:ExecutionEnabled", "false");
     }
 
@@ -75,6 +78,25 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
+    /// The driver for the Neo4j graph the test host is configured for. Unlike PostgreSQL,
+    /// Neo4j Community has a single user database, so tests and local development share
+    /// one graph. Used only to read in Arrange and Assert, like <see cref="CreateContext{TContext}"/>;
+    /// state enters the graph only through <see cref="ReseedGraph"/> and the endpoint under test.
+    /// </summary>
+    public IDriver GraphDriver => _graphDriver ??= CreateGraphDriver();
+
+    /// <summary>
+    /// Restores the graph to the seeded baseline: deletes every node and relationship, then
+    /// runs the module's seed. Called from the module's test base class before every test,
+    /// next to <see cref="Reseed{TContext}"/>. Only a module that stores data in the graph calls it.
+    /// </summary>
+    public void ReseedGraph(Func<IDriver, Task> seed)
+    {
+        GraphDriver.ExecutableQuery("MATCH (n) DETACH DELETE n").ExecuteAsync().GetAwaiter().GetResult();
+        seed(GraphDriver).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
     /// Creates a client whose requests are authenticated as the given user. The token is
     /// signed with the development key, so no Identity registration is needed; feature
     /// modules only ever see the user ID.
@@ -107,6 +129,23 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _graphDriver?.Dispose();
+            _graphDriver = null;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private IDriver CreateGraphDriver()
+    {
+        var neo4j = Services.GetRequiredService<IConfiguration>().GetSection("Neo4j");
+        return GraphDatabase.Driver(neo4j["Uri"], AuthTokens.Basic(neo4j["Username"], neo4j["Password"]));
     }
 
     private string ModuleName() =>

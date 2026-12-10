@@ -18,6 +18,7 @@ export const explorationRoutes: Routes = [
   { path: 'mine', component: MyTours, canActivate: [roleGuard('explorer')] },
   { path: 'mine/:id/key-points', component: TourKeyPoints, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateTour, canActivate: [roleGuard('explorer')] },
+  { path: 'create/:questionnaireId', component: CreateTour, canActivate: [roleGuard('explorer')] },
   { path: 'questionnaires', component: MyQuestionnaires },
   { path: 'questionnaires/:id', component: QuestionnaireResults },
   { path: 'open-questionnaires', component: OpenQuestionnaires },

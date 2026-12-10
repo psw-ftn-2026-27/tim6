@@ -154,3 +154,20 @@ export interface DiscountDto {
   end: string;
   status: DiscountStatus;
 }
+
+export interface ProductSalesDto {
+  productId: string;
+  name: string;
+  salesDuringDiscount: number;
+  salesBeforeDiscount: number;
+  isComparisonIncomplete: boolean;
+}
+
+export interface DiscountReportDto {
+  percentage: number;
+  start: string;
+  end: string;
+  precedingStart: string;
+  precedingEnd: string;
+  products: ProductSalesDto[];
+}

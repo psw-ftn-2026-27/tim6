@@ -1,12 +1,12 @@
 # Explorer
 
-Explorer je nastavni projekat: platforma za istraživanje turističkih sadržaja koju jedan tim studenata razvija kao modularni monolit (ASP.NET Core, Angular, PostgreSQL). Pre prvog rada pratite protokol [Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md). Gradivo koje pokriva predmet i koje razvijamo kroz rad na projektu je u [bazi znanja](docs/knowledge-base).
+Explorer je nastavni projekat: platforma za istraživanje turističkih sadržaja koju jedan tim studenata razvija kao modularni monolit (ASP.NET Core, Angular, PostgreSQL, Neo4j). Pre prvog rada pratite protokol [Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md). Gradivo koje pokriva predmet i koje razvijamo kroz rad na projektu je u [bazi znanja](docs/knowledge-base).
 
 ## Lokalno pokretanje kroz Docker
 
 Za kompletno lokalno okruženje potreban je Docker sa Docker Compose dodatkom. Posle
 kloniranja repozitorijuma kopirajte `.env.example` u `.env` i zamenite primer vrednosti
-za `POSTGRES_PASSWORD` i `JWT_KEY` svojim lokalnim tajnim vrednostima. `.env` je
+za `POSTGRES_PASSWORD`, `NEO4J_PASSWORD` i `JWT_KEY` svojim lokalnim tajnim vrednostima. `.env` je
 gitignorisan i ne commit-uje se.
 
 ```bash
@@ -19,8 +19,8 @@ promenljiva nedostaje, Compose prekida pokretanje i poruka upućuje na `.env.exa
 Kada su servisi spremni, frontend je na `http://localhost:<FRONTEND_PORT>`; početna
 vrednost iz šablona je `http://localhost:4200`. Mailpit presreće razvojne poruke na
 SMTP portu `<MAILPIT_SMTP_PORT>`, a njihov web prikaz je na
-`http://localhost:<MAILPIT_UI_PORT>`; početne vrednosti su `1025` i `8025`. Stanje sva
-četiri servisa proverava se komandom `docker compose ps`.
+`http://localhost:<MAILPIT_UI_PORT>`; početne vrednosti su `1025` i `8025`. Stanje svih
+pet servisa proverava se komandom `docker compose ps`.
 
 Za demonstraciju otvorite `/login` i prijavite se nalogom
 `explorer1@explorer.dev` / `Password1!`. Na `/social` se nalazi početni blog
@@ -28,7 +28,7 @@ Za demonstraciju otvorite `/login` i prijavite se nalogom
 prijavljenog autora vide se na `/social/mine`.
 
 Kontejneri se zaustavljaju sa `docker compose down`. Imenovani volumeni čuvaju
-PostgreSQL podatke i otpremljene slike, pa `docker compose up --build --wait` pri
+PostgreSQL podatke, graf praćenja i otpremljene slike, pa `docker compose up --build --wait` pri
 sledećem pokretanju zadržava novi blog i slike i ne dodaje demo podatke ponovo. Komanda
 `docker compose down --volumes` namerno briše lokalne podatke i slike i pri narednom
 pokretanju pravi i popunjava novu bazu.

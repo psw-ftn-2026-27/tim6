@@ -41,6 +41,14 @@ public sealed class Discount : AggregateRoot
         EnsureIsScheduled(today);
     }
 
+    public void EnsureCanBeReported(DateOnly today)
+    {
+        if (StatusOn(today) != DiscountStatus.Ended)
+        {
+            throw new DomainException("A report exists only for an ended discount.");
+        }
+    }
+
     public void EndEarly(DateOnly today)
     {
         if (StatusOn(today) != DiscountStatus.Active)

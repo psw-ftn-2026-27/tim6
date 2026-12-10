@@ -344,3 +344,47 @@ export interface StoryDto {
   isViewed: boolean;
   isLiked: boolean;
 }
+
+export type CollectionTag =
+  | 'Nature'
+  | 'Adventure'
+  | 'Gastronomy'
+  | 'Culture'
+  | 'SoloTravel'
+  | 'BudgetTravel'
+  | 'FamilyTravel'
+  | 'Relaxation';
+
+export type CollectionStatus = 'Published' | 'Withdrawn';
+
+export interface MyCollectionDto {
+  id: string;
+  name: string;
+  tags: CollectionTag[];
+  status: CollectionStatus;
+}
+
+export interface TravelCollectionGroupDto {
+  tourId: string;
+  tourName: string;
+  coverImage: string;
+  storyCount: number;
+  collection: MyCollectionDto | null;
+}
+
+export interface CollectionStoryDto {
+  id: string;
+  image: string;
+  publishedAt: string;
+}
+
+export interface PublishCollectionDto {
+  tourId: string;
+  name: string;
+  tags: CollectionTag[];
+}
+
+export interface EditCollectionDto {
+  name: string;
+  tags: CollectionTag[];
+}

@@ -28,6 +28,10 @@ import { MyStories } from './story-authoring/my-stories/my-stories';
 import { StoryInsights } from './story-authoring/story-insights/story-insights';
 import { UserHighlights } from './story-viewing/user-highlights/user-highlights';
 import { UserStories } from './story-viewing/user-stories/user-stories';
+import { CollectionStories } from './travel-collection-authoring/collection-stories/collection-stories';
+import { CollectionsHome } from './travel-collection-authoring/collections-home/collections-home';
+import { MyCollections } from './travel-collection-authoring/my-collections/my-collections';
+import { PublishCollection } from './travel-collection-authoring/publish-collection/publish-collection';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -58,6 +62,10 @@ export const socialRoutes: Routes = [
   { path: 'stories/create', component: CreateStory },
   { path: 'stories/users/:userId', component: UserStories },
   { path: 'stories/users/:userId/highlights', component: UserHighlights },
+  { path: 'collections', component: CollectionsHome },
+  { path: 'collections/mine', component: MyCollections },
+  { path: 'collections/mine/tours/:tourId', component: CollectionStories },
+  { path: 'collections/mine/tours/:tourId/publish', component: PublishCollection },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   { path: ':id', component: BlogDetail },

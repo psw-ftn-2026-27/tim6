@@ -16,8 +16,8 @@ public class DiscountConflictCheckerTests
     [Fact]
     public void Discount_cannot_include_another_owners_product()
     {
-        var ownedProduct = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 200);
-        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150);
+        var ownedProduct = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 200, Today);
+        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150, Today);
         var discount = CreateDiscount([ownedProduct.Id, anotherOwnersProduct.Id], Today, Today.AddDays(3));
 
         var check = () => _checker.EnsureProductsAreOwnedAndInOffer(discount, [ownedProduct, anotherOwnersProduct]);
@@ -28,7 +28,7 @@ public class DiscountConflictCheckerTests
     [Fact]
     public void Discount_cannot_include_a_product_withdrawn_from_the_offer()
     {
-        var withdrawnProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.Explorer, 150);
+        var withdrawnProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.Explorer, 150, Today);
         withdrawnProduct.WithdrawFromOffer();
         var discount = CreateDiscount([withdrawnProduct.Id], Today, Today.AddDays(3));
 
