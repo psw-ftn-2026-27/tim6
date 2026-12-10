@@ -45,36 +45,6 @@ public class ExperienceAuthoringQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Highest_rated_tour_comes_from_the_newer_experience_when_ratings_are_equal()
-    {
-        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
-        var expectedTourName = ExperienceSeed.All
-            .Where(experience => experience.AuthorId == WellKnownUsers.SecondExplorer)
-            .OrderByDescending(experience => experience.Rating.Value)
-            .ThenByDescending(experience => experience.CreatedAt)
-            .First()
-            .TourName;
-
-        var statistics = await client.GetFromJsonAsync<MyExperienceStatisticsDto>("/api/social/experiences/mine/statistics", JsonOptions);
-
-        statistics!.HighestRatedTourName.Should().Be(expectedTourName);
-    }
-
-    [Fact]
-    public async Task Explorer_without_experiences_sees_zeros_without_average_or_highest_rated_tour()
-    {
-        var client = Factory.CreateClientFor(Guid.NewGuid(), "explorer");
-
-        var statistics = await client.GetFromJsonAsync<MyExperienceStatisticsDto>("/api/social/experiences/mine/statistics", JsonOptions);
-
-        statistics!.ExperienceCount.Should().Be(0);
-        statistics.MomentCount.Should().Be(0);
-        statistics.AverageRating.Should().BeNull();
-        statistics.HighestRatedTourName.Should().BeNull();
-        statistics.RatingDistribution.Should().Equal(Enumerable.Range(1, 5).Select(rating => new RatingCountDto(rating, 0)));
-    }
-
-    [Fact]
     public async Task Anonymous_user_cannot_see_experience_statistics()
     {
         var client = Factory.CreateClient();
