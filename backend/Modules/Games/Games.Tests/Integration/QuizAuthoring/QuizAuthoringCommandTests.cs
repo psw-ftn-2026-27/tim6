@@ -22,6 +22,8 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
         new QuestionDto("Koliko mostova ima grad?", [new AnswerOptionDto("Dva", false), new AnswerOptionDto("Tri", true), new AnswerOptionDto("Četiri", false)])
     ];
 
+    private static ThemeAndDurationDto CreateThemeAndDuration() => new(ChallengeTheme.Food, 30);
+
     private static List<Question> ToQuestions(List<QuestionDto> questions) =>
         questions
             .Select(question => new Question(
@@ -33,7 +35,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Administrator_creates_a_draft_quiz_stored_with_its_questions_and_answer_options()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
         using var arrangeContext = Factory.CreateContext<GamesDbContext>();
         var quizCountBefore = arrangeContext.Quizzes.Count();
 
@@ -47,6 +49,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
         stored.Name.Should().Be("Obala Dunava");
         stored.Instructions.Should().Be("Prošetajte kejom i odgovorite na pitanja.");
         stored.Xp.Should().Be(95);
+        stored.ThemeAndDuration.Should().Be(new ThemeAndDuration(ChallengeTheme.Food, 30));
         stored.Status.Should().Be(ChallengeStatus.Draft);
         stored.Questions.Should().BeEquivalentTo(ToQuestions(request.Questions),
             options => options.ComparingRecordsByMembers().WithStrictOrdering());
@@ -56,7 +59,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Created_quiz_keeps_its_location()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), new LocationDto(45.2671, 19.8335));
+        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), new LocationDto(45.2671, 19.8335), CreateThemeAndDuration());
 
         var response = await client.PostAsJsonAsync("/api/games/quizzes", request);
 
@@ -71,7 +74,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Quiz_without_questions_is_not_stored()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, [], null);
+        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, [], null, CreateThemeAndDuration());
         using var arrangeContext = Factory.CreateContext<GamesDbContext>();
         var quizCountBefore = arrangeContext.Quizzes.Count();
 
@@ -86,7 +89,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Anonymous_user_cannot_create_a_quiz()
     {
         var client = Factory.CreateClient();
-        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PostAsJsonAsync("/api/games/quizzes", request);
 
@@ -97,7 +100,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Explorer_cannot_create_a_quiz()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new CreateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PostAsJsonAsync("/api/games/quizzes", request);
 
@@ -108,7 +111,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Edited_draft_is_stored_with_new_data_and_new_questions()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.DraftFortressHistory.Id}", request);
 
@@ -118,6 +121,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
         stored.Name.Should().Be("Obala Dunava");
         stored.Instructions.Should().Be("Prošetajte kejom i odgovorite na pitanja.");
         stored.Xp.Should().Be(95);
+        stored.ThemeAndDuration.Should().Be(new ThemeAndDuration(ChallengeTheme.Food, 30));
         stored.Status.Should().Be(ChallengeStatus.Draft);
         stored.Questions.Should().BeEquivalentTo(ToQuestions(request.Questions),
             options => options.ComparingRecordsByMembers().WithStrictOrdering());
@@ -127,7 +131,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Edited_draft_with_a_location_keeps_the_new_location()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new UpdateQuizDto("Istorija tvrđave", "Prošetajte tvrđavom i odgovorite na pitanja o njenoj prošlosti.", 90, CreateQuestions(), new LocationDto(45.2517, 19.8659));
+        var request = new UpdateQuizDto("Istorija tvrđave", "Prošetajte tvrđavom i odgovorite na pitanja o njenoj prošlosti.", 90, CreateQuestions(), new LocationDto(45.2517, 19.8659), CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.DraftFortressHistory.Id}", request);
 
@@ -141,7 +145,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Edited_draft_without_a_location_loses_its_location()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new UpdateQuizDto("Mostovi na Dunavu", "Prošetajte kejom i odgovorite na pitanja o mostovima.", 100, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Mostovi na Dunavu", "Prošetajte kejom i odgovorite na pitanja o mostovima.", 100, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.LocatedDraftDanubeBridges.Id}", request);
 
@@ -155,7 +159,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Published_quiz_is_not_edited_and_keeps_its_data()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}", request);
 
@@ -170,7 +174,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Unknown_quiz_cannot_be_edited()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
-        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{Guid.NewGuid()}", request);
 
@@ -183,7 +187,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Anonymous_user_cannot_edit_a_quiz()
     {
         var client = Factory.CreateClient();
-        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.DraftFortressHistory.Id}", request);
 
@@ -194,7 +198,7 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
     public async Task Explorer_cannot_edit_a_quiz()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null);
+        var request = new UpdateQuizDto("Obala Dunava", "Prošetajte kejom i odgovorite na pitanja.", 95, CreateQuestions(), null, CreateThemeAndDuration());
 
         var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.DraftFortressHistory.Id}", request);
 
@@ -273,6 +277,42 @@ public class QuizAuthoringCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
         var response = await client.DeleteAsync($"/api/games/quizzes/{QuizSeed.DraftFortressHistory.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Published_quiz_gets_a_new_theme_and_duration()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var request = new ThemeAndDurationDto(ChallengeTheme.Calm, 90);
+
+        var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/theme-and-duration", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.Quizzes.Single(challenge => challenge.Id == QuizSeed.PublishedOldTown.Id);
+        stored.ThemeAndDuration.Should().Be(new ThemeAndDuration(ChallengeTheme.Calm, 90));
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_change_the_theme_and_duration_of_a_quiz()
+    {
+        var client = Factory.CreateClient();
+        var request = new ThemeAndDurationDto(ChallengeTheme.Calm, 90);
+
+        var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/theme-and-duration", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Explorer_cannot_change_the_theme_and_duration_of_a_quiz()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new ThemeAndDurationDto(ChallengeTheme.Calm, 90);
+
+        var response = await client.PutAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/theme-and-duration", request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }

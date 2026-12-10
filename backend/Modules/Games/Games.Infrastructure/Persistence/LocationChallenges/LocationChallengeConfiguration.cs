@@ -19,6 +19,8 @@ internal static class LocationChallengeConfiguration
         builder.Property(challenge => challenge.Status).HasConversion<string>().HasMaxLength(20);
 
         builder.OwnsOne(challenge => challenge.Location);
+        builder.OwnsOne(challenge => challenge.ThemeAndDuration, themeAndDuration =>
+            themeAndDuration.Property(value => value.Theme).HasConversion<string>().HasMaxLength(20));
 
         builder.HasMany(challenge => challenge.HiddenPoints)
             .WithOne()

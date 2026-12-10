@@ -10,6 +10,13 @@ export interface LocationDto {
   longitude: number;
 }
 
+export type ChallengeTheme = 'Action' | 'Calm' | 'Food' | 'Sights';
+
+export interface ThemeAndDurationDto {
+  theme: ChallengeTheme;
+  durationInMinutes: number;
+}
+
 export interface SocialChallengeDto {
   id: string;
   name: string;
@@ -61,6 +68,7 @@ export interface QuizDto {
   status: ChallengeStatus;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto | null;
 }
 
 export interface CreateQuizDto {
@@ -69,6 +77,7 @@ export interface CreateQuizDto {
   xp: number;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface UpdateQuizDto {
@@ -77,6 +86,7 @@ export interface UpdateQuizDto {
   xp: number;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface QuestionForSolvingDto {
@@ -147,6 +157,7 @@ export interface LocationChallengeDto {
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
   createdAt: string;
+  themeAndDuration: ThemeAndDurationDto | null;
 }
 
 export interface CreateLocationChallengeDto {
@@ -154,6 +165,7 @@ export interface CreateLocationChallengeDto {
   xp: number;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface UpdateLocationChallengeDto {
@@ -161,6 +173,7 @@ export interface UpdateLocationChallengeDto {
   xp: number;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge';

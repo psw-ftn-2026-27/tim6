@@ -27,7 +27,7 @@ public class LocationChallengeSolverTests
         [
             new HiddenPoint("/api/shared/images/kej-1.jpg", NearPoint),
             new HiddenPoint("/api/shared/images/kej-2.jpg", FarPoint)
-        ]);
+        ], new ThemeAndDuration(ChallengeTheme.Calm, 45));
         challenge.PlaceAt(Start);
         challenge.Publish();
         return challenge;
@@ -65,7 +65,8 @@ public class LocationChallengeSolverTests
     [Fact]
     public void Challenge_that_is_not_published_cannot_be_activated()
     {
-        var challenge = new LocationChallenge("Detalji sa keja", 100, [new HiddenPoint("/api/shared/images/kej-1.jpg", NearPoint)]);
+        var challenge = new LocationChallenge("Detalji sa keja", 100, [new HiddenPoint("/api/shared/images/kej-1.jpg", NearPoint)],
+            new ThemeAndDuration(ChallengeTheme.Calm, 45));
         challenge.PlaceAt(Start);
 
         var activation = () => _solver.Activate(challenge, null, WellKnownUsers.Explorer, Start, 40);

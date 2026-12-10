@@ -25,7 +25,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
             .AsNoTracking()
             .OrderByDescending(quiz => quiz.CreatedAt)
             .ThenBy(quiz => quiz.Id)
-            .Select(quiz => new { quiz.Id, quiz.Name, quiz.Instructions, quiz.Xp, quiz.Status, quiz.Questions, quiz.Location })
+            .Select(quiz => new { quiz.Id, quiz.Name, quiz.Instructions, quiz.Xp, quiz.Status, quiz.Questions, quiz.Location, quiz.ThemeAndDuration })
             .ToListAsync();
 
         return quizzes
@@ -42,7 +42,10 @@ internal sealed class QuizReadRepository : IQuizReadRepository
                             .Select(option => new AnswerOptionDto(option.Text, option.IsCorrect))
                             .ToList()))
                     .ToList(),
-                quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude)))
+                quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude),
+                quiz.ThemeAndDuration is null
+                    ? null
+                    : new ThemeAndDurationDto(quiz.ThemeAndDuration.Theme, quiz.ThemeAndDuration.DurationInMinutes)))
             .ToList();
     }
 

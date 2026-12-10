@@ -103,6 +103,32 @@
         </div>
 
         <div class="field">
+          <label for="theme">Theme</label>
+          <select id="theme" [formField]="challengeForm.themeAndDuration.theme">
+            <option value="">Choose a theme</option>
+            <option value="Action">Action</option>
+            <option value="Calm">Calm</option>
+            <option value="Food">Food</option>
+            <option value="Sights">Sights</option>
+          </select>
+          @if (challengeForm.themeAndDuration.theme().touched()) {
+            @for (message of challengeForm.themeAndDuration.theme().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="duration">Duration in minutes</label>
+          <input id="duration" type="number" [formField]="challengeForm.themeAndDuration.durationInMinutes" />
+          @if (challengeForm.themeAndDuration.durationInMinutes().touched()) {
+            @for (message of challengeForm.themeAndDuration.durationInMinutes().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
           <span class="field-label">Start location</span>
           <p class="hint">Click the map where the challenge starts; required to publish</p>
           <app-geographic-map
@@ -261,6 +287,10 @@
             (startAction)="startAction(challenge.id, $event)"
             (confirmAction)="runAction(challenge, $event)"
             (cancelAction)="cancelAction()"
+            [themeFormOpen]="themeFormChallengeId() === challenge.id"
+            (openThemeForm)="openThemeForm(challenge.id)"
+            (saveThemeAndDuration)="saveThemeAndDuration(challenge.id, $event)"
+            (cancelThemeForm)="closeThemeForm()"
           />
         } @empty {
           <p>No challenges match your search</p>

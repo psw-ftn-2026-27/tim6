@@ -37,7 +37,10 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
                 challenge.Location == null
                     ? null
                     : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
-                challenge.CreatedAt))
+                challenge.CreatedAt,
+                challenge.ThemeAndDuration == null
+                    ? null
+                    : new ThemeAndDurationDto(challenge.ThemeAndDuration.Theme, challenge.ThemeAndDuration.DurationInMinutes)))
             .ToListAsync();
     }
 

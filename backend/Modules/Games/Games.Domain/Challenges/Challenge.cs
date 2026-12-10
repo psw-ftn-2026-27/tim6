@@ -111,6 +111,15 @@ public abstract class Challenge : AggregateRoot
         }
     }
 
+    // An archived challenge never returns to play, so its content no longer changes.
+    protected void EnsureNotArchived()
+    {
+        if (Status == ChallengeStatus.Archived)
+        {
+            throw new DomainException($"An archived {KindName} cannot be changed.");
+        }
+    }
+
     public void Delete()
     {
         if (Status != ChallengeStatus.Draft && Status != ChallengeStatus.Archived)

@@ -1,3 +1,4 @@
+using Games.Application.Challenges;
 using Games.Application.QuizAuthoring;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,13 @@ public sealed class QuizAuthoringController : ControllerBase
     public async Task<ActionResult> Edit(Guid id, UpdateQuizDto dto)
     {
         await _authoringService.EditAsync(id, dto);
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}/theme-and-duration")]
+    public async Task<ActionResult> SetThemeAndDuration(Guid id, ThemeAndDurationDto dto)
+    {
+        await _authoringService.SetThemeAndDurationAsync(id, dto);
         return NoContent();
     }
 
