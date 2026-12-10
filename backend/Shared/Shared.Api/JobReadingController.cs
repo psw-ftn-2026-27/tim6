@@ -19,7 +19,8 @@ public sealed class JobReadingController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PageResult<ScheduledJobDto>>> Get([FromQuery] ScheduledJobStatus status,
+    public async Task<ActionResult<PageResult<ScheduledJobDto>>> Get(
+        [FromQuery] ScheduledJobStatus status = ScheduledJobStatus.Scheduled,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         return await _queries.GetJobsAsync(status, page, pageSize);

@@ -11,8 +11,7 @@ public static class SharedSeed
         ScheduledJobSeed.FailedJob,
         ScheduledJobSeed.DuePeriodicJob,
         ScheduledJobSeed.FailedPeriodicJob,
-        ScheduledJobSeed.SucceededJobScheduledFortyDaysAgo,
-        ScheduledJobSeed.SucceededJobScheduledYesterday,
+        ScheduledJobSeed.RetriedJobScheduledFortyDaysAgo,
         ScheduledJobSeed.DueUnhandledJob,
         ScheduledJobSeed.FailedJobScheduledAgain,
         ScheduledJobSeed.JobScheduledAgainAfterFailure

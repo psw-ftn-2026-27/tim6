@@ -29,7 +29,8 @@ internal sealed class ScheduledJobReadRepository : IScheduledJobReadRepository
     {
         var jobs = _dbContext.ScheduledJobs.AsNoTracking()
             .Where(job => job.Status == status)
-            .Where(job => job.Status != ScheduledJobStatus.Succeeded || job.ScheduledFor >= succeededSince);
+            .Where(job => job.Status != ScheduledJobStatus.Succeeded
+                || job.Attempts.Any(attempt => attempt.AttemptedAt >= succeededSince));
         var count = await jobs.CountAsync();
         var items = await jobs.OrderBy(job => job.ScheduledFor)
             .ThenBy(job => job.Id)

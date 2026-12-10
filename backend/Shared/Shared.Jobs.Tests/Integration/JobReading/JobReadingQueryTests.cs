@@ -35,7 +35,7 @@ public class JobReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task A_succeeded_job_scheduled_more_than_thirty_days_ago_is_not_among_the_succeeded_jobs()
+    public async Task A_job_scheduled_more_than_thirty_days_ago_that_succeeded_after_a_retry_today_is_among_the_succeeded_jobs()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
@@ -43,8 +43,6 @@ public class JobReadingQueryTests : BaseIntegrationTest
             "/api/shared/jobs?status=Succeeded&pageSize=100", JsonOptions);
 
         page.Should().NotBeNull();
-        var jobIds = page.Items.Select(job => job.Id).ToList();
-        jobIds.Should().Contain(ScheduledJobSeed.SucceededJobScheduledYesterday.Id);
-        jobIds.Should().NotContain(ScheduledJobSeed.SucceededJobScheduledFortyDaysAgo.Id);
+        page.Items.Select(job => job.Id).Should().Contain(ScheduledJobSeed.RetriedJobScheduledFortyDaysAgo.Id);
     }
 }
