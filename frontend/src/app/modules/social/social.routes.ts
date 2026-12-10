@@ -24,6 +24,7 @@ import { MyExperiences } from './experience-authoring/my-experiences/my-experien
 import { ExperienceDetail } from './experience-reading/experience-detail/experience-detail';
 import { CreateStory } from './story-authoring/create-story/create-story';
 import { MyStories } from './story-authoring/my-stories/my-stories';
+import { StoryInsights } from './story-authoring/story-insights/story-insights';
 import { UserHighlights } from './story-viewing/user-highlights/user-highlights';
 import { UserStories } from './story-viewing/user-stories/user-stories';
 
@@ -52,6 +53,7 @@ export const socialRoutes: Routes = [
   { path: 'experiences/create', component: CreateExperience },
   { path: 'experiences/:id', component: ExperienceDetail },
   { path: 'stories/mine', component: MyStories },
+  { path: 'stories/mine/:storyId/insights', component: StoryInsights },
   { path: 'stories/create', component: CreateStory },
   { path: 'stories/users/:userId', component: UserStories },
   { path: 'stories/users/:userId/highlights', component: UserHighlights },
