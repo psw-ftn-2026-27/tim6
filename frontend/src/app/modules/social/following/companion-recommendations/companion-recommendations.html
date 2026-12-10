@@ -13,17 +13,67 @@
     <p class="notice notice--danger" role="alert">
       Could not load your recommendations. Log in and try again.
     </p>
-  } @else if ((recommendations.value() ?? []).length === 0) {
+  } @else if ((recommendations.value()?.recommendations ?? []).length === 0) {
     <div class="empty">
-      <p>No new companions right now. Join more clubs or complete a tour to get new recommendations.</p>
+      @if (recommendations.value()?.hasCompletedTours) {
+        <p>No new companions right now. Recommendations refresh after every tour you complete.</p>
+      } @else {
+        <p>No new companions right now. Join more clubs or complete a tour to get new recommendations.</p>
+      }
     </div>
   } @else {
     <div class="grid">
-      @for (recommendation of recommendations.value() ?? []; track recommendation.userId) {
+      @for (
+        recommendation of recommendations.value()?.recommendations ?? [];
+        track recommendation.userId
+      ) {
         <div class="card stack">
           <h2 class="recommendation-user">{{ recommendation.email ?? recommendation.userId }}</h2>
-          <p class="meta">Shared clubs: {{ recommendation.sharedClubNames.join(', ') }}</p>
-          <div class="actions">
+          @if (recommendation.source === 'Tags') {
+            <div class="shared">
+              <span class="meta">You both explored:</span>
+              <ul class="chips">
+                @for (tag of recommendation.sharedTags; track tag) {
+                  <li class="badge badge--accent">{{ tag }}</li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <div class="shared">
+              <span class="meta">You're both in:</span>
+              <ul class="chips">
+                @for (club of recommendation.sharedClubNames; track club) {
+                  <li class="badge">{{ club }}</li>
+                }
+              </ul>
+            </div>
+          }
+          @if (recommendation.latestExperience; as experience) {
+            <div class="latest-experience">
+              <span class="meta">Latest experience</span>
+              <div class="latest-experience__body">
+                <strong>{{ experience.tourName }}</strong>
+                <span class="stars" role="img" [attr.aria-label]="experience.rating + ' out of 5'">
+                  @for (position of starPositions; track position) {
+                    <span
+                      class="material-symbols-outlined star"
+                      [class.star--filled]="position <= experience.rating"
+                      aria-hidden="true"
+                    >
+                      star
+                    </span>
+                  }
+                </span>
+                <a
+                  class="latest-experience__read"
+                  [routerLink]="['/social/experiences', experience.experienceId]"
+                >
+                  Read
+                </a>
+              </div>
+            </div>
+          }
+          <div class="actions recommendation-actions">
             <button
               class="button button--primary"
               type="button"

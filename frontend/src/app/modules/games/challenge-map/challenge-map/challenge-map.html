@@ -3,6 +3,53 @@
 
   <h1>Challenges</h1>
 
+  <div class="filters">
+    <div class="field">
+      <label for="name-search">Search by name</label>
+      <div class="search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          id="name-search"
+          type="search"
+          placeholder="Search by name..."
+          [formField]="filterForm.name"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="kind-filter">Kind</label>
+      <select id="kind-filter" [formField]="filterForm.kind">
+        <option value="">All</option>
+        <option value="Quiz">Quiz</option>
+        <option value="SocialChallenge">Social challenge</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="state-filter">State</label>
+      <select id="state-filter" [formField]="filterForm.state">
+        <option value="">All</option>
+        <option value="solved">Solved</option>
+        <option value="unsolved">Unsolved</option>
+      </select>
+    </div>
+
+    <button class="button clear" type="button" (click)="clearFilters()">Clear filters</button>
+  </div>
+
+  @if (searchResults().length > 0) {
+    <ul class="results">
+      @for (challenge of searchResults(); track challenge.id) {
+        <li>
+          <button class="button" type="button" (click)="onPinSelected(challenge.id)">
+            {{ challenge.name }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
   <app-geographic-map
     [pins]="pins()"
     [simulatorEnabled]="true"
@@ -26,6 +73,8 @@
     <p class="error">{{ challengesError() }}</p>
   } @else if (challenges.hasValue() && challenges.value().length === 0) {
     <p>There are no challenges yet.</p>
+  } @else if (noneMatch()) {
+    <p>No challenges match your filters</p>
   }
 
   @if (selected(); as challenge) {
@@ -33,7 +82,10 @@
       [challenge]="challenge"
       [activating]="activating()"
       [activateError]="activateError()"
+      [infoOpen]="infoOpen()"
       (activate)="onActivate($event)"
+      (toggleInfo)="toggleInfo()"
+      (closeInfo)="closeInfo()"
     />
   }
 </div>

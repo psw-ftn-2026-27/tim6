@@ -101,4 +101,26 @@
   @if (error()) {
     <p class="notice notice--danger story__error" role="alert">{{ error() }}</p>
   }
+
+  <!-- The eye and the heart open the same insights page. -->
+  <div class="story__counts">
+    <a
+      class="story__count"
+      [routerLink]="['/social/stories/mine', story().id, 'insights']"
+      title="Views"
+      [attr.aria-label]="story().viewCount + ' views, open insights'"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+      {{ story().viewCount }}
+    </a>
+    <a
+      class="story__count"
+      [routerLink]="['/social/stories/mine', story().id, 'insights']"
+      title="Likes"
+      [attr.aria-label]="story().likeCount + ' likes, open insights'"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+      {{ story().likeCount }}
+    </a>
+  </div>
 </article>

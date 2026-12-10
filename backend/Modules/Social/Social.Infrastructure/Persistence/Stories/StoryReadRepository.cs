@@ -28,8 +28,44 @@ internal sealed class StoryReadRepository : IStoryReadRepository
                 story.Reference.Name,
                 story.PublishedAt,
                 story.PublishedAt > activeSince,
-                story.IsHighlight))
+                story.IsHighlight,
+                story.Views.Count,
+                story.Likes.Count))
             .ToListAsync();
+    }
+
+    public async Task<StoryInsightsDto?> GetInsightsForAuthorAsync(Guid authorId, Guid storyId)
+    {
+        var story = await _dbContext.Stories
+            .Where(story => story.Id == storyId && story.AuthorId == authorId)
+            .Select(story => new
+            {
+                story.Image,
+                Views = story.Views.Select(view => new StoryView(view.ViewerId, view.ViewedAt)).ToList(),
+                Likes = story.Likes.Select(like => new StoryLike(like.UserId, like.LikedAt)).ToList()
+            })
+            .SingleOrDefaultAsync();
+        if (story is null)
+        {
+            return null;
+        }
+
+        return new StoryInsightsDto(
+            story.Image, story.Views.Count, story.Likes.Count, OrderInsightUsers(story.Views, story.Likes));
+    }
+
+    // Users who liked come first, by like time; then the other viewers, by view time; newest first in both.
+    private static List<StoryInsightUserDto> OrderInsightUsers(List<StoryView> views, List<StoryLike> likes)
+    {
+        var likers = likes
+            .OrderByDescending(like => like.LikedAt)
+            .Select(like => new StoryInsightUserDto(like.UserId, null, true));
+        var otherViewers = views
+            .Where(view => likes.All(like => like.UserId != view.ViewerId))
+            .OrderByDescending(view => view.ViewedAt)
+            .Select(view => new StoryInsightUserDto(view.ViewerId, null, false));
+
+        return likers.Concat(otherViewers).ToList();
     }
 
     public async Task<List<FollowedStoryAuthorDto>> GetFollowedAuthorsWithActiveStoriesAsync(

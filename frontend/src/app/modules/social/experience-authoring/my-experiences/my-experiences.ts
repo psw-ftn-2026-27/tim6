@@ -1,10 +1,11 @@
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MyExperienceDto, MyExperienceStatisticsDto } from '../../api/social-api-types';
 
 @Component({
-  imports: [RouterLink],
+  imports: [DatePipe, RouterLink],
   selector: 'app-my-experiences',
   styleUrl: './my-experiences.scss',
   templateUrl: './my-experiences.html',
