@@ -15,6 +15,7 @@ using Payment.Application.MyWallet;
 using Payment.Application.Products;
 using Payment.Application.Purchase;
 using Payment.Application.PurchaseTokens;
+using Payment.Application.SalesOverview;
 using Payment.Application.WalletManagement;
 using Payment.Application.Wallets;
 using Payment.Contracts;
@@ -80,6 +81,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<CartQueries>();
         services.AddScoped<PurchaseService>();
         services.AddScoped<PurchaseQueries>();
+        services.AddScoped<SalesOverviewQueries>();
 
         services.AddScoped<IPaymentApi, PaymentApi>();
 

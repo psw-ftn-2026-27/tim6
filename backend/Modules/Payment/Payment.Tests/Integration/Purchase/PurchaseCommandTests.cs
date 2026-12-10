@@ -173,6 +173,8 @@ public class PurchaseCommandTests : BaseIntegrationTest
             token.UserId == WalletSeed.ReturningBuyer && token.EntityId == product.EntityId);
         token.CouponId.Should().Be(coupon.Id);
         token.CouponDiscount.Should().Be(30);
+        token.OwnerId.Should().Be(product.OwnerId);
+        token.PriceAfterCoupon.Should().Be(270);
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).RedeemedByUserIds
             .Should().Contain(WalletSeed.ReturningBuyer);
         var storedGiftCard = assertContext.GiftCards.Single(stored => stored.Id == giftCard.Id);

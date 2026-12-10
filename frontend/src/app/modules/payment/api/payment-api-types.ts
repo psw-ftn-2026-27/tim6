@@ -171,3 +171,18 @@ export interface DiscountReportDto {
   precedingEnd: string;
   products: ProductSalesDto[];
 }
+
+export interface SoldProductDto {
+  entityId: string;
+  name: string;
+  saleCount: number;
+  earnings: number;
+}
+
+export interface SalesOverviewDto {
+  totalEarnings: number;
+  buyerCount: number;
+  bestSellers: SoldProductDto[];
+  soldProducts: SoldProductDto[];
+  unsoldProducts: ProductDto[];
+}
