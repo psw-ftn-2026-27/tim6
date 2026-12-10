@@ -5,6 +5,7 @@ import {
   ImageUploadError,
   UploadedImage,
 } from '../../../../shared/image-uploading/image-upload/image-upload';
+import { ClueDto } from '../../api/games-api-types';
 
 // The limits only disable buttons and show hints; the server checks the rules.
 export const MAX_SPOT_PHOTOS = 3;
@@ -36,6 +37,50 @@ export function cluesIncomplete(clues: ClueEntry[]): boolean {
   return clues.some((clue) =>
     clue.kind === 'text' ? clue.text.trim() === '' : clue.images.length === 0,
   );
+}
+
+// An empty text clue, added by "Add clue".
+export function newClue(key: number): ClueEntry {
+  return { key, kind: 'text', text: '', images: [], pendingFiles: [], imageErrors: [] };
+}
+
+// A clue saved on the server, as the edit form shows it. Its photo was not uploaded in the form.
+export function savedClue(key: number, clue: ClueDto): ClueEntry {
+  return {
+    key,
+    kind: clue.photo === null ? 'text' : 'photo',
+    text: clue.text ?? '',
+    images: clue.photo === null ? [] : [{ reference: clue.photo, fileKey: null }],
+    pendingFiles: [],
+    imageErrors: [],
+  };
+}
+
+// The clues with the one under the key changed and the others as they were.
+export function replaceClue(
+  clues: ClueEntry[],
+  key: number,
+  change: (clue: ClueEntry) => ClueEntry,
+): ClueEntry[] {
+  return clues.map((clue) => (clue.key === key ? change(clue) : clue));
+}
+
+// The clues as the server takes them: a text clue keeps only its text, a photo clue only its photo.
+export function clueDtos(clues: ClueEntry[]): ClueDto[] {
+  return clues.map((clue) =>
+    clue.kind === 'text'
+      ? { text: clue.text, photo: null }
+      : { text: null, photo: clue.images[0]?.reference ?? null },
+  );
+}
+
+// The references saved with the spot: its photos and the photos of its clues. An uploaded photo
+// outside this list, such as one of a clue switched to text, is not saved.
+export function savedReferences(photos: UploadedImage[], clues: ClueDto[]): string[] {
+  return [
+    ...photos.map((image) => image.reference),
+    ...clues.map((clue) => clue.photo).filter((photo) => photo !== null),
+  ];
 }
 
 // The photos and clues of a spot, shared by the form that suggests a spot and the form that
