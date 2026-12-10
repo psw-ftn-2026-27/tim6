@@ -3,6 +3,7 @@ using Games.Application.GamePlanning;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeSolving;
 using Games.Application.LocationChallenges;
+using Games.Application.SpotSuggestionReviewing;
 using Games.Domain.Challenges;
 using Games.Domain.LocationChallenges;
 using Microsoft.EntityFrameworkCore;
@@ -160,5 +161,21 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
                 .OrderBy(challenge => challenge.Name)
                 .ThenBy(challenge => challenge.Id)
         };
+    }
+
+    // Drafts included, so the administrator sees what is planned around a suggested spot.
+    public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
+    {
+        var box = CoordinateBox.Around(location, radiusInMeters);
+
+        return _dbContext.LocationChallenges
+            .NearbyWithin(box)
+            .Select(challenge => new NearbyChallengeDto(
+                challenge.Id,
+                ChallengeKind.LocationChallenge,
+                challenge.Name,
+                challenge.Status,
+                new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude)))
+            .ToListAsync();
     }
 }

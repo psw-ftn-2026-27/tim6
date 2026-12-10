@@ -4,6 +4,7 @@ using Games.Application.GamePlanning;
 using Games.Application.QuizAuthoring;
 using Games.Application.QuizSolving;
 using Games.Application.Quizzes;
+using Games.Application.SpotSuggestionReviewing;
 using Games.Domain.Challenges;
 using Microsoft.EntityFrameworkCore;
 
@@ -90,6 +91,22 @@ internal sealed class QuizReadRepository : IQuizReadRepository
             .OrderBy(quiz => quiz.Name)
             .ThenBy(quiz => quiz.Id)
             .Select(quiz => new PartiallySolvedQuizDto(quiz.Id, quiz.Name, quiz.EarnedXp, quiz.Xp))
+            .ToListAsync();
+    }
+
+    // Drafts included, so the administrator sees what is planned around a suggested spot.
+    public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
+    {
+        var box = CoordinateBox.Around(location, radiusInMeters);
+
+        return _dbContext.Quizzes
+            .NearbyWithin(box)
+            .Select(challenge => new NearbyChallengeDto(
+                challenge.Id,
+                ChallengeKind.Quiz,
+                challenge.Name,
+                challenge.Status,
+                new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude)))
             .ToListAsync();
     }
 }

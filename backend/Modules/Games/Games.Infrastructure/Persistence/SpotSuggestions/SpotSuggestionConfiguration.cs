@@ -19,6 +19,7 @@ internal static class SpotSuggestionConfiguration
         builder.Property(suggestion => suggestion.Status).HasConversion<string>().HasMaxLength(20);
 
         builder.OwnsOne(suggestion => suggestion.Location);
+        builder.OwnsOne(suggestion => suggestion.ApprovalAward);
         builder.PrimitiveCollection(suggestion => suggestion.Photos)
             .HasField("_photos");
         builder.OwnsMany(suggestion => suggestion.Clues, clues =>

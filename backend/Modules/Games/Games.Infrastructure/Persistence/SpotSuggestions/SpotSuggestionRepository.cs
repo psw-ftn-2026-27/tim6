@@ -7,8 +7,6 @@ namespace Games.Infrastructure.Persistence.SpotSuggestions;
 
 internal sealed class SpotSuggestionRepository : ISpotSuggestionRepository
 {
-    private const double MetersPerDegreeOfLatitude = Math.PI * 6_371_000 / 180;
-
     private readonly GamesDbContext _dbContext;
 
     public SpotSuggestionRepository(GamesDbContext dbContext)
@@ -28,20 +26,17 @@ internal sealed class SpotSuggestionRepository : ISpotSuggestionRepository
             .ToListAsync();
     }
 
-    // A box of latitudes and longitudes twice as wide as the circle, so the exact distance the
-    // domain computes never misses a suggestion the box left out. A degree of longitude shrinks
-    // towards the poles, so its half-width grows there.
+    // The domain computes the exact distance, so the box only has to cover the circle.
     public Task<List<SpotSuggestion>> GetAroundAsync(Location location, double radiusInMeters)
     {
-        var latitudeDelta = 2 * radiusInMeters / MetersPerDegreeOfLatitude;
-        var longitudeDelta = latitudeDelta / Math.Max(Math.Cos(location.Latitude * Math.PI / 180), 0.01);
+        var box = CoordinateBox.Around(location, radiusInMeters);
 
         return _dbContext.SpotSuggestions
             .Where(suggestion =>
-                suggestion.Location.Latitude >= location.Latitude - latitudeDelta
-                && suggestion.Location.Latitude <= location.Latitude + latitudeDelta
-                && suggestion.Location.Longitude >= location.Longitude - longitudeDelta
-                && suggestion.Location.Longitude <= location.Longitude + longitudeDelta)
+                suggestion.Location.Latitude >= box.MinLatitude
+                && suggestion.Location.Latitude <= box.MaxLatitude
+                && suggestion.Location.Longitude >= box.MinLongitude
+                && suggestion.Location.Longitude <= box.MaxLongitude)
             .ToListAsync();
     }
 

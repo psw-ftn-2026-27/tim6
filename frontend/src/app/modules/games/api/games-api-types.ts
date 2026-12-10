@@ -311,3 +311,62 @@ export interface PlanSuggestionDto {
   challengeMinutes: number;
   outcome: PlanOutcome;
 }
+
+export type SpotSuggestionSort = 'Newest' | 'Distance';
+
+export interface SpotSuggestionSearchDto {
+  searchTerm: string | null;
+  category: SpotCategory | null;
+  status: SpotSuggestionStatus | null;
+  submittedFrom: string | null;
+  submittedTo: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  radiusInMeters: number | null;
+  sort: SpotSuggestionSort;
+  page: number;
+  pageSize: number;
+}
+
+export interface SpotSuggestionSummaryDto {
+  id: string;
+  name: string;
+  category: SpotCategory;
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  location: LocationDto;
+}
+
+export interface NearbySpotBankEntryDto {
+  id: string;
+  name: string;
+  location: LocationDto;
+}
+
+export interface NearbyChallengeDto {
+  id: string;
+  kind: ChallengeKind;
+  name: string;
+  status: ChallengeStatus;
+  location: LocationDto;
+}
+
+export interface SpotSuggestionDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  category: SpotCategory;
+  location: LocationDto;
+  photos: string[];
+  clues: ClueDto[];
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  rejectionReason: string | null;
+  surroundingsRadiusInMeters: number;
+  nearbySpotBankEntries: NearbySpotBankEntryDto[];
+  nearbyChallenges: NearbyChallengeDto[];
+}
+
+export interface RejectSpotSuggestionDto {
+  reason: string;
+}

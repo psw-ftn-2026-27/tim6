@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Games.Domain.Challenges;
+using Games.Domain.ExplorerExperiences;
 using Games.Domain.SpotSuggestions;
 using Shared.Domain.Exceptions;
 using Shared.Tests;
@@ -11,6 +12,7 @@ public class SpotSuggestionTests
 {
     private static readonly Location Spot = new(45.2510, 19.8600);
     private static readonly DateTime SubmittedAt = new(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc);
+    private static readonly XpAward Award = new(SuggestionReviewer.ApprovalXp, 3200, 3250);
 
     private static List<string> Photos(int count) =>
         Enumerable.Range(1, count).Select(index => $"/api/shared/images/tacka-{index}.jpg").ToList();
@@ -22,6 +24,20 @@ public class SpotSuggestionTests
         new(WellKnownUsers.Explorer, Spot,
             new SpotContent("Dvorište sa lozom", "Skriveno dvorište.", SpotCategory.Courtyard, Photos(1), Clues(2)),
             SubmittedAt);
+
+    private static SpotSuggestion CreateApproved()
+    {
+        var suggestion = CreateValid();
+        suggestion.Approve(Award);
+        return suggestion;
+    }
+
+    private static SpotSuggestion CreateRejected()
+    {
+        var suggestion = CreateValid();
+        suggestion.Reject("Tačka je zatvorena.");
+        return suggestion;
+    }
 
     private static SpotContent EditedContent() =>
         new("Dvorište sa bunarom", "Dvorište sa starim bunarom.", SpotCategory.HistoricSite, Photos(3), Clues(0));
@@ -60,8 +76,7 @@ public class SpotSuggestionTests
     [Fact]
     public void Author_cannot_withdraw_an_approved_suggestion()
     {
-        var suggestion = CreateValid();
-        suggestion.Approve();
+        var suggestion = CreateApproved();
 
         var withdrawal = () => suggestion.EnsureCanBeWithdrawnBy(WellKnownUsers.Explorer);
 
@@ -71,8 +86,7 @@ public class SpotSuggestionTests
     [Fact]
     public void Author_cannot_withdraw_a_rejected_suggestion()
     {
-        var suggestion = CreateValid();
-        suggestion.Reject("Tačka je zatvorena.");
+        var suggestion = CreateRejected();
 
         var withdrawal = () => suggestion.EnsureCanBeWithdrawnBy(WellKnownUsers.Explorer);
 
@@ -109,8 +123,7 @@ public class SpotSuggestionTests
     [Fact]
     public void Author_cannot_edit_an_approved_suggestion()
     {
-        var suggestion = CreateValid();
-        suggestion.Approve();
+        var suggestion = CreateApproved();
 
         var edit = () => suggestion.Edit(WellKnownUsers.Explorer, EditedContent());
 
@@ -120,11 +133,84 @@ public class SpotSuggestionTests
     [Fact]
     public void Author_cannot_edit_a_rejected_suggestion()
     {
-        var suggestion = CreateValid();
-        suggestion.Reject("Tačka je zatvorena.");
+        var suggestion = CreateRejected();
 
         var edit = () => suggestion.Edit(WellKnownUsers.Explorer, EditedContent());
 
         edit.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Pending_suggestion_is_approved_with_the_award_its_author_got()
+    {
+        var suggestion = CreateValid();
+
+        suggestion.Approve(Award);
+
+        suggestion.Status.Should().Be(SpotSuggestionStatus.Approved);
+        suggestion.ApprovalAward.Should().Be(Award);
+    }
+
+    [Fact]
+    public void Approved_suggestion_cannot_be_approved_again()
+    {
+        var suggestion = CreateApproved();
+
+        var approval = () => suggestion.Approve(new XpAward(SuggestionReviewer.ApprovalXp, 3250, 3300));
+
+        approval.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Rejected_suggestion_cannot_be_approved()
+    {
+        var suggestion = CreateRejected();
+
+        var approval = () => suggestion.Approve(Award);
+
+        approval.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Pending_suggestion_is_rejected_with_its_reason()
+    {
+        var suggestion = CreateValid();
+
+        suggestion.Reject("Tačka je na privatnom posedu.");
+
+        suggestion.Status.Should().Be(SpotSuggestionStatus.Rejected);
+        suggestion.RejectionReason.Should().Be("Tačka je na privatnom posedu.");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Suggestion_cannot_be_rejected_without_a_reason(string reason)
+    {
+        var suggestion = CreateValid();
+
+        var rejection = () => suggestion.Reject(reason);
+
+        rejection.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Approved_suggestion_cannot_be_rejected()
+    {
+        var suggestion = CreateApproved();
+
+        var rejection = () => suggestion.Reject("Tačka je zatvorena.");
+
+        rejection.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Rejected_suggestion_cannot_be_rejected_again()
+    {
+        var suggestion = CreateRejected();
+
+        var rejection = () => suggestion.Reject("Tačka je zatvorena.");
+
+        rejection.Should().Throw<DomainException>();
     }
 }

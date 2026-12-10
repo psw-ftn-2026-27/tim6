@@ -1,0 +1,91 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games/spot-suggestions">Back to spot suggestions</a></p>
+
+  @if (loadError()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (suggestion.hasValue()) {
+    <h1>{{ suggestion.value().name }}</h1>
+
+    <app-suggestion-content [suggestion]="suggestion.value()" />
+
+    <section class="card stack">
+      <h2>Surroundings</h2>
+      <app-geographic-map [pins]="pins()" [circle]="circle()" />
+      <p class="meta">
+        The suggestion is in the center of the circle of {{ suggestion.value().surroundingsRadiusInMeters }} m; the other pins are spot bank entries
+        and challenges, drafts included.
+      </p>
+    </section>
+
+    @if (suggestion.value().status === 'Pending') {
+      <section class="card stack">
+        <h2>Decision</h2>
+
+        @if (decisionError()) {
+          <p class="notice notice--danger" role="alert">{{ decisionError() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending()"
+            (click)="approve()"
+          >
+            Approve
+          </button>
+          <button
+            class="button button--danger"
+            type="button"
+            [disabled]="pending() || rejectOpen()"
+            (click)="openReject()"
+          >
+            Reject
+          </button>
+        </div>
+
+        @if (rejectOpen()) {
+          <form class="stack" (submit)="confirmReject($event)">
+            @if (rejectError()) {
+              <p class="notice notice--danger" role="alert">{{ rejectError() }}</p>
+            }
+
+            <div class="field">
+              <label for="reason">Reason</label>
+              <p id="reason-help" class="meta">The author sees it in the notification</p>
+              <textarea
+                id="reason"
+                rows="4"
+                aria-describedby="reason-help"
+                [formField]="rejectForm.reason"
+              ></textarea>
+              @if (rejectForm.reason().touched()) {
+                @for (message of rejectForm.reason().errors(); track $index) {
+                  <p class="error">{{ message.message }}</p>
+                }
+              }
+            </div>
+
+            <div class="actions">
+              <button
+                class="button button--danger"
+                type="submit"
+                [disabled]="!rejectForm().valid() || pending()"
+              >
+                Confirm rejection
+              </button>
+              <button class="button" type="button" [disabled]="pending()" (click)="cancelReject()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    } @else if (decisionError() || rejectError()) {
+      <!-- The suggestion was decided meanwhile: the buttons are gone, the server's message stays. -->
+      <p class="notice notice--danger" role="alert">{{ decisionError() ?? rejectError() }}</p>
+    }
+  } @else {
+    <p>Loading the suggestion...</p>
+  }
+</div>

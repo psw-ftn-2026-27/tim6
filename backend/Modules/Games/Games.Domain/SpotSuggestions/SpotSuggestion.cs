@@ -1,12 +1,12 @@
 using Games.Domain.Challenges;
+using Games.Domain.ExplorerExperiences;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
 namespace Games.Domain.SpotSuggestions;
 
 // A hidden spot an explorer suggests for the spot bank. It is not a HiddenPoint, which belongs to
-// a location challenge. Here a suggestion is only born Pending; Approve and Reject are the
-// transitions the deciding feature will call.
+// a location challenge. A suggestion is born Pending; an administrator then approves or rejects it.
 public sealed class SpotSuggestion : AggregateRoot
 {
     public const double BlockingDistanceInMeters = 30;
@@ -24,6 +24,8 @@ public sealed class SpotSuggestion : AggregateRoot
     public SpotSuggestionStatus Status { get; private set; }
     public DateTime SubmittedAt { get; private set; }
     public string? RejectionReason { get; private set; }
+    // The XP the author got when the suggestion was approved; only an approved suggestion has it.
+    public XpAward? ApprovalAward { get; private set; }
 
     private SpotSuggestion()
     {
@@ -87,10 +89,12 @@ public sealed class SpotSuggestion : AggregateRoot
         EnsureAuthorOfPending(explorerId, "Only a pending spot suggestion can be withdrawn.");
     }
 
-    public void Approve()
+    // An approved suggestion always has the award its author got, so both change in one step (P1, P4).
+    public void Approve(XpAward award)
     {
         EnsurePending();
         Status = SpotSuggestionStatus.Approved;
+        ApprovalAward = award;
     }
 
     public void Reject(string reason)
