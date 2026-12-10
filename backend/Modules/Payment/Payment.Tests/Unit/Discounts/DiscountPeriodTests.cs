@@ -32,4 +32,28 @@ public class DiscountPeriodTests
 
         creation.Should().Throw<DomainException>();
     }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(5, 6)]
+    public void Period_length_counts_started_days_including_the_first_and_the_last_day(int daysAfterStart, int expectedLength)
+    {
+        var period = new DiscountPeriod(Start, Start.AddDays(daysAfterStart));
+
+        var length = period.LengthInDays;
+
+        length.Should().Be(expectedLength);
+    }
+
+    [Fact]
+    public void Preceding_period_has_the_same_length_and_ends_the_day_before_the_start()
+    {
+        var period = new DiscountPeriod(new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 15));
+
+        var preceding = period.Preceding();
+
+        preceding.Start.Should().Be(new DateOnly(2026, 12, 4));
+        preceding.End.Should().Be(new DateOnly(2026, 12, 9));
+    }
 }

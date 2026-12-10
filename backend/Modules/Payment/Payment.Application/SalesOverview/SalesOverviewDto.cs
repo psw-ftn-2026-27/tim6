@@ -5,6 +5,6 @@ namespace Payment.Application.SalesOverview;
 public sealed record SalesOverviewDto(
     int TotalEarnings,
     int BuyerCount,
-    List<ProductSalesDto> BestSellers,
-    List<ProductSalesDto> SoldProducts,
+    List<SoldProductDto> BestSellers,
+    List<SoldProductDto> SoldProducts,
     List<ProductDto> UnsoldProducts);

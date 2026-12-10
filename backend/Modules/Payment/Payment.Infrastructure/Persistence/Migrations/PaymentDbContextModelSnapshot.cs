@@ -155,6 +155,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("EntityId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly?>("FirstOfferedOn")
+                        .HasColumnType("date");
+
                     b.Property<bool>("IsInOffer")
                         .HasColumnType("boolean");
 
@@ -194,6 +197,12 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PriceAfterCoupon")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");

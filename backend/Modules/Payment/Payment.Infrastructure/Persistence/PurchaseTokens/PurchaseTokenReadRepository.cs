@@ -28,7 +28,7 @@ internal sealed class PurchaseTokenReadRepository : IPurchaseTokenReadRepository
         return _dbContext.PurchaseTokens.AnyAsync(token => token.UserId == userId && token.EntityId == entityId);
     }
 
-    public Task<List<ProductSalesDto>> GetProductSalesByOwnerAsync(Guid ownerId)
+    public Task<List<SoldProductDto>> GetSoldProductsByOwnerAsync(Guid ownerId)
     {
         return _dbContext.PurchaseTokens
             .Where(token => token.OwnerId == ownerId)
@@ -47,7 +47,7 @@ internal sealed class PurchaseTokenReadRepository : IPurchaseTokenReadRepository
             .OrderByDescending(sales => sales.SaleCount)
             .ThenBy(sales => sales.Name)
             .ThenBy(sales => sales.EntityId)
-            .Select(sales => new ProductSalesDto(sales.EntityId, sales.Name, sales.SaleCount, sales.Earnings))
+            .Select(sales => new SoldProductDto(sales.EntityId, sales.Name, sales.SaleCount, sales.Earnings))
             .ToListAsync();
     }
 
@@ -58,5 +58,14 @@ internal sealed class PurchaseTokenReadRepository : IPurchaseTokenReadRepository
             .Select(token => token.UserId)
             .Distinct()
             .CountAsync();
+    }
+
+    // Both days are included: the count runs from the start of the first day to the start of the day after the last.
+    public Task<int> CountByEntityIdAsync(Guid entityId, DateOnly firstDay, DateOnly lastDay)
+    {
+        var from = firstDay.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var until = lastDay.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        return _dbContext.PurchaseTokens.CountAsync(token =>
+            token.EntityId == entityId && token.PurchasedAt >= from && token.PurchasedAt < until);
     }
 }

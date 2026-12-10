@@ -19,7 +19,7 @@ public class SalesOverviewQueryTests : BaseIntegrationTest
         var authorsTokens = PurchaseTokenSeed.All.Where(token => token.OwnerId == author).ToList();
         var expectedSoldProducts = authorsTokens
             .GroupBy(token => token.EntityId)
-            .Select(sales => new ProductSalesDto(
+            .Select(sales => new SoldProductDto(
                 sales.Key,
                 ProductSeed.All.Single(product => product.EntityId == sales.Key).Name,
                 sales.Count(),

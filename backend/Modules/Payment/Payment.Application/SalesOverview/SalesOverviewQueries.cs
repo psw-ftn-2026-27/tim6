@@ -18,7 +18,7 @@ public sealed class SalesOverviewQueries
 
     public async Task<SalesOverviewDto> GetMineAsync(Guid ownerId)
     {
-        var soldProducts = await _purchaseTokenReadRepository.GetProductSalesByOwnerAsync(ownerId);
+        var soldProducts = await _purchaseTokenReadRepository.GetSoldProductsByOwnerAsync(ownerId);
         var buyerCount = await _purchaseTokenReadRepository.CountBuyersByOwnerAsync(ownerId);
         var unsoldProducts = await _productReadRepository.GetOwnedInOfferWithoutSalesAsync(ownerId);
 
@@ -28,7 +28,7 @@ public sealed class SalesOverviewQueries
         return new SalesOverviewDto(totalEarnings, buyerCount, bestSellers, soldProducts, unsoldProducts);
     }
 
-    private static List<ProductSalesDto> FindBestSellers(List<ProductSalesDto> soldProducts)
+    private static List<SoldProductDto> FindBestSellers(List<SoldProductDto> soldProducts)
     {
         if (soldProducts.Count == 0) return [];
 
