@@ -86,6 +86,15 @@ export interface ProductDto {
   price: number;
 }
 
+export interface OfferProductDto {
+  id: string;
+  entityId: string;
+  name: string;
+  price: number;
+  discountedPrice: number | null;
+  discountPercentage: number | null;
+}
+
 export interface CreateCouponDto {
   productId: string | null;
   discountPercentage: number;

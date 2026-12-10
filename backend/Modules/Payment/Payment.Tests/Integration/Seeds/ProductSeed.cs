@@ -14,6 +14,7 @@ internal static class ProductSeed
     public static readonly Product SecondExplorersTourInOffer = new(Guid.Parse("30000000-0000-0000-0000-000000000008"), "Dunavski kej", WellKnownUsers.SecondExplorer, 200);
     public static readonly Product WalletlessAuthorsTourInOffer = new(Guid.Parse("30000000-0000-0000-0000-000000000004"), "Fruškogorski manastiri", WalletlessAuthor, 200);
     public static readonly Product WalletlessAuthorsSecondTourInOffer = new(Guid.Parse("30000000-0000-0000-0000-000000000005"), "Petrovaradinski podzemni hodnici", WalletlessAuthor, 100);
+    public static readonly Product WalletlessAuthorsOddPricedTourInOffer = new(Guid.Parse("30000000-0000-0000-0000-000000000009"), "Zrenjaninski mostovi", WalletlessAuthor, 199);
 
     static ProductSeed()
     {
@@ -32,6 +33,7 @@ internal static class ProductSeed
         WalletlessAuthorsTourInOffer,
         WalletlessAuthorsSecondTourInOffer,
         ExplorersWithdrawnTour,
-        SecondExplorersTourInOffer
+        SecondExplorersTourInOffer,
+        WalletlessAuthorsOddPricedTourInOffer
     ];
 }
