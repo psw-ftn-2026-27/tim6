@@ -1,3 +1,4 @@
+using Games.Application.Challenges;
 using Games.Application.LocationChallenges;
 using Games.Domain.Challenges;
 using Games.Domain.LocationChallenges;
@@ -18,7 +19,8 @@ public sealed class LocationChallengeAuthoringService
 
     public async Task<Guid> CreateAsync(CreateLocationChallengeDto dto)
     {
-        var challenge = new LocationChallenge(dto.Name, dto.Xp, ToHiddenPoints(dto.HiddenPoints));
+        var challenge = new LocationChallenge(dto.Name, dto.Xp, ToHiddenPoints(dto.HiddenPoints),
+            ToThemeAndDuration(dto.ThemeAndDuration));
         if (dto.Location is not null)
         {
             challenge.PlaceAt(new Location(dto.Location.Latitude, dto.Location.Longitude));
@@ -34,7 +36,7 @@ public sealed class LocationChallengeAuthoringService
     {
         var challenge = await GetChallengeAsync(challengeId);
 
-        challenge.Edit(dto.Name, dto.Xp, ToHiddenPoints(dto.HiddenPoints));
+        challenge.Edit(dto.Name, dto.Xp, ToHiddenPoints(dto.HiddenPoints), ToThemeAndDuration(dto.ThemeAndDuration));
         if (dto.Location is null)
         {
             challenge.RemoveLocation();
@@ -43,6 +45,14 @@ public sealed class LocationChallengeAuthoringService
         {
             challenge.PlaceAt(new Location(dto.Location.Latitude, dto.Location.Longitude));
         }
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task SetThemeAndDurationAsync(Guid challengeId, ThemeAndDurationDto dto)
+    {
+        var challenge = await GetChallengeAsync(challengeId);
+
+        challenge.SetThemeAndDuration(ToThemeAndDuration(dto));
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -70,5 +80,10 @@ public sealed class LocationChallengeAuthoringService
         return hiddenPoints
             .Select(point => new HiddenPoint(point.Image, new Location(point.Location.Latitude, point.Location.Longitude)))
             .ToList();
+    }
+
+    private static ThemeAndDuration ToThemeAndDuration(ThemeAndDurationDto themeAndDuration)
+    {
+        return new ThemeAndDuration(themeAndDuration.Theme, themeAndDuration.DurationInMinutes);
     }
 }

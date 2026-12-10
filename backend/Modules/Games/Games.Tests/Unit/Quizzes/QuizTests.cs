@@ -14,8 +14,10 @@ public class QuizTests
     private static List<Question> CreateQuestions(int count) =>
         Enumerable.Range(0, count).Select(_ => CreateQuestion()).ToList();
 
+    private static ThemeAndDuration CreateThemeAndDuration() => new(ChallengeTheme.Sights, 45);
+
     private static Quiz CreateQuiz() =>
-        new("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        new("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
     private static Quiz CreateLocatedQuiz()
     {
@@ -58,7 +60,7 @@ public class QuizTests
     [InlineData("   ")]
     public void Quiz_without_a_name_is_rejected(string name)
     {
-        var creation = () => new Quiz(name, "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        var creation = () => new Quiz(name, "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -68,7 +70,7 @@ public class QuizTests
     {
         var name = new string('a', 200);
 
-        var quiz = new Quiz(name, "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        var quiz = new Quiz(name, "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
         quiz.Name.Should().Be(name);
     }
@@ -76,7 +78,7 @@ public class QuizTests
     [Fact]
     public void Quiz_name_longer_than_two_hundred_characters_is_rejected()
     {
-        var creation = () => new Quiz(new string('a', 201), "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        var creation = () => new Quiz(new string('a', 201), "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -86,7 +88,7 @@ public class QuizTests
     [InlineData("   ")]
     public void Quiz_without_instructions_is_rejected(string instructions)
     {
-        var creation = () => new Quiz("Istorija tvrđave", instructions, 100, CreateQuestions(1));
+        var creation = () => new Quiz("Istorija tvrđave", instructions, 100, CreateQuestions(1), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -94,7 +96,7 @@ public class QuizTests
     [Fact]
     public void Quiz_without_xp_is_rejected()
     {
-        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 0, CreateQuestions(1));
+        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 0, CreateQuestions(1), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -102,7 +104,7 @@ public class QuizTests
     [Fact]
     public void Quiz_rewarding_one_xp_is_created()
     {
-        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 1, CreateQuestions(1));
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 1, CreateQuestions(1), CreateThemeAndDuration());
 
         quiz.Xp.Should().Be(1);
     }
@@ -110,7 +112,7 @@ public class QuizTests
     [Fact]
     public void Quiz_rewarding_one_hundred_xp_is_created()
     {
-        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
         quiz.Xp.Should().Be(100);
     }
@@ -118,7 +120,7 @@ public class QuizTests
     [Fact]
     public void Quiz_rewarding_more_than_one_hundred_xp_is_rejected()
     {
-        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1));
+        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -128,7 +130,7 @@ public class QuizTests
     {
         var quiz = CreateQuiz();
 
-        var edit = () => quiz.Edit("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1));
+        var edit = () => quiz.Edit("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1), CreateThemeAndDuration());
 
         edit.Should().Throw<DomainException>();
     }
@@ -138,7 +140,7 @@ public class QuizTests
     [InlineData(21)]
     public void Quiz_requires_between_one_and_twenty_questions(int questionCount)
     {
-        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(questionCount));
+        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(questionCount), CreateThemeAndDuration());
 
         creation.Should().Throw<DomainException>();
     }
@@ -148,7 +150,7 @@ public class QuizTests
     [InlineData(20)]
     public void Quiz_with_one_or_twenty_questions_is_created(int questionCount)
     {
-        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(questionCount));
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(questionCount), CreateThemeAndDuration());
 
         quiz.Questions.Should().HaveCount(questionCount);
     }
@@ -159,7 +161,7 @@ public class QuizTests
         var quiz = CreateQuiz();
         var questionsBefore = quiz.Questions.ToList();
 
-        var edit = () => quiz.Edit("", "Nova uputstva.", 200, CreateQuestions(2));
+        var edit = () => quiz.Edit("", "Nova uputstva.", 200, CreateQuestions(2), CreateThemeAndDuration());
 
         edit.Should().Throw<DomainException>();
         quiz.Name.Should().Be("Istorija tvrđave");
@@ -273,13 +275,52 @@ public class QuizTests
     {
         var quiz = CreatePublishedQuiz();
 
-        var edit = () => quiz.Edit("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+        var edit = () => quiz.Edit("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1), CreateThemeAndDuration());
 
         edit.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void Quiz_without_a_theme_and_duration_is_rejected()
+    {
+        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1), null!);
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Published_quiz_gets_a_new_theme_and_duration()
+    {
+        var quiz = CreatePublishedQuiz();
+
+        quiz.SetThemeAndDuration(new ThemeAndDuration(ChallengeTheme.Food, 90));
+
+        quiz.ThemeAndDuration.Should().Be(new ThemeAndDuration(ChallengeTheme.Food, 90));
+    }
+
+    [Fact]
+    public void Retired_quiz_gets_a_new_theme_and_duration()
+    {
+        var quiz = CreateRetiredQuiz();
+
+        quiz.SetThemeAndDuration(new ThemeAndDuration(ChallengeTheme.Food, 90));
+
+        quiz.ThemeAndDuration.Should().Be(new ThemeAndDuration(ChallengeTheme.Food, 90));
+    }
+
+    [Fact]
+    public void Archived_quiz_keeps_its_theme_and_duration()
+    {
+        var quiz = CreateArchivedQuiz();
+
+        var change = () => quiz.SetThemeAndDuration(new ThemeAndDuration(ChallengeTheme.Food, 90));
+
+        change.Should().Throw<DomainException>();
+        quiz.ThemeAndDuration.Should().Be(CreateThemeAndDuration());
+    }
+
     private static Quiz CreateQuizWithThreeQuestions() =>
-        new("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(3));
+        new("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(3), CreateThemeAndDuration());
 
     [Theory]
     [InlineData(0, 0, 0, 1)]
@@ -289,7 +330,7 @@ public class QuizTests
     public void Grading_rejects_answers_that_do_not_cover_each_question_once_or_pick_a_missing_option(
         int firstQuestion, int firstOption, int secondQuestion, int secondOption)
     {
-        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(2));
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(2), CreateThemeAndDuration());
 
         var grading = () => quiz.Grade([new SelectedAnswer(firstQuestion, firstOption), new SelectedAnswer(secondQuestion, secondOption)]);
 
@@ -299,7 +340,7 @@ public class QuizTests
     [Fact]
     public void Grading_rejects_answers_that_leave_a_question_out()
     {
-        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(2));
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(2), CreateThemeAndDuration());
 
         var grading = () => quiz.Grade([new SelectedAnswer(0, 0)]);
 

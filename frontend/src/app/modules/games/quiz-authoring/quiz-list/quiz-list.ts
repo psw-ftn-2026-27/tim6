@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, apply, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -8,9 +8,20 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { CreateQuizDto, QuizDto } from '../../api/games-api-types';
+import {
+  ChallengeTheme,
+  LocationDto,
+  QuestionDto,
+  QuizDto,
+  ThemeAndDurationDto,
+} from '../../api/games-api-types';
 import { QuizAction, QuizCard } from '../quiz-card/quiz-card';
 import { QuizAuthoring } from '../quiz-authoring';
+import {
+  CHALLENGE_THEMES,
+  ThemeAndDurationInput,
+  themeAndDurationSchema,
+} from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // The limits only disable the add and remove buttons; the server checks the rules.
 const MAX_QUESTIONS = 20;
@@ -42,6 +53,9 @@ export class QuizList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  protected readonly themes = CHALLENGE_THEMES;
+  // The card whose small theme and duration form is open.
+  protected readonly themeFormQuizId = signal<string | null>(null);
   // The "i" section that explains the four statuses; closed until the "i" button is clicked.
   protected readonly infoOpen = signal(false);
   // The map shows the saved location as a pin; a click places the chosen one beside it.
@@ -50,7 +64,21 @@ export class QuizList {
   // The rules on questions and answer options (P4 to P8) are checked by the server;
   // its message is shown above the form. The location is chosen on the map, not typed.
   protected readonly quizForm = form(
-    signal<CreateQuizDto>({ name: '', instructions: '', xp: 1, questions: [], location: null }),
+    signal<{
+      name: string;
+      instructions: string;
+      xp: number;
+      questions: QuestionDto[];
+      location: LocationDto | null;
+      themeAndDuration: ThemeAndDurationInput;
+    }>({
+      name: '',
+      instructions: '',
+      xp: 1,
+      questions: [],
+      location: null,
+      themeAndDuration: { theme: '', durationInMinutes: null },
+    }),
     (path) => {
       required(path.name, { message: 'The name is required.' });
       maxLength(path.name, 200, { message: 'The name has at most 200 characters.' });
@@ -58,6 +86,7 @@ export class QuizList {
       required(path.xp, { message: 'The XP is required.' });
       min(path.xp, 1, { message: 'The XP must be greater than 0.' });
       max(path.xp, 100, { message: 'A quiz rewards at most 100 XP.' });
+      apply(path.themeAndDuration, themeAndDurationSchema);
     },
   );
 
@@ -86,16 +115,25 @@ export class QuizList {
 
   protected startCreate(): void {
     this.cancelAction();
+    this.closeThemeForm();
     this.formError.set(null);
     this.editingQuizId.set(null);
     this.savedPins.set([]);
-    this.quizForm().reset({ name: '', instructions: '', xp: 1, questions: [], location: null });
+    this.quizForm().reset({
+      name: '',
+      instructions: '',
+      xp: 1,
+      questions: [],
+      location: null,
+      themeAndDuration: { theme: '', durationInMinutes: null },
+    });
     this.formOpen.set(true);
   }
 
   // The list returns whole quizzes, so the form is filled from the clicked card's data.
   protected startEdit(quiz: QuizDto): void {
     this.cancelAction();
+    this.closeThemeForm();
     this.formError.set(null);
     this.editingQuizId.set(quiz.id);
     this.savedPins.set(quiz.location === null ? [] : [quiz.location]);
@@ -111,6 +149,10 @@ export class QuizList {
         })),
       })),
       location: quiz.location,
+      themeAndDuration: {
+        theme: quiz.themeAndDuration?.theme ?? '',
+        durationInMinutes: quiz.themeAndDuration?.durationInMinutes ?? null,
+      },
     });
     this.formOpen.set(true);
   }
@@ -184,14 +226,23 @@ export class QuizList {
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
+    const value = this.quizForm().value();
+    // Save is disabled until a theme is chosen and the duration is entered.
+    const dto = {
+      ...value,
+      themeAndDuration: {
+        theme: value.themeAndDuration.theme as ChallengeTheme,
+        durationInMinutes: value.themeAndDuration.durationInMinutes as number,
+      },
+    };
     this.pending.set(true);
     this.formError.set(null);
     try {
       const quizId = this.editingQuizId();
       if (quizId === null) {
-        await this.quizAuthoring.create(this.quizForm().value());
+        await this.quizAuthoring.create(dto);
       } else {
-        await this.quizAuthoring.update(quizId, this.quizForm().value());
+        await this.quizAuthoring.update(quizId, dto);
       }
       this.cancelForm();
       this.quizzes.reload();
@@ -202,8 +253,34 @@ export class QuizList {
     }
   }
 
+  protected openThemeForm(quizId: string): void {
+    this.cancelForm();
+    this.cancelAction();
+    this.error.set(null);
+    this.themeFormQuizId.set(quizId);
+  }
+
+  protected closeThemeForm(): void {
+    this.themeFormQuizId.set(null);
+  }
+
+  protected async saveThemeAndDuration(quizId: string, dto: ThemeAndDurationDto): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    try {
+      await this.quizAuthoring.setThemeAndDuration(quizId, dto);
+      this.closeThemeForm();
+      this.quizzes.reload();
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'The theme and duration were not saved.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
   protected startAction(quizId: string, action: QuizAction): void {
     this.cancelForm();
+    this.closeThemeForm();
     this.confirmingQuizId.set(quizId);
     this.confirmingAction.set(action);
   }

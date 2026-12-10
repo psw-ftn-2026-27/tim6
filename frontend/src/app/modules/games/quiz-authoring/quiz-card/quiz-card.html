@@ -50,7 +50,21 @@
       <dt>Questions</dt>
       <dd>{{ quiz().questions.length }}</dd>
     </div>
+    @if (quiz().themeAndDuration; as themeAndDuration) {
+      <div>
+        <dt>Theme</dt>
+        <dd>{{ themeAndDuration.theme }}</dd>
+      </div>
+      <div>
+        <dt>Duration</dt>
+        <dd>{{ themeAndDuration.durationInMinutes }} min</dd>
+      </div>
+    }
   </dl>
+
+  @if (!quiz().themeAndDuration) {
+    <p><span class="badge">No theme yet</span></p>
+  }
 
   @if (quiz().location) {
     <app-geographic-map [pins]="pins()" />
@@ -96,7 +110,7 @@
         Confirm
       </button>
     </div>
-  } @else {
+  } @else if (!themeFormOpen()) {
     <div class="actions">
       @switch (quiz().status) {
         @case ('Draft') {
@@ -163,5 +177,19 @@
         }
       }
     </div>
+  }
+
+  @if (
+    (quiz().status === 'Published' || quiz().status === 'Retired') && confirming() === null
+  ) {
+    <app-theme-and-duration-form
+      [challengeId]="quiz().id"
+      [themeAndDuration]="quiz().themeAndDuration"
+      [open]="themeFormOpen()"
+      [pending]="pending()"
+      (openForm)="openThemeForm.emit()"
+      (saveThemeAndDuration)="saveThemeAndDuration.emit($event)"
+      (cancelForm)="cancelThemeForm.emit()"
+    />
   }
 </article>

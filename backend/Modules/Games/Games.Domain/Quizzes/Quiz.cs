@@ -3,7 +3,7 @@ using Shared.Domain.Exceptions;
 
 namespace Games.Domain.Quizzes;
 
-public sealed class Quiz : Challenge
+public sealed class Quiz : ThemedChallenge
 {
     private const int MaxNameLength = 200;
     private const int MinQuestions = 1;
@@ -35,30 +35,33 @@ public sealed class Quiz : Challenge
         Instructions = null!;
     }
 
-    public Quiz(string name, string instructions, int xp, List<Question> questions)
+    public Quiz(string name, string instructions, int xp, List<Question> questions, ThemeAndDuration themeAndDuration)
         : base(Guid.NewGuid())
     {
-        Validate(name, instructions, xp, questions);
+        Validate(name, instructions, xp, questions, themeAndDuration);
 
         Name = name;
         Instructions = instructions;
         Xp = xp;
         _questions.AddRange(questions);
+        ThemeAndDuration = themeAndDuration;
     }
 
-    public void Edit(string name, string instructions, int xp, List<Question> questions)
+    public void Edit(string name, string instructions, int xp, List<Question> questions,
+        ThemeAndDuration themeAndDuration)
     {
         if (Status != ChallengeStatus.Draft)
         {
             throw new DomainException("Only a draft quiz can be edited.");
         }
-        Validate(name, instructions, xp, questions);
+        Validate(name, instructions, xp, questions, themeAndDuration);
 
         Name = name;
         Instructions = instructions;
         Xp = xp;
         _questions.Clear();
         _questions.AddRange(questions);
+        ThemeAndDuration = themeAndDuration;
     }
 
     public QuizScore Grade(List<SelectedAnswer> answers)
@@ -87,7 +90,8 @@ public sealed class Quiz : Challenge
         return new QuizScore(correctAnswers, Xp * correctAnswers / _questions.Count, correctAnswers == _questions.Count);
     }
 
-    private static void Validate(string name, string instructions, int xp, List<Question> questions)
+    private static void Validate(string name, string instructions, int xp, List<Question> questions,
+        ThemeAndDuration themeAndDuration)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -113,5 +117,6 @@ public sealed class Quiz : Challenge
         {
             throw new DomainException($"A quiz has between {MinQuestions} and {MaxQuestions} questions.");
         }
+        EnsureThemeAndDuration(themeAndDuration);
     }
 }

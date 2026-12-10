@@ -101,6 +101,35 @@
           }
         </div>
 
+        <div class="field">
+          <label for="theme">Theme</label>
+          <select id="theme" [formField]="quizForm.themeAndDuration.theme">
+            <option value="">Choose a theme</option>
+            @for (theme of themes; track theme) {
+              <option [value]="theme">{{ theme }}</option>
+            }
+          </select>
+          @if (quizForm.themeAndDuration.theme().touched()) {
+            @for (message of quizForm.themeAndDuration.theme().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="duration">Duration in minutes</label>
+          <input
+            id="duration"
+            type="number"
+            [formField]="quizForm.themeAndDuration.durationInMinutes"
+          />
+          @if (quizForm.themeAndDuration.durationInMinutes().touched()) {
+            @for (message of quizForm.themeAndDuration.durationInMinutes().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
         <div class="stack">
           <span class="meta">Questions</span>
 
@@ -227,6 +256,10 @@
           (startAction)="startAction(quiz.id, $event)"
           (confirmAction)="runAction(quiz, $event)"
           (cancelAction)="cancelAction()"
+          [themeFormOpen]="themeFormQuizId() === quiz.id"
+          (openThemeForm)="openThemeForm(quiz.id)"
+          (saveThemeAndDuration)="saveThemeAndDuration(quiz.id, $event)"
+          (cancelThemeForm)="closeThemeForm()"
         />
       } @empty {
         <div class="empty">

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CreateQuizDto, UpdateQuizDto } from '../api/games-api-types';
+import { CreateQuizDto, ThemeAndDurationDto, UpdateQuizDto } from '../api/games-api-types';
 
 const BASE_URL = '/api/games/quizzes';
 
@@ -16,6 +16,11 @@ export class QuizAuthoring {
 
   async update(id: string, dto: UpdateQuizDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${BASE_URL}/${id}`, dto));
+  }
+
+  // Allowed in every status except archived, so also when the quiz can no longer be edited.
+  async setThemeAndDuration(id: string, dto: ThemeAndDurationDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/${id}/theme-and-duration`, dto));
   }
 
   async delete(id: string): Promise<void> {
