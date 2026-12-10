@@ -17,11 +17,15 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ClueDto, SpotCategory } from '../../api/games-api-types';
+import { SpotCategory } from '../../api/games-api-types';
 import {
   ClueEntry,
   SpotContentFields,
+  clueDtos,
   cluesIncomplete,
+  newClue,
+  replaceClue,
+  savedReferences,
 } from '../spot-content-fields/spot-content-fields';
 import { SpotSuggesting } from '../spot-suggesting';
 
@@ -177,17 +181,7 @@ export class SuggestSpot {
   }
 
   protected addClue(): void {
-    this.spotForm.clues().value.update((clues) => [
-      ...clues,
-      {
-        key: this.nextKey++,
-        kind: 'text',
-        text: '',
-        images: [],
-        pendingFiles: [],
-        imageErrors: [],
-      },
-    ]);
+    this.spotForm.clues().value.update((clues) => [...clues, newClue(this.nextKey++)]);
   }
 
   // The clue's photo uploaded in this form is deleted at once.
@@ -266,11 +260,7 @@ export class SuggestSpot {
     if (position === null || location === null || value.category === '') {
       return;
     }
-    const clues: ClueDto[] = value.clues.map((clue) =>
-      clue.kind === 'text'
-        ? { text: clue.text, photo: null }
-        : { text: null, photo: clue.images[0]?.reference ?? null },
-    );
+    const clues = clueDtos(value.clues);
 
     this.pending.set(true);
     this.error.set(null);
@@ -286,10 +276,7 @@ export class SuggestSpot {
       });
       // The photos are saved now, so leaving the page must not delete them. A photo of a clue
       // switched to text is not saved, so it is deleted.
-      const saved = [
-        ...this.photos().map((image) => image.reference),
-        ...clues.map((clue) => clue.photo).filter((photo) => photo !== null),
-      ];
+      const saved = savedReferences(this.photos(), clues);
       this.imageUploading.deleteAll(
         this.uploaded.filter((reference) => !saved.includes(reference)),
         false,
@@ -304,8 +291,6 @@ export class SuggestSpot {
   }
 
   private updateClue(key: number, change: (clue: ClueEntry) => ClueEntry): void {
-    this.spotForm
-      .clues()
-      .value.update((clues) => clues.map((clue) => (clue.key === key ? change(clue) : clue)));
+    this.spotForm.clues().value.update((clues) => replaceClue(clues, key, change));
   }
 }
