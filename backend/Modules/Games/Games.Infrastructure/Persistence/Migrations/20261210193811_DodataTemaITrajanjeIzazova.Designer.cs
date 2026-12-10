@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Games.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(GamesDbContext))]
-    [Migration("20261210140500_DodataTemaITrajanjeIzazova")]
+    [Migration("20261210193811_DodataTemaITrajanjeIzazova")]
     partial class DodataTemaITrajanjeIzazova
     {
         /// <inheritdoc />
@@ -289,6 +289,50 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("SocialChallengeRuns", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.SpotSuggestions.SpotSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<string[]>("Photos")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("SpotSuggestions", "games");
                 });
 
             modelBuilder.Entity("Games.Domain.ChallengeProgresses.ChallengeProgress", b =>
@@ -604,6 +648,56 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .WithOne("ActiveRun")
                         .HasForeignKey("Games.Domain.SocialChallenges.SocialChallengeRun", "SocialChallengeId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.SpotSuggestions.SpotSuggestion", b =>
+                {
+                    b.OwnsMany("Games.Domain.SpotSuggestions.Clue", "Clues", b1 =>
+                        {
+                            b1.Property<Guid>("SpotSuggestionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Photo");
+
+                            b1.Property<string>("Text");
+
+                            b1.HasKey("SpotSuggestionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("SpotSuggestions", "games");
+
+                            b1
+                                .ToJson("Clues")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SpotSuggestionId");
+                        });
+
+                    b.OwnsOne("Games.Domain.Challenges.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("SpotSuggestionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("SpotSuggestionId");
+
+                            b1.ToTable("SpotSuggestions", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SpotSuggestionId");
+                        });
+
+                    b.Navigation("Clues");
+
+                    b.Navigation("Location")
                         .IsRequired();
                 });
 
