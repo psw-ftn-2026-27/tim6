@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FluentAssertions;
 using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
@@ -15,7 +16,7 @@ public class ChallengeMapQueryTests : BaseIntegrationTest
     public ChallengeMapQueryTests(GamesApiFactory factory) : base(factory) { }
 
     [Fact]
-    public async Task Map_holds_only_published_quizzes_and_social_challenges()
+    public async Task Map_holds_only_published_quizzes_social_challenges_and_group_hunts()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
@@ -26,8 +27,37 @@ public class ChallengeMapQueryTests : BaseIntegrationTest
             .Select(quiz => quiz.Id)
             .Concat(SocialChallengeSeed.All
                 .Where(challenge => challenge.Status == ChallengeStatus.Published)
-                .Select(challenge => challenge.Id));
+                .Select(challenge => challenge.Id))
+            .Concat(GroupHuntSeed.All
+                .Where(hunt => hunt.Status == ChallengeStatus.Published)
+                .Select(hunt => hunt.Id));
         challenges!.Select(challenge => challenge.Id).Should().BeEquivalentTo(expectedIds);
+    }
+
+    [Fact]
+    public async Task Published_group_hunt_is_shown_at_its_meeting_point_without_stations_or_clues()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var hunt = GroupHuntSeed.PublishedCityCenter;
+
+        var response = await client.GetAsync("/api/games/challenge-map");
+
+        var body = await response.Content.ReadAsStringAsync();
+        var challenges = JsonSerializer.Deserialize<List<ChallengeOnMapDto>>(body, JsonOptions);
+        var shown = challenges!.Single(challenge => challenge.Id == hunt.Id);
+        shown.Kind.Should().Be(ChallengeKind.GroupHunt);
+        shown.Name.Should().Be(hunt.Name);
+        shown.Xp.Should().Be(hunt.Xp);
+        shown.Location.Should().Be(new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude));
+        shown.IsSolved.Should().BeFalse();
+        shown.CanActivate.Should().BeFalse();
+        challenges.Should().NotContain(challenge => challenge.Id == GroupHuntSeed.CompleteDraftFortress.Id);
+        foreach (var station in hunt.Stations)
+        {
+            body.Should().NotContain(station.Photo!);
+            body.Should().NotContain(station.Clues[0].Text!);
+            body.Should().NotContain(station.HelpClue!.Text!);
+        }
     }
 
     [Fact]

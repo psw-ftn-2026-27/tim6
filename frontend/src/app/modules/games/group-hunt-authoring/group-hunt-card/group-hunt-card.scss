@@ -1,0 +1,37 @@
+.header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+
+// A long name or description without spaces wraps instead of widening the card.
+.header h2,
+.description {
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+}
+
+// Draft keeps the plain grey badge; Archived is a darker grey than it.
+.badge--archived {
+  background: var(--color-text-muted);
+  color: var(--color-surface);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+}

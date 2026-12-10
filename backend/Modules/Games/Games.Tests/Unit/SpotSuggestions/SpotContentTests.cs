@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Games.Domain.Challenges;
 using Games.Domain.SpotSuggestions;
 using Shared.Domain.Exceptions;
 using Xunit;

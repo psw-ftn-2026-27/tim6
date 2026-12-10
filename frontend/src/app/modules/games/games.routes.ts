@@ -3,6 +3,9 @@ import { ChallengeMap } from './challenge-map/challenge-map/challenge-map';
 import { CompletedChallengeList } from './completed-challenges/completed-challenge-list/completed-challenge-list';
 import { GamePlan } from './game-planning/game-plan/game-plan';
 import { GamesHome } from './games-home/games-home';
+import { CreateGroupHunt } from './group-hunt-authoring/create-group-hunt/create-group-hunt';
+import { GroupHuntDetail } from './group-hunt-authoring/group-hunt-detail/group-hunt-detail';
+import { GroupHuntList } from './group-hunt-authoring/group-hunt-list/group-hunt-list';
 import { LocationChallengeList } from './location-challenge-authoring/location-challenge-list/location-challenge-list';
 import { AvailableChallenges } from './location-challenge-solving/available-challenges/available-challenges';
 import { SolveLocationChallenge } from './location-challenge-solving/solve-location-challenge/solve-location-challenge';
@@ -34,4 +37,7 @@ export const gamesRoutes: Routes = [
   { path: 'hidden-spots/suggest', component: SuggestSpot },
   { path: 'spot-suggestions', component: SpotSuggestionList, canActivate: [roleGuard('administrator')] },
   { path: 'spot-suggestions/:id', component: SpotSuggestionDetail, canActivate: [roleGuard('administrator')] },
+  { path: 'group-hunts', component: GroupHuntList, canActivate: [roleGuard('administrator')] },
+  { path: 'group-hunts/create', component: CreateGroupHunt, canActivate: [roleGuard('administrator')] },
+  { path: 'group-hunts/:id', component: GroupHuntDetail, canActivate: [roleGuard('administrator')] },
 ];

@@ -1,9 +1,9 @@
 using FluentAssertions;
-using Games.Domain.SpotSuggestions;
+using Games.Domain.Challenges;
 using Shared.Domain.Exceptions;
 using Xunit;
 
-namespace Games.Tests.Unit.SpotSuggestions;
+namespace Games.Tests.Unit.Challenges;
 
 public class ClueTests
 {
