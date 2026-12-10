@@ -23,6 +23,24 @@
     </span>
   </div>
 
+  <p class="meta">
+    @switch (quiz().status) {
+      @case ('Draft') {
+        Explorers do not see it. It can be edited, deleted and published; publishing needs a
+        location.
+      }
+      @case ('Published') {
+        Explorers see it. It can no longer be edited; it can only be retired.
+      }
+      @case ('Retired') {
+        Explorers do not see it. It cannot be edited; it can be republished or archived.
+      }
+      @case ('Archived') {
+        Explorers do not see it. It can only be deleted.
+      }
+    }
+  </p>
+
   <dl class="details">
     <div>
       <dt>XP</dt>
@@ -44,16 +62,19 @@
     <p>
       @switch (confirming()) {
         @case ('publish') {
-          Are you sure you want to publish the quiz “{{ quiz().name }}”?
+          Are you sure you want to publish the quiz “{{ quiz().name }}”? A published quiz can
+          no longer be edited.
         }
         @case ('republish') {
-          Are you sure you want to republish the quiz “{{ quiz().name }}”?
+          Are you sure you want to republish the quiz “{{ quiz().name }}”? A published quiz
+          can no longer be edited.
         }
         @case ('retire') {
           Are you sure you want to retire the quiz “{{ quiz().name }}”?
         }
         @case ('archive') {
-          Are you sure you want to archive the quiz “{{ quiz().name }}”?
+          Are you sure you want to archive the quiz “{{ quiz().name }}”? An archived quiz can
+          only be deleted.
         }
         @case ('delete') {
           Are you sure you want to delete the quiz “{{ quiz().name }}”?
@@ -98,6 +119,9 @@
           >
             Publish
           </button>
+          @if (!quiz().location) {
+            <span class="meta">Publishing needs a location.</span>
+          }
         }
         @case ('Published') {
           <button
