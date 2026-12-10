@@ -1,0 +1,77 @@
+using System.Net;
+using System.Net.Http.Json;
+using FluentAssertions;
+using Games.Application.Challenges;
+using Games.Application.GamePlanning;
+using Games.Domain.Challenges;
+using Games.Domain.GamePlanning;
+using Games.Tests.Integration.Seeds;
+using Shared.Tests;
+using Xunit;
+
+namespace Games.Tests.Integration.GamePlanning;
+
+public class GamePlanningQueryTests : BaseIntegrationTest
+{
+    // A walk from the old town to the fortress that passes by published, unpublished and solved challenges.
+    private const string SuggestionUrl = "/api/games/game-plan/suggestion"
+        + "?startLatitude=45.2560&startLongitude=19.8420&endLatitude=45.2520&endLongitude=19.8650"
+        + "&themes=Action&themes=Calm&themes=Food&themes=Sights";
+
+    public GamePlanningQueryTests(GamesApiFactory factory) : base(factory) { }
+
+    [Fact]
+    public async Task Plan_holds_published_quizzes_and_location_challenges_the_explorer_has_not_solved()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestion = await client.GetFromJsonAsync<PlanSuggestionDto>(
+            $"{SuggestionUrl}&availableMinutes=480", JsonOptions);
+
+        suggestion!.Outcome.Should().Be(PlanOutcome.Plan);
+        suggestion.Challenges.Should().Contain(challenge =>
+            challenge.Id == QuizSeed.PublishedOldTown.Id && challenge.Kind == ChallengeKind.Quiz);
+        suggestion.Challenges.Should().Contain(challenge =>
+            challenge.Id == LocationChallengeSeed.PublishedCityArcades.Id
+            && challenge.Kind == ChallengeKind.LocationChallenge);
+
+        var unpublishedIds = QuizSeed.All.Cast<ThemedChallenge>()
+            .Concat(LocationChallengeSeed.All)
+            .Where(challenge => challenge.Status != ChallengeStatus.Published)
+            .Select(challenge => challenge.Id);
+        var solvedIds = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer && progress.IsSolved())
+            .Select(progress => progress.ChallengeId);
+        suggestion.Challenges.Select(challenge => challenge.Id).Should().NotIntersectWith(unpublishedIds.Concat(solvedIds));
+    }
+
+    [Fact]
+    public async Task Plan_shorter_than_15_minutes_cannot_be_suggested()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync($"{SuggestionUrl}&availableMinutes=14");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_get_a_plan()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"{SuggestionUrl}&availableMinutes=480");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_get_a_plan()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"{SuggestionUrl}&availableMinutes=480");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+}

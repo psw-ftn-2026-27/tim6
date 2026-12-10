@@ -293,3 +293,21 @@ export interface SuggestSpotDto {
   clues: ClueDto[];
   position: LocationDto;
 }
+
+export type PlanOutcome = 'Plan' | 'NoChallengeFits' | 'RouteDoesNotFit';
+
+export interface PlannedChallengeDto {
+  id: string;
+  kind: ChallengeKind;
+  name: string;
+  theme: ChallengeTheme;
+  durationInMinutes: number;
+  location: LocationDto;
+}
+
+export interface PlanSuggestionDto {
+  challenges: PlannedChallengeDto[];
+  walkingMinutes: number;
+  challengeMinutes: number;
+  outcome: PlanOutcome;
+}

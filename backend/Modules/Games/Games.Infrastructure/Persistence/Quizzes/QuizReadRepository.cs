@@ -1,5 +1,6 @@
 using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
+using Games.Application.GamePlanning;
 using Games.Application.QuizAuthoring;
 using Games.Application.QuizSolving;
 using Games.Application.Quizzes;
@@ -58,6 +59,21 @@ internal sealed class QuizReadRepository : IQuizReadRepository
                 new LocationDto(quiz.Location!.Latitude, quiz.Location.Longitude),
                 _dbContext.ChallengeProgresses.Any(progress =>
                     progress.ChallengeId == quiz.Id && progress.TouristId == touristId && progress.SolvedAt != null)))
+            .ToListAsync();
+    }
+
+    public Task<List<ChallengeForPlanDto>> GetPublishedForPlanAsync(Guid explorerId)
+    {
+        return _dbContext.Quizzes
+            .Where(quiz => quiz.Status == ChallengeStatus.Published && quiz.ThemeAndDuration != null)
+            .Select(quiz => new ChallengeForPlanDto(
+                quiz.Id,
+                quiz.Name,
+                new LocationDto(quiz.Location!.Latitude, quiz.Location.Longitude),
+                quiz.ThemeAndDuration!.Theme,
+                quiz.ThemeAndDuration.DurationInMinutes,
+                _dbContext.ChallengeProgresses.Any(progress =>
+                    progress.ChallengeId == quiz.Id && progress.TouristId == explorerId && progress.SolvedAt != null)))
             .ToListAsync();
     }
 

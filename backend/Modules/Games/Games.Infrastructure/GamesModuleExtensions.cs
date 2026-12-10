@@ -3,6 +3,7 @@ using Games.Application.ChallengeMap;
 using Games.Application.ChallengeProgresses;
 using Games.Application.CompletedChallenges;
 using Games.Application.ExplorerExperiences;
+using Games.Application.GamePlanning;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengePublishing;
@@ -21,6 +22,7 @@ using Games.Application.SpotSuggesting;
 using Games.Application.SpotSuggestions;
 using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlanning;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
@@ -88,6 +90,8 @@ public static class GamesModuleExtensions
         services.AddScoped<SpotSuggester>();
         services.AddScoped<SpotSuggestingService>();
         services.AddScoped<SpotSuggestingQueries>();
+        services.AddScoped<GamePlanner>();
+        services.AddScoped<GamePlanningQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         return services;
