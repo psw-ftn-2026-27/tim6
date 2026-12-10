@@ -8,9 +8,6 @@ import { SpotSuggestionDetailDto } from '../../api/games-api-types';
 import { SpotSuggestionReviewing } from '../spot-suggestion-reviewing';
 import { SuggestionContent } from '../suggestion-content/suggestion-content';
 
-// The server returns the spot bank entries and challenges within this distance.
-const SURROUNDINGS_METERS = 200;
-
 // One suggestion with its surroundings. A pending one is approved or rejected here; after a
 // decision the administrator goes back to the list, and a refused decision stays on this page
 // with the server's message.
@@ -50,11 +47,13 @@ export class SpotSuggestionDetail {
   });
 
   // The surroundings the server searched, with the suggestion in the center.
-  protected readonly circle = computed<MapCircle | null>(() =>
-    this.suggestion.hasValue()
-      ? { center: this.suggestion.value().location, radiusMeters: SURROUNDINGS_METERS }
-      : null,
-  );
+  protected readonly circle = computed<MapCircle | null>(() => {
+    if (!this.suggestion.hasValue()) {
+      return null;
+    }
+    const suggestion = this.suggestion.value();
+    return { center: suggestion.location, radiusMeters: suggestion.surroundingsRadiusInMeters };
+  });
 
   protected readonly pending = signal(false);
   // A refused approval, shown above the buttons.

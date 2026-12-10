@@ -331,6 +331,7 @@ export interface SpotSuggestionDetailDto {
   submittedAt: string;
   status: SpotSuggestionStatus;
   rejectionReason: string | null;
+  surroundingsRadiusInMeters: number;
   nearbySpotBankEntries: NearbySpotBankEntryDto[];
   nearbyChallenges: NearbyChallengeDto[];
 }

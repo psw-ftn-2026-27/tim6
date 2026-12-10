@@ -79,6 +79,7 @@ internal sealed class SpotSuggestionReadRepository : ISpotSuggestionReadReposito
                 suggestion.SubmittedAt,
                 suggestion.Status,
                 suggestion.RejectionReason,
+                0,
                 new List<NearbySpotBankEntryDto>(),
                 new List<NearbyChallengeDto>()))
             .FirstOrDefaultAsync();

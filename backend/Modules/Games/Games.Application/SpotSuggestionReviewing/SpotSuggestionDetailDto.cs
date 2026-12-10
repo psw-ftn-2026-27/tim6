@@ -4,7 +4,8 @@ using Games.Domain.SpotSuggestions;
 
 namespace Games.Application.SpotSuggestionReviewing;
 
-// The suggestion with the spot bank entries and challenges around it.
+// The suggestion with the spot bank entries and challenges around it, within
+// SurroundingsRadiusInMeters, so the page draws the circle the server searched.
 public sealed record SpotSuggestionDetailDto(
     Guid Id,
     string Name,
@@ -16,5 +17,6 @@ public sealed record SpotSuggestionDetailDto(
     DateTime SubmittedAt,
     SpotSuggestionStatus Status,
     string? RejectionReason,
+    double SurroundingsRadiusInMeters,
     List<NearbySpotBankEntryDto> NearbySpotBankEntries,
     List<NearbyChallengeDto> NearbyChallenges);

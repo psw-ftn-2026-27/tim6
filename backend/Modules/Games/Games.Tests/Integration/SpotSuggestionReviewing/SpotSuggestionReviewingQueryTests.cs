@@ -69,6 +69,7 @@ public class SpotSuggestionReviewingQueryTests : BaseIntegrationTest
             $"/api/games/spot-suggestions/{suggestion.Id}", JsonOptions);
 
         detail!.Id.Should().Be(suggestion.Id);
+        detail.SurroundingsRadiusInMeters.Should().Be(SpotSuggestionReviewingQueries.SurroundingsRadiusInMeters);
         detail.NearbySpotBankEntries.Select(entry => entry.Id).Should()
             .Contain(SpotBankEntrySeed.ExplorersSpot150MetersNorth.Id)
             .And.NotContain(SpotBankEntrySeed.ExplorersSpot250MetersNorth.Id);

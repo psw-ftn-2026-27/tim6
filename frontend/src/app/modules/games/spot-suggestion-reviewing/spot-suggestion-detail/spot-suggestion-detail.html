@@ -12,7 +12,7 @@
       <h2>Surroundings</h2>
       <app-geographic-map [pins]="pins()" [circle]="circle()" />
       <p class="meta">
-        The suggestion is in the center of the circle of 200 m; the other pins are spot bank entries
+        The suggestion is in the center of the circle of {{ suggestion.value().surroundingsRadiusInMeters }} m; the other pins are spot bank entries
         and challenges, drafts included.
       </p>
     </section>

@@ -61,12 +61,7 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
         var box = CoordinateBox.Around(location, radiusInMeters);
 
         return _dbContext.SocialChallenges
-            .Where(challenge => challenge.Status != ChallengeStatus.Archived
-                && challenge.Location != null
-                && challenge.Location.Latitude >= box.MinLatitude
-                && challenge.Location.Latitude <= box.MaxLatitude
-                && challenge.Location.Longitude >= box.MinLongitude
-                && challenge.Location.Longitude <= box.MaxLongitude)
+            .NearbyWithin(box)
             .Select(challenge => new NearbyChallengeDto(
                 challenge.Id,
                 ChallengeKind.SocialChallenge,

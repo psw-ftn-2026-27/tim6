@@ -47,7 +47,7 @@ public sealed class SpotSuggestionReviewingQueries
     }
 
     // The repositories return what lies in an area around the circle; the exact distance keeps only
-    // what lies within it.
+    // what lies within it. The repository leaves the surroundings empty, and they are filled here.
     public async Task<SpotSuggestionDetailDto> GetSuggestionAsync(Guid suggestionId)
     {
         var suggestion = await _suggestionReadRepository.GetDetailAsync(suggestionId)
@@ -59,6 +59,7 @@ public sealed class SpotSuggestionReviewingQueries
 
         return suggestion with
         {
+            SurroundingsRadiusInMeters = SurroundingsRadiusInMeters,
             NearbySpotBankEntries = bankEntries.Where(entry => IsNearby(location, entry.Location)).ToList(),
             NearbyChallenges = challenges.Where(challenge => IsNearby(location, challenge.Location)).ToList()
         };
