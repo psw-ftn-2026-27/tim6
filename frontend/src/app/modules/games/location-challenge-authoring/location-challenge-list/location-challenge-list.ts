@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { FormField, form, max, maxLength, min, required, validate } from '@angular/forms/signals';
+import { FormField, apply, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import {
@@ -28,6 +28,11 @@ import {
   LocationChallengeCard,
 } from '../location-challenge-card/location-challenge-card';
 import { LocationChallengeAuthoring } from '../location-challenge-authoring';
+import {
+  CHALLENGE_THEMES,
+  ThemeAndDurationInput,
+  themeAndDurationSchema,
+} from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // One hidden point in the open form: its image section and its own map. The key tells the
 // points apart while one is removed or its photo is still uploading.
@@ -107,6 +112,7 @@ export class LocationChallengeList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  protected readonly themes = CHALLENGE_THEMES;
   // The card whose small theme and duration form is open.
   protected readonly themeFormChallengeId = signal<string | null>(null);
 
@@ -117,7 +123,7 @@ export class LocationChallengeList {
       name: string;
       xp: number;
       location: LocationDto | null;
-      themeAndDuration: { theme: ChallengeTheme | ''; durationInMinutes: number | null };
+      themeAndDuration: ThemeAndDurationInput;
     }>({
       name: '',
       xp: 1,
@@ -130,20 +136,7 @@ export class LocationChallengeList {
       required(path.xp, { message: 'XP is required.' });
       min(path.xp, 1, { message: 'XP must be between 1 and 100.' });
       max(path.xp, 100, { message: 'XP must be between 1 and 100.' });
-      required(path.themeAndDuration.theme, { message: 'Choose a theme.' });
-      required(path.themeAndDuration.durationInMinutes, { message: 'The duration is required.' });
-      min(path.themeAndDuration.durationInMinutes, 1, {
-        message: 'The duration is between 1 and 180 minutes.',
-      });
-      max(path.themeAndDuration.durationInMinutes, 180, {
-        message: 'The duration is between 1 and 180 minutes.',
-      });
-      validate(path.themeAndDuration.durationInMinutes, ({ value }) => {
-        const minutes = value();
-        return minutes === null || Number.isInteger(minutes)
-          ? undefined
-          : { kind: 'integer', message: 'The duration is a whole number of minutes.' };
-      });
+      apply(path.themeAndDuration, themeAndDurationSchema);
     },
   );
 

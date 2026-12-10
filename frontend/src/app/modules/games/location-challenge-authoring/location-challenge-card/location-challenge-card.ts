@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import { LocationChallengeDto, ThemeAndDurationDto } from '../../api/games-api-types';
-import { ThemeAndDurationForm } from '../../quiz-authoring/theme-and-duration-form/theme-and-duration-form';
+import { ThemeAndDurationForm } from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // An action on the card that asks for confirmation first. "republish" and "publish" call
 // the same server command; they differ only in the button and the question.

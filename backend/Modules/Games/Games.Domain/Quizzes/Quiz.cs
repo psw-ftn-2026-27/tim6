@@ -3,7 +3,7 @@ using Shared.Domain.Exceptions;
 
 namespace Games.Domain.Quizzes;
 
-public sealed class Quiz : Challenge
+public sealed class Quiz : ThemedChallenge
 {
     private const int MaxNameLength = 200;
     private const int MinQuestions = 1;
@@ -15,9 +15,6 @@ public sealed class Quiz : Challenge
     public string Instructions { get; private set; }
     public int Xp { get; private set; }
     public IReadOnlyList<Question> Questions => _questions;
-
-    // Null only for a quiz created before themes and durations existed.
-    public ThemeAndDuration? ThemeAndDuration { get; private set; }
 
     // Every quiz is activated within the same radius, so a read use case can show it without loading a quiz.
     public const int ActivationRadius = 50;
@@ -67,15 +64,6 @@ public sealed class Quiz : Challenge
         ThemeAndDuration = themeAndDuration;
     }
 
-    // Unlike the rest of the content, the theme and duration change after publishing too (P4).
-    public void SetThemeAndDuration(ThemeAndDuration themeAndDuration)
-    {
-        EnsureNotArchived();
-        EnsureThemeAndDuration(themeAndDuration);
-
-        ThemeAndDuration = themeAndDuration;
-    }
-
     public QuizScore Grade(List<SelectedAnswer> answers)
     {
         if (answers is null || answers.Count != _questions.Count)
@@ -100,14 +88,6 @@ public sealed class Quiz : Challenge
 
         var correctAnswers = answers.Count(answer => _questions[answer.QuestionIndex].Options[answer.OptionIndex].IsCorrect);
         return new QuizScore(correctAnswers, Xp * correctAnswers / _questions.Count, correctAnswers == _questions.Count);
-    }
-
-    private static void EnsureThemeAndDuration(ThemeAndDuration themeAndDuration)
-    {
-        if (themeAndDuration is null)
-        {
-            throw new DomainException("A quiz requires a theme and a duration.");
-        }
     }
 
     private static void Validate(string name, string instructions, int xp, List<Question> questions,

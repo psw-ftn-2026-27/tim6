@@ -21,6 +21,7 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
     public Task<List<LocationChallengeDto>> GetAllAsync()
     {
         return _dbContext.LocationChallenges
+            .AsNoTracking()
             .OrderByDescending(challenge => challenge.CreatedAt)
             .ThenBy(challenge => challenge.Id)
             .Select(challenge => new LocationChallengeDto(
@@ -38,9 +39,7 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
                     ? null
                     : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
                 challenge.CreatedAt,
-                challenge.ThemeAndDuration == null
-                    ? null
-                    : new ThemeAndDurationDto(challenge.ThemeAndDuration.Theme, challenge.ThemeAndDuration.DurationInMinutes)))
+                ThemeAndDurationDto.From(challenge.ThemeAndDuration)))
             .ToListAsync();
     }
 

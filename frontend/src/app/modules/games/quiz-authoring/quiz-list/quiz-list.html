@@ -105,10 +105,9 @@
           <label for="theme">Theme</label>
           <select id="theme" [formField]="quizForm.themeAndDuration.theme">
             <option value="">Choose a theme</option>
-            <option value="Action">Action</option>
-            <option value="Calm">Calm</option>
-            <option value="Food">Food</option>
-            <option value="Sights">Sights</option>
+            @for (theme of themes; track theme) {
+              <option [value]="theme">{{ theme }}</option>
+            }
           </select>
           @if (quizForm.themeAndDuration.theme().touched()) {
             @for (message of quizForm.themeAndDuration.theme().errors(); track $index) {

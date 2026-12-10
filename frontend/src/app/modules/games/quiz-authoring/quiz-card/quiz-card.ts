@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import { QuizDto, ThemeAndDurationDto } from '../../api/games-api-types';
-import { ThemeAndDurationForm } from '../theme-and-duration-form/theme-and-duration-form';
+import { ThemeAndDurationForm } from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // An action on the card that asks for confirmation first. "republish" and "publish" call
 // the same server command; they differ only in the button and the question.

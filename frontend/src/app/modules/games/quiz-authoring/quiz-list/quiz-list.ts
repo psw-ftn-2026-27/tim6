@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, max, maxLength, min, required, validate } from '@angular/forms/signals';
+import { FormField, apply, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -17,6 +17,11 @@ import {
 } from '../../api/games-api-types';
 import { QuizAction, QuizCard } from '../quiz-card/quiz-card';
 import { QuizAuthoring } from '../quiz-authoring';
+import {
+  CHALLENGE_THEMES,
+  ThemeAndDurationInput,
+  themeAndDurationSchema,
+} from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // The limits only disable the add and remove buttons; the server checks the rules.
 const MAX_QUESTIONS = 20;
@@ -48,6 +53,7 @@ export class QuizList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  protected readonly themes = CHALLENGE_THEMES;
   // The card whose small theme and duration form is open.
   protected readonly themeFormQuizId = signal<string | null>(null);
   // The "i" section that explains the four statuses; closed until the "i" button is clicked.
@@ -64,7 +70,7 @@ export class QuizList {
       xp: number;
       questions: QuestionDto[];
       location: LocationDto | null;
-      themeAndDuration: { theme: ChallengeTheme | ''; durationInMinutes: number | null };
+      themeAndDuration: ThemeAndDurationInput;
     }>({
       name: '',
       instructions: '',
@@ -80,20 +86,7 @@ export class QuizList {
       required(path.xp, { message: 'The XP is required.' });
       min(path.xp, 1, { message: 'The XP must be greater than 0.' });
       max(path.xp, 100, { message: 'A quiz rewards at most 100 XP.' });
-      required(path.themeAndDuration.theme, { message: 'Choose a theme.' });
-      required(path.themeAndDuration.durationInMinutes, { message: 'The duration is required.' });
-      min(path.themeAndDuration.durationInMinutes, 1, {
-        message: 'The duration is between 1 and 180 minutes.',
-      });
-      max(path.themeAndDuration.durationInMinutes, 180, {
-        message: 'The duration is between 1 and 180 minutes.',
-      });
-      validate(path.themeAndDuration.durationInMinutes, ({ value }) => {
-        const minutes = value();
-        return minutes === null || Number.isInteger(minutes)
-          ? undefined
-          : { kind: 'integer', message: 'The duration is a whole number of minutes.' };
-      });
+      apply(path.themeAndDuration, themeAndDurationSchema);
     },
   );
 

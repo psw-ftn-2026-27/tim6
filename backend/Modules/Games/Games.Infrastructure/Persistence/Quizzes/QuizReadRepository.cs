@@ -43,9 +43,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
                             .ToList()))
                     .ToList(),
                 quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude),
-                quiz.ThemeAndDuration is null
-                    ? null
-                    : new ThemeAndDurationDto(quiz.ThemeAndDuration.Theme, quiz.ThemeAndDuration.DurationInMinutes)))
+                ThemeAndDurationDto.From(quiz.ThemeAndDuration)))
             .ToList();
     }
 

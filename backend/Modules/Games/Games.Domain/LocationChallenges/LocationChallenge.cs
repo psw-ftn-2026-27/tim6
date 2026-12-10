@@ -3,7 +3,7 @@ using Shared.Domain.Exceptions;
 
 namespace Games.Domain.LocationChallenges;
 
-public sealed class LocationChallenge : Challenge
+public sealed class LocationChallenge : ThemedChallenge
 {
     private const int MaxNameLength = 200;
     private const int MinHiddenPoints = 1;
@@ -13,9 +13,6 @@ public sealed class LocationChallenge : Challenge
     public string Name { get; private set; }
     public int Xp { get; private set; }
     public IReadOnlyList<HiddenPoint> HiddenPoints => _hiddenPoints;
-
-    // Null only for a location challenge created before themes and durations existed.
-    public ThemeAndDuration? ThemeAndDuration { get; private set; }
 
     protected override string KindName => "location challenge";
 
@@ -51,23 +48,6 @@ public sealed class LocationChallenge : Challenge
         _hiddenPoints.Clear();
         _hiddenPoints.AddRange(hiddenPoints);
         ThemeAndDuration = themeAndDuration;
-    }
-
-    // Unlike the rest of the content, the theme and duration change after publishing too (P4).
-    public void SetThemeAndDuration(ThemeAndDuration themeAndDuration)
-    {
-        EnsureNotArchived();
-        EnsureThemeAndDuration(themeAndDuration);
-
-        ThemeAndDuration = themeAndDuration;
-    }
-
-    private static void EnsureThemeAndDuration(ThemeAndDuration themeAndDuration)
-    {
-        if (themeAndDuration is null)
-        {
-            throw new DomainException("A location challenge requires a theme and a duration.");
-        }
     }
 
     private static void Validate(string name, int xp, List<HiddenPoint> hiddenPoints,

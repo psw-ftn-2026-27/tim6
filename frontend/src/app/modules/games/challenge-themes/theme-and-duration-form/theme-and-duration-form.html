@@ -4,10 +4,9 @@
       <label for="theme-{{ challengeId() }}">Theme</label>
       <select id="theme-{{ challengeId() }}" [formField]="themeForm.theme">
         <option value="">Choose a theme</option>
-        <option value="Action">Action</option>
-        <option value="Calm">Calm</option>
-        <option value="Food">Food</option>
-        <option value="Sights">Sights</option>
+        @for (theme of themes; track theme) {
+          <option [value]="theme">{{ theme }}</option>
+        }
       </select>
       @if (themeForm.theme().touched()) {
         @for (message of themeForm.theme().errors(); track $index) {
