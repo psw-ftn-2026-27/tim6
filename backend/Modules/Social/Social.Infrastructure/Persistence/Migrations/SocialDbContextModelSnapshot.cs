@@ -292,6 +292,28 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("Experiences", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.Following.Follow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FollowedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FollowerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FollowedUserId");
+
+                    b.HasIndex("FollowerId", "FollowedUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Follows_FollowerId_FollowedUserId");
+
+                    b.ToTable("Follows", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.Following.FollowRequest", b =>
                 {
                     b.Property<Guid>("Id")
