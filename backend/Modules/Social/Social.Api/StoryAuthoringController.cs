@@ -40,6 +40,12 @@ public sealed class StoryAuthoringController : ControllerBase
         return await _authoringQueries.GetMyStoriesAsync(User.GetUserId());
     }
 
+    [HttpGet("mine/{id:guid}/insights")]
+    public async Task<ActionResult<StoryInsightsDto>> GetInsights(Guid id)
+    {
+        return await _authoringQueries.GetStoryInsightsAsync(User.GetUserId(), id);
+    }
+
     [HttpGet("reference-options")]
     public async Task<ActionResult<StoryReferenceOptionsDto>> GetReferenceOptions()
     {

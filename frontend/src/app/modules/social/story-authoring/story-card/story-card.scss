@@ -84,6 +84,29 @@
   font-size: var(--font-size-sm);
 }
 
+// The view and like counts at the bottom of the card; each one links to the insights page.
+.story__counts {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.story__count {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1);
+  text-decoration: none;
+}
+
+.story__count:hover {
+  color: var(--color-accent);
+}
+
+.story__count .material-symbols-outlined {
+  font-size: var(--font-size-md);
+}
+
 .icon-button {
   align-items: center;
   background: var(--color-surface);
