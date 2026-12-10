@@ -1,0 +1,7 @@
+// The category and date on the left, the state badge after them.
+:host {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

@@ -17,7 +17,9 @@ using Games.Application.SocialChallengeAuthoring;
 using Games.Application.SocialChallengePublishing;
 using Games.Application.SocialChallengeSolving;
 using Games.Application.SocialChallenges;
+using Games.Application.SpotBankEntries;
 using Games.Application.SpotSuggesting;
+using Games.Application.SpotSuggestionReviewing;
 using Games.Application.SpotSuggestions;
 using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
@@ -31,6 +33,7 @@ using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,6 +66,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IExplorerExperienceReadRepository, ExplorerExperienceReadRepository>();
         services.AddScoped<ISpotSuggestionRepository, SpotSuggestionRepository>();
         services.AddScoped<ISpotSuggestionReadRepository, SpotSuggestionReadRepository>();
+        services.AddScoped<ISpotBankEntryRepository, SpotBankEntryRepository>();
+        services.AddScoped<ISpotBankEntryReadRepository, SpotBankEntryReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -88,7 +93,12 @@ public static class GamesModuleExtensions
         services.AddScoped<SpotSuggester>();
         services.AddScoped<SpotSuggestingService>();
         services.AddScoped<SpotSuggestingQueries>();
+        services.AddScoped<SuggestionReviewer>();
+        services.AddScoped<SpotSuggestionReviewingService>();
+        services.AddScoped<SpotSuggestionReviewingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
+
+        services.AddGamesNotificationTypes();
 
         return services;
     }

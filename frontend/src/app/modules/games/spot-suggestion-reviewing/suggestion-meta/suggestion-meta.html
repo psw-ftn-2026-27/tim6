@@ -1,0 +1,34 @@
+<span class="meta">
+  @switch (category()) {
+    @case ('Viewpoint') {
+      Viewpoint
+    }
+    @case ('Mural') {
+      Mural
+    }
+    @case ('Courtyard') {
+      Courtyard
+    }
+    @case ('LocalShop') {
+      Local shop
+    }
+    @case ('HistoricSite') {
+      Historic site
+    }
+    @case ('Other') {
+      Other
+    }
+  }
+  · Submitted {{ submittedAt() | date: 'dd.MM.yyyy. HH:mm' }}
+</span>
+@switch (status()) {
+  @case ('Pending') {
+    <span class="badge badge--warning">Pending</span>
+  }
+  @case ('Approved') {
+    <span class="badge badge--success">Approved</span>
+  }
+  @case ('Rejected') {
+    <span class="badge badge--danger">Rejected</span>
+  }
+}

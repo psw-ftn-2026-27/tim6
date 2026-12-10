@@ -30,7 +30,7 @@ public class SpotSuggesterTests
     private static SpotSuggestion ApprovedAt(Location location, Guid authorId)
     {
         var suggestion = SuggestionAt(location, authorId);
-        suggestion.Approve();
+        suggestion.Approve(new XpAward(SuggestionReviewer.ApprovalXp, 3200, 3250));
         return suggestion;
     }
 
