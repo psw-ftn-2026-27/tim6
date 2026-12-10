@@ -38,7 +38,7 @@ public sealed class StoryAuthoringQueries
 
     public async Task<StoryInsightsDto> GetStoryInsightsAsync(Guid authorId, Guid storyId)
     {
-        var insights = await _storyReadRepository.GetInsightsForAuthorAsync(storyId, authorId)
+        var insights = await _storyReadRepository.GetInsightsForAuthorAsync(authorId, storyId)
             ?? throw new NotFoundException($"Story {storyId} does not exist.");
 
         var users = await _identityApi.GetUsersByIdsAsync(insights.Users.Select(user => user.UserId));
