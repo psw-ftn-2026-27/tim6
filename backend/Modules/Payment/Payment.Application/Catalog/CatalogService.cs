@@ -22,7 +22,7 @@ public sealed class CatalogService
         var product = await _productRepository.GetByEntityIdAsync(entityId);
         if (product is null)
         {
-            _productRepository.Add(new Product(entityId, name, ownerId, price));
+            _productRepository.Add(new Product(entityId, name, ownerId, price, Today()));
         }
         else
         {
@@ -58,4 +58,6 @@ public sealed class CatalogService
 
         return product;
     }
+
+    private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
 }

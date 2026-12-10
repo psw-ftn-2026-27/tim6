@@ -58,6 +58,12 @@ public sealed class DiscountAuthoringController : ControllerBase
         return await _discountAuthoringQueries.GetMyDiscountsAsync(User.GetUserId(), page, pageSize);
     }
 
+    [HttpGet("{id:guid}/report")]
+    public async Task<ActionResult<DiscountReportDto>> GetReport(Guid id)
+    {
+        return await _discountAuthoringQueries.GetDiscountReportAsync(User.GetUserId(), id);
+    }
+
     [HttpGet("products")]
     public async Task<ActionResult<List<ProductDto>>> GetMyProductsInOffer()
     {
