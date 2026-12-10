@@ -20,16 +20,7 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
     public async Task<List<TravelCollectionGroupDto>> GetGroupsByAuthorAsync(Guid authorId)
     {
         // Groups are derived from the author's tour highlights (P1, P2); only a published group has a stored collection.
-        var highlights = await _dbContext.Stories
-            .Where(story => story.AuthorId == authorId
-                && story.IsHighlight
-                && story.Reference.Type == StoryReferenceType.Tour)
-            .Select(story => new TourHighlight(
-                story.Reference.ReferenceId,
-                story.Reference.Name,
-                story.Image,
-                story.PublishedAt))
-            .ToListAsync();
+        var highlights = await ToTourHighlightsAsync(TourHighlights().Where(story => story.AuthorId == authorId));
         var collections = await _dbContext.TravelCollections
             .Where(collection => collection.AuthorId == authorId)
             .Select(collection => new
@@ -42,8 +33,7 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
         return ToGroups(highlights, collections);
     }
 
-    // One group per tour. The cover image and the tour name come from the oldest story of the group,
-    // and the groups are ordered by tour name.
+    // One group per tour, ordered by tour name.
     private static List<TravelCollectionGroupDto> ToGroups(
         List<TourHighlight> highlights, Dictionary<Guid, MyCollectionDto> collections)
     {
@@ -51,7 +41,7 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
             .GroupBy(highlight => highlight.TourId)
             .Select(group =>
             {
-                var oldest = group.MinBy(highlight => highlight.PublishedAt)!;
+                var oldest = Oldest(group);
                 return new TravelCollectionGroupDto(
                     group.Key,
                     oldest.TourName,
@@ -63,25 +53,11 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
             .ToList();
     }
 
-    // The part of a tour highlight the groups are built from. A named type, unlike an anonymous
-    // one, can be passed to ToGroups.
-    private sealed record TourHighlight(Guid TourId, string TourName, string Image, DateTime PublishedAt);
-
     public async Task<PageResult<PublicCollectionDto>> GetPublishedAsync(
-        Guid? tourId, List<CollectionTag> tags, int page, int pageSize)
+        PublicCollectionFilterDto filter, int page, int pageSize)
     {
         // Only published collections, of every author (P1, P2).
-        var published = _dbContext.TravelCollections
-            .Where(collection => collection.Status == CollectionStatus.Published);
-        if (tourId is not null)
-        {
-            published = published.Where(collection => collection.TourId == tourId);
-        }
-        // One condition per selected tag, so a collection must have all of them (P3, P4).
-        foreach (var tag in tags)
-        {
-            published = published.Where(collection => collection.Tags.Contains(tag));
-        }
+        var published = ApplyFilters(PublicCollections(), filter);
 
         var totalCount = await published.CountAsync();
         var collections = await published
@@ -95,44 +71,63 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
 
         var authorIds = collections.Select(collection => collection.AuthorId).Distinct().ToList();
         var tourIds = collections.Select(collection => collection.TourId).Distinct().ToList();
-        var highlights = await _dbContext.Stories
-            .Where(story => story.IsHighlight
-                && story.Reference.Type == StoryReferenceType.Tour
-                && authorIds.Contains(story.AuthorId)
-                && tourIds.Contains(story.Reference.ReferenceId))
-            .Select(story => new AuthorTourHighlight(
-                story.AuthorId,
-                story.Reference.ReferenceId,
-                story.Reference.Name,
-                story.Image,
-                story.PublishedAt))
-            .ToListAsync();
+        var highlights = await ToTourHighlightsAsync(TourHighlights().Where(story =>
+            authorIds.Contains(story.AuthorId) && tourIds.Contains(story.Reference.ReferenceId)));
 
         return new PageResult<PublicCollectionDto>(ToPublicCollections(collections, highlights), totalCount);
     }
 
-    // The stories of a collection are the author's highlights of its tour. The tour name and the cover
-    // image come from the oldest of them.
+    // The selected tour, if any, and one condition per selected tag, so a collection must have all of them (P3, P4).
+    private static IQueryable<TravelCollection> ApplyFilters(
+        IQueryable<TravelCollection> collections, PublicCollectionFilterDto filter)
+    {
+        if (filter.TourId is not null)
+        {
+            collections = collections.Where(collection => collection.TourId == filter.TourId);
+        }
+        foreach (var tag in filter.Tags)
+        {
+            collections = collections.Where(collection => collection.Tags.Contains(tag));
+        }
+        return collections;
+    }
+
+    // A published collection whose author still has a highlight of its tour. P8 dissolves the collection
+    // with its last highlight; this keeps a collection left without one by concurrent deletes out of view.
+    private IQueryable<TravelCollection> PublicCollections()
+    {
+        var tourHighlights = TourHighlights();
+        return _dbContext.TravelCollections.Where(collection =>
+            collection.Status == CollectionStatus.Published
+            && tourHighlights.Any(story => story.AuthorId == collection.AuthorId
+                && story.Reference.ReferenceId == collection.TourId));
+    }
+
+    // The stories of a collection are the author's highlights of its tour. A collection whose last
+    // highlight was removed after the page was read has no stories left and is left out of the page.
     private static List<PublicCollectionDto> ToPublicCollections(
-        List<PublishedCollection> collections, List<AuthorTourHighlight> highlights)
+        List<PublishedCollection> collections, List<TourHighlight> highlights)
     {
         return collections
-            .Select(collection =>
-            {
-                var stories = highlights
+            .Select(collection => (
+                Collection: collection,
+                Stories: highlights
                     .Where(highlight => highlight.AuthorId == collection.AuthorId
                         && highlight.TourId == collection.TourId)
-                    .ToList();
-                var oldest = stories.MinBy(highlight => highlight.PublishedAt)!;
+                    .ToList()))
+            .Where(item => item.Stories.Count > 0)
+            .Select(item =>
+            {
+                var oldest = Oldest(item.Stories);
                 return new PublicCollectionDto(
-                    collection.Id,
-                    collection.Name,
-                    collection.AuthorId,
+                    item.Collection.Id,
+                    item.Collection.Name,
+                    item.Collection.AuthorId,
                     null,
                     oldest.TourName,
-                    collection.Tags,
+                    item.Collection.Tags,
                     oldest.Image,
-                    stories.Count);
+                    item.Stories.Count);
             })
             .ToList();
     }
@@ -140,32 +135,26 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
     // The collection columns the public list is built from, before the highlights are joined in memory.
     private sealed record PublishedCollection(Guid Id, string Name, Guid AuthorId, Guid TourId, List<CollectionTag> Tags);
 
-    private sealed record AuthorTourHighlight(Guid AuthorId, Guid TourId, string TourName, string Image, DateTime PublishedAt);
-
     public async Task<List<CollectionTourDto>> GetToursOfPublishedAsync()
     {
-        // The highlights that make up a published collection (P1); the tour name comes from the oldest one.
-        var highlights = await _dbContext.Stories
-            .Where(story => story.IsHighlight
-                && story.Reference.Type == StoryReferenceType.Tour
-                && _dbContext.TravelCollections.Any(collection =>
-                    collection.Status == CollectionStatus.Published
-                    && collection.AuthorId == story.AuthorId
-                    && collection.TourId == story.Reference.ReferenceId))
-            .Select(story => new { story.Reference.ReferenceId, story.Reference.Name, story.PublishedAt })
-            .ToListAsync();
+        // The highlights that make up a published collection (P1).
+        var highlights = await ToTourHighlightsAsync(TourHighlights().Where(story =>
+            _dbContext.TravelCollections.Any(collection =>
+                collection.Status == CollectionStatus.Published
+                && collection.AuthorId == story.AuthorId
+                && collection.TourId == story.Reference.ReferenceId)));
 
         return highlights
-            .GroupBy(highlight => highlight.ReferenceId)
-            .Select(group => new CollectionTourDto(group.Key, group.MinBy(highlight => highlight.PublishedAt)!.Name))
+            .GroupBy(highlight => highlight.TourId)
+            .Select(group => new CollectionTourDto(group.Key, Oldest(group).TourName))
             .OrderBy(tour => tour.TourName)
             .ToList();
     }
 
     public async Task<PublicCollectionStoriesDto?> GetPublishedStoriesAsync(Guid viewerId, Guid collectionId)
     {
-        var collection = await _dbContext.TravelCollections
-            .Where(collection => collection.Id == collectionId && collection.Status == CollectionStatus.Published)
+        var collection = await PublicCollections()
+            .Where(collection => collection.Id == collectionId)
             .Select(collection => new { collection.AuthorId, collection.TourId })
             .SingleOrDefaultAsync();
         if (collection is null)
@@ -173,12 +162,14 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
             return null;
         }
 
-        // The author's highlights of the tour, from oldest to newest (P5).
-        var stories = await _dbContext.Stories
-            .Where(story => story.AuthorId == collection.AuthorId
-                && story.IsHighlight
-                && story.Reference.Type == StoryReferenceType.Tour
-                && story.Reference.ReferenceId == collection.TourId)
+        return await GetCollectionStoriesAsync(viewerId, collection.AuthorId, collection.TourId);
+    }
+
+    // The author's highlights of the tour, from oldest to newest (P5), with whether the viewer liked each.
+    private async Task<PublicCollectionStoriesDto?> GetCollectionStoriesAsync(Guid viewerId, Guid authorId, Guid tourId)
+    {
+        var stories = await TourHighlights()
+            .Where(story => story.AuthorId == authorId && story.Reference.ReferenceId == tourId)
             .OrderBy(story => story.PublishedAt)
             .Select(story => new
             {
@@ -190,13 +181,47 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
                     story.Likes.Any(like => like.UserId == viewerId))
             })
             .ToListAsync();
-        var followsAuthor = await _dbContext.Follows.AnyAsync(follow =>
-            follow.FollowerId == viewerId && follow.FollowedUserId == collection.AuthorId);
+        // The last highlight may have been removed after the collection was read; then the collection is gone (P8).
+        if (stories.Count == 0)
+        {
+            return null;
+        }
 
+        // The stories run from the oldest, so the first one gives the tour name, as Oldest does elsewhere.
+        // Whether the viewer follows the author is left to the queries class.
         return new PublicCollectionStoriesDto(
-            collection.TourId,
-            stories.First().TourName,
-            followsAuthor,
+            authorId,
+            tourId,
+            stories[0].TourName,
+            false,
             stories.Select(story => story.Story).ToList());
     }
+
+    // The highlights about a tour: the stories that groups and collections are made of (P1).
+    private IQueryable<Story> TourHighlights()
+    {
+        return _dbContext.Stories
+            .Where(story => story.IsHighlight && story.Reference.Type == StoryReferenceType.Tour);
+    }
+
+    private static Task<List<TourHighlight>> ToTourHighlightsAsync(IQueryable<Story> highlights)
+    {
+        return highlights
+            .Select(story => new TourHighlight(
+                story.AuthorId,
+                story.Reference.ReferenceId,
+                story.Reference.Name,
+                story.Image,
+                story.PublishedAt))
+            .ToListAsync();
+    }
+
+    // The tour name and the cover image of a group or a collection come from its oldest highlight.
+    private static TourHighlight Oldest(IEnumerable<TourHighlight> highlights)
+    {
+        return highlights.MinBy(highlight => highlight.PublishedAt)!;
+    }
+
+    // The part of a tour highlight that groups and collections are built from.
+    private sealed record TourHighlight(Guid AuthorId, Guid TourId, string TourName, string Image, DateTime PublishedAt);
 }

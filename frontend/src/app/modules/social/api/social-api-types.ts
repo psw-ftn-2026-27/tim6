@@ -419,6 +419,7 @@ export interface PublicCollectionStoryDto {
 }
 
 export interface PublicCollectionStoriesDto {
+  authorId: string;
   tourId: string;
   tourName: string;
   followsAuthor: boolean;
