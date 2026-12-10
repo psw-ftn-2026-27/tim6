@@ -235,3 +235,48 @@ export interface CompletedChallengeDto {
   earnedXp: number;
   solvedAt: string;
 }
+
+export type SpotCategory =
+  'Viewpoint' | 'Mural' | 'Courtyard' | 'LocalShop' | 'HistoricSite' | 'Other';
+
+export type SpotSuggestionStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface ClueDto {
+  text: string | null;
+  photo: string | null;
+}
+
+export interface SpotSuggestionDto {
+  id: string;
+  name: string;
+  description: string;
+  category: SpotCategory;
+  photos: string[];
+  clues: ClueDto[];
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  rejectionReason: string | null;
+}
+
+export interface MySpotSuggestionsDto {
+  suggestions: SpotSuggestionDto[];
+  maxPending: number;
+}
+
+export interface EditSpotDto {
+  name: string;
+  description: string;
+  category: SpotCategory;
+  photos: string[];
+  clues: ClueDto[];
+}
+
+export interface SuggestSpotDto {
+  name: string;
+  description: string;
+  category: SpotCategory;
+  location: LocationDto;
+  photos: string[];
+  clues: ClueDto[];
+  position: LocationDto;
+}
