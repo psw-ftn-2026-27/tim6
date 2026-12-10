@@ -72,6 +72,18 @@
         <p>Find quizzes and social challenges near you on the map.</p>
         <a class="button" routerLink="/games/challenge-map">Open</a>
       </section>
+      <section class="card stack">
+        <h2>Hidden spots</h2>
+        <p>Suggest places you know as hidden spots for other explorers.</p>
+        @if (canSuggestSpots()) {
+          <a class="button" routerLink="/games/hidden-spots">Open</a>
+        } @else {
+          <p class="meta">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            Reach level 10 to suggest hidden spots
+          </p>
+        }
+      </section>
     </div>
   }
 </div>

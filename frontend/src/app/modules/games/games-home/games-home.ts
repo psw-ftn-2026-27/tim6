@@ -13,6 +13,8 @@ import { LevelSummary } from '../explorer-experiences/level-summary/level-summar
 import { ContinueChallenges } from './continue-challenges/continue-challenges';
 import { TryAgainQuizzes } from './try-again-quizzes/try-again-quizzes';
 
+const SPOT_SUGGESTING_LEVEL = 10;
+
 @Component({
   imports: [ContinueChallenges, LevelSummary, RouterLink, TryAgainQuizzes],
   selector: 'app-games-home',
@@ -34,6 +36,12 @@ export class GamesHome {
   // and the rest of the page stays.
   protected readonly level = httpResource<ExplorerLevelDto>(() =>
     this.isExplorer() ? '/api/games/explorer-experiences/mine' : undefined,
+  );
+
+  // The "Hidden spots" card opens only from this level; the server still checks it on suggesting.
+  // While the level is loading or failed, the card stays locked.
+  protected readonly canSuggestSpots = computed(
+    () => this.level.hasValue() && this.level.value().level >= SPOT_SUGGESTING_LEVEL,
   );
 
   // The first page of the location challenge list with the In progress state. Only explorers

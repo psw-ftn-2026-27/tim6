@@ -9,6 +9,8 @@ import { QuizList } from './quiz-authoring/quiz-list/quiz-list';
 import { SolveQuiz } from './quiz-solving/solve-quiz/solve-quiz';
 import { ChallengeList } from './social-challenge-authoring/challenge-list/challenge-list';
 import { CreateChallenge } from './social-challenge-authoring/create-challenge/create-challenge';
+import { MySpotSuggestions } from './spot-suggesting/my-spot-suggestions/my-spot-suggestions';
+import { SuggestSpot } from './spot-suggesting/suggest-spot/suggest-spot';
 import { SolveSocialChallenge } from './social-challenge-solving/solve-social-challenge/solve-social-challenge';
 import { roleGuard } from '../../core/auth/role-guard';
 
@@ -24,4 +26,6 @@ export const gamesRoutes: Routes = [
   { path: 'location-challenges/available', component: AvailableChallenges, canActivate: [roleGuard('explorer')] },
   { path: 'location-challenges/:id/solve', component: SolveLocationChallenge },
   { path: 'completed-challenges', component: CompletedChallengeList },
+  { path: 'hidden-spots', component: MySpotSuggestions },
+  { path: 'hidden-spots/suggest', component: SuggestSpot },
 ];

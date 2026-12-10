@@ -5,6 +5,9 @@ namespace Games.Tests.Integration.Seeds;
 
 internal static class ChallengeProgressSeed
 {
+    // An explorer who reached level 10 only before levels were introduced, so they have no recorded total XP.
+    public static readonly Guid ExplorerAtLevelTenWithoutRecordedTotalXp = Guid.Parse("00000000-0000-0000-0000-000000000007");
+
     public static readonly ChallengeProgress ExplorerHalfwayThroughFortressGates;
     public static readonly ChallengeProgress ExplorerSolvedMuseumStreet;
     public static readonly ChallengeProgress ExplorerSolvedRiversidePicnic;
@@ -18,6 +21,7 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress ExplorerHalfwayThroughRetiredRiversideParks;
     public static readonly ChallengeProgress ExplorerHalfwayThroughArchivedWinterFair;
     public static readonly ChallengeProgress SecondExplorerHalfwayThroughSynagogueYard;
+    public static readonly ChallengeProgress ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge;
 
     static ChallengeProgressSeed()
     {
@@ -69,11 +73,16 @@ internal static class ChallengeProgressSeed
 
         SecondExplorerHalfwayThroughSynagogueYard = new(QuizSeed.PublishedSynagogueYard.Id, WellKnownUsers.SecondExplorer);
         SecondExplorerHalfwayThroughSynagogueYard.RecordResult(40, false, new DateTime(2026, 11, 8, 10, 0, 0, DateTimeKind.Utc));
+
+        // The challenge was deleted after the explorer solved it; its XP alone reaches level 10.
+        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge = new(Guid.NewGuid(), ExplorerAtLevelTenWithoutRecordedTotalXp);
+        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge.RecordResult(3200, true, new DateTime(2026, 10, 5, 10, 0, 0, DateTimeKind.Utc));
     }
 
     public static ChallengeProgress[] All =>
         [ExplorerHalfwayThroughFortressGates, ExplorerSolvedMuseumStreet, ExplorerSolvedRiversidePicnic, ExplorerSolvedSquareStatues,
         SecondExplorerSolvedArchivedFortressLegends, SecondExplorerSolvedDeletedChallenge, ExplorerWithRecordedTotalXpHalfwayThroughFortressGates,
         ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic, ExplorerScoredNothingOnCathedralSquare,
-        ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard];
+        ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard,
+        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge];
 }
