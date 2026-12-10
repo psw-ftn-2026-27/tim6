@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.DiscountAuthoring;
@@ -44,5 +45,63 @@ public class DiscountAuthoringQueryTests : BaseIntegrationTest
         products.Should().Contain(product => product.Id == ProductSeed.FreeTourInOffer.Id);
         products.Should().Contain(product => product.Id == ProductSeed.PaidTourInOffer.Id);
         products.Should().NotContain(product => product.Id == ProductSeed.ExplorersWithdrawnTour.Id);
+    }
+
+    [Fact]
+    public async Task Owner_gets_the_report_of_an_ended_discount_with_its_percentage_both_periods_and_a_row_per_product()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var discount = DiscountSeed.ExplorersEndedDiscount;
+        var precedingPeriod = discount.Period.Preceding();
+
+        var report = await client.GetFromJsonAsync<DiscountReportDto>(
+            $"/api/payment/discounts/{discount.Id}/report", JsonOptions);
+
+        report!.Percentage.Should().Be(discount.Percentage);
+        report.Start.Should().Be(discount.Period.Start);
+        report.End.Should().Be(discount.Period.End);
+        report.PrecedingStart.Should().Be(precedingPeriod.Start);
+        report.PrecedingEnd.Should().Be(precedingPeriod.End);
+        report.Products.Select(row => row.ProductId).Should().BeEquivalentTo(discount.ProductIds);
+        report.Products.Should().Contain(row =>
+            row.ProductId == ProductSeed.PaidTourInOffer.Id && row.Name == ProductSeed.PaidTourInOffer.Name);
+    }
+
+    [Fact]
+    public async Task Report_counts_each_products_own_sales_inside_each_period_and_marks_only_the_product_offered_during_the_preceding_period()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var report = await client.GetFromJsonAsync<DiscountReportDto>(
+            $"/api/payment/discounts/{DiscountSeed.ExplorersEndedDiscountOnTwoTours.Id}/report", JsonOptions);
+
+        var longOfferedRow = report!.Products.Single(row => row.ProductId == ProductSeed.ExplorersLongOfferedTour.Id);
+        longOfferedRow.SalesDuringDiscount.Should().Be(2);
+        longOfferedRow.SalesBeforeDiscount.Should().Be(2);
+        longOfferedRow.IsComparisonIncomplete.Should().BeFalse();
+        var recentlyOfferedRow = report.Products.Single(row => row.ProductId == ProductSeed.ExplorersTourOfferedFifteenDaysAgo.Id);
+        recentlyOfferedRow.SalesDuringDiscount.Should().Be(2);
+        recentlyOfferedRow.SalesBeforeDiscount.Should().Be(1);
+        recentlyOfferedRow.IsComparisonIncomplete.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Report_of_a_discount_that_has_not_ended_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync($"/api/payment/discounts/{DiscountSeed.ExplorersActiveDiscount.Id}/report");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Report_of_another_owners_discount_is_not_found()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.GetAsync($"/api/payment/discounts/{DiscountSeed.ExplorersEndedDiscount.Id}/report");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }
