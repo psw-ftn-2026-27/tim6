@@ -3,65 +3,93 @@
 
   <h1>Game plan</h1>
 
-  <p>{{ mapHint() }}</p>
+  @if (activePlanError()) {
+    <p class="error">{{ activePlanError() }}</p>
+  } @else if (activePlan.hasValue()) {
+    @if (activePlan.value() !== null) {
+      <p>You have an active plan.</p>
+      <p><a routerLink="/games/game-plan/active">Go to your active plan</a></p>
+    } @else {
+      <p>{{ mapHint() }}</p>
 
-  <app-geographic-map
-    [pins]="pins()"
-    [path]="path()"
-    [selectionEnabled]="true"
-    [showSelectedLocation]="false"
-    (locationSelected)="onLocationSelected($event)"
-  />
+      <app-geographic-map
+        [pins]="pins()"
+        [path]="path()"
+        [selectionEnabled]="true"
+        [showSelectedLocation]="false"
+        (locationSelected)="onLocationSelected($event)"
+      />
 
-  <div class="actions">
-    <button class="button" type="button" [disabled]="start() === null" (click)="endAtStart()">
-      End at start
-    </button>
-    <button class="button" type="button" (click)="clearPoints()">Clear points</button>
-  </div>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="start() === null" (click)="endAtStart()">
+          End at start
+        </button>
+        <button class="button" type="button" (click)="clearPoints()">Clear points</button>
+      </div>
 
-  <form class="stack" (input)="clearSuggestion()" (submit)="submit($event)">
-    <div class="field">
-      <label for="available-minutes">Available time in minutes</label>
-      <input id="available-minutes" type="number" [formField]="planForm.availableMinutes" />
-      @if (planForm.availableMinutes().touched()) {
-        @for (message of planForm.availableMinutes().errors(); track $index) {
-          <p class="error">{{ message.message }}</p>
+      <form class="stack" (input)="clearSuggestion()" (submit)="submit($event)">
+        <div class="field">
+          <label for="available-minutes">Available time in minutes</label>
+          <input id="available-minutes" type="number" [formField]="planForm.availableMinutes" />
+          @if (planForm.availableMinutes().touched()) {
+            @for (message of planForm.availableMinutes().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <fieldset class="choices">
+          <legend>Themes</legend>
+          @for (theme of themes; track theme) {
+            <label
+              ><input type="checkbox" [formField]="planForm.themes[theme]" /> {{ theme }}</label
+            >
+          }
+        </fieldset>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" [disabled]="!canSuggest()">
+            Suggest plan
+          </button>
+        </div>
+      </form>
+
+      @if (planError()) {
+        <p class="error">{{ planError() }}</p>
+      } @else if (plan.hasValue()) {
+        @switch (plan.value().outcome) {
+          @case ('Plan') {
+            <app-plan-suggestion
+              [suggestion]="plan.value()"
+              [availableMinutes]="planForm.availableMinutes().value()"
+              (removeChallenge)="remove($event)"
+            />
+            <div class="actions">
+              <button
+                class="button button--primary"
+                type="button"
+                [disabled]="starting()"
+                (click)="startPlan()"
+              >
+                Start plan
+              </button>
+            </div>
+            @if (startError()) {
+              <p class="error">{{ startError() }}</p>
+            }
+          }
+          @case ('NoChallengeFits') {
+            <p>
+              No challenge fits your time and path. Give yourself more time or choose more themes.
+            </p>
+          }
+          @case ('RouteDoesNotFit') {
+            <p>Your time is not enough even to reach the end point.</p>
+          }
         }
       }
-    </div>
-
-    <fieldset class="choices">
-      <legend>Themes</legend>
-      @for (theme of themes; track theme) {
-        <label><input type="checkbox" [formField]="planForm.themes[theme]" /> {{ theme }}</label>
-      }
-    </fieldset>
-
-    <div class="actions">
-      <button class="button button--primary" type="submit" [disabled]="!canSuggest()">
-        Suggest plan
-      </button>
-    </div>
-  </form>
-
-  @if (planError()) {
-    <p class="error">{{ planError() }}</p>
-  } @else if (plan.hasValue()) {
-    @switch (plan.value().outcome) {
-      @case ('Plan') {
-        <app-plan-suggestion
-          [suggestion]="plan.value()"
-          [availableMinutes]="planForm.availableMinutes().value()"
-          (removeChallenge)="remove($event)"
-        />
-      }
-      @case ('NoChallengeFits') {
-        <p>No challenge fits your time and path. Give yourself more time or choose more themes.</p>
-      }
-      @case ('RouteDoesNotFit') {
-        <p>Your time is not enough even to reach the end point.</p>
-      }
     }
+  } @else {
+    <p>Loading...</p>
   }
 </div>

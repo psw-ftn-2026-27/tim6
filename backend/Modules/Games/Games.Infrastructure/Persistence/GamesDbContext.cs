@@ -1,6 +1,7 @@
 using Games.Application;
 using Games.Domain.ChallengeProgresses;
 using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlans;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
 using Games.Domain.QuizAttempts;
@@ -10,6 +11,7 @@ using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
+using Games.Infrastructure.Persistence.GamePlans;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
@@ -34,6 +36,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<ExplorerExperience> ExplorerExperiences => Set<ExplorerExperience>();
     public DbSet<SpotSuggestion> SpotSuggestions => Set<SpotSuggestion>();
     public DbSet<SpotBankEntry> SpotBankEntries => Set<SpotBankEntry>();
+    public DbSet<GamePlan> GamePlans => Set<GamePlan>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -47,5 +50,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureExplorerExperiences();
         builder.ConfigureSpotSuggestions();
         builder.ConfigureSpotBankEntries();
+        builder.ConfigureGamePlans();
     }
 }
