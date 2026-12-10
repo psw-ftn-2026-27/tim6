@@ -148,6 +148,21 @@ public class StoryAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Deleting_the_last_story_of_a_tour_removes_the_collection_of_that_tour()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var storyId = StorySeed.ExplorersOnlyExpiredHighlightedSalashesStory.Id;
+        var collectionId = TravelCollectionSeed.ExplorersPublishedSalashes.Id;
+
+        var response = await client.DeleteAsync($"/api/social/stories/{storyId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Stories.Any(story => story.Id == storyId).Should().BeFalse();
+        assertContext.TravelCollections.Any(collection => collection.Id == collectionId).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Deleting_a_story_that_does_not_exist_is_rejected()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

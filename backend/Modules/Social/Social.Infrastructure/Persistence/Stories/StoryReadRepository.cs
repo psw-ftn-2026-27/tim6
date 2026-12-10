@@ -3,6 +3,7 @@ using Neo4j.Driver;
 using Social.Application.Stories;
 using Social.Application.StoryAuthoring;
 using Social.Application.StoryViewing;
+using Social.Application.TravelCollectionAuthoring;
 using Social.Domain.Stories;
 
 namespace Social.Infrastructure.Persistence.Stories;
@@ -152,6 +153,18 @@ internal sealed class StoryReadRepository : IStoryReadRepository
             .ExecuteAsync();
 
         return (bool)result.Result[0]["follows"];
+    }
+
+    public Task<List<CollectionStoryDto>> GetHighlightsOfTourByAuthorAsync(Guid authorId, Guid tourId)
+    {
+        return _dbContext.Stories
+            .Where(story => story.AuthorId == authorId
+                && story.IsHighlight
+                && story.Reference.Type == StoryReferenceType.Tour
+                && story.Reference.ReferenceId == tourId)
+            .OrderBy(story => story.PublishedAt)
+            .Select(story => new CollectionStoryDto(story.Id, story.Image, story.PublishedAt))
+            .ToListAsync();
     }
 
     // Shared by the active stories and the highlights: IsViewed and IsLiked are computed for the viewer.
