@@ -19,7 +19,7 @@ namespace Social.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("social")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -290,28 +290,6 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Experiences", "social");
-                });
-
-            modelBuilder.Entity("Social.Domain.Following.Follow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("FollowedUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("FollowerId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FollowedUserId");
-
-                    b.HasIndex("FollowerId", "FollowedUserId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Follows_FollowerId_FollowedUserId");
-
-                    b.ToTable("Follows", "social");
                 });
 
             modelBuilder.Entity("Social.Domain.Following.FollowRequest", b =>
