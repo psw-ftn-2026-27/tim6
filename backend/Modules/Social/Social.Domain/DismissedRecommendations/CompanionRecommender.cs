@@ -25,12 +25,7 @@ public sealed class CompanionRecommender
         RecommendationExclusions exclusions)
     {
         var excludedUserIds = ExcludedUserIds(userId, exclusions);
-        var userTags = userTours
-            .SelectMany(tour => tour.Tags)
-            .GroupBy(tag => tag)
-            .Select(forms => forms.OrderBy(tag => tag.Text, StringComparer.Ordinal).First())
-            .OrderBy(tag => tag.Text, StringComparer.Ordinal)
-            .ToList();
+        var userTags = DistinctTagsOf(userTours);
 
         return candidateTours
             .Where(candidate => !excludedUserIds.Contains(candidate.Key))
@@ -69,6 +64,16 @@ public sealed class CompanionRecommender
             .OrderByDescending(recommendation => recommendation.SharedClubNames.Count)
             .ThenBy(recommendation => recommendation.UserId)
             .Take(MaxRecommendations)
+            .ToList();
+    }
+
+    private static List<Tag> DistinctTagsOf(List<CompletedTour> tours)
+    {
+        return tours
+            .SelectMany(tour => tour.Tags)
+            .GroupBy(tag => tag)
+            .Select(forms => forms.OrderBy(tag => tag.Text, StringComparer.Ordinal).First())
+            .OrderBy(tag => tag.Text, StringComparer.Ordinal)
             .ToList();
     }
 

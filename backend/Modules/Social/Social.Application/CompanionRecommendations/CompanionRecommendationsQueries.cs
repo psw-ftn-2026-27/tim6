@@ -51,10 +51,7 @@ public sealed class CompanionRecommendationsQueries
         var candidateTours = candidateTourSummaries.ToDictionary(
             candidate => candidate.Key,
             candidate => candidate.Value.Select(ToCompletedTour).ToList());
-        var exclusions = new RecommendationExclusions(
-            followedUsers.Select(followed => followed.UserId).ToList(),
-            sentRequests.Select(request => request.RecipientId).ToList(),
-            dismissedUserIds);
+        var exclusions = BuildExclusions(followedUsers, sentRequests, dismissedUserIds);
 
         var recommendations = _recommender.RecommendCompanions(userId, userTours, candidateTours, clubs, exclusions);
 
@@ -63,13 +60,32 @@ public sealed class CompanionRecommendationsQueries
         var latestExperiences = await _experienceReadRepository.GetLatestByAuthorsAsync(recommendedUserIds);
         return new CompanionRecommendationsDto(
             userTours.Count > 0,
-            recommendations.Select(recommendation => new CompanionRecommendationDto(
-                recommendation.UserId,
-                users.TryGetValue(recommendation.UserId, out var user) ? user.Email : null,
-                recommendation.Source,
-                recommendation.SharedTags,
-                recommendation.SharedClubNames,
-                latestExperiences.GetValueOrDefault(recommendation.UserId))).ToList());
+            recommendations.Select(recommendation => ToDto(recommendation, users, latestExperiences)).ToList());
+    }
+
+    private static RecommendationExclusions BuildExclusions(
+        List<FollowedUserDto> followedUsers,
+        List<SentFollowRequestDto> sentRequests,
+        List<Guid> dismissedUserIds)
+    {
+        return new RecommendationExclusions(
+            followedUsers.Select(followed => followed.UserId).ToList(),
+            sentRequests.Select(request => request.RecipientId).ToList(),
+            dismissedUserIds);
+    }
+
+    private static CompanionRecommendationDto ToDto(
+        CompanionRecommendation recommendation,
+        Dictionary<Guid, UserSummaryDto> users,
+        Dictionary<Guid, LatestExperienceDto> latestExperiences)
+    {
+        return new CompanionRecommendationDto(
+            recommendation.UserId,
+            users.TryGetValue(recommendation.UserId, out var user) ? user.Email : null,
+            recommendation.Source,
+            recommendation.SharedTags,
+            recommendation.SharedClubNames,
+            latestExperiences.GetValueOrDefault(recommendation.UserId));
     }
 
     private static CompletedTour ToCompletedTour(CompletedTourSummary summary)

@@ -83,20 +83,20 @@ internal sealed class ExperienceReadRepository : IExperienceReadRepository
             .ToListAsync();
     }
 
-    public async Task<Dictionary<Guid, LatestExperienceDto>> GetLatestByAuthorsAsync(List<Guid> authorIds)
+    public Task<Dictionary<Guid, LatestExperienceDto>> GetLatestByAuthorsAsync(List<Guid> authorIds)
     {
-        var experiences = await _dbContext.Experiences
+        return _dbContext.Experiences
             .Where(experience => authorIds.Contains(experience.AuthorId))
-            .OrderByDescending(experience => experience.CreatedAt)
-            .Select(experience => new
-            {
-                experience.AuthorId,
-                Latest = new LatestExperienceDto(experience.Id, experience.TourName, experience.Rating.Value)
-            })
-            .ToListAsync();
-
-        return experiences
             .GroupBy(experience => experience.AuthorId)
-            .ToDictionary(group => group.Key, group => group.First().Latest);
+            .Select(group => group
+                .OrderByDescending(experience => experience.CreatedAt)
+                .ThenByDescending(experience => experience.Id)
+                .Select(experience => new
+                {
+                    experience.AuthorId,
+                    Latest = new LatestExperienceDto(experience.Id, experience.TourName, experience.Rating.Value)
+                })
+                .First())
+            .ToDictionaryAsync(latest => latest.AuthorId, latest => latest.Latest);
     }
 }
