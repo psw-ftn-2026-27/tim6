@@ -1,0 +1,26 @@
+<section class="card stack">
+  <h2>Suggested plan</h2>
+  <ol class="plan">
+    @for (challenge of suggestion().challenges; track challenge.id) {
+      <li>
+        <span>
+          {{ challenge.name }} ·
+          @if (challenge.kind === 'Quiz') {
+            Quiz
+          } @else {
+            Location challenge
+          }
+          · {{ challenge.theme }} · {{ challenge.durationInMinutes }} min
+        </span>
+        <button class="button" type="button" (click)="removeChallenge.emit(challenge.id)">
+          Remove
+        </button>
+      </li>
+    }
+  </ol>
+  <p>
+    Total: {{ suggestion().walkingMinutes }} min walking + {{ suggestion().challengeMinutes }} min of
+    challenges = {{ suggestion().walkingMinutes + suggestion().challengeMinutes }} of
+    {{ availableMinutes() }} minutes
+  </p>
+</section>

@@ -1,4 +1,5 @@
 using Games.Application.Challenges;
+using Games.Application.GamePlanning;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeSolving;
 using Games.Application.LocationChallenges;
@@ -41,6 +42,22 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
                     : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
                 challenge.CreatedAt,
                 ThemeAndDurationDto.From(challenge.ThemeAndDuration)))
+            .ToListAsync();
+    }
+
+    public Task<List<ChallengeForPlanDto>> GetPublishedForPlanAsync(Guid explorerId)
+    {
+        return _dbContext.LocationChallenges
+            .Where(challenge => challenge.Status == ChallengeStatus.Published && challenge.ThemeAndDuration != null)
+            .Select(challenge => new ChallengeForPlanDto(
+                challenge.Id,
+                ChallengeKind.LocationChallenge,
+                challenge.Name,
+                new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude),
+                challenge.ThemeAndDuration!.Theme,
+                challenge.ThemeAndDuration.DurationInMinutes,
+                _dbContext.ChallengeProgresses.Any(progress =>
+                    progress.ChallengeId == challenge.Id && progress.TouristId == explorerId && progress.SolvedAt != null)))
             .ToListAsync();
     }
 
