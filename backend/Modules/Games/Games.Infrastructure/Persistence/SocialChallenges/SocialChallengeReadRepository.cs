@@ -2,6 +2,7 @@ using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
 using Games.Application.SocialChallengeAuthoring;
 using Games.Application.SocialChallenges;
+using Games.Application.SpotSuggestionReviewing;
 using Games.Domain.Challenges;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,27 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
                 challenge.TimeWindow.End,
                 _dbContext.ChallengeProgresses.Any(progress =>
                     progress.ChallengeId == challenge.Id && progress.TouristId == touristId && progress.SolvedAt != null)))
+            .ToListAsync();
+    }
+
+    // Drafts included, so the administrator sees what is planned around a suggested spot.
+    public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
+    {
+        var box = CoordinateBox.Around(location, radiusInMeters);
+
+        return _dbContext.SocialChallenges
+            .Where(challenge => challenge.Status != ChallengeStatus.Archived
+                && challenge.Location != null
+                && challenge.Location.Latitude >= box.MinLatitude
+                && challenge.Location.Latitude <= box.MaxLatitude
+                && challenge.Location.Longitude >= box.MinLongitude
+                && challenge.Location.Longitude <= box.MaxLongitude)
+            .Select(challenge => new NearbyChallengeDto(
+                challenge.Id,
+                ChallengeKind.SocialChallenge,
+                challenge.Name,
+                challenge.Status,
+                new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude)))
             .ToListAsync();
     }
 }

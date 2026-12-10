@@ -25,6 +25,10 @@ internal static class QuizSeed
     public static readonly Quiz ArchivedFortressLegends;
     public static readonly Quiz PublishedCathedralSquare;
     public static readonly Quiz PublishedSynagogueYard;
+    // Around SpotSuggestionSeed.ExplorersPendingSpotAmidTheBank: 150 m east, 150 m south and 250 m west of it.
+    public static readonly Quiz LocatedDraftNearSuggestedSpot;
+    public static readonly Quiz ArchivedNearSuggestedSpot;
+    public static readonly Quiz RetiredBeyondSuggestedSpot;
 
     static QuizSeed()
     {
@@ -97,7 +101,31 @@ internal static class QuizSeed
         ]);
         PublishedSynagogueYard.PlaceAt(new Location(45.2539, 19.8411));
         PublishedSynagogueYard.Publish();
+
+        LocatedDraftNearSuggestedSpot = new("Kraj sela", "Obiđite kraj sela i odgovorite na pitanje.", 50,
+        [
+            new Question("Šta stoji na kraju sela?", [new AnswerOption("Vodenica", true), new AnswerOption("Kula", false)])
+        ]);
+        LocatedDraftNearSuggestedSpot.PlaceAt(new Location(45.3000, 19.90192));
+
+        ArchivedNearSuggestedSpot = new("Stari bunar", "Pronađite stari bunar i odgovorite na pitanje.", 50,
+        [
+            new Question("Koliko je dubok bunar?", [new AnswerOption("Dvadeset metara", true), new AnswerOption("Dva metra", false)])
+        ]);
+        ArchivedNearSuggestedSpot.PlaceAt(new Location(45.29865, 19.9000));
+        ArchivedNearSuggestedSpot.Publish();
+        ArchivedNearSuggestedSpot.Retire();
+        ArchivedNearSuggestedSpot.Archive();
+
+        RetiredBeyondSuggestedSpot = new("Seoska crkva", "Obiđite seosku crkvu i odgovorite na pitanje.", 50,
+        [
+            new Question("Koje boje je zvonik?", [new AnswerOption("Bele", true), new AnswerOption("Crvene", false)])
+        ]);
+        RetiredBeyondSuggestedSpot.PlaceAt(new Location(45.3000, 19.89680));
+        RetiredBeyondSuggestedSpot.Publish();
+        RetiredBeyondSuggestedSpot.Retire();
     }
 
-    public static Quiz[] All => [DraftFortressHistory, DraftCityCenter, LocatedDraftDanubeBridges, PublishedOldTown, RetiredRiversideParks, ArchivedWinterFair, PublishedFortressGates, PublishedMuseumStreet, ArchivedFortressLegends, PublishedCathedralSquare, PublishedSynagogueYard];
+    public static Quiz[] All => [DraftFortressHistory, DraftCityCenter, LocatedDraftDanubeBridges, PublishedOldTown, RetiredRiversideParks, ArchivedWinterFair, PublishedFortressGates, PublishedMuseumStreet, ArchivedFortressLegends, PublishedCathedralSquare, PublishedSynagogueYard,
+        LocatedDraftNearSuggestedSpot, ArchivedNearSuggestedSpot, RetiredBeyondSuggestedSpot];
 }

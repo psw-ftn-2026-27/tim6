@@ -1,0 +1,42 @@
+<app-suggestion-meta
+  [category]="suggestion().category"
+  [submittedAt]="suggestion().submittedAt"
+  [status]="suggestion().status"
+/>
+
+@if (suggestion().status === 'Rejected' && suggestion().rejectionReason) {
+  <p class="reason">Reason: {{ suggestion().rejectionReason }}</p>
+}
+
+<section class="card stack">
+  <h2>Description</h2>
+  <p class="description">{{ suggestion().description }}</p>
+</section>
+
+<section class="card stack">
+  <h2>Photos</h2>
+  <div class="photos">
+    @for (photo of suggestion().photos; track photo) {
+      <img [src]="photo" alt="Photo of the suggested spot" />
+    }
+  </div>
+</section>
+
+<section class="card stack">
+  <h2>Clues</h2>
+  @if (suggestion().clues.length === 0) {
+    <p class="meta">The suggestion has no clues.</p>
+  } @else {
+    <ol class="clues">
+      @for (clue of suggestion().clues; track $index) {
+        <li>
+          @if (clue.photo) {
+            <img [src]="clue.photo" alt="Photo clue" />
+          } @else {
+            {{ clue.text }}
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

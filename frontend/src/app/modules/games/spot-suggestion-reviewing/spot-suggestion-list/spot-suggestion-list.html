@@ -1,0 +1,127 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games">Back to Games</a></p>
+
+  <h1>Spot suggestions</h1>
+
+  <div class="filters">
+    <div class="field">
+      <label for="search-term">Search</label>
+      <div class="search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          id="search-term"
+          type="search"
+          placeholder="Name or description..."
+          [formField]="filterForm.searchTerm"
+          (input)="filterChanged()"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="category-filter">Category</label>
+      <select id="category-filter" [formField]="filterForm.category" (change)="filterChanged()">
+        <option value="">All</option>
+        <option value="Viewpoint">Viewpoint</option>
+        <option value="Mural">Mural</option>
+        <option value="Courtyard">Courtyard</option>
+        <option value="LocalShop">Local shop</option>
+        <option value="HistoricSite">Historic site</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="status-filter">State</label>
+      <select id="status-filter" [formField]="filterForm.status" (change)="filterChanged()">
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+        <option value="">All</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="submitted-from">Submitted from</label>
+      <input
+        id="submitted-from"
+        type="date"
+        [formField]="filterForm.submittedFrom"
+        (change)="filterChanged()"
+      />
+    </div>
+
+    <div class="field">
+      <label for="submitted-to">Submitted to</label>
+      <input
+        id="submitted-to"
+        type="date"
+        [formField]="filterForm.submittedTo"
+        (change)="filterChanged()"
+      />
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <p class="meta">
+        Sorted: {{ point() === null ? 'Newest first' : 'Nearest to selected point' }}
+      </p>
+
+      @if (loadError()) {
+        <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+      } @else if (suggestions.isLoading()) {
+        <p>Loading spot suggestions...</p>
+      } @else {
+        @for (suggestion of suggestions.value()?.items ?? []; track suggestion.id) {
+          <app-suggestion-row [suggestion]="suggestion" />
+        } @empty {
+          <p>No spot suggestions match the filters.</p>
+        }
+      }
+
+      <div class="actions">
+        <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+          Previous
+        </button>
+        <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+        <button
+          class="button"
+          type="button"
+          [disabled]="page() >= pageCount()"
+          (click)="nextPage()"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="field">
+        <label for="radius">Radius around the selected point</label>
+        <select id="radius" [formField]="filterForm.radius" (change)="filterChanged()">
+          <option value="500">500 m</option>
+          <option value="1000">1 km</option>
+          <option value="5000">5 km</option>
+          <option value="none">No limit</option>
+        </select>
+      </div>
+      <app-geographic-map
+        [pins]="pins()"
+        [circle]="circle()"
+        [selectionEnabled]="true"
+        [showSelectedLocation]="false"
+        (locationSelected)="selectPoint($event)"
+      />
+      <p class="meta">
+        Click the map to select a point. The list then shows only the suggestions within the radius,
+        nearest first.
+      </p>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="point() === null" (click)="clearPoint()">
+          Clear point
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

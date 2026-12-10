@@ -11,6 +11,8 @@ import { ChallengeList } from './social-challenge-authoring/challenge-list/chall
 import { CreateChallenge } from './social-challenge-authoring/create-challenge/create-challenge';
 import { MySpotSuggestions } from './spot-suggesting/my-spot-suggestions/my-spot-suggestions';
 import { SuggestSpot } from './spot-suggesting/suggest-spot/suggest-spot';
+import { SpotSuggestionDetail } from './spot-suggestion-reviewing/spot-suggestion-detail/spot-suggestion-detail';
+import { SpotSuggestionList } from './spot-suggestion-reviewing/spot-suggestion-list/spot-suggestion-list';
 import { SolveSocialChallenge } from './social-challenge-solving/solve-social-challenge/solve-social-challenge';
 import { roleGuard } from '../../core/auth/role-guard';
 
@@ -28,4 +30,6 @@ export const gamesRoutes: Routes = [
   { path: 'completed-challenges', component: CompletedChallengeList },
   { path: 'hidden-spots', component: MySpotSuggestions },
   { path: 'hidden-spots/suggest', component: SuggestSpot },
+  { path: 'spot-suggestions', component: SpotSuggestionList, canActivate: [roleGuard('administrator')] },
+  { path: 'spot-suggestions/:id', component: SpotSuggestionDetail, canActivate: [roleGuard('administrator')] },
 ];
