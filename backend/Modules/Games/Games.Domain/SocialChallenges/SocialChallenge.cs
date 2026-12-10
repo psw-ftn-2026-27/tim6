@@ -157,5 +157,9 @@ public sealed class SocialChallenge : Challenge
         {
             throw new DomainException("A social challenge rewards a positive amount of XP.");
         }
+        if (xp > MaxXp)
+        {
+            throw new DomainException($"A social challenge rewards at most {MaxXp} XP.");
+        }
     }
 }

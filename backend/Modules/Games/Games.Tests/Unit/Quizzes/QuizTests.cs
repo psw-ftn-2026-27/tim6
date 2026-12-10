@@ -107,6 +107,32 @@ public class QuizTests
         quiz.Xp.Should().Be(1);
     }
 
+    [Fact]
+    public void Quiz_rewarding_one_hundred_xp_is_created()
+    {
+        var quiz = new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 100, CreateQuestions(1));
+
+        quiz.Xp.Should().Be(100);
+    }
+
+    [Fact]
+    public void Quiz_rewarding_more_than_one_hundred_xp_is_rejected()
+    {
+        var creation = () => new Quiz("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1));
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Draft_edited_to_reward_more_than_one_hundred_xp_is_rejected()
+    {
+        var quiz = CreateQuiz();
+
+        var edit = () => quiz.Edit("Istorija tvrđave", "Prošetajte tvrđavom.", 101, CreateQuestions(1));
+
+        edit.Should().Throw<DomainException>();
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(21)]

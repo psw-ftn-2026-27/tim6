@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Games.Application.ExplorerExperiences;
 using Games.Application.QuizSolving;
+using Games.Domain.Challenges;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -37,10 +39,11 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Attempt_result_shows_the_xp_earned_on_the_quiz_out_of_the_quiz_xp()
+    public async Task Attempt_result_opened_after_a_later_award_shows_the_xp_earned_on_the_quiz_and_the_total_xp_and_level_from_the_moment_of_the_attempt()
     {
-        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var attempt = QuizAttemptSeed.ExplorerHalfCorrectOnFortressGates;
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var attempt = QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates;
+        var award = ExplorerExperienceSeed.FortressGatesAward;
 
         var result = await client.GetFromJsonAsync<QuizAttemptResultDto>(
             $"/api/games/quizzes/attempts/{attempt.Id}", JsonOptions);
@@ -49,10 +52,60 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             attempt.CorrectAnswers,
             attempt.QuestionCount,
             attempt.AwardedXp,
-            ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp,
+            ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp,
             QuizSeed.PublishedFortressGates.Xp,
-            attempt.SolvedQuiz);
+            attempt.SolvedQuiz,
+            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false));
         result.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Partially_solved_quizzes_hold_each_published_quiz_the_explorer_submitted_but_did_not_solve_with_the_earned_and_total_xp_even_when_nothing_was_earned()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var quizzes = await client.GetFromJsonAsync<List<PartiallySolvedQuizDto>>(
+            "/api/games/quizzes/partially-solved", JsonOptions);
+
+        var expected = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer && !progress.IsSolved())
+            .Join(QuizSeed.All.Where(quiz => quiz.Status == ChallengeStatus.Published),
+                progress => progress.ChallengeId,
+                quiz => quiz.Id,
+                (progress, quiz) => new PartiallySolvedQuizDto(quiz.Id, quiz.Name, progress.EarnedXp, quiz.Xp));
+        quizzes.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers());
+        quizzes.Should().Contain(new PartiallySolvedQuizDto(
+            QuizSeed.PublishedFortressGates.Id,
+            QuizSeed.PublishedFortressGates.Name,
+            ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp,
+            QuizSeed.PublishedFortressGates.Xp));
+        quizzes.Should().Contain(new PartiallySolvedQuizDto(
+            QuizSeed.PublishedCathedralSquare.Id,
+            QuizSeed.PublishedCathedralSquare.Name,
+            0,
+            QuizSeed.PublishedCathedralSquare.Xp));
+    }
+
+    public static TheoryData<Guid> QuizzesTheExplorerCannotTryAgain => new()
+    {
+        QuizSeed.PublishedMuseumStreet.Id,
+        QuizSeed.PublishedOldTown.Id,
+        QuizSeed.RetiredRiversideParks.Id,
+        QuizSeed.ArchivedWinterFair.Id,
+        QuizSeed.PublishedSynagogueYard.Id
+    };
+
+    [Theory]
+    [MemberData(nameof(QuizzesTheExplorerCannotTryAgain))]
+    public async Task Partially_solved_quizzes_leave_out_a_solved_quiz_a_quiz_without_progress_a_retired_or_archived_quiz_and_another_explorers_quiz(
+        Guid quizId)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var quizzes = await client.GetFromJsonAsync<List<PartiallySolvedQuizDto>>(
+            "/api/games/quizzes/partially-solved", JsonOptions);
+
+        quizzes.Should().NotContain(quiz => quiz.Id == quizId);
     }
 
     [Fact]
@@ -96,7 +149,7 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var response = await client.GetAsync(
-            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerHalfCorrectOnFortressGates.Id}");
+            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates.Id}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

@@ -54,7 +54,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                         new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude),
                         keyPoint.IsVisibleWithoutPurchase))
                     .ToList(),
-                tour.Length.Kilometers))
+                tour.Length.Kilometers,
+                tour.QuestionnaireId))
             .FirstOrDefaultAsync();
     }
 
@@ -84,6 +85,11 @@ internal sealed class TourReadRepository : ITourReadRepository
                         new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude)))
                     .ToList()))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<bool> IsPublishedAsync(Guid tourId)
+    {
+        return _dbContext.Tours.AnyAsync(tour => tour.Id == tourId && tour.Status == TourStatus.Published);
     }
 
     private static IQueryable<TourDto> ProjectToDtos(IQueryable<Tour> tours)

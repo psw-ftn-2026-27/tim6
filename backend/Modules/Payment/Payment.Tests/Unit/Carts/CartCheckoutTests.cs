@@ -117,6 +117,7 @@ public class CartCheckoutTests
         var purchase = () => _cartCheckout.Purchase(
             cart,
             wallet,
+            [],
             [productInOffer, withdrawnProduct],
             null,
             null,
@@ -124,5 +125,76 @@ public class CartCheckoutTests
 
         purchase.Should().Throw<DomainException>();
         wallet.Payments.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Each_author_in_a_purchased_cart_gets_one_sale_income_of_their_items_prices_after_the_coupon_regardless_of_the_gift_card()
+    {
+        var firstAuthor = WellKnownUsers.SecondExplorer;
+        var secondAuthor = Guid.NewGuid();
+        var discountedProduct = new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", firstAuthor, 300);
+        var otherProductOfFirstAuthor = new Product(Guid.NewGuid(), "Bački salaši", firstAuthor, 100);
+        var productOfSecondAuthor = new Product(Guid.NewGuid(), "Šetnja tvrđavom", secondAuthor, 200);
+        var cart = CreateCartWith(discountedProduct, otherProductOfFirstAuthor, productOfSecondAuthor);
+        var buyersWallet = CreateBuyersWalletWith(1000);
+        var firstAuthorsWallet = new Wallet(firstAuthor);
+        var secondAuthorsWallet = new Wallet(secondAuthor);
+        var coupon = new Coupon(firstAuthor, discountedProduct.Id, 10, PurchasedAt.AddDays(1), PurchasedAt.AddDays(-1));
+        var giftCard = new GiftCard(WellKnownUsers.Administrator, cart.UserId, 250, "Srećan put!", PurchasedAt.AddDays(-1));
+
+        _cartCheckout.Purchase(
+            cart,
+            buyersWallet,
+            [firstAuthorsWallet, secondAuthorsWallet],
+            [discountedProduct, otherProductOfFirstAuthor, productOfSecondAuthor],
+            coupon,
+            giftCard,
+            PurchasedAt);
+
+        var firstIncome = firstAuthorsWallet.SaleIncomes.Should().ContainSingle().Which;
+        firstIncome.Amount.Should().Be(370);
+        firstIncome.ProductNames.Should().BeEquivalentTo([discountedProduct.Name, otherProductOfFirstAuthor.Name]);
+        firstIncome.ReceivedAt.Should().Be(PurchasedAt);
+        var secondIncome = secondAuthorsWallet.SaleIncomes.Should().ContainSingle().Which;
+        secondIncome.Amount.Should().Be(200);
+        secondIncome.ProductNames.Should().BeEquivalentTo([productOfSecondAuthor.Name]);
+    }
+
+    [Fact]
+    public void Author_whose_items_in_the_purchase_are_all_free_gets_no_sale_income()
+    {
+        var freeAuthor = WellKnownUsers.SecondExplorer;
+        var paidAuthor = Guid.NewGuid();
+        var freeProduct = new Product(Guid.NewGuid(), "Šetnja tvrđavom", freeAuthor, 0);
+        var paidProduct = new Product(Guid.NewGuid(), "Bački salaši", paidAuthor, 150);
+        var cart = CreateCartWith(freeProduct, paidProduct);
+        var freeAuthorsWallet = new Wallet(freeAuthor);
+        var paidAuthorsWallet = new Wallet(paidAuthor);
+
+        _cartCheckout.Purchase(
+            cart,
+            CreateBuyersWalletWith(1000),
+            [freeAuthorsWallet, paidAuthorsWallet],
+            [freeProduct, paidProduct],
+            null,
+            null,
+            PurchasedAt);
+
+        freeAuthorsWallet.SaleIncomes.Should().BeEmpty();
+    }
+
+    private static Cart CreateCartWith(params Product[] products)
+    {
+        var cart = new Cart(WellKnownUsers.Explorer);
+        foreach (var product in products)
+            cart.AddItem(product.EntityId, product.Name, product.Price);
+        return cart;
+    }
+
+    private static Wallet CreateBuyersWalletWith(int amount)
+    {
+        var wallet = new Wallet(WellKnownUsers.Explorer);
+        wallet.Deposit(WellKnownUsers.Administrator, amount, PurchasedAt.AddHours(-1));
+        return wallet;
     }
 }

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import { LocationChallengeDto } from '../../api/games-api-types';
@@ -7,7 +8,7 @@ import { LocationChallengeDto } from '../../api/games-api-types';
 export type LocationChallengeAction = 'publish' | 'republish' | 'retire' | 'archive' | 'delete';
 
 @Component({
-  imports: [GeographicMap],
+  imports: [DatePipe, GeographicMap],
   selector: 'app-location-challenge-card',
   styleUrl: './location-challenge-card.scss',
   templateUrl: './location-challenge-card.html',

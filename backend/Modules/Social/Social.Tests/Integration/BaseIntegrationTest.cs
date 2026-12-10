@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Exploration.Infrastructure.Persistence;
+using Games.Infrastructure.Persistence;
 using Neo4j.Driver;
 using Payment.Infrastructure.Persistence;
 using Shared.Tests;
@@ -32,6 +33,7 @@ public abstract class BaseIntegrationTest
         Factory.ReseedGraph(SeedFollowsAsync);
         Factory.Reseed<ExplorationDbContext>([.. TourSeed.All, .. TourExecutionSeed.All]);
         Factory.Reseed<PaymentDbContext>(PurchaseTokenSeed.All);
+        Factory.Reseed<GamesDbContext>([.. LocationChallengeSeed.All, .. ChallengeProgressSeed.All]);
     }
 
     private static Task SeedFollowsAsync(IDriver graph)

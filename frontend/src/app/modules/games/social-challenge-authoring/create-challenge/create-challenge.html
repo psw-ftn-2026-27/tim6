@@ -1,10 +1,14 @@
 @if (!isAdministrator()) {
   <p class="notice notice--danger" role="alert">
-    Nemaš pristup ovoj stranici. Društvene izazove pravi administrator.
+    You do not have access to this page. Social challenges are created by an administrator.
   </p>
 } @else {
   <div class="card stack narrow">
-    <h1>Nov izazov</h1>
+    <h1>New challenge</h1>
+
+    <p>
+      <a class="button" routerLink="/games/challenges">Back to challenges</a>
+    </p>
 
     @if (error()) {
       <p class="notice notice--danger" role="alert">{{ error() }}</p>
@@ -12,8 +16,9 @@
 
     <form class="stack" (submit)="submit($event)">
       <div class="field">
-        <label for="name">Naziv</label>
-        <input id="name" type="text" [formField]="form.name" />
+        <label for="name">Name</label>
+        <p id="name-help" class="meta">Name explorers see, at most 200 characters</p>
+        <input id="name" type="text" aria-describedby="name-help" [formField]="form.name" />
         @if (form.name().touched()) {
           @for (message of form.name().errors(); track $index) {
             <p class="error">{{ message.message }}</p>
@@ -23,8 +28,9 @@
 
       <div class="row">
         <div class="field">
-          <label for="start">Početak</label>
-          <input id="start" type="time" step="1" [formField]="form.start" />
+          <label for="start">Start (HH:mm)</label>
+          <p id="start-help" class="meta">Start and end differ, 1 to 6 hours, may cross midnight</p>
+          <input id="start" type="time" aria-describedby="start-help" [formField]="form.start" />
           @if (form.start().touched()) {
             @for (message of form.start().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
@@ -33,8 +39,9 @@
         </div>
 
         <div class="field">
-          <label for="end">Kraj</label>
-          <input id="end" type="time" step="1" [formField]="form.end" />
+          <label for="end">End (HH:mm)</label>
+          <p id="end-help" class="meta">Start and end differ, 1 to 6 hours, may cross midnight</p>
+          <input id="end" type="time" aria-describedby="end-help" [formField]="form.end" />
           @if (form.end().touched()) {
             @for (message of form.end().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
@@ -44,8 +51,14 @@
       </div>
 
       <div class="field">
-        <label for="required-people">Potreban broj ljudi</label>
-        <input id="required-people" type="number" [formField]="form.requiredPeople" />
+        <label for="required-people">Number of people</label>
+        <p id="required-people-help" class="meta">Number of people who must gather, 2–30</p>
+        <input
+          id="required-people"
+          type="number"
+          aria-describedby="required-people-help"
+          [formField]="form.requiredPeople"
+        />
         @if (form.requiredPeople().touched()) {
           @for (message of form.requiredPeople().errors(); track $index) {
             <p class="error">{{ message.message }}</p>
@@ -54,8 +67,14 @@
       </div>
 
       <div class="field">
-        <label for="range">Opseg u metrima</label>
-        <input id="range" type="number" [formField]="form.rangeInMeters" />
+        <label for="range">Range in meters</label>
+        <p id="range-help" class="meta">Radius in meters around the location, 20–300</p>
+        <input
+          id="range"
+          type="number"
+          aria-describedby="range-help"
+          [formField]="form.rangeInMeters"
+        />
         @if (form.rangeInMeters().touched()) {
           @for (message of form.rangeInMeters().errors(); track $index) {
             <p class="error">{{ message.message }}</p>
@@ -65,7 +84,8 @@
 
       <div class="field">
         <label for="xp">XP</label>
-        <input id="xp" type="number" [formField]="form.xp" />
+        <p id="xp-help" class="meta">XP awarded for solving, 1–100</p>
+        <input id="xp" type="number" aria-describedby="xp-help" [formField]="form.xp" />
         @if (form.xp().touched()) {
           @for (message of form.xp().errors(); track $index) {
             <p class="error">{{ message.message }}</p>
@@ -74,8 +94,16 @@
       </div>
 
       <div class="field">
-        <label for="exit-message">Izlazna poruka</label>
-        <textarea id="exit-message" rows="3" [formField]="form.exitMessage"></textarea>
+        <label for="exit-message">Exit message</label>
+        <p id="exit-message-help" class="meta">
+          Message explorers see after they solve the challenge
+        </p>
+        <textarea
+          id="exit-message"
+          rows="3"
+          aria-describedby="exit-message-help"
+          [formField]="form.exitMessage"
+        ></textarea>
         @if (form.exitMessage().touched()) {
           @for (message of form.exitMessage().errors(); track $index) {
             <p class="error">{{ message.message }}</p>
@@ -84,7 +112,8 @@
       </div>
 
       <div class="field">
-        <span class="meta">Lokacija</span>
+        <span class="meta">Location</span>
+        <p class="meta">Click the map where explorers gather; required to publish</p>
         <app-geographic-map
           [selectionEnabled]="true"
           (locationSelected)="onLocationSelected($event)"
@@ -97,9 +126,9 @@
           type="submit"
           [disabled]="!form().valid() || pending()"
         >
-          Sačuvaj
+          Save
         </button>
-        <a class="button" routerLink="/games/challenges">Otkaži</a>
+        <a class="button" routerLink="/games/challenges">Cancel</a>
       </div>
     </form>
   </div>

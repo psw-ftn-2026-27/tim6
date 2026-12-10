@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -42,6 +42,8 @@ export class QuizList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  // The "i" section that explains the four statuses; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
   // The map shows the saved location as a pin; a click places the chosen one beside it.
   protected readonly savedPins = signal<MapPin[]>([]);
 
@@ -55,6 +57,7 @@ export class QuizList {
       required(path.instructions, { message: 'The instructions are required.' });
       required(path.xp, { message: 'The XP is required.' });
       min(path.xp, 1, { message: 'The XP must be greater than 0.' });
+      max(path.xp, 100, { message: 'A quiz rewards at most 100 XP.' });
     },
   );
 
@@ -71,6 +74,14 @@ export class QuizList {
 
   protected canRemoveOption(questionIndex: number): boolean {
     return this.quizForm.questions().value()[questionIndex].options.length > MIN_OPTIONS;
+  }
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
   }
 
   protected startCreate(): void {

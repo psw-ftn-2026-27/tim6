@@ -19,6 +19,11 @@ One application. No Nx, no libraries, no `NgModule`, no component library. Stand
 components only, zoneless, `OnPush` by default (both are the `ng new` defaults; do not
 opt out of either).
 
+The platform-owned multi-stage `Dockerfile` builds the application and the final nginx
+image contains only the browser output. Its `nginx.conf` serves Angular routes and
+proxies `/api` and `/hubs` to the backend Compose service. Feature modules keep using
+relative URLs and do not add container-specific configuration.
+
 ```
 frontend/src/
   styles.scss                @use of the four partials below, nothing else   [platform]
@@ -33,6 +38,8 @@ frontend/src/
   app/
     core/                    auth (state, interceptor, login, register), home,
                              privacy, app.routes.ts                           [platform]
+                             job-reading/: the administrator's jobs page at
+                             /admin/jobs, guarded by auth/role-guard.ts       [platform]
     shared/
       util/
       api/                   shared types (PageResult, ProblemDetails,
@@ -47,6 +54,8 @@ frontend/src/
                              position" below                                   [platform]
         explorer-positioning.ts  service: move
       analytics/             consent choice and GA4 events, see its README.md  [platform]
+      copy-link/             "Copy link" button, see "Shared copy link and
+                             return after sign-in" below                       [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -154,6 +163,14 @@ construct means adding a lesson, so treat it as a platform decision.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.
+- Role guard: each route whose page requires a role gets
+  `canActivate: [roleGuard('...')]` with that role, route by route, never on a whole
+  module. `roleGuard` in `core/auth/role-guard.ts` reads `Auth.user()` and sends a user
+  without the role to the home page. A page requires a role when the reads it needs on
+  load are all restricted to that role on the server, or, for a form with no read on
+  load, when its command is. Public pages have no guard, for example Social's public
+  page for a shared experience, `experiences/:id`; that exemption covers only this route,
+  not its siblings such as `experiences/mine` and `experiences/create`.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades. Platform exception: `Analytics` in
   `shared/analytics/` subscribes to `router.events` to record page views; modules never
@@ -307,3 +324,18 @@ it. A module page that turns on the simulator wires it:
 - When its own module needs the position, the page reads it from the same resource and
   passes it to its module's endpoints. Proximity checks and what to do without a position
   belong to that module, never to the map or the service.
+
+## Shared copy link and return after sign-in
+
+`shared/copy-link/` holds `<app-copy-link />`, a button that copies the full address of the
+current page and shows "Link copied" (or "Could not copy the link") for about two seconds. It
+has no inputs or outputs; a page only places it. It reads the address through `DOCUMENT` and
+writes it with `navigator.clipboard` itself, because both are outside the subset; no page or
+module touches either. Its README has the usage, in Serbian.
+
+The login and register pages accept a `returnUrl` query parameter, bound as a signal input.
+After success they navigate there instead of the home page, and each carries it on its link to
+the other. Only a path inside the application (starting with a single `/`) is accepted;
+anything else goes home (`core/auth/return-url.ts`). A page that shows a guest its own "Log in"
+or "Register" link passes its own path, built from its route parameters as plain text:
+`routerLink="/login" [queryParams]="{ returnUrl: '/social/experiences/' + id() }"`.

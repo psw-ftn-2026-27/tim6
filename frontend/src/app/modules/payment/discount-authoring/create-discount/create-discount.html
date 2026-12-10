@@ -1,0 +1,78 @@
+<div class="stack">
+  <p><a routerLink="/payment/discounts">Nazad</a></p>
+
+  <h1>Nov popust</h1>
+
+  <form class="card stack" (submit)="submit($event)">
+    <fieldset class="choices">
+      <legend>Proizvodi</legend>
+      @if (products.isLoading()) {
+        <p class="meta">Učitavanje proizvoda...</p>
+      } @else if (products.error()) {
+        <p class="error">Proizvode nije moguće učitati.</p>
+      } @else {
+        @for (product of products.value() ?? []; track product.id) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="form.productIds().value().includes(product.id)"
+              (change)="toggleProduct(product.id, $event)"
+            />
+            {{ product.name }}
+          </label>
+        } @empty {
+          <p class="error">Nemate nijedan proizvod u ponudi.</p>
+        }
+      }
+      @if (form.productIds().touched()) {
+        @for (message of form.productIds().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="percentage">Procenat (%)</label>
+      <input id="percentage" type="number" step="1" [formField]="form.percentage" />
+      @if (form.percentage().touched()) {
+        @for (message of form.percentage().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="start">Početak</label>
+      <input id="start" type="date" [min]="today" [formField]="form.start" />
+      @if (form.start().touched()) {
+        @for (message of form.start().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="end">Kraj</label>
+      <input id="end" type="date" [formField]="form.end" />
+      @if (form.end().touched()) {
+        @for (message of form.end().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <p>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!hasProducts() || pending()"
+      >
+        Napravi popust
+      </button>
+    </p>
+  </form>
+</div>

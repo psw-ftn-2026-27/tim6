@@ -1,8 +1,12 @@
 <article class="card stack">
   <div class="header">
     <h2>{{ challenge().name }}</h2>
-    @if (challenge().hasAttemptInProgress) {
-      <span class="badge badge--accent">In progress</span>
+    @if (challenge().isSolved) {
+      <span class="badge badge--success">Completed</span>
+    } @else if (challenge().hasAttemptInProgress) {
+      <span class="badge badge--warning">In progress</span>
+    } @else {
+      <span class="badge badge--accent">Available</span>
     }
   </div>
 
@@ -12,30 +16,42 @@
       <dd>{{ challenge().xp }}</dd>
     </div>
     <div>
-      <dt>Start location</dt>
-      <dd>
-        {{ challenge().location.latitude.toFixed(5) }},
-        {{ challenge().location.longitude.toFixed(5) }}
-      </dd>
+      <dt>Goal</dt>
+      <dd>{{ findCondition(challenge().hiddenPointCount) }}</dd>
     </div>
+    @if (challenge().hasAttemptInProgress && !challenge().isSolved) {
+      <div>
+        <dt>Progress</dt>
+        <dd>
+          {{ challenge().foundHiddenPointCount }}/{{ challenge().hiddenPointCount }} places found
+        </dd>
+      </div>
+    }
   </dl>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
 
-  @if (challenge().isSolved) {
-    <p>You have solved this challenge.</p>
-  } @else {
+  @if (!challenge().isSolved) {
     <div class="actions">
-      <button
-        class="button button--primary"
-        type="button"
-        [disabled]="!canActivate() || pending()"
-        (click)="activate.emit()"
-      >
-        {{ challenge().hasAttemptInProgress ? 'Continue' : 'Activate' }}
-      </button>
+      @if (challenge().hasAttemptInProgress) {
+        <a
+          class="button button--primary"
+          [routerLink]="['/games/location-challenges', challenge().id, 'solve']"
+        >
+          Continue
+        </a>
+      } @else {
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="!canActivate() || pending()"
+          (click)="activate.emit()"
+        >
+          Activate
+        </button>
+      }
     </div>
   }
 </article>

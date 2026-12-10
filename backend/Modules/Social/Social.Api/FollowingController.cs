@@ -47,6 +47,12 @@ public sealed class FollowingController : ControllerBase
         return await _followingQueries.GetFollowStatusAsync(User.GetUserId(), otherUserId);
     }
 
+    [HttpGet("users/{otherUserId:guid}")]
+    public async Task<ActionResult<FollowableUserDto>> GetUser(Guid otherUserId)
+    {
+        return await _followingQueries.GetUserAsync(User.GetUserId(), otherUserId);
+    }
+
     [HttpGet("users/search")]
     public async Task<ActionResult<PageResult<FollowableUserDto>>> SearchUsers(
         [FromQuery] string searchTerm, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)

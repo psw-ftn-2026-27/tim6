@@ -30,7 +30,8 @@ contract — the module that owns the cause never pushes.
 
 **Stack:** ASP.NET Core on .NET 10 (backend), Angular (frontend), one repository, one
 PostgreSQL database, plus a Neo4j graph that holds Social's follows (see `backend/AGENTS.md`).
-No Docker in this project; students run PostgreSQL and Neo4j natively.
+Docker Compose can run the complete local environment; direct backend and frontend
+execution remains available for focused development.
 
 ## Repository layout
 
@@ -46,6 +47,9 @@ docs/             knowledge base (course material, in Serbian), see below
 .agents/          the same psw-* skills for Codex
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
+docker-compose.yml complete local environment: frontend, backend, PostgreSQL, Neo4j and
+                  Mailpit
+scripts/          platform-owned local and CI utility scripts
 ```
 
 Feature modules are Exploration, Games, Social, and Payment. Module paths are strictly

@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { CompanionRecommendationDto } from '../../api/social-api-types';
+import { CompanionRecommendationsDto } from '../../api/social-api-types';
 import { FollowTabs } from '../follow-tabs/follow-tabs';
 import { Following } from '../following';
 
 @Component({
-  imports: [FollowTabs],
+  imports: [FollowTabs, RouterLink],
   selector: 'app-companion-recommendations',
   styleUrl: './companion-recommendations.scss',
   templateUrl: './companion-recommendations.html',
@@ -14,9 +15,12 @@ import { Following } from '../following';
 export class CompanionRecommendations {
   private readonly following = inject(Following);
 
-  protected readonly recommendations = httpResource<CompanionRecommendationDto[]>(
+  protected readonly recommendations = httpResource<CompanionRecommendationsDto>(
     () => '/api/social/companion-recommendations',
   );
+
+  // One position per star of the 1–5 rating; positions up to the rating are filled.
+  protected readonly starPositions = [1, 2, 3, 4, 5];
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);

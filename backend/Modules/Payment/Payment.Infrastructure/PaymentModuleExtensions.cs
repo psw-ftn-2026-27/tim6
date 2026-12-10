@@ -6,6 +6,8 @@ using Payment.Application.Carts;
 using Payment.Application.Catalog;
 using Payment.Application.CouponAuthoring;
 using Payment.Application.Coupons;
+using Payment.Application.DiscountAuthoring;
+using Payment.Application.Discounts;
 using Payment.Application.GiftCardBrowsing;
 using Payment.Application.GiftCardSending;
 using Payment.Application.GiftCards;
@@ -18,10 +20,12 @@ using Payment.Application.Wallets;
 using Payment.Contracts;
 using Payment.Domain.Carts;
 using Payment.Domain.Coupons;
+using Payment.Domain.Discounts;
 using Payment.Domain.GiftCards;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Carts;
 using Payment.Infrastructure.Persistence.Coupons;
+using Payment.Infrastructure.Persistence.Discounts;
 using Payment.Infrastructure.Persistence.GiftCards;
 using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.PurchaseTokens;
@@ -34,6 +38,7 @@ public static class PaymentModuleExtensions
 {
     public static IServiceCollection AddPaymentModule(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddPaymentNotificationTypes();
         services.AddModuleDbContext<PaymentDbContext>(configuration, "payment");
         services.AddHostedService<PaymentModuleInitializer>();
         services.AddAutoMapper(mapper => mapper.AddProfile<PaymentMapperProfile>());
@@ -47,6 +52,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<IProductReadRepository, ProductReadRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<ICouponReadRepository, CouponReadRepository>();
+        services.AddScoped<IDiscountRepository, DiscountRepository>();
+        services.AddScoped<IDiscountReadRepository, DiscountReadRepository>();
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IPurchaseTokenRepository, PurchaseTokenRepository>();
         services.AddScoped<IPurchaseTokenReadRepository, PurchaseTokenReadRepository>();
@@ -66,6 +73,9 @@ public static class PaymentModuleExtensions
         services.AddScoped<CouponIssuer>();
         services.AddScoped<CouponAuthoringService>();
         services.AddScoped<CouponAuthoringQueries>();
+        services.AddScoped<DiscountConflictChecker>();
+        services.AddScoped<DiscountAuthoringService>();
+        services.AddScoped<DiscountAuthoringQueries>();
         services.AddScoped<CartService>();
         services.AddScoped<CartQueries>();
         services.AddScoped<PurchaseService>();
