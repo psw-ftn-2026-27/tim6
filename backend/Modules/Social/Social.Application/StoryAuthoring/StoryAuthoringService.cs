@@ -3,7 +3,9 @@ using Games.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Blogs;
 using Social.Application.Stories;
+using Social.Application.TravelCollections;
 using Social.Domain.Stories;
+using Social.Domain.TravelCollections;
 
 namespace Social.Application.StoryAuthoring;
 
@@ -14,6 +16,8 @@ public sealed class StoryAuthoringService
     private readonly StoryReferenceVerifier _referenceVerifier;
     private readonly IExplorationApi _explorationApi;
     private readonly IGamesApi _gamesApi;
+    private readonly ITravelCollectionRepository _collectionRepository;
+    private readonly TravelCollectionLifecycle _collectionLifecycle;
     private readonly IUnitOfWork _unitOfWork;
 
     public StoryAuthoringService(
@@ -22,6 +26,8 @@ public sealed class StoryAuthoringService
         StoryReferenceVerifier referenceVerifier,
         IExplorationApi explorationApi,
         IGamesApi gamesApi,
+        ITravelCollectionRepository collectionRepository,
+        TravelCollectionLifecycle collectionLifecycle,
         IUnitOfWork unitOfWork)
     {
         _storyRepository = storyRepository;
@@ -29,6 +35,8 @@ public sealed class StoryAuthoringService
         _referenceVerifier = referenceVerifier;
         _explorationApi = explorationApi;
         _gamesApi = gamesApi;
+        _collectionRepository = collectionRepository;
+        _collectionLifecycle = collectionLifecycle;
         _unitOfWork = unitOfWork;
     }
 
@@ -49,7 +57,25 @@ public sealed class StoryAuthoringService
 
         story.EnsureCanBeDeletedBy(userId);
         _storyRepository.Remove(story);
+        await RemoveCollectionLeftWithoutHighlightsAsync(story);
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    // A collection disappears together with the last highlight of its tour (P8).
+    private async Task RemoveCollectionLeftWithoutHighlightsAsync(Story story)
+    {
+        var collection = await _collectionRepository.GetByAuthorAndTourAsync(story.AuthorId, story.Reference.ReferenceId);
+        if (collection is null)
+        {
+            return;
+        }
+
+        var remainingHighlights = await _storyRepository.GetOtherHighlightsOfTourAsync(
+            story.AuthorId, story.Reference.ReferenceId, story.Id);
+        if (_collectionLifecycle.ShouldDissolve(collection, remainingHighlights))
+        {
+            _collectionRepository.Remove(collection);
+        }
     }
 
     private Task<StoryReference> ReferenceAsync(Guid authorId, PublishStoryDto dto)

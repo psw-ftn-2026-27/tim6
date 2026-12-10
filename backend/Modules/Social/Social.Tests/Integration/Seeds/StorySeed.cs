@@ -13,6 +13,11 @@ internal static class StorySeed
     public static readonly Story SecondExplorersExpiredHighlightedMonasteriesStory;
     public static readonly Story SecondExplorersEarlierActiveMonasteriesStoryViewedAndLikedByThirdExplorer;
     public static readonly Story DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer;
+    public static readonly Story ExplorersLaterExpiredHighlightedVineyardsStory;
+    public static readonly Story ExplorersEarlierExpiredHighlightedVineyardsStory;
+    public static readonly Story ExplorersOnlyExpiredHighlightedSalashesStory;
+    public static readonly Story ExplorersOnlyExpiredHighlightedPalicStory;
+    public static readonly Story ExplorersExpiredHighlightedFortressGateStory;
 
     static StorySeed()
     {
@@ -25,8 +30,20 @@ internal static class StorySeed
         SecondExplorersEarlierActiveMonasteriesStoryViewedAndLikedByThirdExplorer.Like(FollowSeed.ThirdExplorer, DateTime.UtcNow);
         DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer = new(FollowSeed.DemoExplorer, "/api/shared/images/krusedol-porta.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedMonasteries.Id, TourSeed.PublishedMonasteries.Name), DateTime.UtcNow.AddMinutes(-30));
         DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer.RecordView(FollowSeed.ThirdExplorer, DateTime.UtcNow);
+        ExplorersLaterExpiredHighlightedVineyardsStory = new(WellKnownUsers.Explorer, "/api/shared/images/bermet.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedVineyards.Id, TourSeed.PublishedVineyards.Name), DateTime.UtcNow.AddDays(-4));
+        ExplorersLaterExpiredHighlightedVineyardsStory.MarkAsHighlight(WellKnownUsers.Explorer);
+        ExplorersEarlierExpiredHighlightedVineyardsStory = new(WellKnownUsers.Explorer, "/api/shared/images/vinogradi.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedVineyards.Id, TourSeed.PublishedVineyards.Name), DateTime.UtcNow.AddDays(-5));
+        ExplorersEarlierExpiredHighlightedVineyardsStory.MarkAsHighlight(WellKnownUsers.Explorer);
+        ExplorersOnlyExpiredHighlightedSalashesStory = new(WellKnownUsers.Explorer, "/api/shared/images/fijaker.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedSalashes.Id, TourSeed.PublishedSalashes.Name), DateTime.UtcNow.AddDays(-6));
+        ExplorersOnlyExpiredHighlightedSalashesStory.MarkAsHighlight(WellKnownUsers.Explorer);
+        ExplorersOnlyExpiredHighlightedPalicStory = new(WellKnownUsers.Explorer, "/api/shared/images/vila-lujza.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedPalic.Id, TourSeed.PublishedPalic.Name), DateTime.UtcNow.AddDays(-7));
+        ExplorersOnlyExpiredHighlightedPalicStory.MarkAsHighlight(WellKnownUsers.Explorer);
+        ExplorersExpiredHighlightedFortressGateStory = new(WellKnownUsers.Explorer, "/api/shared/images/kapija.jpg", new StoryReference(StoryReferenceType.Challenge, LocationChallengeSeed.PublishedFortressGate.Id, LocationChallengeSeed.PublishedFortressGate.Name), DateTime.UtcNow.AddDays(-3));
+        ExplorersExpiredHighlightedFortressGateStory.MarkAsHighlight(WellKnownUsers.Explorer);
     }
 
     public static Story[] All => [ExplorersActiveMonasteriesStory, ExplorersExpiredVineyardsStory, SecondExplorersActiveVineyardsStory, ExplorersExpiredHighlightedRiverbankStory, SecondExplorersExpiredHighlightedMonasteriesStory,
-        SecondExplorersEarlierActiveMonasteriesStoryViewedAndLikedByThirdExplorer, DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer, SecondDemoExplorersExpiredVineyardsStory];
+        SecondExplorersEarlierActiveMonasteriesStoryViewedAndLikedByThirdExplorer, DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer, SecondDemoExplorersExpiredVineyardsStory,
+        ExplorersLaterExpiredHighlightedVineyardsStory, ExplorersEarlierExpiredHighlightedVineyardsStory, ExplorersOnlyExpiredHighlightedSalashesStory, ExplorersOnlyExpiredHighlightedPalicStory,
+        ExplorersExpiredHighlightedFortressGateStory];
 }
