@@ -54,11 +54,15 @@ public sealed class Questionnaire : AggregateRoot
         Status = QuestionnaireStatus.Closed;
     }
 
-    public void EnsureDeletable()
+    public void EnsureDeletable(bool hasToursCreated)
     {
         if (Status == QuestionnaireStatus.Published)
         {
             throw new DomainException("A published tour survey cannot be deleted.");
+        }
+        if (hasToursCreated)
+        {
+            throw new DomainException("A tour survey from which a tour was created cannot be deleted.");
         }
     }
 

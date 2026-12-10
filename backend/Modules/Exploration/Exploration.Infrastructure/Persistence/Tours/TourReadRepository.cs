@@ -54,7 +54,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                         new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude),
                         keyPoint.IsVisibleWithoutPurchase))
                     .ToList(),
-                tour.Length.Kilometers))
+                tour.Length.Kilometers,
+                tour.QuestionnaireId))
             .FirstOrDefaultAsync();
     }
 
