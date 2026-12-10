@@ -1,7 +1,16 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AvailableLocationChallengeDto } from '../../api/games-api-types';
 
+// The completion condition, built from the number of hidden points. The solving page uses it too.
+export function findCondition(hiddenPointCount: number): string {
+  return hiddenPointCount === 1
+    ? 'Find the place from the photo'
+    : `Find all ${hiddenPointCount} places from the photos`;
+}
+
 @Component({
+  imports: [RouterLink],
   selector: 'app-available-challenge-card',
   styleUrl: './available-challenge-card.scss',
   templateUrl: './available-challenge-card.html',
@@ -15,4 +24,6 @@ export class AvailableChallengeCard {
   readonly error = input<string | null>(null);
 
   readonly activate = output<void>();
+
+  protected readonly findCondition = findCondition;
 }

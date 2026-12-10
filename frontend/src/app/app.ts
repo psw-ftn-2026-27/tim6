@@ -60,6 +60,11 @@ export class App {
     return roles.includes('explorer') || roles.includes('administrator');
   }
 
+  protected canReadJobs(): boolean {
+    const roles = this.auth.user()?.roles ?? [];
+    return roles.includes('administrator');
+  }
+
   private async connect(token: string | null): Promise<void> {
     this.clearReconnectTimeout();
     for (const timeout of this.toastTimeouts.values()) clearTimeout(timeout);

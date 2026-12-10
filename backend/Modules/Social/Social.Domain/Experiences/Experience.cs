@@ -20,7 +20,7 @@ public sealed class Experience : AggregateRoot
         Rating = null!;
     }
 
-    public Experience(Guid authorId, Guid tourId, string tourName, ExperienceContent content)
+    public Experience(Guid authorId, Guid tourId, string tourName, ExperienceContent content, DateTime createdAt)
         : base(Guid.NewGuid())
     {
         AuthorId = authorId;
@@ -29,6 +29,6 @@ public sealed class Experience : AggregateRoot
         Story = content.Story;
         Rating = content.Rating;
         _moments.AddRange(content.Moments);
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = createdAt;
     }
 }

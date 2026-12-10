@@ -1,5 +1,8 @@
+export type TransactionType = 'AdministratorDeposit' | 'TopUp' | 'Spending';
+
 export interface TransactionDto {
   id: string;
+  type: TransactionType;
   amount: number;
   createdAt: string;
   isCancelled: boolean;
@@ -15,10 +18,18 @@ export interface PaymentDto {
   paidAt: string;
 }
 
+export interface SaleIncomeDto {
+  id: string;
+  amount: number;
+  receivedAt: string;
+  productNames: string[];
+}
+
 export interface WalletDto {
   balance: number;
   transactions: TransactionDto[];
   payments: PaymentDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface WalletSummaryDto {
@@ -32,9 +43,14 @@ export interface WalletDetailsDto {
   email: string | null;
   balance: number;
   transactions: TransactionDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface DepositDto {
+  amount: number;
+}
+
+export interface TopUpDto {
   amount: number;
 }
 
@@ -68,6 +84,15 @@ export interface ProductDto {
   entityId: string;
   name: string;
   price: number;
+}
+
+export interface OfferProductDto {
+  id: string;
+  entityId: string;
+  name: string;
+  price: number;
+  discountedPrice: number | null;
+  discountPercentage: number | null;
 }
 
 export interface CreateCouponDto {
@@ -110,4 +135,22 @@ export interface PurchaseDto {
   entityId: string;
   name: string;
   purchasedAt: string;
+}
+
+export interface SaveDiscountDto {
+  productIds: string[];
+  percentage: number;
+  start: string;
+  end: string;
+}
+
+export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
+
+export interface DiscountDto {
+  id: string;
+  products: ProductDto[];
+  percentage: number;
+  start: string;
+  end: string;
+  status: DiscountStatus;
 }

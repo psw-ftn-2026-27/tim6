@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.ChallengeMap;
+using Games.Application.Challenges;
 using Games.Domain.Challenges;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;

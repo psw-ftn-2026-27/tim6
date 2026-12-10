@@ -7,38 +7,97 @@
     </a>
   </p>
 
-  @if (experiences.isLoading()) {
-    <p>Loading your experiences...</p>
-  } @else if (experiences.error()) {
-    <p class="notice notice--danger" role="alert">
-      Could not load your experiences. Log in and try again.
-    </p>
-  } @else if ((experiences.value() ?? []).length === 0) {
-    <div class="empty"><p>You have no experiences yet.</p></div>
-  } @else {
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col">Tour</th>
-            <th scope="col">Rating</th>
-            <th scope="col">Published</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (experience of experiences.value() ?? []; track experience.id) {
+  <section class="card stack">
+    <h2>My statistics</h2>
+
+    @if (statistics.isLoading()) {
+      <p>Loading your statistics...</p>
+    } @else if (statistics.error()) {
+      <p class="notice notice--danger" role="alert">Could not load your statistics.</p>
+    } @else if (statistics.value(); as stats) {
+      <ul class="stat-tiles">
+        <li class="stat-tile">
+          <span class="stat-tile__value">{{ stats.experienceCount }}</span>
+          <span class="stat-tile__label">Experiences</span>
+        </li>
+        <li class="stat-tile">
+          <span class="stat-tile__value">{{ stats.momentCount }}</span>
+          <span class="stat-tile__label">Moments</span>
+        </li>
+        @if (stats.averageRating !== null) {
+          <li class="stat-tile">
+            <span class="stat-tile__value">{{ stats.averageRating.toFixed(1) }}</span>
+            <span class="stat-tile__label">Average rating</span>
+          </li>
+        }
+        @if (stats.highestRatedTourName !== null) {
+          <li class="stat-tile stat-tile--wide">
+            <span class="stat-tile__value stat-tile__value--text">
+              {{ stats.highestRatedTourName }}
+            </span>
+            <span class="stat-tile__label">Highest rated tour</span>
+          </li>
+        }
+      </ul>
+
+      <ul class="rating-rows">
+        @for (row of ratingRows(); track row.rating) {
+          <li class="rating-row">
+            <span class="rating-row__rating">
+              {{ row.rating }}
+              <span class="material-symbols-outlined" aria-hidden="true">star</span>
+            </span>
+            <span class="rating-row__track" aria-hidden="true">
+              <span class="rating-row__bar" [style.width.%]="row.barPercent"></span>
+            </span>
+            <span class="rating-row__count">{{ row.experienceCount }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card stack">
+    <h2>All experiences</h2>
+
+    @if (experiences.isLoading()) {
+      <p>Loading your experiences...</p>
+    } @else if (experiences.error()) {
+      <p class="notice notice--danger" role="alert">
+        Could not load your experiences. Log in and try again.
+      </p>
+    } @else if ((experiences.value() ?? []).length === 0) {
+      <div class="empty"><p>You have no experiences yet.</p></div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
             <tr>
-              <td>
-                <a [routerLink]="['/social/experiences', experience.id]">
-                  {{ experience.tourName }}
-                </a>
-              </td>
-              <td>{{ experience.rating }} / 5</td>
-              <td>{{ experience.createdAt.slice(0, 10) }}</td>
+              <th scope="col">Tour</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Published</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+          </thead>
+          <tbody>
+            @for (experience of experiences.value() ?? []; track experience.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/social/experiences', experience.id]">
+                    {{ experience.tourName }}
+                  </a>
+                </td>
+                <td>
+                  <span class="experience-rating">
+                    {{ experience.rating }}
+                    <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                  </span>
+                </td>
+                <td>{{ experience.createdAt | date: 'mediumDate' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </div>

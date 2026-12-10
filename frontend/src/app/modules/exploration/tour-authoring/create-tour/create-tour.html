@@ -1,6 +1,25 @@
 <div class="card stack narrow">
   <h1>Create tour</h1>
 
+  @if (suggestionError()) {
+    <p class="notice notice--danger" role="alert">{{ suggestionError() }}</p>
+  }
+
+  @if (suggestion.hasValue()) {
+    <p class="actions">
+      <button class="button" type="button" (click)="useSuggestion(suggestion.value())">
+        Use suggestion
+      </button>
+      <span class="meta">
+        {{ suggestion.value().difficulty }}, {{ suggestion.value().tags.join(', ') }}
+      </span>
+    </p>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
   <form class="stack" (submit)="submit($event)">
     <div class="field">
       <label for="name">Name</label>
@@ -57,10 +76,6 @@
         }
       </div>
     </div>
-
-    @if (error()) {
-      <p class="notice notice--danger" role="alert">{{ error() }}</p>
-    }
 
     <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
       Create

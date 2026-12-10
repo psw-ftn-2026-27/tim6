@@ -37,6 +37,9 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
+        builder.UseSetting("Jwt:Key", "explorer-integration-test-signing-key");
+        builder.UseSetting("Neo4j:Password", "explorer-dev");
+        builder.UseSetting("Jobs:ExecutionEnabled", "false");
     }
 
     /// <summary>

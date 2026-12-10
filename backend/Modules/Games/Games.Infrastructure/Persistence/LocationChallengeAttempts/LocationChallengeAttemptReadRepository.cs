@@ -22,6 +22,7 @@ internal sealed class LocationChallengeAttemptReadRepository : ILocationChalleng
             .Join(_dbContext.LocationChallenges, attempt => attempt.LocationChallengeId, challenge => challenge.Id,
                 (attempt, challenge) => new LocationChallengeAttemptDto(
                     attempt.Id,
+                    challenge.Name,
                     new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude),
                     attempt.RadiusInMeters,
                     challenge.HiddenPoints
@@ -38,7 +39,8 @@ internal sealed class LocationChallengeAttemptReadRepository : ILocationChalleng
                     _dbContext.ChallengeProgresses
                         .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == explorerId)
                         .Select(progress => (int?)progress.EarnedXp)
-                        .FirstOrDefault()))
+                        .FirstOrDefault(),
+                    null))
             .FirstOrDefaultAsync();
     }
 }

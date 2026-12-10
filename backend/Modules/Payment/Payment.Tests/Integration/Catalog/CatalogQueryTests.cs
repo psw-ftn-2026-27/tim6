@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Payment.Application.Catalog;
 using Payment.Application.Products;
 using Payment.Tests.Integration.Seeds;
 using Shared.Domain;
@@ -18,11 +19,74 @@ public class CatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products/offer", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>("/api/payment/products/offer", JsonOptions);
 
         offer!.Items.Should().ContainEquivalentOf(new ProductDto(ProductSeed.FreeTourInOffer.Id, ProductSeed.FreeTourInOffer.EntityId, ProductSeed.FreeTourInOffer.Name, ProductSeed.FreeTourInOffer.Price));
         offer.Items.Should().ContainEquivalentOf(new ProductDto(ProductSeed.PaidTourInOffer.Id, ProductSeed.PaidTourInOffer.EntityId, ProductSeed.PaidTourInOffer.Name, ProductSeed.PaidTourInOffer.Price));
         offer.Items.Should().NotContain(product => product.Id == ProductSeed.WithdrawnTour.Id);
+    }
+
+    [Fact]
+    public async Task Only_discounted_offer_holds_exactly_the_products_on_an_active_discount()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?onlyDiscounted=true&pageSize=100", JsonOptions);
+
+        offer!.Items.Should().Contain(product => product.Id == ProductSeed.PaidTourInOffer.Id);
+        offer.Items.Should().Contain(product => product.Id == ProductSeed.WalletlessAuthorsOddPricedTourInOffer.Id);
+        offer.Items.Should().NotContain(product => product.Id == ProductSeed.FreeTourInOffer.Id);
+        offer.Items.Should().NotContain(product => product.Id == ProductSeed.SecondExplorersTourInOffer.Id);
+        offer.Items.Should().NotContain(product => product.Id == ProductSeed.WalletlessAuthorsTourInOffer.Id);
+        offer.Items.Should().NotContain(product => product.Id == ProductSeed.WalletlessAuthorsSecondTourInOffer.Id);
+        offer.Items.Should().NotContain(product => product.Id == ProductSeed.WithdrawnTour.Id);
+    }
+
+    [Fact]
+    public async Task Product_on_an_active_discount_shows_the_new_price_rounded_down_and_the_percentage_and_other_products_only_their_price()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?pageSize=100", JsonOptions);
+
+        offer!.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            ProductSeed.WalletlessAuthorsOddPricedTourInOffer.Id,
+            ProductSeed.WalletlessAuthorsOddPricedTourInOffer.EntityId,
+            ProductSeed.WalletlessAuthorsOddPricedTourInOffer.Name,
+            199,
+            139,
+            30));
+        offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            ProductSeed.FreeTourInOffer.Id,
+            ProductSeed.FreeTourInOffer.EntityId,
+            ProductSeed.FreeTourInOffer.Name,
+            ProductSeed.FreeTourInOffer.Price,
+            null,
+            null));
+        offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            ProductSeed.SecondExplorersTourInOffer.Id,
+            ProductSeed.SecondExplorersTourInOffer.EntityId,
+            ProductSeed.SecondExplorersTourInOffer.Name,
+            ProductSeed.SecondExplorersTourInOffer.Price,
+            null,
+            null));
+    }
+
+    [Fact]
+    public async Task Offer_ordered_by_discount_puts_the_larger_discount_first_and_products_without_a_discount_last()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?orderByDiscount=true&pageSize=100", JsonOptions);
+
+        var ids = offer!.Items.Select(product => product.Id).ToList();
+        ids.IndexOf(ProductSeed.WalletlessAuthorsOddPricedTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.PaidTourInOffer.Id));
+        ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.FreeTourInOffer.Id));
+        ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.SecondExplorersTourInOffer.Id));
+        ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.WalletlessAuthorsTourInOffer.Id));
     }
 
     [Fact]

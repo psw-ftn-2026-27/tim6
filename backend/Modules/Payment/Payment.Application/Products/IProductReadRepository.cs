@@ -1,3 +1,4 @@
+using Payment.Application.Catalog;
 using Shared.Domain;
 
 namespace Payment.Application.Products;
@@ -5,6 +6,12 @@ namespace Payment.Application.Products;
 public interface IProductReadRepository
 {
     Task<List<ProductDto>> GetOwnedAsync(Guid ownerId);
-    Task<PageResult<ProductDto>> GetInOfferPageAsync(int page, int pageSize);
+    Task<List<ProductDto>> GetOwnedInOfferAsync(Guid ownerId);
+    Task<PageResult<OfferProductDto>> GetInOfferPageAsync(
+        DateOnly today,
+        bool onlyDiscounted,
+        bool orderByDiscount,
+        int page,
+        int pageSize);
     Task<int?> GetPriceByEntityIdAsync(Guid entityId);
 }

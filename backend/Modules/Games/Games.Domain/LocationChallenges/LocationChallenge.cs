@@ -62,6 +62,10 @@ public sealed class LocationChallenge : Challenge
         {
             throw new DomainException("A location challenge rewards a positive amount of XP.");
         }
+        if (xp > MaxXp)
+        {
+            throw new DomainException($"A location challenge rewards at most {MaxXp} XP.");
+        }
         if (hiddenPoints is null || hiddenPoints.Count < MinHiddenPoints)
         {
             throw new DomainException($"A location challenge has at least {MinHiddenPoints} hidden point.");

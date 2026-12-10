@@ -34,6 +34,7 @@ export interface CreateTourDto {
   difficulty: TourDifficulty;
   tags: string[];
   recommendedGroupSize: RecommendedGroupSizeDto;
+  questionnaireId: string | null;
 }
 
 export interface TourPreferenceDto {
@@ -72,6 +73,7 @@ export interface TourKeyPointsDto {
   status: TourStatus;
   keyPoints: KeyPointDto[];
   lengthInKilometers: number;
+  questionnaireId: string | null;
 }
 
 export interface SaveKeyPointDto {
@@ -198,4 +200,127 @@ export interface QuestionnaireDto {
 export interface CreateQuestionnaireDto {
   name: string;
   description: string;
+}
+
+export interface TourReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string | null;
+}
+
+export interface MyReviewStateDto {
+  isPurchased: boolean;
+  review: TourReviewDto | null;
+  canWriteOrEdit: boolean;
+  refusalReason: string | null;
+}
+
+export interface SaveTourReviewDto {
+  rating: number;
+  comment: string;
+  images: string[];
+}
+
+export type TourReviewSort = 'Newest' | 'Oldest' | 'HighestRating' | 'LowestRating';
+
+export interface RatingCountDto {
+  rating: number;
+  count: number;
+}
+
+export interface TourReviewSummaryDto {
+  averageRating: number | null;
+  totalCount: number;
+  distribution: RatingCountDto[];
+}
+
+export interface PublicTourReviewDto {
+  id: string;
+  touristId: string;
+  authorEmail: string | null;
+  rating: number;
+  comment: string;
+  images: string[];
+  completionPercentage: number;
+  createdAt: string;
+}
+
+export interface PublishedQuestionnaireDto {
+  id: string;
+  name: string;
+  answered: boolean;
+}
+
+export interface QuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}
+
+export interface OpenQuestionnaireDto {
+  id: string;
+  name: string;
+  description: string;
+  answer: QuestionnaireAnswerDto | null;
+}
+
+export interface SaveQuestionnaireAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+}
+
+export interface DifficultyVoteDto {
+  difficulty: TourDifficulty;
+  count: number;
+}
+
+export interface TagVoteDto {
+  tag: string;
+  count: number;
+}
+
+export interface TransportVoteDto {
+  transport: TransportMode;
+  count: number;
+}
+
+export interface MostRequestedAreaDto {
+  center: LocationDto;
+  answerCount: number;
+}
+
+export interface SubmittedAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: LocationDto;
+  transport: TransportMode | null;
+  submittedAt: string;
+}
+
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  center: LocationDto;
+}
+
+export interface QuestionnaireResultsDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestionnaireStatus;
+  answerCount: number;
+  difficultyVotes: DifficultyVoteDto[];
+  tagVotes: TagVoteDto[];
+  transportVotes: TransportVoteDto[];
+  withoutTransportCount: number;
+  mostRequestedArea: MostRequestedAreaDto | null;
+  tourSuggestion: TourSuggestionDto | null;
+  answers: SubmittedAnswerDto[];
 }

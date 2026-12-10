@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { QuestionnaireDto } from '../../api/exploration-api-types';
 import { QuestionnaireAuthoring } from '../questionnaire-authoring';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, RouterLink],
   selector: 'app-my-questionnaires',
   styleUrl: './my-questionnaires.scss',
   templateUrl: './my-questionnaires.html',

@@ -5,7 +5,18 @@
 } @else {
   <div class="stack">
     <div class="page-header">
-      <h1>Location challenges</h1>
+      <div class="title">
+        <h1>Location challenges</h1>
+        <button
+          class="button"
+          type="button"
+          aria-label="About location challenges"
+          [attr.aria-expanded]="infoOpen()"
+          (click)="toggleInfo()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        </button>
+      </div>
       <button
         class="button button--primary"
         type="button"
@@ -15,6 +26,46 @@
         New challenge
       </button>
     </div>
+
+    <p>
+      <a class="button" routerLink="/games">Back to challenges</a>
+    </p>
+
+    @if (infoOpen()) {
+      <section class="card stack">
+        <h2>About location challenges</h2>
+        <p>
+          A location challenge sends explorers to find hidden places. It starts at a location on
+          the map, and each hidden point is shown to the explorer only as a photo. Explorers solve
+          it by walking to the place in every photo; when all hidden points are found, they earn
+          the XP.
+        </p>
+        <dl class="stack">
+          <div>
+            <dt>Name</dt>
+            <dd>What explorers see on the map and in their list of completed challenges.</dd>
+          </div>
+          <div>
+            <dt>XP</dt>
+            <dd>The experience points an explorer earns for solving it, 1–100.</dd>
+          </div>
+          <div>
+            <dt>Start location</dt>
+            <dd>Where the challenge starts. A draft can be saved without it, but not published.</dd>
+          </div>
+          <div>
+            <dt>Hidden points</dt>
+            <dd>
+              At least one. Each has a location, chosen on the map, and one photo of that place,
+              which is all the explorer sees of it.
+            </dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <button class="button" type="button" (click)="closeInfo()">Close</button>
+        </div>
+      </section>
+    }
 
     @if (formOpen()) {
       <form class="card stack" (submit)="save($event)">
@@ -26,7 +77,13 @@
 
         <div class="field">
           <label for="name">Name</label>
-          <input id="name" type="text" [formField]="challengeForm.name" />
+          <p id="name-help" class="hint">Name explorers see, at most 200 characters</p>
+          <input
+            id="name"
+            type="text"
+            aria-describedby="name-help"
+            [formField]="challengeForm.name"
+          />
           @if (challengeForm.name().touched()) {
             @for (message of challengeForm.name().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
@@ -36,7 +93,8 @@
 
         <div class="field">
           <label for="xp">XP</label>
-          <input id="xp" type="number" [formField]="challengeForm.xp" />
+          <p id="xp-help" class="hint">XP awarded for solving, 1–100</p>
+          <input id="xp" type="number" aria-describedby="xp-help" [formField]="challengeForm.xp" />
           @if (challengeForm.xp().touched()) {
             @for (message of challengeForm.xp().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
@@ -46,6 +104,7 @@
 
         <div class="field">
           <span class="field-label">Start location</span>
+          <p class="hint">Click the map where the challenge starts; required to publish</p>
           <app-geographic-map
             [pins]="startPins()"
             [selectionEnabled]="true"
@@ -68,13 +127,30 @@
 
         <div class="stack">
           <span class="field-label">Hidden points</span>
+          <p class="hint">
+            At least one; for each, first choose its place on the map, then add one photo of it
+          </p>
 
           @for (point of hiddenPoints(); track point.key; let pointIndex = $index) {
             <fieldset class="hidden-point stack">
               <legend>Point {{ pointIndex + 1 }}</legend>
 
               <div class="field">
+                <span class="field-label">Location</span>
+                <p class="hint">Click the map on the place explorers must find</p>
+                <app-geographic-map
+                  [pins]="point.savedPins"
+                  [selectionEnabled]="true"
+                  (locationSelected)="selectPointLocation(point.key, $event)"
+                />
+                @if (point.location === null) {
+                  <p class="hint">Choose the point's location by clicking on the map.</p>
+                }
+              </div>
+
+              <div class="field">
                 <span class="field-label">Photo</span>
+                <p class="hint">One photo of that place, which is all explorers see of it</p>
                 <app-image-upload
                   [images]="point.images"
                   [pending]="point.pendingFiles"
@@ -85,18 +161,6 @@
                 />
                 @if (point.images.length === 0 && point.pendingFiles.length === 0) {
                   <p class="hint">A photo is required.</p>
-                }
-              </div>
-
-              <div class="field">
-                <span class="field-label">Location</span>
-                <app-geographic-map
-                  [pins]="point.savedPins"
-                  [selectionEnabled]="true"
-                  (locationSelected)="selectPointLocation(point.key, $event)"
-                />
-                @if (point.location === null) {
-                  <p class="hint">Choose the point's location by clicking on the map.</p>
                 }
               </div>
 
@@ -145,14 +209,50 @@
         <p class="error">{{ error() }}</p>
       }
 
+      <div class="filters">
+        <div class="field">
+          <label for="name-search">Search by name</label>
+          <div class="search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input
+              id="name-search"
+              type="search"
+              placeholder="Search by name..."
+              [formField]="filterForm.name"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="status-filter">Status</label>
+          <select id="status-filter" [formField]="filterForm.status">
+            <option value="">All</option>
+            <option value="Draft">Draft</option>
+            <option value="Published">Published</option>
+            <option value="Retired">Retired</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sort">Sort</label>
+          <select id="sort" [formField]="filterForm.sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="xp">XP high to low</option>
+          </select>
+        </div>
+      </div>
+
       @if (challenges.isLoading()) {
         <p>Loading location challenges...</p>
       } @else if (challenges.error()) {
-        <p class="error">
-          Location challenges were not loaded. Log in as an administrator and try again.
-        </p>
+        <p class="error">Challenges could not be loaded.</p>
+      } @else if ((challenges.value() ?? []).length === 0) {
+        <p>There are no location challenges yet.</p>
       } @else {
-        @for (challenge of challenges.value() ?? []; track challenge.id) {
+        @for (challenge of visibleChallenges(); track challenge.id) {
           <app-location-challenge-card
             [challenge]="challenge"
             [confirming]="confirmingChallengeId() === challenge.id ? confirmingAction() : null"
@@ -163,7 +263,7 @@
             (cancelAction)="cancelAction()"
           />
         } @empty {
-          <p>There are no location challenges yet.</p>
+          <p>No challenges match your search</p>
         }
       }
     }

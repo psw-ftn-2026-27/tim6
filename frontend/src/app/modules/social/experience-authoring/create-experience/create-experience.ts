@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormField, form, max, min, pattern, required, validate } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   ImageUpload,
   ImageUploadError,
@@ -15,7 +15,7 @@ import { ExperienceAuthoring } from '../experience-authoring';
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, ImageUpload],
+  imports: [FormField, ImageUpload, RouterLink],
   selector: 'app-create-experience',
   styleUrl: './create-experience.scss',
   templateUrl: './create-experience.html',

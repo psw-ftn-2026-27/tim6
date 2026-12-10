@@ -1,0 +1,13 @@
+<span class="copy-link">
+  <button class="button" type="button" (click)="copy()">
+    <span class="material-symbols-outlined" aria-hidden="true">link</span>
+    Copy link
+  </button>
+  <span class="meta" role="status">
+    @if (outcome() === 'copied') {
+      Link copied
+    } @else if (outcome() === 'failed') {
+      Could not copy the link
+    }
+  </span>
+</span>

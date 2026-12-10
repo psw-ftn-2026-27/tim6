@@ -9,6 +9,8 @@ namespace Exploration.Tests.Unit.TourExecutions;
 
 public class TourExecutionTests
 {
+    private const int TourKeyPointCount = 4;
+
     private static TourExecution CreateActiveExecution() =>
         new(WellKnownUsers.Explorer, Guid.NewGuid(), new Location(45.2530, 19.8620));
 
@@ -39,10 +41,26 @@ public class TourExecutionTests
     {
         var execution = CreateActiveExecution();
         var keyPointId = Guid.NewGuid();
-        execution.CompleteKeyPoint(keyPointId);
+        execution.CompleteKeyPoint(keyPointId, TourKeyPointCount);
 
-        var completion = () => execution.CompleteKeyPoint(keyPointId);
+        var completion = () => execution.CompleteKeyPoint(keyPointId, TourKeyPointCount);
 
         completion.Should().Throw<DomainException>();
+    }
+
+    [Theory]
+    [InlineData(1, 25)]
+    [InlineData(2, 50)]
+    public void Completion_percentage_is_the_share_of_completed_key_points_in_the_tour(int completedKeyPoints, double expectedPercentage)
+    {
+        var execution = CreateActiveExecution();
+        for (var completed = 1; completed < completedKeyPoints; completed++)
+        {
+            execution.CompleteKeyPoint(Guid.NewGuid(), TourKeyPointCount);
+        }
+
+        execution.CompleteKeyPoint(Guid.NewGuid(), TourKeyPointCount);
+
+        execution.CompletionPercentage.Should().Be(expectedPercentage);
     }
 }
