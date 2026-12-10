@@ -39,6 +39,7 @@ required_variables=(
   FRONTEND_PORT
   MAILPIT_SMTP_PORT
   MAILPIT_UI_PORT
+  NEO4J_PASSWORD
   JWT_KEY
 )
 
@@ -54,6 +55,7 @@ write_environment() {
   [[ "$omitted_variable" == "FRONTEND_PORT" ]] || echo "FRONTEND_PORT=0" >>"$2"
   [[ "$omitted_variable" == "MAILPIT_SMTP_PORT" ]] || echo "MAILPIT_SMTP_PORT=0" >>"$2"
   [[ "$omitted_variable" == "MAILPIT_UI_PORT" ]] || echo "MAILPIT_UI_PORT=0" >>"$2"
+  [[ "$omitted_variable" == "NEO4J_PASSWORD" ]] || echo "NEO4J_PASSWORD=smoke-graph-password" >>"$2"
   [[ "$omitted_variable" == "JWT_KEY" ]] || echo "JWT_KEY=smoke-only-jwt-key-that-is-longer-than-32-characters" >>"$2"
 }
 
@@ -63,7 +65,7 @@ assert_configuration_fails() {
 
   if output=$(env \
     -u POSTGRES_DB -u POSTGRES_USER -u POSTGRES_PASSWORD -u POSTGRES_PORT \
-    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u JWT_KEY \
+    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u NEO4J_PASSWORD -u JWT_KEY \
     docker compose --project-name "$project_name" --env-file "$env_file" \
       --file "$compose_file" config 2>&1); then
     echo "Configuration unexpectedly succeeded without $expected." >&2
@@ -76,7 +78,8 @@ assert_configuration_fails() {
     exit 1
   fi
 
-  if [[ "$output" == *"smoke-database-password"* || "$output" == *"smoke-only-jwt-key"* ]]; then
+  if [[ "$output" == *"smoke-database-password"* || "$output" == *"smoke-only-jwt-key"* \
+    || "$output" == *"smoke-graph-password"* ]]; then
     echo "Configuration error exposed a secret value." >&2
     exit 1
   fi
@@ -85,7 +88,7 @@ assert_configuration_fails() {
 assert_missing_environment_fails() {
   if output=$(cd "$temporary_directory" && env \
     -u POSTGRES_DB -u POSTGRES_USER -u POSTGRES_PASSWORD -u POSTGRES_PORT \
-    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u JWT_KEY \
+    -u BACKEND_PORT -u FRONTEND_PORT -u MAILPIT_SMTP_PORT -u MAILPIT_UI_PORT -u NEO4J_PASSWORD -u JWT_KEY \
     docker compose --project-name "$project_name" --project-directory "$temporary_directory" \
       --file "$compose_file" config 2>&1); then
     echo "Configuration unexpectedly succeeded without .env." >&2

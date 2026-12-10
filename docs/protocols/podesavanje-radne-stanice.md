@@ -21,9 +21,15 @@ Instalirajte sledeće, redom kojim su navedeni:
    - port ostaje podrazumevani `5432`.
 
    Ove vrednosti koristi primer konekcionog stringa za pokretanje bez Docker-a u odeljku „Prvo pokretanje". Konekcioni string se ne čuva u `appsettings.Development.json`. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
-6. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
-7. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
-8. **Mailpit** — testni mail server potreban za native pokretanje i backend testove; Docker Compose ga pokreće automatski za kontejnerizovano okruženje. Mailpit mejl aplikacije zadržava kod sebe umesto da ga isporuči primaocu. Sa [stranice izdanja](https://github.com/axllent/mailpit/releases) preuzmite `mailpit-windows-amd64.zip` i raspakujte ga u direktorijum van projekta. Pokrećete ga iz PowerShell-a, sa putanjom do raspakovanog direktorijuma:
+6. **Neo4j 5.26** — preko aplikacije [Neo4j Desktop](https://neo4j.com/download/). Potreban je za pokretanje backend-a i integracionih testova bez Docker-a; Docker Compose ga pokreće automatski. U Neo4j Desktop-u napravite lokalnu instancu:
+   - verzija `5.26`,
+   - lozinka korisnika `neo4j` mora biti `explorer-dev`,
+   - port ostaje podrazumevani `7687` (Bolt).
+
+   Pokrenite instancu (Start). Adresu i korisnika očekuje `appsettings.Development.json`, lozinku koriste testovi i primer za pokretanje bez Docker-a u odeljku „Prvo pokretanje". Provera: Neo4j Browser (dugme Open u Neo4j Desktop-u) izvršava upit `RETURN 1`. Graf koristi samo modul Social, za praćenja između korisnika.
+7. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
+8. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+9. **Mailpit** — testni mail server potreban za native pokretanje i backend testove; Docker Compose ga pokreće automatski za kontejnerizovano okruženje. Mailpit mejl aplikacije zadržava kod sebe umesto da ga isporuči primaocu. Sa [stranice izdanja](https://github.com/axllent/mailpit/releases) preuzmite `mailpit-windows-amd64.zip` i raspakujte ga u direktorijum van projekta. Pokrećete ga iz PowerShell-a, sa putanjom do raspakovanog direktorijuma:
    ```
    & "<putanja>\mailpit.exe" --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025
    ```
@@ -60,23 +66,24 @@ docker compose up --build --wait
 docker compose ps
 ```
 
-U `.env` pre pokretanja zamenite primer vrednosti za `POSTGRES_PASSWORD` i `JWT_KEY`.
-Servisi `db`, `mailpit`, `backend` i `frontend` treba da budu zdravi. Frontend je na
+U `.env` pre pokretanja zamenite primer vrednosti za `POSTGRES_PASSWORD`, `NEO4J_PASSWORD` i `JWT_KEY`.
+Servisi `db`, `neo4j`, `mailpit`, `backend` i `frontend` treba da budu zdravi. Frontend je na
 `http://localhost:4200`, a Mailpit na `http://localhost:8025`, osim ako ste promenili
 portove u `.env`.
 
-Za fokusiran rad bez Docker-a prvo pokrenite lokalni PostgreSQL i Mailpit. Zatim iz
+Za fokusiran rad bez Docker-a prvo pokrenite lokalni PostgreSQL, Neo4j i Mailpit. Zatim iz
 direktorijuma `backend` u istom PowerShell terminalu postavite obaveznu konfiguraciju i
 pokrenite host:
 
 ```powershell
 $env:ConnectionStrings__Database = "Host=localhost;Port=5432;Database=explorer;Username=postgres;Password=admin"
 $env:Jwt__Key = ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N"))
+$env:Neo4j__Password = "explorer-dev"
 dotnet run --project Host.Api
 ```
 
 Promenljive postavljene sa `$env:` važe samo u tom terminalu i ne upisuju se u kod.
-Ako otvorite novi terminal, ponovite prve dve komande.
+Ako otvorite novi terminal, ponovite prve tri komande.
 
 Pri prvom pokretanju aplikacija sama kreira potrebne strukture u bazi `explorer` (o tome detaljnije u protokolu [Migracije: lokalni rad](migracije-lokalni-rad.md)). Zatim u pregledaču otvorite `http://localhost:5000/scalar`: prikazuje se Scalar, interaktivni pregled svih endpoint-a. Kroz njega pozovite `POST /api/identity/register` sa proizvoljnom e-adresom i lozinkom koja ima bar šest znakova, veliko i malo slovo, cifru i specijalni znak (npr. `Lozinka1!`). Primer koji Scalar sam popuni (`"string"`) ne zadovoljava ta pravila i vraća odgovor 400. Odgovor sa JWT tokenom potvrđuje da aplikacija i baza rade zajedno.
 
@@ -96,7 +103,7 @@ Zaustavite obe aplikacije, proverite da Mailpit radi, pa iz direktorijuma `backe
 dotnet test
 ```
 
-Testovi kreiraju sopstvene testne baze i ne diraju bazu `explorer`. Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
+Testovi kreiraju sopstvene testne PostgreSQL baze i ne diraju bazu `explorer`. Graf je izuzetak: Neo4j instanca je jedna, pa testovi modula Social prazne i lokalni razvojni graf (vidi [Testna baza podataka](testna-baza.md)). Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
 
 ```
 npm run lint
@@ -110,6 +117,7 @@ Kada svi testovi i obe provere klijenta prođu, radna stanica je spremna.
 - **`dotnet ef` ne postoji kao komanda** — niste pokrenuli `dotnet tool restore`, ili komandu pokrećete izvan repozitorijuma (alat je lokalan za projekat).
 - **Aplikacija prijavljuje da nedostaje `ConnectionStrings__Database` ili `Jwt__Key`** — pokretanje bez Docker-a zahteva da u istom terminalu postavite obe promenljive komandama iz odeljka „Prvo pokretanje". Root `.env` automatski učitava Docker Compose, ali ga `dotnet run` ne učitava.
 - **Aplikacija pada pri povezivanju sa bazom** — PostgreSQL servis nije pokrenut ili se vrednosti u `ConnectionStrings__Database` ne poklapaju sa lokalnom instalacijom. Ispravite promenljivu okruženja; konekcioni string se ne upisuje u `appsettings.Development.json`.
+- **Aplikacija pada pri pokretanju uz grešku `ServiceUnavailable` ili `Unauthorized` od Neo4j-a** — Neo4j instanca nije pokrenuta u Neo4j Desktop-u, u terminalu nije postavljena promenljiva `Neo4j__Password`, ili lozinka korisnika `neo4j` nije `explorer-dev`. Ispravite promenljivu ili lozinku instance; lozinka se ne upisuje u `appsettings.Development.json`.
 - **Testovi padaju uz grešku o konekciji, a aplikacija radi** — vidite protokol [Testna baza podataka](testna-baza.md).
 - **Klijentska aplikacija se učitava, ali prijava i registracija ne rade** — serverska aplikacija nije pokrenuta. Klijent zahteve šalje serveru na `localhost:5000`, pa oba moraju raditi istovremeno.
 - **`ng` ili `npm` ne postoji kao komanda** — Node.js nije instaliran ili terminal je otvoren pre instalacije; otvorite nov terminal.
