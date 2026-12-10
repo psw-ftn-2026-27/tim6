@@ -1,0 +1,41 @@
+<article class="card stack">
+  <div class="card-heading">
+    <strong>-{{ discount().percentage }}%</strong>
+    <span
+      class="badge"
+      [class.badge--accent]="discount().status === 'Scheduled'"
+      [class.badge--success]="discount().status === 'Active'"
+    >
+      {{ statusLabel(discount().status) }}
+    </span>
+  </div>
+
+  <p class="meta">Važi od {{ date(discount().start) }} do {{ date(discount().end) }}</p>
+
+  <ul>
+    @for (product of discount().products; track product.id) {
+      <li>{{ product.name }}</li>
+    }
+  </ul>
+
+  <!-- Each state offers only the actions it allows; an ended discount offers none. -->
+  @switch (discount().status) {
+    @case ('Scheduled') {
+      <p class="actions">
+        <button class="button" type="button" [disabled]="pending()" (click)="edit.emit()">
+          Izmeni
+        </button>
+        <button class="button" type="button" [disabled]="pending()" (click)="delete.emit()">
+          Obriši
+        </button>
+      </p>
+    }
+    @case ('Active') {
+      <p class="actions">
+        <button class="button" type="button" [disabled]="pending()" (click)="endEarly.emit()">
+          Završi prevremeno
+        </button>
+      </p>
+    }
+  }
+</article>

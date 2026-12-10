@@ -20,23 +20,33 @@
         </figure>
       }
 
-      <p class="notice">
-        The address of this page is the link for sharing this experience. Copy it from the
-        browser's address bar.
-      </p>
-
-      @if (auth.isLoggedIn()) {
-        <p>
+      <div class="actions">
+        @if (auth.isLoggedIn()) {
           <a class="button button--primary" [routerLink]="['/exploration/tours', experience.tourId]">
             View tour
           </a>
-        </p>
-      } @else {
+        }
+        <app-copy-link />
+      </div>
+
+      @if (!auth.isLoggedIn()) {
         <div class="guest-call">
           <p class="guest-call__message">Log in or register to see and buy this tour.</p>
           <p class="guest-call__actions">
-            <a class="button button--primary" routerLink="/login">Log in</a>
-            <a class="button" routerLink="/register">Register</a>
+            <a
+              class="button button--primary"
+              routerLink="/login"
+              [queryParams]="{ returnUrl: '/social/experiences/' + id() }"
+            >
+              Log in
+            </a>
+            <a
+              class="button"
+              routerLink="/register"
+              [queryParams]="{ returnUrl: '/social/experiences/' + id() }"
+            >
+              Register
+            </a>
           </p>
         </div>
       }

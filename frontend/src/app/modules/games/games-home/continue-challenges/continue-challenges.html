@@ -1,0 +1,17 @@
+<section class="stack">
+  <h2>Continue where you left off</h2>
+  <div class="grid">
+    @for (challenge of challenges(); track challenge.id) {
+      <article class="card stack">
+        <h3>{{ challenge.name }}</h3>
+        <p>{{ challenge.foundHiddenPointCount }}/{{ challenge.hiddenPointCount }} places found</p>
+        <a
+          class="button button--primary"
+          [routerLink]="['/games/location-challenges', challenge.id, 'solve']"
+        >
+          Continue
+        </a>
+      </article>
+    }
+  </div>
+</section>

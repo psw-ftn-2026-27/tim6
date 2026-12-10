@@ -1,6 +1,80 @@
-// The Actions column keeps one width, wide enough for "Unfollow", and sits at the
-// right edge; the User column takes the remaining space.
+// The Actions column keeps one width, wide enough for the highlights star and "Unfollow"
+// side by side, and sits at the right edge; the User column takes the remaining space.
 .table .actions-column {
   text-align: right;
-  width: 8rem;
+  white-space: nowrap;
+  width: 11rem;
+}
+
+// The highlights star and "Unfollow" share one height and sit on one line.
+.table .actions-column .button {
+  height: var(--control-height);
+  vertical-align: middle;
+}
+
+.table .actions-column .button + .button {
+  margin-left: var(--space-2);
+}
+
+// Followed users with active stories sit side by side in one row that scrolls sideways.
+.story-row {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+// Every entry has the same fixed width, so a long email never widens it.
+.story-author {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex: 0 0 5rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-decoration: none;
+  width: 5rem;
+}
+
+.story-author__circle {
+  align-items: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  height: 4rem;
+  justify-content: center;
+  overflow: hidden;
+  width: 4rem;
+}
+
+.story-author__name {
+  font-size: var(--font-size-sm);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// A user with unviewed stories gets an accent ring and dark text; a user whose
+// stories are all viewed keeps the muted grey ring.
+.story-author--unviewed {
+  color: var(--color-text);
+}
+
+.story-author--unviewed .story-author__circle {
+  border-color: var(--color-accent);
+  border-width: 3px;
+  color: var(--color-accent);
+}
+
+.story-author--add .story-author__circle {
+  border-style: dashed;
+}
+
+// The newest active story fills the circle, cropped like the story itself.
+.story-author__image {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
 }

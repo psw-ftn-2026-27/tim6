@@ -32,7 +32,8 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
                 challenge.ExitMessage,
                 challenge.Location == null
                     ? null
-                    : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude)))
+                    : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
+                challenge.CreatedAt))
             .ToListAsync();
     }
 

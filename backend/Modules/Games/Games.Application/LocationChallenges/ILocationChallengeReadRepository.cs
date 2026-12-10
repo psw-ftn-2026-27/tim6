@@ -7,5 +7,6 @@ namespace Games.Application.LocationChallenges;
 public interface ILocationChallengeReadRepository
 {
     Task<List<LocationChallengeDto>> GetAllAsync();
-    Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId, int page, int pageSize);
+    Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId,
+        AvailableLocationChallengeQuery query);
 }

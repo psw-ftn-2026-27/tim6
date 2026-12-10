@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Application.JobReading;
 using Shared.Application.JobRunning;
 using Shared.Application.Jobs;
 using Shared.Application.JobScheduling;
@@ -19,6 +20,7 @@ internal static class SharedJobsExtensions
         services.AddScoped<IJobScheduler>(provider => provider.GetRequiredService<JobSchedulingService>());
         services.AddScoped<JobRunningService>();
         services.AddScoped<JobRunningQueries>();
+        services.AddScoped<JobReadingQueries>();
 
         services.AddHostedService<JobRunner>();
 

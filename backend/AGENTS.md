@@ -101,6 +101,8 @@ moves, and cancels a job through `IJobScheduler`, and implements `IJobHandler` (
 `shared` schema, run by a `BackgroundService` one at a time; `Jobs:ExecutionEnabled`
 (default `true`) and `Jobs:PollingIntervalSeconds` (default `5`) configure it. The how-to
 for module teams is `Shared.Contracts/Jobs/README.md`.
+Administrators read jobs by state and retry a failed one-time job under `api/shared/jobs`.
+A retry only returns the job to `Scheduled`, so the runner stays the only executor of jobs.
 
 The email capability registers through `SharedEmailsExtensions`. A module sends an email with
 `IEmailApi.SendAsync` from `Shared.Contracts/Email`: the recipient's user ID, a template whose
@@ -435,9 +437,9 @@ is added.
   entities never get a configuration class of their own.
 - Aggregates generate their ID in the constructor (`base(Guid.NewGuid())`), never via EF
   value generation; seed data and tests depend on IDs existing before save.
-- Local development configuration (connection string with `postgres`/`admin`, dev JWT
-  key) lives in `appsettings.Development.json`. Production values are deliberately blank
-  in `appsettings.json`.
+- Connection strings and JWT signing keys are never stored in `appsettings` files. Local
+  values come from environment variables (`ConnectionStrings__Database`, `Jwt__Key`),
+  including when Docker Compose reads them from the gitignored root `.env` file.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
 - No C# primary constructors. Dependencies are assigned to `readonly` fields in an

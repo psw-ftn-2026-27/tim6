@@ -44,6 +44,17 @@ public sealed class JobRunningService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    public async Task RetryAsync(Guid jobId)
+    {
+        var job = await _repository.GetAsync(jobId)
+            ?? throw new NotFoundException("Scheduled job doesn't exist.");
+        var pairHasScheduledJob = await _repository.GetScheduledAsync(job.JobName, job.EntityId) is not null;
+
+        job.Retry(pairHasScheduledJob);
+
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     public async Task SchedulePeriodicJobsAsync()
     {
         foreach (var handler in _handlers.OfType<IPeriodicJobHandler>())
