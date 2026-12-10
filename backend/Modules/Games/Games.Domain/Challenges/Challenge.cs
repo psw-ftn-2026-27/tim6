@@ -52,6 +52,7 @@ public abstract class Challenge : AggregateRoot
 
     public void Publish()
     {
+        EnsureReadyToPublish();
         if (Status != ChallengeStatus.Draft && Status != ChallengeStatus.Retired)
         {
             throw new DomainException($"Only a draft or retired {KindName} can be published.");
@@ -63,6 +64,10 @@ public abstract class Challenge : AggregateRoot
 
         Status = ChallengeStatus.Published;
     }
+
+    // Extra conditions a kind of challenge sets for publishing; Publish calls it, so a kind
+    // cannot forget the shared state transition. Most kinds have none.
+    protected virtual void EnsureReadyToPublish() { }
 
     public void Retire()
     {

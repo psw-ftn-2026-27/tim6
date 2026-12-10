@@ -69,6 +69,71 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ExplorerExperiences", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MaxGroupSize")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MeetingPointDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MinGroupSize")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GroupHunts", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.GroupHunts.Station", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupHuntId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Photo")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("RadiusInMeters")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupHuntId");
+
+                    b.ToTable("GroupHuntStations", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallengeAttempts.LocationChallengeAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -399,6 +464,107 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("LastXpAward");
                 });
 
+            modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>
+                {
+                    b.OwnsOne("Games.Domain.Challenges.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("GroupHuntId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("GroupHuntId");
+
+                            b1.ToTable("GroupHunts", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GroupHuntId");
+                        });
+
+                    b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("Games.Domain.GroupHunts.Station", b =>
+                {
+                    b.HasOne("Games.Domain.GroupHunts.GroupHunt", null)
+                        .WithMany("Stations")
+                        .HasForeignKey("GroupHuntId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("Games.Domain.Challenges.Clue", "Clues", b1 =>
+                        {
+                            b1.Property<Guid>("StationId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Photo");
+
+                            b1.Property<string>("Text");
+
+                            b1.HasKey("StationId", "__synthesizedOrdinal");
+
+                            b1.ToTable("GroupHuntStations", "games");
+
+                            b1
+                                .ToJson("Clues")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StationId");
+                        });
+
+                    b.OwnsOne("Games.Domain.Challenges.Clue", "HelpClue", b1 =>
+                        {
+                            b1.Property<Guid>("StationId");
+
+                            b1.Property<string>("Photo");
+
+                            b1.Property<string>("Text");
+
+                            b1.HasKey("StationId");
+
+                            b1.ToTable("GroupHuntStations", "games");
+
+                            b1
+                                .ToJson("HelpClue")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StationId");
+                        });
+
+                    b.OwnsOne("Games.Domain.Challenges.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("StationId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("StationId");
+
+                            b1.ToTable("GroupHuntStations", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StationId");
+                        });
+
+                    b.Navigation("Clues");
+
+                    b.Navigation("HelpClue");
+
+                    b.Navigation("Location");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -690,7 +856,7 @@ namespace Games.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Games.Domain.SpotBankEntries.SpotBankEntry", b =>
                 {
-                    b.OwnsMany("Games.Domain.SpotSuggestions.Clue", "Clues", b1 =>
+                    b.OwnsMany("Games.Domain.Challenges.Clue", "Clues", b1 =>
                         {
                             b1.Property<Guid>("SpotBankEntryId");
 
@@ -762,7 +928,7 @@ namespace Games.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("SpotSuggestionId");
                         });
 
-                    b.OwnsMany("Games.Domain.SpotSuggestions.Clue", "Clues", b1 =>
+                    b.OwnsMany("Games.Domain.Challenges.Clue", "Clues", b1 =>
                         {
                             b1.Property<Guid>("SpotSuggestionId");
 
@@ -810,6 +976,11 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Location")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>
+                {
+                    b.Navigation("Stations");
                 });
 
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>

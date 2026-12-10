@@ -1,5 +1,4 @@
 using Games.Application.Challenges;
-using Games.Application.SpotSuggestions;
 using Games.Domain.SpotSuggestions;
 
 namespace Games.Application.SpotSuggestionReviewing;

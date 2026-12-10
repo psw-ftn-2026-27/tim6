@@ -1,0 +1,133 @@
+<article class="card stack">
+  <div class="header">
+    <h2>{{ hunt().name }}</h2>
+    <span
+      class="badge"
+      [class.badge--success]="hunt().status === 'Published'"
+      [class.badge--warning]="hunt().status === 'Retired'"
+      [class.badge--archived]="hunt().status === 'Archived'"
+    >
+      {{ hunt().status }}
+    </span>
+  </div>
+
+  <p class="description">{{ hunt().description }}</p>
+
+  <dl class="details">
+    <div>
+      <dt>Stations</dt>
+      <dd>{{ hunt().stationCount }}</dd>
+    </div>
+    <div>
+      <dt>Group size</dt>
+      <dd>{{ hunt().minGroupSize }}–{{ hunt().maxGroupSize }}</dd>
+    </div>
+    <div>
+      <dt>XP</dt>
+      <dd>{{ hunt().xp }}</dd>
+    </div>
+  </dl>
+
+  <p class="meta">Created {{ hunt().createdAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (confirming()) {
+    <p>
+      @switch (confirming()) {
+        @case ('publish') {
+          Are you sure you want to publish the group hunt “{{ hunt().name }}”?
+        }
+        @case ('republish') {
+          Are you sure you want to republish the group hunt “{{ hunt().name }}”?
+        }
+        @case ('retire') {
+          Are you sure you want to retire the group hunt “{{ hunt().name }}”?
+        }
+        @case ('archive') {
+          Are you sure you want to archive the group hunt “{{ hunt().name }}”?
+        }
+        @case ('delete') {
+          Are you sure you want to delete the group hunt “{{ hunt().name }}”?
+        }
+      }
+    </p>
+    <div class="actions">
+      <button class="button" type="button" [disabled]="pending()" (click)="cancelAction.emit()">
+        Cancel
+      </button>
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="pending()"
+        (click)="confirm()"
+      >
+        Confirm
+      </button>
+    </div>
+  } @else {
+    <div class="actions">
+      <a class="button" [routerLink]="['/games/group-hunts', hunt().id]">Open</a>
+      @switch (hunt().status) {
+        @case ('Draft') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('delete')"
+          >
+            Delete
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('publish')"
+          >
+            Publish
+          </button>
+        }
+        @case ('Published') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('retire')"
+          >
+            Retire
+          </button>
+        }
+        @case ('Retired') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('republish')"
+          >
+            Republish
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('archive')"
+          >
+            Archive
+          </button>
+        }
+        @case ('Archived') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startAction.emit('delete')"
+          >
+            Delete
+          </button>
+        }
+      }
+    </div>
+  }
+</article>

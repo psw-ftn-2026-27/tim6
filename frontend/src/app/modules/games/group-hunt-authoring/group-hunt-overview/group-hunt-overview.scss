@@ -1,0 +1,43 @@
+.header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+
+// A long name or text without spaces wraps instead of widening the card.
+.header h1,
+.text {
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin: 0;
+}
+
+// Draft keeps the plain grey badge; Archived is a darker grey than it.
+.badge--archived {
+  background: var(--color-text-muted);
+  color: var(--color-surface);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+}
+
+// The shared map is 24rem high by default; the overview shows a smaller one.
+app-geographic-map {
+  height: 14rem;
+  min-height: 14rem;
+}

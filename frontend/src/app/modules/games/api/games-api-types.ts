@@ -176,7 +176,7 @@ export interface UpdateLocationChallengeDto {
   themeAndDuration: ThemeAndDurationDto;
 }
 
-export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge';
+export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge' | 'GroupHunt';
 
 export interface ChallengeOnMapDto {
   id: string;
@@ -398,4 +398,64 @@ export interface SpotSuggestionDetailDto {
 
 export interface RejectSpotSuggestionDto {
   reason: string;
+}
+
+export interface GroupHuntDetailsDto {
+  name: string;
+  description: string;
+  meetingPoint: LocationDto;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+}
+
+export interface StationDto {
+  id: string;
+  number: number;
+  location: LocationDto | null;
+  radiusInMeters: number | null;
+  photo: string | null;
+  clues: ClueDto[];
+  helpClue: ClueDto | null;
+}
+
+export interface GroupHuntDto {
+  id: string;
+  name: string;
+  description: string;
+  meetingPoint: LocationDto | null;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+  status: ChallengeStatus;
+  createdAt: string;
+  stations: StationDto[];
+}
+
+export interface GroupHuntSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  status: ChallengeStatus;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+  stationCount: number;
+  createdAt: string;
+}
+
+export interface StationContentDto {
+  location: LocationDto | null;
+  radiusInMeters: number | null;
+  photo: string | null;
+  clues: ClueDto[];
+  helpClue: ClueDto | null;
+}
+
+export type StationMoveDirection = 'Up' | 'Down';
+
+export interface MoveStationDto {
+  direction: StationMoveDirection;
 }

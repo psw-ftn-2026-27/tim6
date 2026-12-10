@@ -1,0 +1,110 @@
+<div class="stack">
+  <p>
+    <a class="button" routerLink="/games/group-hunts">Back to group hunts</a>
+  </p>
+
+  @if (hunt.hasValue()) {
+    <app-group-hunt-overview
+      [hunt]="hunt.value()"
+      [confirmingPublish]="confirmingPublish()"
+      [disabled]="pending() || section() !== null"
+      [error]="publishError()"
+      (editDetails)="openDetails(hunt.value())"
+      (startPublish)="startPublish()"
+      (confirmPublish)="publish()"
+      (cancelPublish)="cancelPublish()"
+    />
+
+    @if (section() === 'details') {
+      <form class="card stack" (submit)="saveDetails($event)">
+        <h2>Edit details</h2>
+
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <app-group-hunt-details-fields
+          [fields]="detailsForm"
+          (meetingPointSelected)="selectMeetingPoint($event)"
+        />
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!detailsForm().valid() || pending()"
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelSection()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="page-header">
+      <h2>Stations</h2>
+      @if (editable()) {
+        <button class="button" type="button" [disabled]="busy()" (click)="openStation(null)">
+          Add station
+        </button>
+      }
+    </div>
+
+    @if (section() === 'station') {
+      <form class="card stack" (submit)="saveStation($event)">
+        <h3>{{ editingStationId() === null ? 'New station' : 'Edit station' }}</h3>
+
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <app-station-fields
+          [fields]="stationForm"
+          [maxGroupSize]="hunt.value().maxGroupSize"
+          [disabled]="pending()"
+          (locationSelected)="selectStationLocation($event)"
+          (filesSelected)="uploadFiles($event.key, $event.files)"
+          (imageRemoved)="removeImage($event.key, $event.reference)"
+          (clueAdded)="addClue()"
+          (clueRemoved)="removeClue($event)"
+        />
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" [disabled]="stationSaveDisabled()">
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelSection()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    @for (
+      station of hunt.value().stations;
+      track station.id;
+      let first = $first;
+      let last = $last
+    ) {
+      <app-station-card
+        [station]="station"
+        [editable]="editable()"
+        [isFirst]="first"
+        [isLast]="last"
+        [disabled]="busy()"
+        [error]="stationErrorId() === station.id ? stationError() : null"
+        (edit)="openStation(station)"
+        (remove)="removeStation(station.id)"
+        (move)="moveStation(station.id, $event)"
+      />
+    } @empty {
+      <p class="meta">The hunt has no stations yet; a hunt needs at least 3 to be published.</p>
+    }
+  } @else if (hunt.error()) {
+    <p class="error">{{ loadError() }}</p>
+  } @else {
+    <p>Loading the group hunt...</p>
+  }
+</div>

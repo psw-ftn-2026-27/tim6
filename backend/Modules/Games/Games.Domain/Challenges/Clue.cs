@@ -1,8 +1,9 @@
 using Shared.Domain.Exceptions;
 
-namespace Games.Domain.SpotSuggestions;
+namespace Games.Domain.Challenges;
 
-// One clue that leads to a suggested spot: either a short text or a photo, never both (P5).
+// One clue that leads to a hidden spot: either a short text or a photo, never both. A spot
+// suggestion and a station of a group hunt both hold clues.
 public sealed record Clue
 {
     public string? Text { get; private init; }
