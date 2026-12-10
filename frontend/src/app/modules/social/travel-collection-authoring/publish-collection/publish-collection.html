@@ -1,0 +1,43 @@
+<div class="card stack narrow">
+  <h1>Publish collection</h1>
+
+  <form class="stack" novalidate (submit)="submit($event)">
+    <div class="field" [class.field--invalid]="form.name().touched() && form.name().invalid()">
+      <label for="name">Name</label>
+      <input id="name" type="text" [formField]="form.name" />
+      @if (form.name().touched()) {
+        @for (message of form.name().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <fieldset class="choices">
+      <legend>Tags (optional)</legend>
+      @for (option of collectionTags; track option.tag) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="form.tags().value().includes(option.tag)"
+            (change)="toggleTag(option.tag, $event)"
+          />
+          {{ option.label }}
+        </label>
+      }
+    </fieldset>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <p>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!form().valid() || pending()"
+      >
+        Publish
+      </button>
+    </p>
+  </form>
+</div>

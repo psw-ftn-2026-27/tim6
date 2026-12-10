@@ -1,0 +1,173 @@
+<div class="stack">
+  <h1>My collections</h1>
+
+  @if (groups.isLoading()) {
+    <p>Loading your collections...</p>
+  } @else if (groups.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your collections. Log in and try again.
+    </p>
+  } @else {
+    <section class="stack">
+      <h2>Available</h2>
+      <div class="grid">
+        @for (group of available(); track group.tourId) {
+          <app-collection-card [group]="group" />
+        } @empty {
+          <div class="empty"><p>No highlights of a tour wait to be published.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Published</h2>
+      <div class="grid">
+        @for (group of published(); track group.tourId) {
+          @if (group.collection; as collection) {
+            @if (editingCollectionId() === collection.id) {
+              <article class="card">
+                <form class="stack" novalidate (submit)="saveEdit($event, collection.id)">
+                  <div
+                    class="field"
+                    [class.field--invalid]="editForm.name().touched() && editForm.name().invalid()"
+                  >
+                    <label for="edit-name">Name</label>
+                    <input id="edit-name" type="text" [formField]="editForm.name" />
+                    @if (editForm.name().touched()) {
+                      @for (message of editForm.name().errors(); track $index) {
+                        <p class="error">{{ message.message }}</p>
+                      }
+                    }
+                  </div>
+
+                  <fieldset class="choices">
+                    <legend>Tags (optional)</legend>
+                    @for (option of collectionTags; track option.tag) {
+                      <label>
+                        <input
+                          type="checkbox"
+                          [checked]="editForm.tags().value().includes(option.tag)"
+                          (change)="toggleEditTag(option.tag, $event)"
+                        />
+                        {{ option.label }}
+                      </label>
+                    }
+                  </fieldset>
+
+                  @if (editError()) {
+                    <p class="notice notice--danger" role="alert">{{ editError() }}</p>
+                  }
+
+                  <p class="actions">
+                    <button
+                      class="button button--primary"
+                      type="submit"
+                      [disabled]="!editForm().valid() || pending()"
+                    >
+                      Save
+                    </button>
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="cancelEdit()"
+                    >
+                      Cancel
+                    </button>
+                  </p>
+                </form>
+              </article>
+            } @else {
+              <app-collection-card
+                [group]="group"
+                [confirmingUnpublish]="confirmingCollectionId() === collection.id"
+                [pending]="pending()"
+                [error]="errorCollectionId() === collection.id ? error() : null"
+                (startEdit)="startEdit(collection)"
+                (startUnpublish)="startUnpublish(collection.id)"
+                (confirmUnpublish)="confirmUnpublish(collection.id)"
+                (cancelUnpublish)="cancelUnpublish()"
+              />
+            }
+          }
+        } @empty {
+          <div class="empty"><p>You have no published collections.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Withdrawn</h2>
+      <div class="grid">
+        @for (group of withdrawn(); track group.tourId) {
+          @if (group.collection; as collection) {
+            @if (editingCollectionId() === collection.id) {
+              <article class="card">
+                <form class="stack" novalidate (submit)="saveEdit($event, collection.id)">
+                  <div
+                    class="field"
+                    [class.field--invalid]="editForm.name().touched() && editForm.name().invalid()"
+                  >
+                    <label for="edit-name">Name</label>
+                    <input id="edit-name" type="text" [formField]="editForm.name" />
+                    @if (editForm.name().touched()) {
+                      @for (message of editForm.name().errors(); track $index) {
+                        <p class="error">{{ message.message }}</p>
+                      }
+                    }
+                  </div>
+
+                  <fieldset class="choices">
+                    <legend>Tags (optional)</legend>
+                    @for (option of collectionTags; track option.tag) {
+                      <label>
+                        <input
+                          type="checkbox"
+                          [checked]="editForm.tags().value().includes(option.tag)"
+                          (change)="toggleEditTag(option.tag, $event)"
+                        />
+                        {{ option.label }}
+                      </label>
+                    }
+                  </fieldset>
+
+                  @if (editError()) {
+                    <p class="notice notice--danger" role="alert">{{ editError() }}</p>
+                  }
+
+                  <p class="actions">
+                    <button
+                      class="button button--primary"
+                      type="submit"
+                      [disabled]="!editForm().valid() || pending()"
+                    >
+                      Save
+                    </button>
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="cancelEdit()"
+                    >
+                      Cancel
+                    </button>
+                  </p>
+                </form>
+              </article>
+            } @else {
+              <app-collection-card
+                [group]="group"
+                [pending]="pending()"
+                [error]="errorCollectionId() === collection.id ? error() : null"
+                (startEdit)="startEdit(collection)"
+                (republish)="republish(collection.id)"
+              />
+            }
+          }
+        } @empty {
+          <div class="empty"><p>You have no withdrawn collections.</p></div>
+        }
+      </div>
+    </section>
+  }
+</div>

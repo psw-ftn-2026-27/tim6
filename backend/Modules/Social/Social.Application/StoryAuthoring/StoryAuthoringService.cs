@@ -3,6 +3,7 @@ using Games.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Blogs;
 using Social.Application.Stories;
+using Social.Application.TravelCollections;
 using Social.Domain.Stories;
 
 namespace Social.Application.StoryAuthoring;
@@ -14,6 +15,7 @@ public sealed class StoryAuthoringService
     private readonly StoryReferenceVerifier _referenceVerifier;
     private readonly IExplorationApi _explorationApi;
     private readonly IGamesApi _gamesApi;
+    private readonly TravelCollectionDissolver _collectionDissolver;
     private readonly IUnitOfWork _unitOfWork;
 
     public StoryAuthoringService(
@@ -22,6 +24,7 @@ public sealed class StoryAuthoringService
         StoryReferenceVerifier referenceVerifier,
         IExplorationApi explorationApi,
         IGamesApi gamesApi,
+        TravelCollectionDissolver collectionDissolver,
         IUnitOfWork unitOfWork)
     {
         _storyRepository = storyRepository;
@@ -29,6 +32,7 @@ public sealed class StoryAuthoringService
         _referenceVerifier = referenceVerifier;
         _explorationApi = explorationApi;
         _gamesApi = gamesApi;
+        _collectionDissolver = collectionDissolver;
         _unitOfWork = unitOfWork;
     }
 
@@ -49,6 +53,7 @@ public sealed class StoryAuthoringService
 
         story.EnsureCanBeDeletedBy(userId);
         _storyRepository.Remove(story);
+        await _collectionDissolver.DissolveIfLastHighlightAsync(story);
         await _unitOfWork.SaveChangesAsync();
     }
 
