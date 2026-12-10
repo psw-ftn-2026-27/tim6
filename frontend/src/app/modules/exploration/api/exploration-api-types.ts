@@ -34,6 +34,7 @@ export interface CreateTourDto {
   difficulty: TourDifficulty;
   tags: string[];
   recommendedGroupSize: RecommendedGroupSizeDto;
+  questionnaireId: string | null;
 }
 
 export interface TourPreferenceDto {
@@ -72,6 +73,7 @@ export interface TourKeyPointsDto {
   status: TourStatus;
   keyPoints: KeyPointDto[];
   lengthInKilometers: number;
+  questionnaireId: string | null;
 }
 
 export interface SaveKeyPointDto {

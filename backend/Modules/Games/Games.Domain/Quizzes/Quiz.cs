@@ -105,6 +105,10 @@ public sealed class Quiz : Challenge
         {
             throw new DomainException("A quiz rewards a positive amount of XP.");
         }
+        if (xp > MaxXp)
+        {
+            throw new DomainException($"A quiz rewards at most {MaxXp} XP.");
+        }
         if (questions is null || questions.Count < MinQuestions || questions.Count > MaxQuestions)
         {
             throw new DomainException($"A quiz has between {MinQuestions} and {MaxQuestions} questions.");

@@ -89,6 +89,7 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubInvitationsService>();
         services.AddScoped<ClubInvitationsQueries>();
         services.AddScoped<ExperiencePublisher>();
+        services.AddScoped<ExperienceStatisticsCalculator>();
         services.AddScoped<ExperienceAuthoringService>();
         services.AddScoped<ExperienceAuthoringQueries>();
         services.AddScoped<ExperienceReadingQueries>();

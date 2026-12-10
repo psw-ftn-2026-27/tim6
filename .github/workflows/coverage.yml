@@ -40,6 +40,17 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
+      neo4j:
+        image: neo4j:5.26-community
+        env:
+          NEO4J_AUTH: neo4j/explorer-dev
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p explorer-dev 'RETURN 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
       mailpit:
         image: axllent/mailpit
         ports:

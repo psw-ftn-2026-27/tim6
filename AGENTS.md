@@ -29,8 +29,9 @@ learning outcome; the module that owns the consequence asks through the other mo
 contract — the module that owns the cause never pushes.
 
 **Stack:** ASP.NET Core on .NET 10 (backend), Angular (frontend), one repository, one
-PostgreSQL database. Docker Compose can run the complete local environment; direct
-backend and frontend execution remains available for focused development.
+PostgreSQL database, plus a Neo4j graph that holds Social's follows (see `backend/AGENTS.md`).
+Docker Compose can run the complete local environment; direct backend and frontend
+execution remains available for focused development.
 
 ## Repository layout
 
@@ -38,14 +39,16 @@ backend and frontend execution remains available for focused development.
 backend/          .NET solution (Explorer.slnx), see backend/AGENTS.md
 frontend/         Angular workspace, see frontend/AGENTS.md
 docs/             knowledge base (course material, in Serbian), see below
-.github/          CI workflow: backend restore, build, test (Postgres service container);
+.github/          CI workflow: backend restore, build, test (Postgres and Neo4j service
+                  containers);
                   frontend install, lint, build
 .config/          dotnet tool manifest (dotnet-ef)
 .claude/          shared agent settings and the psw-* skills, see below
 .agents/          the same psw-* skills for Codex
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
-docker-compose.yml complete local environment: frontend, backend, PostgreSQL and Mailpit
+docker-compose.yml complete local environment: frontend, backend, PostgreSQL, Neo4j and
+                  Mailpit
 scripts/          platform-owned local and CI utility scripts
 ```
 
