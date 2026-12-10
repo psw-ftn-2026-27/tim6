@@ -353,6 +353,7 @@ export type CollectionTag =
   | 'SoloTravel'
   | 'BudgetTravel'
   | 'FamilyTravel'
+  | 'TravelWithFriends'
   | 'Relaxation';
 
 export type CollectionStatus = 'Published' | 'Withdrawn';
@@ -387,4 +388,39 @@ export interface PublishCollectionDto {
 export interface EditCollectionDto {
   name: string;
   tags: CollectionTag[];
+}
+
+export interface PublicCollectionDto {
+  id: string;
+  name: string;
+  authorId: string;
+  authorEmail: string | null;
+  tourName: string;
+  tags: CollectionTag[];
+  coverImage: string;
+  storyCount: number;
+}
+
+export interface PublicCollectionFilterDto {
+  tourId: string | null;
+  tags: CollectionTag[];
+}
+
+export interface CollectionTourDto {
+  tourId: string;
+  tourName: string;
+}
+
+export interface PublicCollectionStoryDto {
+  id: string;
+  image: string;
+  publishedAt: string;
+  isLiked: boolean;
+}
+
+export interface PublicCollectionStoriesDto {
+  tourId: string;
+  tourName: string;
+  followsAuthor: boolean;
+  stories: PublicCollectionStoryDto[];
 }

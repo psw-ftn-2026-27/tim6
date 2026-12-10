@@ -20,6 +20,8 @@ internal static class StorySeed
     public static readonly Story ExplorersOnlyExpiredHighlightedSalashesStory;
     public static readonly Story ExplorersOnlyExpiredHighlightedPalicStory;
     public static readonly Story ExplorersExpiredHighlightedFortressGateStory;
+    public static readonly Story SecondExplorersEarliestExpiredHighlightedMonasteriesStoryLikedByThirdExplorer;
+    public static readonly Story DemoExplorersExpiredHighlightedMonasteriesStory;
 
     static StorySeed()
     {
@@ -52,11 +54,16 @@ internal static class StorySeed
         ExplorersOnlyExpiredHighlightedPalicStory.MarkAsHighlight(WellKnownUsers.Explorer);
         ExplorersExpiredHighlightedFortressGateStory = new(WellKnownUsers.Explorer, "/api/shared/images/kapija.jpg", new StoryReference(StoryReferenceType.Challenge, LocationChallengeSeed.PublishedFortressGate.Id, LocationChallengeSeed.PublishedFortressGate.Name), DateTime.UtcNow.AddDays(-3));
         ExplorersExpiredHighlightedFortressGateStory.MarkAsHighlight(WellKnownUsers.Explorer);
+        SecondExplorersEarliestExpiredHighlightedMonasteriesStoryLikedByThirdExplorer = new(WellKnownUsers.SecondExplorer, "/api/shared/images/grgeteg.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedMonasteries.Id, TourSeed.PublishedMonasteries.Name), DateTime.UtcNow.AddDays(-6));
+        SecondExplorersEarliestExpiredHighlightedMonasteriesStoryLikedByThirdExplorer.MarkAsHighlight(WellKnownUsers.SecondExplorer);
+        SecondExplorersEarliestExpiredHighlightedMonasteriesStoryLikedByThirdExplorer.Like(FollowSeed.ThirdExplorer, DateTime.UtcNow.AddDays(-1));
+        DemoExplorersExpiredHighlightedMonasteriesStory = new(FollowSeed.DemoExplorer, "/api/shared/images/novo-hopovo.jpg", new StoryReference(StoryReferenceType.Tour, TourSeed.PublishedMonasteries.Id, TourSeed.PublishedMonasteries.Name), DateTime.UtcNow.AddDays(-3));
+        DemoExplorersExpiredHighlightedMonasteriesStory.MarkAsHighlight(FollowSeed.DemoExplorer);
     }
 
     public static Story[] All => [ExplorersActiveMonasteriesStory, ExplorersExpiredVineyardsStory, SecondExplorersActiveVineyardsStory, ExplorersExpiredHighlightedRiverbankStory, SecondExplorersExpiredHighlightedMonasteriesStory,
         SecondExplorersEarlierActiveMonasteriesStoryViewedAndLikedByThirdExplorer, DemoExplorersActiveMonasteriesStoryViewedByThirdExplorer, SecondDemoExplorersExpiredVineyardsStory,
         ExplorersEarlierActiveVineyardsStoryViewedByFourUsersAndLikedByTwo, ExplorersExpiredMonasteriesStoryViewedBySecondDemoExplorerWhoDoesNotFollow,
         ExplorersLaterExpiredHighlightedVineyardsStory, ExplorersEarlierExpiredHighlightedVineyardsStory, ExplorersOnlyExpiredHighlightedSalashesStory, ExplorersOnlyExpiredHighlightedPalicStory,
-        ExplorersExpiredHighlightedFortressGateStory];
+        ExplorersExpiredHighlightedFortressGateStory, SecondExplorersEarliestExpiredHighlightedMonasteriesStoryLikedByThirdExplorer, DemoExplorersExpiredHighlightedMonasteriesStory];
 }

@@ -25,6 +25,7 @@ using Social.Application.StoryAuthoring;
 using Social.Application.StoryHighlighting;
 using Social.Application.StoryViewing;
 using Social.Application.TravelCollectionAuthoring;
+using Social.Application.TravelCollectionReading;
 using Social.Application.TravelCollections;
 using Social.Contracts;
 using Social.Domain.DismissedRecommendations;
@@ -113,6 +114,7 @@ public static class SocialModuleExtensions
         services.AddScoped<TravelCollectionDissolver>();
         services.AddScoped<TravelCollectionAuthoringService>();
         services.AddScoped<TravelCollectionAuthoringQueries>();
+        services.AddScoped<TravelCollectionReadingQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 

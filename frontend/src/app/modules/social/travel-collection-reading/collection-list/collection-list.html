@@ -1,0 +1,63 @@
+<div class="stack">
+  <h1>Collections</h1>
+
+  <p>
+    <a class="button button--primary" routerLink="/social/collections/mine">My collections</a>
+  </p>
+
+  <div class="filters">
+    <div class="field">
+      <label for="tour-filter">Tour</label>
+      <select id="tour-filter" [formField]="form.tourId" (change)="firstPage()">
+        <option value="">All tours</option>
+        @for (tour of tours.value() ?? []; track tour.tourId) {
+          <option [value]="tour.tourId">{{ tour.tourName }}</option>
+        }
+      </select>
+    </div>
+
+    <fieldset class="choices tag-choices">
+      <legend>Tags</legend>
+      @for (option of collectionTags; track option.tag) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="form.tags().value().includes(option.tag)"
+            (change)="toggleTag(option.tag, $event)"
+          />
+          {{ option.label }}
+        </label>
+      }
+    </fieldset>
+  </div>
+
+  @if (tours.error()) {
+    <p class="notice notice--danger" role="alert">Could not load the tours for the filter.</p>
+  }
+
+  @if (collections.isLoading()) {
+    <p>Loading the collections...</p>
+  } @else if (collections.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load the collections. Log in and try again.
+    </p>
+  } @else {
+    <div class="grid">
+      @for (collection of collections.value()?.items ?? []; track collection.id) {
+        <app-public-collection-card [collection]="collection" />
+      } @empty {
+        <div class="empty"><p>No collections match the filter.</p></div>
+      }
+    </div>
+  }
+
+  <p class="pages">
+    <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+      Previous
+    </button>
+    <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+    <button class="button" type="button" [disabled]="page() >= pageCount()" (click)="nextPage()">
+      Next
+    </button>
+  </p>
+</div>
