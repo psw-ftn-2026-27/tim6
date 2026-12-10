@@ -17,9 +17,12 @@ using Games.Application.SocialChallengeAuthoring;
 using Games.Application.SocialChallengePublishing;
 using Games.Application.SocialChallengeSolving;
 using Games.Application.SocialChallenges;
+using Games.Application.SpotSuggesting;
+using Games.Application.SpotSuggestions;
 using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.LocationChallengeAttempts;
+using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
@@ -28,6 +31,7 @@ using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.SpotSuggestions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -57,6 +61,8 @@ public static class GamesModuleExtensions
         services.AddScoped<ILocationChallengeAttemptReadRepository, LocationChallengeAttemptReadRepository>();
         services.AddScoped<IExplorerExperienceRepository, ExplorerExperienceRepository>();
         services.AddScoped<IExplorerExperienceReadRepository, ExplorerExperienceReadRepository>();
+        services.AddScoped<ISpotSuggestionRepository, SpotSuggestionRepository>();
+        services.AddScoped<ISpotSuggestionReadRepository, SpotSuggestionReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -79,6 +85,9 @@ public static class GamesModuleExtensions
         services.AddScoped<ExperienceAwarding>();
         services.AddScoped<ExplorerExperienceLoader>();
         services.AddScoped<ExplorerExperiencesQueries>();
+        services.AddScoped<SpotSuggester>();
+        services.AddScoped<SpotSuggestingService>();
+        services.AddScoped<SpotSuggestingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         return services;

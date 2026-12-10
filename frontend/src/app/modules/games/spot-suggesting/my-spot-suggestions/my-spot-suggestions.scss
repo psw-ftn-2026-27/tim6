@@ -1,0 +1,48 @@
+// The back link is a quiet text link, so the page's only prominent button is "Suggest a spot".
+.back-link {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1);
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  p {
+    margin: 0;
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+// The open edit form stands apart from the list below it.
+.edit-form {
+  border-color: var(--color-accent);
+}
+
+// Save and Cancel at the bottom of the form, set off from the fields.
+.form-actions {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+}
+
+.suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
