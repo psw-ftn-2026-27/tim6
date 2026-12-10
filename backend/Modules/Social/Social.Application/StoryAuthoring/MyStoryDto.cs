@@ -10,4 +10,6 @@ public sealed record MyStoryDto(
     string ReferenceName,
     DateTime PublishedAt,
     bool IsActive,
-    bool IsHighlight);
+    bool IsHighlight,
+    int ViewCount,
+    int LikeCount);

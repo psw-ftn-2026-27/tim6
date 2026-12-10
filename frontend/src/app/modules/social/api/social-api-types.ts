@@ -296,6 +296,21 @@ export interface MyStoryDto {
   publishedAt: string;
   isActive: boolean;
   isHighlight: boolean;
+  viewCount: number;
+  likeCount: number;
+}
+
+export interface StoryInsightsDto {
+  image: string;
+  viewCount: number;
+  likeCount: number;
+  users: StoryInsightUserDto[];
+}
+
+export interface StoryInsightUserDto {
+  userId: string;
+  email: string | null;
+  hasLiked: boolean;
 }
 
 export interface StoryReferenceOptionDto {
