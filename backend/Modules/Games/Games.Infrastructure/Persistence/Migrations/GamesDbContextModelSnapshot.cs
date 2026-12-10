@@ -18,7 +18,7 @@ namespace Games.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("games")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -411,7 +411,30 @@ namespace Games.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("LocationChallengeId");
                         });
 
+                    b.OwnsOne("Games.Domain.Challenges.ThemeAndDuration", "ThemeAndDuration", b1 =>
+                        {
+                            b1.Property<Guid>("LocationChallengeId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("DurationInMinutes")
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Theme")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("LocationChallengeId");
+
+                            b1.ToTable("LocationChallenges", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationChallengeId");
+                        });
+
                     b.Navigation("Location");
+
+                    b.Navigation("ThemeAndDuration");
                 });
 
             modelBuilder.Entity("Games.Domain.QuizAttempts.QuizAttempt", b =>
@@ -533,9 +556,32 @@ namespace Games.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("QuizId");
                         });
 
+                    b.OwnsOne("Games.Domain.Challenges.ThemeAndDuration", "ThemeAndDuration", b1 =>
+                        {
+                            b1.Property<Guid>("QuizId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("DurationInMinutes")
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Theme")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("QuizId");
+
+                            b1.ToTable("Quizzes", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuizId");
+                        });
+
                     b.Navigation("Location");
 
                     b.Navigation("Questions");
+
+                    b.Navigation("ThemeAndDuration");
                 });
 
             modelBuilder.Entity("Games.Domain.SocialChallenges.RunParticipant", b =>

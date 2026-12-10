@@ -18,7 +18,7 @@
     }
   </ul>
 
-  <!-- Each state offers only the actions it allows; an ended discount offers none. -->
+  <!-- Each state offers only the actions it allows; an ended discount offers its report. -->
   @switch (discount().status) {
     @case ('Scheduled') {
       <p class="actions">
@@ -35,6 +35,13 @@
         <button class="button" type="button" [disabled]="pending()" (click)="endEarly.emit()">
           Završi prevremeno
         </button>
+      </p>
+    }
+    @case ('Ended') {
+      <p class="actions">
+        <a class="button" [routerLink]="['/payment/discounts', discount().id, 'report']">
+          Izveštaj
+        </a>
       </p>
     }
   }

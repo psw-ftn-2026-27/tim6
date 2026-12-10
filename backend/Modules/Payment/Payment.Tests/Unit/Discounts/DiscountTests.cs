@@ -129,6 +129,40 @@ public class DiscountTests
         discount.Period.End.Should().Be(Today.AddDays(3));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void Scheduled_or_active_discount_has_no_report(int daysLater)
+    {
+        var discount = CreateDiscountStartingInTwoDays();
+
+        var reporting = () => discount.EnsureCanBeReported(Today.AddDays(daysLater));
+
+        reporting.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Discount_that_ended_as_planned_has_a_report()
+    {
+        var discount = CreateDiscountStartingInTwoDays();
+
+        var reporting = () => discount.EnsureCanBeReported(Today.AddDays(6));
+
+        reporting.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Discount_ended_early_has_a_report()
+    {
+        var discount = CreateDiscountStartingInTwoDays();
+        discount.EndEarly(Today.AddDays(3));
+
+        var reporting = () => discount.EnsureCanBeReported(Today.AddDays(3));
+
+        reporting.Should().NotThrow();
+    }
+
     private static Discount CreateDiscountStartingInTwoDays()
     {
         return new Discount(

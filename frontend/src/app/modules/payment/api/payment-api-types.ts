@@ -154,3 +154,35 @@ export interface DiscountDto {
   end: string;
   status: DiscountStatus;
 }
+
+export interface ProductSalesDto {
+  productId: string;
+  name: string;
+  salesDuringDiscount: number;
+  salesBeforeDiscount: number;
+  isComparisonIncomplete: boolean;
+}
+
+export interface DiscountReportDto {
+  percentage: number;
+  start: string;
+  end: string;
+  precedingStart: string;
+  precedingEnd: string;
+  products: ProductSalesDto[];
+}
+
+export interface SoldProductDto {
+  entityId: string;
+  name: string;
+  saleCount: number;
+  earnings: number;
+}
+
+export interface SalesOverviewDto {
+  totalEarnings: number;
+  buyerCount: number;
+  bestSellers: SoldProductDto[];
+  soldProducts: SoldProductDto[];
+  unsoldProducts: ProductDto[];
+}

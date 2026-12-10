@@ -1,0 +1,50 @@
+<div class="stack">
+  <p><a routerLink="/payment/discounts">Nazad</a></p>
+
+  <h1>Izveštaj o popustu</h1>
+
+  @if (report.isLoading()) {
+    <p>Učitavanje izveštaja...</p>
+  } @else if (report.error()) {
+    <p class="notice notice--danger" role="alert">{{ errorMessage() }}</p>
+  } @else {
+    @if (report.value(); as current) {
+      <div class="card stack">
+        <strong>-{{ current.percentage }}%</strong>
+        <p class="meta">
+          Tokom popusta: od {{ date(current.start) }} do {{ date(current.end) }}
+        </p>
+        <p class="meta">
+          Pre popusta: od {{ date(current.precedingStart) }} do {{ date(current.precedingEnd) }}
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Proizvod</th>
+              <th scope="col">Prodaje tokom popusta</th>
+              <th scope="col">Prodaje pre popusta</th>
+              <th scope="col">Napomena</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of current.products; track product.productId) {
+              <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.salesDuringDiscount }}</td>
+                <td>{{ product.salesBeforeDiscount }}</td>
+                <td>
+                  @if (product.isComparisonIncomplete) {
+                    <span class="meta">poređenje nije potpuno</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

@@ -10,4 +10,5 @@ public sealed record QuizDto(
     int Xp,
     ChallengeStatus Status,
     List<QuestionDto> Questions,
-    LocationDto? Location);
+    LocationDto? Location,
+    ThemeAndDurationDto? ThemeAndDuration);

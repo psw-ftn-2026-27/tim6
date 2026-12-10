@@ -7,6 +7,7 @@ public interface IProductReadRepository
 {
     Task<List<ProductDto>> GetOwnedAsync(Guid ownerId);
     Task<List<ProductDto>> GetOwnedInOfferAsync(Guid ownerId);
+    Task<List<ProductDto>> GetOwnedInOfferWithoutSalesAsync(Guid ownerId);
     Task<PageResult<OfferProductDto>> GetInOfferPageAsync(
         DateOnly today,
         bool onlyDiscounted,

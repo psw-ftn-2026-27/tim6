@@ -1,0 +1,51 @@
+@if (open()) {
+  <form class="stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="theme-{{ challengeId() }}">Theme</label>
+      <select id="theme-{{ challengeId() }}" [formField]="themeForm.theme">
+        <option value="">Choose a theme</option>
+        @for (theme of themes; track theme) {
+          <option [value]="theme">{{ theme }}</option>
+        }
+      </select>
+      @if (themeForm.theme().touched()) {
+        @for (message of themeForm.theme().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="duration-{{ challengeId() }}">Duration in minutes</label>
+      <input
+        id="duration-{{ challengeId() }}"
+        type="number"
+        [formField]="themeForm.durationInMinutes"
+      />
+      @if (themeForm.durationInMinutes().touched()) {
+        @for (message of themeForm.durationInMinutes().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="actions">
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!themeForm().valid() || pending()"
+      >
+        Save
+      </button>
+      <button class="button" type="button" [disabled]="pending()" (click)="cancelForm.emit()">
+        Cancel
+      </button>
+    </div>
+  </form>
+} @else {
+  <div class="actions">
+    <button class="button" type="button" [disabled]="pending()" (click)="start()">
+      Theme and duration
+    </button>
+  </div>
+}

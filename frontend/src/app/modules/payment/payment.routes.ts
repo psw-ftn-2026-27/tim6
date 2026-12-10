@@ -5,11 +5,13 @@ import { CreateCoupon } from './coupon-authoring/create-coupon/create-coupon';
 import { CouponList } from './coupon-authoring/coupon-list/coupon-list';
 import { CreateDiscount } from './discount-authoring/create-discount/create-discount';
 import { DiscountList } from './discount-authoring/discount-list/discount-list';
+import { DiscountReport } from './discount-authoring/discount-report/discount-report';
 import { GiftCardList } from './gift-card-browsing/gift-card-list/gift-card-list';
 import { CreateGiftCard } from './gift-card-sending/create-gift-card/create-gift-card';
 import { Wallet } from './my-wallet/wallet/wallet';
 import { PaymentHome } from './payment-home/payment-home';
 import { MyPurchases } from './purchase/my-purchases/my-purchases';
+import { SalesOverview } from './sales-overview/sales-overview/sales-overview';
 import { WalletDetails } from './wallet-management/wallet-details/wallet-details';
 import { WalletList } from './wallet-management/wallet-list/wallet-list';
 import { roleGuard } from '../../core/auth/role-guard';
@@ -25,7 +27,9 @@ export const paymentRoutes: Routes = [
   { path: 'coupons/new', component: CreateCoupon, canActivate: [roleGuard('explorer')] },
   { path: 'coupons', component: CouponList, canActivate: [roleGuard('explorer')] },
   { path: 'discounts/new', component: CreateDiscount },
+  { path: 'discounts/:id/report', component: DiscountReport },
   { path: 'discounts', component: DiscountList },
   { path: 'cart', component: MyCart, canActivate: [roleGuard('explorer')] },
   { path: 'purchases', component: MyPurchases, canActivate: [roleGuard('explorer')] },
+  { path: 'sales', component: SalesOverview, canActivate: [roleGuard('explorer')] },
 ];

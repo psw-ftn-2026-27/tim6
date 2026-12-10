@@ -20,7 +20,21 @@
       <dt>XP</dt>
       <dd>{{ challenge().xp }}</dd>
     </div>
+    @if (challenge().themeAndDuration; as themeAndDuration) {
+      <div>
+        <dt>Theme</dt>
+        <dd>{{ themeAndDuration.theme }}</dd>
+      </div>
+      <div>
+        <dt>Duration</dt>
+        <dd>{{ themeAndDuration.durationInMinutes }} min</dd>
+      </div>
+    }
   </dl>
+
+  @if (!challenge().themeAndDuration) {
+    <p><span class="badge">No theme yet</span></p>
+  }
 
   <p class="hint">Created {{ challenge().createdAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
 
@@ -63,7 +77,7 @@
         Confirm
       </button>
     </div>
-  } @else {
+  } @else if (!themeFormOpen()) {
     <div class="actions">
       @switch (challenge().status) {
         @case ('Draft') {
@@ -127,5 +141,20 @@
         }
       }
     </div>
+  }
+
+  @if (
+    (challenge().status === 'Published' || challenge().status === 'Retired') &&
+    confirming() === null
+  ) {
+    <app-theme-and-duration-form
+      [challengeId]="challenge().id"
+      [themeAndDuration]="challenge().themeAndDuration"
+      [open]="themeFormOpen()"
+      [pending]="pending()"
+      (openForm)="openThemeForm.emit()"
+      (saveThemeAndDuration)="saveThemeAndDuration.emit($event)"
+      (cancelForm)="cancelThemeForm.emit()"
+    />
   }
 </article>

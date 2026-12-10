@@ -28,7 +28,27 @@ public class LocationChallengeAuthoringQueryTests : BaseIntegrationTest
                 .Select(point => new HiddenPointDto(point.Image, new LocationDto(point.Location.Latitude, point.Location.Longitude)))
                 .ToList(),
             challenge.Location is null ? null : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
-            challenge.CreatedAt.AddTicks(-(challenge.CreatedAt.Ticks % TimeSpan.TicksPerMicrosecond))));
+            challenge.CreatedAt.AddTicks(-(challenge.CreatedAt.Ticks % TimeSpan.TicksPerMicrosecond)),
+            challenge.ThemeAndDuration is null
+                ? null
+                : new ThemeAndDurationDto(challenge.ThemeAndDuration.Theme, challenge.ThemeAndDuration.DurationInMinutes)));
         challenges.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers());
+    }
+
+    [Fact]
+    public async Task Administrator_sees_the_theme_and_duration_of_every_location_challenge()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var challenges = await client.GetFromJsonAsync<List<LocationChallengeDto>>("/api/games/location-challenges", JsonOptions);
+
+        var expected = LocationChallengeSeed.All.Select(challenge => new
+        {
+            challenge.Id,
+            ThemeAndDuration = challenge.ThemeAndDuration is null
+                ? null
+                : new ThemeAndDurationDto(challenge.ThemeAndDuration.Theme, challenge.ThemeAndDuration.DurationInMinutes)
+        });
+        challenges.Should().BeEquivalentTo(expected);
     }
 }
