@@ -105,13 +105,13 @@ internal static class QuizSeed
         LocatedDraftNearSuggestedSpot = new("Kraj sela", "Obiđite kraj sela i odgovorite na pitanje.", 50,
         [
             new Question("Šta stoji na kraju sela?", [new AnswerOption("Vodenica", true), new AnswerOption("Kula", false)])
-        ]);
+        ], new ThemeAndDuration(ChallengeTheme.Calm, 20));
         LocatedDraftNearSuggestedSpot.PlaceAt(new Location(45.3000, 19.90192));
 
         ArchivedNearSuggestedSpot = new("Stari bunar", "Pronađite stari bunar i odgovorite na pitanje.", 50,
         [
             new Question("Koliko je dubok bunar?", [new AnswerOption("Dvadeset metara", true), new AnswerOption("Dva metra", false)])
-        ]);
+        ], new ThemeAndDuration(ChallengeTheme.Sights, 20));
         ArchivedNearSuggestedSpot.PlaceAt(new Location(45.29865, 19.9000));
         ArchivedNearSuggestedSpot.Publish();
         ArchivedNearSuggestedSpot.Retire();
@@ -120,7 +120,7 @@ internal static class QuizSeed
         RetiredBeyondSuggestedSpot = new("Seoska crkva", "Obiđite seosku crkvu i odgovorite na pitanje.", 50,
         [
             new Question("Koje boje je zvonik?", [new AnswerOption("Bele", true), new AnswerOption("Crvene", false)])
-        ]);
+        ], new ThemeAndDuration(ChallengeTheme.Sights, 20));
         RetiredBeyondSuggestedSpot.PlaceAt(new Location(45.3000, 19.89680));
         RetiredBeyondSuggestedSpot.Publish();
         RetiredBeyondSuggestedSpot.Retire();
