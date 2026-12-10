@@ -16,6 +16,7 @@ internal static class TravelCollectionConfiguration
         builder.ToTable("TravelCollections");
         builder.Property(collection => collection.Name).HasMaxLength(200);
         builder.PrimitiveCollection(collection => collection.Tags)
+            .HasField("_tags")
             .ElementType(tag => tag.HasConversion<string>());
         builder.Property(collection => collection.Status).HasConversion<string>().HasMaxLength(20);
 

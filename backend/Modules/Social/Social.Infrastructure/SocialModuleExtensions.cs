@@ -109,6 +109,7 @@ public static class SocialModuleExtensions
         services.AddScoped<StoryViewingService>();
         services.AddScoped<StoryViewingQueries>();
         services.AddScoped<TravelCollectionLifecycle>();
+        services.AddScoped<TravelCollectionDissolver>();
         services.AddScoped<TravelCollectionAuthoringService>();
         services.AddScoped<TravelCollectionAuthoringQueries>();
         services.AddScoped<FollowStatusSharingQueries>();

@@ -12,34 +12,33 @@ public sealed class TravelCollection : AggregateRoot
     public Guid AuthorId { get; private set; }
     public Guid TourId { get; private set; }
     public string Name { get; private set; }
-    public List<CollectionTag> Tags { get; private set; }
+    // Read-only from outside, so the tags change only through Edit and its checks.
+    private readonly List<CollectionTag> _tags = [];
+    public IReadOnlyList<CollectionTag> Tags => _tags;
     public CollectionStatus Status { get; private set; }
 
     private TravelCollection()
     {
         Name = null!;
-        Tags = null!;
     }
 
-    public TravelCollection(Guid authorId, Guid tourId, string name, List<CollectionTag> tags)
+    public TravelCollection(Guid authorId, Guid tourId, CollectionContent content)
         : base(Guid.NewGuid())
     {
-        EnsureValidContent(name, tags);
-
         AuthorId = authorId;
         TourId = tourId;
-        Name = name;
-        Tags = [.. tags];
+        Name = content.Name;
+        _tags.AddRange(content.Tags);
         Status = CollectionStatus.Published;
     }
 
-    public void Edit(Guid userId, string name, List<CollectionTag> tags)
+    public void Edit(Guid userId, CollectionContent content)
     {
         EnsureAuthor(userId);
-        EnsureValidContent(name, tags);
 
-        Name = name;
-        Tags = [.. tags];
+        Name = content.Name;
+        _tags.Clear();
+        _tags.AddRange(content.Tags);
     }
 
     public void Unpublish(Guid userId)
@@ -54,22 +53,6 @@ public sealed class TravelCollection : AggregateRoot
         EnsureAuthor(userId);
 
         Status = CollectionStatus.Published;
-    }
-
-    private static void EnsureValidContent(string name, List<CollectionTag> tags)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("A travel collection requires a name.");
-        }
-        if (tags is null)
-        {
-            throw new DomainException("A travel collection requires a list of tags, which may be empty.");
-        }
-        if (tags.Any(tag => !Enum.IsDefined(tag)))
-        {
-            throw new DomainException("A travel collection tag must be one of the offered tags.");
-        }
     }
 
     private void EnsureAuthor(Guid userId)

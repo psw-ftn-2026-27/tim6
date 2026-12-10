@@ -12,8 +12,7 @@ public sealed class TravelCollectionLifecycle
     public TravelCollection Publish(
         Guid authorId,
         Guid tourId,
-        string name,
-        List<CollectionTag> tags,
+        CollectionContent content,
         List<Story> highlightsOfTour,
         TravelCollection? existingCollection)
     {
@@ -26,7 +25,7 @@ public sealed class TravelCollectionLifecycle
             throw new DomainException("A travel collection for this tour already exists.");
         }
 
-        return new TravelCollection(authorId, tourId, name, tags);
+        return new TravelCollection(authorId, tourId, content);
     }
 
     public bool ShouldDissolve(TravelCollection collection, List<Story> remainingHighlights)

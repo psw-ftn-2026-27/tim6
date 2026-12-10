@@ -18,7 +18,7 @@ public class TravelCollectionLifecycleTests
         var storyThatIsNotAHighlight = new Story(_authorId, "/api/shared/images/salas.jpg", new StoryReference(StoryReferenceType.Tour, _tourId, "Bački salaši"), DateTime.UtcNow);
         var challengeHighlightWithTheSameId = Highlight(new StoryReference(StoryReferenceType.Challenge, _tourId, "Kapija tvrđave"));
 
-        var act = () => _lifecycle.Publish(_authorId, _tourId, "Salaši u jesen", [], [storyThatIsNotAHighlight, challengeHighlightWithTheSameId], null);
+        var act = () => _lifecycle.Publish(_authorId, _tourId, new CollectionContent("Salaši u jesen", []), [storyThatIsNotAHighlight, challengeHighlightWithTheSameId], null);
 
         act.Should().Throw<DomainException>();
     }
@@ -26,9 +26,9 @@ public class TravelCollectionLifecycleTests
     [Fact]
     public void A_second_collection_of_the_same_tour_is_rejected()
     {
-        var existingCollection = new TravelCollection(_authorId, _tourId, "Salaši u jesen", []);
+        var existingCollection = new TravelCollection(_authorId, _tourId, new CollectionContent("Salaši u jesen", []));
 
-        var act = () => _lifecycle.Publish(_authorId, _tourId, "Opet salaši", [], [TourHighlight()], existingCollection);
+        var act = () => _lifecycle.Publish(_authorId, _tourId, new CollectionContent("Opet salaši", []), [TourHighlight()], existingCollection);
 
         act.Should().Throw<DomainException>();
     }
@@ -36,7 +36,7 @@ public class TravelCollectionLifecycleTests
     [Fact]
     public void A_collection_stays_while_its_tour_still_has_a_highlight_of_the_author()
     {
-        var collection = new TravelCollection(_authorId, _tourId, "Salaši u jesen", []);
+        var collection = new TravelCollection(_authorId, _tourId, new CollectionContent("Salaši u jesen", []));
 
         var shouldDissolve = _lifecycle.ShouldDissolve(collection, [TourHighlight()]);
 
@@ -46,7 +46,7 @@ public class TravelCollectionLifecycleTests
     [Fact]
     public void A_collection_dissolves_once_its_tour_has_no_highlight_of_the_author_left()
     {
-        var collection = new TravelCollection(_authorId, _tourId, "Salaši u jesen", []);
+        var collection = new TravelCollection(_authorId, _tourId, new CollectionContent("Salaši u jesen", []));
 
         var shouldDissolve = _lifecycle.ShouldDissolve(collection, []);
 

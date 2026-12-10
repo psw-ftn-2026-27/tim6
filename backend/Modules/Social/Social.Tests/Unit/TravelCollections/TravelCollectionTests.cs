@@ -9,52 +9,12 @@ public class TravelCollectionTests
 {
     private readonly Guid _authorId = Guid.NewGuid();
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void A_collection_without_a_name_cannot_be_published(string name)
-    {
-        var act = () => new TravelCollection(_authorId, Guid.NewGuid(), name, [CollectionTag.Nature]);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void A_collection_cannot_be_edited_to_have_no_name(string name)
-    {
-        var collection = PublishCollection();
-
-        var act = () => collection.Edit(_authorId, name, [CollectionTag.Nature]);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void A_collection_with_a_tag_outside_the_offered_tags_cannot_be_published()
-    {
-        var act = () => new TravelCollection(_authorId, Guid.NewGuid(), "Salaši u jesen", [(CollectionTag)99]);
-
-        act.Should().Throw<DomainException>();
-    }
-
-    [Fact]
-    public void A_collection_cannot_be_edited_to_have_a_tag_outside_the_offered_tags()
-    {
-        var collection = PublishCollection();
-
-        var act = () => collection.Edit(_authorId, "Salaši u jesen", [(CollectionTag)99]);
-
-        act.Should().Throw<DomainException>();
-    }
-
     [Fact]
     public void Only_the_author_can_edit_a_collection()
     {
         var collection = PublishCollection();
 
-        var act = () => collection.Edit(Guid.NewGuid(), "Tuđi naziv", [CollectionTag.Culture]);
+        var act = () => collection.Edit(Guid.NewGuid(), new CollectionContent("Tuđi naziv", [CollectionTag.Culture]));
 
         act.Should().Throw<DomainException>();
     }
@@ -82,6 +42,6 @@ public class TravelCollectionTests
 
     private TravelCollection PublishCollection()
     {
-        return new TravelCollection(_authorId, Guid.NewGuid(), "Salaši u jesen", [CollectionTag.Gastronomy]);
+        return new TravelCollection(_authorId, Guid.NewGuid(), new CollectionContent("Salaši u jesen", [CollectionTag.Gastronomy]));
     }
 }

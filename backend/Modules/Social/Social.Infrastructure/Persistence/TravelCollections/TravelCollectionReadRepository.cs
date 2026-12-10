@@ -21,24 +21,29 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
             .Where(story => story.AuthorId == authorId
                 && story.IsHighlight
                 && story.Reference.Type == StoryReferenceType.Tour)
-            .Select(story => new
-            {
-                TourId = story.Reference.ReferenceId,
-                TourName = story.Reference.Name,
+            .Select(story => new TourHighlight(
+                story.Reference.ReferenceId,
+                story.Reference.Name,
                 story.Image,
-                story.PublishedAt
-            })
+                story.PublishedAt))
             .ToListAsync();
         var collections = await _dbContext.TravelCollections
             .Where(collection => collection.AuthorId == authorId)
             .Select(collection => new
             {
                 collection.TourId,
-                Collection = new MyCollectionDto(collection.Id, collection.Name, collection.Tags, collection.Status)
+                Collection = new MyCollectionDto(collection.Id, collection.Name, collection.Tags.ToList(), collection.Status)
             })
             .ToDictionaryAsync(collection => collection.TourId, collection => collection.Collection);
 
-        // The cover image and the tour name come from the oldest story of the group.
+        return ToGroups(highlights, collections);
+    }
+
+    // One group per tour. The cover image and the tour name come from the oldest story of the group,
+    // and the groups are ordered by tour name.
+    private static List<TravelCollectionGroupDto> ToGroups(
+        List<TourHighlight> highlights, Dictionary<Guid, MyCollectionDto> collections)
+    {
         return highlights
             .GroupBy(highlight => highlight.TourId)
             .Select(group =>
@@ -54,4 +59,8 @@ internal sealed class TravelCollectionReadRepository : ITravelCollectionReadRepo
             .OrderBy(group => group.TourName)
             .ToList();
     }
+
+    // The part of a tour highlight the groups are built from. A named type, unlike an anonymous
+    // one, can be passed to ToGroups.
+    private sealed record TourHighlight(Guid TourId, string TourName, string Image, DateTime PublishedAt);
 }

@@ -29,7 +29,9 @@ public sealed class TravelCollectionAuthoringService
         var highlightsOfTour = await _storyRepository.GetHighlightsOfTourAsync(authorId, dto.TourId);
         var existingCollection = await _collectionRepository.GetByAuthorAndTourAsync(authorId, dto.TourId);
 
-        var collection = _lifecycle.Publish(authorId, dto.TourId, dto.Name, dto.Tags, highlightsOfTour, existingCollection);
+        var content = new CollectionContent(dto.Name, dto.Tags);
+
+        var collection = _lifecycle.Publish(authorId, dto.TourId, content, highlightsOfTour, existingCollection);
         _collectionRepository.Add(collection);
         await _unitOfWork.SaveChangesAsync();
 
@@ -40,7 +42,7 @@ public sealed class TravelCollectionAuthoringService
     {
         var collection = await GetCollectionAsync(collectionId);
 
-        collection.Edit(userId, dto.Name, dto.Tags);
+        collection.Edit(userId, new CollectionContent(dto.Name, dto.Tags));
         await _unitOfWork.SaveChangesAsync();
     }
 
