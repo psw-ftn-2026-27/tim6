@@ -11,6 +11,7 @@ export const collectionTags: { tag: CollectionTag; label: string }[] = [
   { tag: 'SoloTravel', label: 'Solo travel' },
   { tag: 'BudgetTravel', label: 'Budget travel' },
   { tag: 'FamilyTravel', label: 'Family travel' },
+  { tag: 'TravelWithFriends', label: 'Travel with friends' },
   { tag: 'Relaxation', label: 'Relaxation' },
 ];
 

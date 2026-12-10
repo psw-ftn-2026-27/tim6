@@ -1,0 +1,5 @@
+// The tags sit side by side and wrap onto more rows, so the group stays short.
+.tag-choices {
+  column-gap: var(--space-4);
+  flex-flow: row wrap;
+}

@@ -9,5 +9,6 @@ public enum CollectionTag
     SoloTravel,
     BudgetTravel,
     FamilyTravel,
+    TravelWithFriends,
     Relaxation
 }
