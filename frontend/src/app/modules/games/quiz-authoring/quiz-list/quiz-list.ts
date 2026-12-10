@@ -17,6 +17,8 @@ const MAX_QUESTIONS = 20;
 const MIN_QUESTIONS = 1;
 const MAX_OPTIONS = 6;
 const MIN_OPTIONS = 2;
+// The most XP a quiz rewards; follows Challenge.MaxXp on the backend, which checks the rule.
+const MAX_XP = 100;
 
 @Component({
   imports: [FormField, GeographicMap, QuizCard],
@@ -60,7 +62,7 @@ export class QuizList {
       required(path.instructions, { message: 'The instructions are required.' });
       required(path.xp, { message: 'The XP is required.' });
       min(path.xp, 1, { message: 'The XP must be greater than 0.' });
-      max(path.xp, 100, { message: 'A quiz rewards at most 100 XP.' });
+      max(path.xp, MAX_XP, { message: `A quiz rewards at most ${MAX_XP} XP.` });
     },
   );
 
