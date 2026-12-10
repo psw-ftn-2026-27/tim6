@@ -10,17 +10,18 @@ import { SolveQuiz } from './quiz-solving/solve-quiz/solve-quiz';
 import { ChallengeList } from './social-challenge-authoring/challenge-list/challenge-list';
 import { CreateChallenge } from './social-challenge-authoring/create-challenge/create-challenge';
 import { SolveSocialChallenge } from './social-challenge-solving/solve-social-challenge/solve-social-challenge';
+import { roleGuard } from '../../core/auth/role-guard';
 
 export const gamesRoutes: Routes = [
   { path: '', component: GamesHome },
-  { path: 'challenges', component: ChallengeList },
-  { path: 'challenges/create', component: CreateChallenge },
-  { path: 'challenge-map', component: ChallengeMap },
-  { path: 'quizzes', component: QuizList },
-  { path: 'quizzes/:id/solve', component: SolveQuiz },
-  { path: 'location-challenges', component: LocationChallengeList },
-  { path: 'social-challenges/:id/solve', component: SolveSocialChallenge },
-  { path: 'location-challenges/available', component: AvailableChallenges },
+  { path: 'challenges', component: ChallengeList, canActivate: [roleGuard('administrator')] },
+  { path: 'challenges/create', component: CreateChallenge, canActivate: [roleGuard('administrator')] },
+  { path: 'challenge-map', component: ChallengeMap, canActivate: [roleGuard('explorer')] },
+  { path: 'quizzes', component: QuizList, canActivate: [roleGuard('administrator')] },
+  { path: 'quizzes/:id/solve', component: SolveQuiz, canActivate: [roleGuard('explorer')] },
+  { path: 'location-challenges', component: LocationChallengeList, canActivate: [roleGuard('administrator')] },
+  { path: 'social-challenges/:id/solve', component: SolveSocialChallenge, canActivate: [roleGuard('explorer')] },
+  { path: 'location-challenges/available', component: AvailableChallenges, canActivate: [roleGuard('explorer')] },
   { path: 'location-challenges/:id/solve', component: SolveLocationChallenge },
   { path: 'completed-challenges', component: CompletedChallengeList },
 ];

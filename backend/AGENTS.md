@@ -101,6 +101,8 @@ moves, and cancels a job through `IJobScheduler`, and implements `IJobHandler` (
 `shared` schema, run by a `BackgroundService` one at a time; `Jobs:ExecutionEnabled`
 (default `true`) and `Jobs:PollingIntervalSeconds` (default `5`) configure it. The how-to
 for module teams is `Shared.Contracts/Jobs/README.md`.
+Administrators read jobs by state and retry a failed one-time job under `api/shared/jobs`.
+A retry only returns the job to `Scheduled`, so the runner stays the only executor of jobs.
 
 The email capability registers through `SharedEmailsExtensions`. A module sends an email with
 `IEmailApi.SendAsync` from `Shared.Contracts/Email`: the recipient's user ID, a template whose

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -31,6 +33,11 @@ public sealed class IntegrationCollection : ICollectionFixture<SharedJobsApiFact
 [Collection("Integration")]
 public abstract class BaseIntegrationTest
 {
+    protected static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     protected readonly SharedJobsApiFactory Factory;
 
     protected BaseIntegrationTest(SharedJobsApiFactory factory)

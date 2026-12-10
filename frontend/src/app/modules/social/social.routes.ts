@@ -19,6 +19,7 @@ import { ConversationList } from './direct-conversation-messaging/conversation-l
 import { DirectConversation } from './direct-conversation-messaging/direct-conversation/direct-conversation';
 import { SentInvitations } from './club-invitations/sent-invitations/sent-invitations';
 import { MyInvitations } from './club-reading/my-invitations/my-invitations';
+import { roleGuard } from '../../core/auth/role-guard';
 import { CreateExperience } from './experience-authoring/create-experience/create-experience';
 import { MyExperiences } from './experience-authoring/my-experiences/my-experiences';
 import { ExperienceDetail } from './experience-reading/experience-detail/experience-detail';
@@ -30,8 +31,8 @@ import { UserStories } from './story-viewing/user-stories/user-stories';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
-  { path: 'mine', component: MyBlogs },
-  { path: 'create', component: CreateBlog },
+  { path: 'mine', component: MyBlogs, canActivate: [roleGuard('explorer')] },
+  { path: 'create', component: CreateBlog, canActivate: [roleGuard('explorer')] },
   { path: 'requests', component: FollowRequests },
   { path: 'following', component: FollowedUsers },
   { path: 'followers', component: Followers },
