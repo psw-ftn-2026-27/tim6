@@ -29,6 +29,14 @@ public sealed record DiscountPeriod
         End = end;
     }
 
+    // Counts started days, so both the start day and the end day are included.
+    public int LengthInDays => End.DayNumber - Start.DayNumber + 1;
+
+    public DiscountPeriod Preceding()
+    {
+        return new DiscountPeriod(Start.AddDays(-LengthInDays), Start.AddDays(-1));
+    }
+
     public bool OverlapsWith(DiscountPeriod other)
     {
         return Start <= other.End && other.Start <= End;

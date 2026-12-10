@@ -32,6 +32,14 @@ internal sealed class ProductRepository : IProductRepository
             .ToListAsync();
     }
 
+    public Task<List<Product>> GetByIdsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        var idList = ids.ToList();
+        return _dbContext.Products
+            .Where(product => idList.Contains(product.Id))
+            .ToListAsync();
+    }
+
     public void Add(Product product)
     {
         _dbContext.Products.Add(product);
