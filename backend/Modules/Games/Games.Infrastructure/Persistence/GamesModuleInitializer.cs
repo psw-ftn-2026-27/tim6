@@ -62,23 +62,29 @@ internal sealed class GamesModuleInitializer : IHostedService
     }
 
     // The level ten explorer's suggestions in every state, about 110 m apart, so none blocks another.
+    // They were submitted a few days apart, newest first, so the list shows them in a clear order.
     private static List<SpotSuggestion> CreateDemoSpotSuggestions()
     {
-        var pendingCourtyard = new SpotSuggestion(LevelTenExplorer, "Dvorište sa lozom",
-            "Skriveno dvorište sa starom vinovom lozom.", SpotCategory.Courtyard, new Location(45.2510, 19.8600),
-            [DemoImage],
-            [new Clue("Potraži kapiju sa gvozdenim cvetom.", null), new Clue("Loza se vidi tek iz prolaza.", null)]);
+        var now = DateTime.UtcNow;
 
-        var approvedMural = new SpotSuggestion(LevelTenExplorer, "Mural sa pticama",
-            "Mural na zadnjem zidu stare pekare.", SpotCategory.Mural, new Location(45.2520, 19.8600),
-            [DemoImage],
-            [new Clue("Iza pekare.", null), new Clue("Ptice gledaju ka reci.", null)]);
+        var pendingCourtyard = new SpotSuggestion(LevelTenExplorer, new Location(45.2510, 19.8600),
+            new SpotContent("Dvorište sa lozom", "Skriveno dvorište sa starom vinovom lozom.", SpotCategory.Courtyard,
+                [DemoImage],
+                [new Clue("Potraži kapiju sa gvozdenim cvetom.", null), new Clue("Loza se vidi tek iz prolaza.", null)]),
+            now.AddDays(-1));
+
+        var approvedMural = new SpotSuggestion(LevelTenExplorer, new Location(45.2520, 19.8600),
+            new SpotContent("Mural sa pticama", "Mural na zadnjem zidu stare pekare.", SpotCategory.Mural,
+                [DemoImage],
+                [new Clue("Iza pekare.", null), new Clue("Ptice gledaju ka reci.", null)]),
+            now.AddDays(-3));
         approvedMural.Approve();
 
-        var rejectedShop = new SpotSuggestion(LevelTenExplorer, "Radionica satova",
-            "Mala radionica satova u prolazu.", SpotCategory.LocalShop, new Location(45.2530, 19.8600),
-            [DemoImage],
-            []);
+        var rejectedShop = new SpotSuggestion(LevelTenExplorer, new Location(45.2530, 19.8600),
+            new SpotContent("Radionica satova", "Mala radionica satova u prolazu.", SpotCategory.LocalShop,
+                [DemoImage],
+                []),
+            now.AddDays(-5));
         rejectedShop.Reject("The shop has closed, so the spot can no longer be found.");
 
         return [pendingCourtyard, approvedMural, rejectedShop];

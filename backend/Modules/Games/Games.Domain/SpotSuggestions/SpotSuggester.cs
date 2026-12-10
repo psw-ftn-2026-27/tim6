@@ -12,16 +12,15 @@ public sealed class SpotSuggester
     public const int MaxPending = 3;
     public const double MaxDistanceFromSpotInMeters = 50;
 
-    public SpotSuggestion Suggest(ExplorerLevel level, Location position,
+    public SpotSuggestion Suggest(SuggestingExplorer explorer,
         IReadOnlyCollection<SpotSuggestion> authorSuggestions, IReadOnlyCollection<SpotSuggestion> nearbySuggestions,
-        Guid authorId, string name, string description, SpotCategory category, Location location,
-        List<string> photos, List<Clue> clues)
+        Location location, SpotContent content, DateTime submittedAt)
     {
-        if (level.Number < RequiredLevel)
+        if (explorer.Level.Number < RequiredLevel)
         {
             throw new DomainException($"You need to reach level {RequiredLevel} to suggest hidden spots.");
         }
-        if (position.DistanceTo(location) > MaxDistanceFromSpotInMeters)
+        if (explorer.Position.DistanceTo(location) > MaxDistanceFromSpotInMeters)
         {
             throw new DomainException($"You must be within {MaxDistanceFromSpotInMeters} m of the spot you suggest.");
         }
@@ -35,6 +34,6 @@ public sealed class SpotSuggester
             throw new DomainException("A suggested or approved spot already exists here.");
         }
 
-        return new SpotSuggestion(authorId, name, description, category, location, photos, clues);
+        return new SpotSuggestion(explorer.Id, location, content, submittedAt);
     }
 }

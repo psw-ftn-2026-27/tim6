@@ -14,6 +14,7 @@ public class SpotSuggesterTests
 
     private static readonly Location Spot = new(45.2510, 19.8600);
     private static readonly ExplorerLevel LevelTen = ExplorerLevel.FromTotalXp(3200);
+    private static readonly DateTime SubmittedAt = new(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc);
 
     private readonly SpotSuggester _suggester = new();
 
@@ -21,8 +22,10 @@ public class SpotSuggesterTests
         new(location.Latitude + meters / MetersPerDegreeOfLatitude, location.Longitude);
 
     private static SpotSuggestion SuggestionAt(Location location, Guid authorId) =>
-        new(authorId, "Mural sa pticama", "Mural iza pekare.", SpotCategory.Mural, location,
-            ["/api/shared/images/mural.jpg"], [new Clue("Iza pekare.", null), new Clue("Ptice gledaju ka reci.", null)]);
+        new(authorId, location,
+            new SpotContent("Mural sa pticama", "Mural iza pekare.", SpotCategory.Mural,
+                ["/api/shared/images/mural.jpg"], [new Clue("Iza pekare.", null), new Clue("Ptice gledaju ka reci.", null)]),
+            SubmittedAt.AddDays(-1));
 
     private static SpotSuggestion ApprovedAt(Location location, Guid authorId)
     {
@@ -43,9 +46,11 @@ public class SpotSuggesterTests
 
     private SpotSuggestion Suggest(ExplorerLevel level, Location position,
         IReadOnlyCollection<SpotSuggestion> authorSuggestions, IReadOnlyCollection<SpotSuggestion> nearbySuggestions) =>
-        _suggester.Suggest(level, position, authorSuggestions, nearbySuggestions, WellKnownUsers.Explorer,
-            "Dvorište sa lozom", "Skriveno dvorište.", SpotCategory.Courtyard, Spot,
-            ["/api/shared/images/dvoriste.jpg"], [new Clue("Potraži kapiju.", null), new Clue(null, "/api/shared/images/trag.jpg")]);
+        _suggester.Suggest(new SuggestingExplorer(WellKnownUsers.Explorer, level, position),
+            authorSuggestions, nearbySuggestions, Spot,
+            new SpotContent("Dvorište sa lozom", "Skriveno dvorište.", SpotCategory.Courtyard,
+                ["/api/shared/images/dvoriste.jpg"], [new Clue("Potraži kapiju.", null), new Clue(null, "/api/shared/images/trag.jpg")]),
+            SubmittedAt);
 
     [Fact]
     public void Explorer_at_level_ten_suggests_a_pending_spot()
@@ -55,7 +60,14 @@ public class SpotSuggesterTests
         suggestion.AuthorId.Should().Be(WellKnownUsers.Explorer);
         suggestion.Location.Should().Be(Spot);
         suggestion.Status.Should().Be(SpotSuggestionStatus.Pending);
-        suggestion.SubmittedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public void Suggested_spot_keeps_the_exact_moment_it_was_submitted()
+    {
+        var suggestion = Suggest(LevelTen, Spot, [], []);
+
+        suggestion.SubmittedAt.Should().Be(SubmittedAt);
     }
 
     [Fact]

@@ -9,9 +9,6 @@ namespace Games.Domain.SpotSuggestions;
 // transitions the deciding feature will call.
 public sealed class SpotSuggestion : AggregateRoot
 {
-    public const int MinPhotos = 1;
-    public const int MaxPhotos = 3;
-    public const int MaxClues = 6;
     public const double BlockingDistanceInMeters = 30;
 
     private readonly List<string> _photos = [];
@@ -35,73 +32,42 @@ public sealed class SpotSuggestion : AggregateRoot
         Location = null!;
     }
 
-    // P5: the required fields, 1 to 3 photos and at most 6 clues.
-    public SpotSuggestion(Guid authorId, string name, string description, SpotCategory category, Location location,
-        List<string> photos, List<Clue> clues)
+    // The content has already checked itself (P5); the moment of submission comes from the caller.
+    public SpotSuggestion(Guid authorId, Location location, SpotContent content, DateTime submittedAt)
         : base(Guid.NewGuid())
     {
         if (location is null)
         {
             throw new DomainException("A spot suggestion requires a location.");
         }
-        EnsureValidContent(name, description, category, photos, clues);
 
         AuthorId = authorId;
-        Name = name;
-        Description = description;
-        Category = category;
         Location = location;
-        _photos.AddRange(photos);
-        _clues.AddRange(clues);
+        Name = null!;
+        Description = null!;
+        ReplaceContent(content);
         Status = SpotSuggestionStatus.Pending;
-        SubmittedAt = DateTime.UtcNow;
+        SubmittedAt = submittedAt;
     }
 
     // The location is not editable, so the 50 m and duplicate rules are not checked again; a wrong
-    // location means withdrawing the suggestion and sending a new one. The content follows P5.
-    public void Edit(Guid explorerId, string name, string description, SpotCategory category,
-        List<string> photos, List<Clue> clues)
+    // location means withdrawing the suggestion and sending a new one.
+    public void Edit(Guid explorerId, SpotContent content)
     {
         EnsureAuthorOfPending(explorerId, "Only a pending spot suggestion can be edited.");
-        EnsureValidContent(name, description, category, photos, clues);
 
-        Name = name;
-        Description = description;
-        Category = category;
-        _photos.Clear();
-        _photos.AddRange(photos);
-        _clues.Clear();
-        _clues.AddRange(clues);
+        ReplaceContent(content);
     }
 
-    private static void EnsureValidContent(string name, string description, SpotCategory category,
-        List<string> photos, List<Clue> clues)
+    private void ReplaceContent(SpotContent content)
     {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("A spot suggestion requires a name.");
-        }
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            throw new DomainException("A spot suggestion requires a description.");
-        }
-        if (!Enum.IsDefined(category))
-        {
-            throw new DomainException("A spot suggestion requires a known category.");
-        }
-        if (photos.Count < MinPhotos || photos.Count > MaxPhotos)
-        {
-            throw new DomainException($"A spot suggestion has {MinPhotos} to {MaxPhotos} photos.");
-        }
-        if (photos.Any(string.IsNullOrWhiteSpace))
-        {
-            throw new DomainException("Every photo of a spot suggestion requires an image.");
-        }
-        // Clues are optional, because the administrator adds them when the spot becomes a stop of a hunt.
-        if (clues.Count > MaxClues)
-        {
-            throw new DomainException($"A spot suggestion has at most {MaxClues} clues.");
-        }
+        Name = content.Name;
+        Description = content.Description;
+        Category = content.Category;
+        _photos.Clear();
+        _photos.AddRange(content.Photos);
+        _clues.Clear();
+        _clues.AddRange(content.Clues);
     }
 
     public bool IsPending()

@@ -33,13 +33,14 @@ public sealed class SpotSuggestingService
         var experience = await _experienceLoader.LoadOrStartAsync(explorerId);
         var location = new Location(suggestion.Location.Latitude, suggestion.Location.Longitude);
         var position = new Location(suggestion.Position.Latitude, suggestion.Position.Longitude);
+        var explorer = new SuggestingExplorer(explorerId, ExplorerLevel.FromTotalXp(experience.TotalXp), position);
         var authorSuggestions = await _suggestionRepository.GetByAuthorAsync(explorerId);
         var nearbySuggestions = await _suggestionRepository.GetAroundAsync(location, SpotSuggestion.BlockingDistanceInMeters);
-        var clues = suggestion.Clues.Select(clue => new Clue(clue.Text, clue.Photo)).ToList();
+        var content = new SpotContent(suggestion.Name, suggestion.Description, suggestion.Category,
+            suggestion.Photos, ToClues(suggestion.Clues));
 
-        var spotSuggestion = _suggester.Suggest(ExplorerLevel.FromTotalXp(experience.TotalXp), position,
-            authorSuggestions, nearbySuggestions, explorerId, suggestion.Name, suggestion.Description,
-            suggestion.Category, location, suggestion.Photos, clues);
+        var spotSuggestion = _suggester.Suggest(explorer, authorSuggestions, nearbySuggestions, location, content,
+            DateTime.UtcNow);
         _suggestionRepository.Add(spotSuggestion);
         await _unitOfWork.SaveChangesAsync();
 
@@ -54,8 +55,8 @@ public sealed class SpotSuggestingService
             throw new NotFoundException($"Spot suggestion {suggestionId} does not exist.");
         }
 
-        var clues = edit.Clues.Select(clue => new Clue(clue.Text, clue.Photo)).ToList();
-        suggestion.Edit(explorerId, edit.Name, edit.Description, edit.Category, edit.Photos, clues);
+        var content = new SpotContent(edit.Name, edit.Description, edit.Category, edit.Photos, ToClues(edit.Clues));
+        suggestion.Edit(explorerId, content);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -70,5 +71,10 @@ public sealed class SpotSuggestingService
         suggestion.EnsureCanBeWithdrawnBy(explorerId);
         _suggestionRepository.Remove(suggestion);
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    private static List<Clue> ToClues(List<ClueDto> clues)
+    {
+        return clues.Select(clue => new Clue(clue.Text, clue.Photo)).ToList();
     }
 }
