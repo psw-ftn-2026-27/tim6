@@ -67,6 +67,17 @@ export class GamePlan {
   private readonly requested = signal(false);
   private readonly excludedIds = signal<string[]>([]);
 
+  // What a click on the map does next.
+  protected readonly mapHint = computed(() => {
+    if (this.start() === null) {
+      return 'Click the start point.';
+    }
+    if (this.end() === null) {
+      return 'Click the end point.';
+    }
+    return 'Clear points to choose again.';
+  });
+
   // Nothing is stored on the server, so removing a challenge asks for the whole plan again.
   protected readonly plan = httpResource<PlanSuggestionDto>(() => {
     const start = this.start();

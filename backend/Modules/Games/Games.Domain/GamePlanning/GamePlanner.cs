@@ -17,10 +17,7 @@ public sealed class GamePlanner
 
         var route = new Route(request.Start, request.End);
         var nearby = candidates
-            .Where(candidate => request.Themes.Contains(candidate.Theme)
-                && !candidate.IsSolved
-                && !excludedIds.Contains(candidate.ChallengeId)
-                && route.IsNear(candidate.Location))
+            .Where(candidate => IsCandidateFor(candidate, request, excludedIds, route))
             .OrderBy(candidate => route.Projection(candidate.Location))
             .ThenBy(candidate => candidate.Name);
 
@@ -30,8 +27,7 @@ public sealed class GamePlanner
         foreach (var candidate in nearby)
         {
             List<PlanCandidate> extended = [.. selected, candidate];
-            var totalMinutes = WalkingMinutes(request, extended) + extended.Sum(stop => stop.DurationInMinutes);
-            if (totalMinutes <= request.AvailableMinutes)
+            if (Fits(request, extended))
             {
                 selected = extended;
             }
@@ -39,6 +35,23 @@ public sealed class GamePlanner
 
         var outcome = selected.Count == 0 ? PlanOutcome.NoChallengeFits : PlanOutcome.Plan;
         return CreateSuggestion(selected, WalkingMinutes(request, selected), outcome);
+    }
+
+    // Of a chosen theme, not solved, not removed by the explorer and close to the route (P1, P6).
+    private static bool IsCandidateFor(PlanCandidate candidate, PlanRequest request,
+        IReadOnlyCollection<Guid> excludedIds, Route route)
+    {
+        return request.Themes.Contains(candidate.Theme)
+            && !candidate.IsSolved
+            && !excludedIds.Contains(candidate.ChallengeId)
+            && route.IsNear(candidate.Location);
+    }
+
+    // The walk over the stops and the challenges themselves take no more than the available time (P4).
+    private static bool Fits(PlanRequest request, IReadOnlyList<PlanCandidate> stops)
+    {
+        return WalkingMinutes(request, stops) + stops.Sum(stop => stop.DurationInMinutes)
+            <= request.AvailableMinutes;
     }
 
     // The walk goes in straight lines from the start over every stop to the end.

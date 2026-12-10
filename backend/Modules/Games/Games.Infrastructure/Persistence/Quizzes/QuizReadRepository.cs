@@ -69,6 +69,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
             .Where(quiz => quiz.Status == ChallengeStatus.Published && quiz.ThemeAndDuration != null)
             .Select(quiz => new ChallengeForPlanDto(
                 quiz.Id,
+                ChallengeKind.Quiz,
                 quiz.Name,
                 new LocationDto(quiz.Location!.Latitude, quiz.Location.Longitude),
                 quiz.ThemeAndDuration!.Theme,

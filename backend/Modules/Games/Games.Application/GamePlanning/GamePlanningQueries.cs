@@ -33,19 +33,13 @@ public sealed class GamePlanningQueries
 
         var quizzes = await _quizReadRepository.GetPublishedForPlanAsync(explorerId);
         var locationChallenges = await _challengeReadRepository.GetPublishedForPlanAsync(explorerId);
-        var candidates = quizzes.Concat(locationChallenges).Select(ToCandidate).ToList();
+        var challengesById = quizzes.Concat(locationChallenges).ToDictionary(challenge => challenge.Id);
+        var candidates = challengesById.Values.Select(ToCandidate).ToList();
 
         var suggestion = _planner.Suggest(request, candidates, query.ExcludedIds ?? []);
 
-        var quizIds = quizzes.Select(quiz => quiz.Id).ToHashSet();
         var plannedChallenges = suggestion.Challenges
-            .Select(challenge => new PlannedChallengeDto(
-                challenge.ChallengeId,
-                quizIds.Contains(challenge.ChallengeId) ? ChallengeKind.Quiz : ChallengeKind.LocationChallenge,
-                challenge.Name,
-                challenge.Theme,
-                challenge.DurationInMinutes,
-                new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude)))
+            .Select(candidate => ToDto(candidate, challengesById))
             .ToList();
 
         return new PlanSuggestionDto(
@@ -64,6 +58,19 @@ public sealed class GamePlanningQueries
             challenge.Theme,
             challenge.DurationInMinutes,
             challenge.IsSolved);
+    }
+
+    // A candidate holds no kind, so it is read from the challenge the candidate was made of.
+    private static PlannedChallengeDto ToDto(PlanCandidate candidate,
+        Dictionary<Guid, ChallengeForPlanDto> challengesById)
+    {
+        return new PlannedChallengeDto(
+            candidate.ChallengeId,
+            challengesById[candidate.ChallengeId].Kind,
+            candidate.Name,
+            candidate.Theme,
+            candidate.DurationInMinutes,
+            new LocationDto(candidate.Location.Latitude, candidate.Location.Longitude));
     }
 
     private static Location ToLocation(LocationDto location)

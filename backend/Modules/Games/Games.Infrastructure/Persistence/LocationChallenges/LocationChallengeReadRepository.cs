@@ -51,6 +51,7 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
             .Where(challenge => challenge.Status == ChallengeStatus.Published && challenge.ThemeAndDuration != null)
             .Select(challenge => new ChallengeForPlanDto(
                 challenge.Id,
+                ChallengeKind.LocationChallenge,
                 challenge.Name,
                 new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude),
                 challenge.ThemeAndDuration!.Theme,
