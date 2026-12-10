@@ -1,0 +1,78 @@
+<article class="card stack">
+  <h3>Station {{ station().number }}</h3>
+
+  <div class="content">
+    @if (station().photo; as photo) {
+      <img class="photo" [src]="photo" alt="Photo of station {{ station().number }}" />
+    } @else {
+      <p class="meta">No photo yet.</p>
+    }
+
+    @if (station().location) {
+      <app-geographic-map [pins]="pins()" [circle]="circle()" />
+    } @else {
+      <p class="meta">No location yet.</p>
+    }
+  </div>
+
+  <dl class="details">
+    <div>
+      <dt>Radius</dt>
+      <dd>{{ station().radiusInMeters === null ? 'Not set' : station().radiusInMeters + ' m' }}</dd>
+    </div>
+    <div>
+      <dt>Help clue</dt>
+      <dd>{{ station().helpClue?.text ?? (station().helpClue ? 'Photo' : 'Not set') }}</dd>
+    </div>
+  </dl>
+
+  <div>
+    <span class="meta">Clues</span>
+    @if (station().clues.length === 0) {
+      <p class="meta">No clues yet.</p>
+    } @else {
+      <ol class="clues">
+        @for (clue of station().clues; track $index) {
+          <li>
+            @if (clue.photo; as cluePhoto) {
+              <img class="clue-photo" [src]="cluePhoto" alt="Photo clue {{ $index + 1 }}" />
+            } @else {
+              {{ clue.text }}
+            }
+          </li>
+        }
+      </ol>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (editable()) {
+    <div class="actions">
+      <button class="button" type="button" [disabled]="disabled()" (click)="edit.emit()">
+        Edit
+      </button>
+      <button class="button" type="button" [disabled]="disabled()" (click)="remove.emit()">
+        Remove
+      </button>
+      <button
+        class="button"
+        type="button"
+        [disabled]="disabled() || isFirst()"
+        (click)="move.emit('Up')"
+      >
+        Move up
+      </button>
+      <button
+        class="button"
+        type="button"
+        [disabled]="disabled() || isLast()"
+        (click)="move.emit('Down')"
+      >
+        Move down
+      </button>
+    </div>
+  }
+</article>

@@ -1,3 +1,4 @@
+using Games.Application.Challenges;
 using Games.Application.ExplorerExperiences;
 using Games.Application.SpotSuggestions;
 using Games.Domain.Challenges;

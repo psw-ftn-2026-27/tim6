@@ -1,0 +1,79 @@
+.field-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+// The shared map is 24rem high by default; the station form shows a smaller one.
+app-geographic-map {
+  height: 16rem;
+  min-height: 16rem;
+}
+
+.clues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.clue {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  position: relative;
+
+  legend {
+    font-weight: 600;
+    padding: 0 var(--space-1);
+  }
+}
+
+// The clue's small "Remove" sits in its top right corner, next to the clue itself.
+.clue__remove {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+}
+
+// A small action that belongs to one item, quieter than a button.
+.small-action {
+  align-items: center;
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+}
+
+.small-action:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.small-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.small-action--danger {
+  color: var(--color-danger);
+}

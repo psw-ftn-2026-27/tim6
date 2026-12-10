@@ -3,6 +3,10 @@ using Games.Application.ChallengeMap;
 using Games.Application.ChallengeProgresses;
 using Games.Application.CompletedChallenges;
 using Games.Application.ExplorerExperiences;
+using Games.Application.GroupHuntAuthoring;
+using Games.Application.GroupHuntPublishing;
+using Games.Application.GroupHunts;
+using Games.Application.GroupHuntStationAuthoring;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengePublishing;
@@ -28,6 +32,7 @@ using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
+using Games.Infrastructure.Persistence.GroupHunts;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
@@ -68,6 +73,8 @@ public static class GamesModuleExtensions
         services.AddScoped<ISpotSuggestionReadRepository, SpotSuggestionReadRepository>();
         services.AddScoped<ISpotBankEntryRepository, SpotBankEntryRepository>();
         services.AddScoped<ISpotBankEntryReadRepository, SpotBankEntryReadRepository>();
+        services.AddScoped<IGroupHuntRepository, GroupHuntRepository>();
+        services.AddScoped<IGroupHuntReadRepository, GroupHuntReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -96,6 +103,10 @@ public static class GamesModuleExtensions
         services.AddScoped<SuggestionReviewer>();
         services.AddScoped<SpotSuggestionReviewingService>();
         services.AddScoped<SpotSuggestionReviewingQueries>();
+        services.AddScoped<GroupHuntAuthoringService>();
+        services.AddScoped<GroupHuntAuthoringQueries>();
+        services.AddScoped<GroupHuntStationAuthoringService>();
+        services.AddScoped<GroupHuntPublishingService>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();

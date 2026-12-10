@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.SpotSuggesting;
-using Games.Application.SpotSuggestions;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;

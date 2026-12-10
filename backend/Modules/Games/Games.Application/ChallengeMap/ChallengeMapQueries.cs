@@ -1,7 +1,9 @@
 using Games.Application.Challenges;
+using Games.Application.GroupHunts;
 using Games.Application.Quizzes;
 using Games.Application.SocialChallenges;
 using Games.Domain.Challenges;
+using Games.Domain.GroupHunts;
 using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 
@@ -11,13 +13,16 @@ public sealed class ChallengeMapQueries
 {
     private readonly IQuizReadRepository _quizReadRepository;
     private readonly ISocialChallengeReadRepository _challengeReadRepository;
+    private readonly IGroupHuntReadRepository _huntReadRepository;
 
     public ChallengeMapQueries(
         IQuizReadRepository quizReadRepository,
-        ISocialChallengeReadRepository challengeReadRepository)
+        ISocialChallengeReadRepository challengeReadRepository,
+        IGroupHuntReadRepository huntReadRepository)
     {
         _quizReadRepository = quizReadRepository;
         _challengeReadRepository = challengeReadRepository;
+        _huntReadRepository = huntReadRepository;
     }
 
     // The position is known only when both coordinates are given.
@@ -65,7 +70,26 @@ public sealed class ChallengeMapQueries
                 SocialChallenge.CanBeActivated(check));
         });
 
-        return quizzesOnMap.Concat(socialChallengesOnMap).ToList();
+        var hunts = await _huntReadRepository.GetPublishedForMapAsync();
+        var huntsOnMap = hunts.Select(hunt => ToGroupHuntOnMap(hunt, position));
+
+        return quizzesOnMap.Concat(socialChallengesOnMap).Concat(huntsOnMap).ToList();
+    }
+
+    // A group hunt is placed at its meeting point. Until the waiting room exists, nobody can start
+    // or solve one, so it is never solved and never activatable.
+    private static ChallengeOnMapDto ToGroupHuntOnMap(GroupHuntOnMapDto hunt, Location? position)
+    {
+        return new ChallengeOnMapDto(
+            hunt.Id,
+            ChallengeKind.GroupHunt,
+            hunt.Name,
+            hunt.Xp,
+            hunt.MeetingPoint,
+            GroupHunt.ActivationRadius,
+            false,
+            position?.DistanceTo(ToLocation(hunt.MeetingPoint)),
+            false);
     }
 
     private static Location ToLocation(LocationDto location)

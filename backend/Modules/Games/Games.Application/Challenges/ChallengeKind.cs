@@ -4,5 +4,6 @@ public enum ChallengeKind
 {
     Quiz,
     SocialChallenge,
-    LocationChallenge
+    LocationChallenge,
+    GroupHunt
 }

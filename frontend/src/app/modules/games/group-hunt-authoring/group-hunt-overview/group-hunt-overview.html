@@ -1,0 +1,72 @@
+<section class="card stack">
+  <div class="header">
+    <h1>{{ hunt().name }}</h1>
+    <span
+      class="badge"
+      [class.badge--success]="hunt().status === 'Published'"
+      [class.badge--warning]="hunt().status === 'Retired'"
+      [class.badge--archived]="hunt().status === 'Archived'"
+    >
+      {{ hunt().status }}
+    </span>
+  </div>
+
+  <p class="text">{{ hunt().description }}</p>
+
+  <dl class="details">
+    <div>
+      <dt>Group size</dt>
+      <dd>{{ hunt().minGroupSize }}–{{ hunt().maxGroupSize }}</dd>
+    </div>
+    <div>
+      <dt>XP</dt>
+      <dd>{{ hunt().xp }}</dd>
+    </div>
+    <div>
+      <dt>Stations</dt>
+      <dd>{{ hunt().stations.length }}</dd>
+    </div>
+  </dl>
+
+  <div>
+    <span class="meta">Meeting point</span>
+    <p class="text">{{ hunt().meetingPointDescription }}</p>
+  </div>
+  <app-geographic-map [pins]="pins()" />
+
+  <p class="meta">Created {{ hunt().createdAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (hunt().status === 'Draft') {
+    @if (confirmingPublish()) {
+      <p>Are you sure you want to publish the group hunt “{{ hunt().name }}”?</p>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="disabled()" (click)="cancelPublish.emit()">
+          Cancel
+        </button>
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="disabled()"
+          (click)="confirmPublish.emit()"
+        >
+          Confirm
+        </button>
+      </div>
+    } @else {
+      <div class="actions">
+        <button class="button" type="button" [disabled]="disabled()" (click)="editDetails.emit()">
+          Edit details
+        </button>
+        <button class="button" type="button" [disabled]="disabled()" (click)="startPublish.emit()">
+          Publish
+        </button>
+      </div>
+    }
+  } @else {
+    <p class="meta">Only a draft can be changed.</p>
+  }
+</section>

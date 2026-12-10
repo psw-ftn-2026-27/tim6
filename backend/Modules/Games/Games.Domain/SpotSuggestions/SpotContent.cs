@@ -1,3 +1,4 @@
+using Games.Domain.Challenges;
 using Shared.Domain.Exceptions;
 
 namespace Games.Domain.SpotSuggestions;
