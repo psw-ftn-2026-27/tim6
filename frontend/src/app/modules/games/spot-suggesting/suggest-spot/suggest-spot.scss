@@ -1,0 +1,93 @@
+// The back link is a quiet text link, so the form's only prominent button is "Submit".
+.back-link {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1);
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// One group of the form: its heading, then its fields with room between them.
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  h2 {
+    font-size: var(--font-size-lg);
+    margin: 0;
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+// The mode switch sits on the map's top edge, so it reads as part of the map.
+.map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+// Two joined buttons; the active one is filled. Only the look changes, the buttons and their
+// clicks are the same as before.
+.segmented {
+  align-self: flex-start;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  display: inline-flex;
+  overflow: hidden;
+
+  button {
+    align-items: center;
+    background: var(--color-surface);
+    border: 0;
+    color: var(--color-text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  button + button {
+    border-left: 1px solid var(--color-border-strong);
+  }
+
+  button:hover:not(.segmented__option--active) {
+    background: var(--color-bg);
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+}
+
+.segmented .segmented__option--active {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+// Submit and Cancel at the bottom of the form, set off from the fields.
+.form-actions {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+}

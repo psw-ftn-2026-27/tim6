@@ -1,0 +1,137 @@
+<div class="page stack">
+  <a class="back-link" routerLink="/games">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Back to Games
+  </a>
+
+  <div class="page-header">
+    <h1>Hidden spots</h1>
+    @if (mine.hasValue()) {
+      @if (canSuggest()) {
+        <a class="button button--primary" routerLink="/games/hidden-spots/suggest">
+          Suggest a spot
+        </a>
+      } @else {
+        <button class="button button--primary" type="button" disabled>Suggest a spot</button>
+      }
+    }
+  </div>
+
+  @if (mine.error()) {
+    <p class="notice notice--danger" role="alert">Your suggestions could not be loaded.</p>
+  } @else if (mine.hasValue()) {
+    <div class="summary">
+      <p class="meta">{{ pendingCount() }} of {{ mine.value().maxPending }} pending</p>
+      @if (!canSuggest()) {
+        <p class="hint">
+          You already have {{ mine.value().maxPending }} pending suggestions. Withdraw one or wait
+          for a decision to suggest another spot.
+        </p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (editingId() !== null) {
+      <form class="card stack edit-form" (submit)="save($event)">
+        <h2>Edit suggestion</h2>
+        <p class="hint">
+          The location cannot be changed. If it is wrong, withdraw the suggestion and suggest the
+          spot again.
+        </p>
+
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" [formField]="editForm.name" />
+          @if (editForm.name().touched()) {
+            @for (message of editForm.name().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" rows="4" [formField]="editForm.description"></textarea>
+          @if (editForm.description().touched()) {
+            @for (message of editForm.description().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" [formField]="editForm.category">
+            <option value="">Choose a category</option>
+            <option value="Viewpoint">Viewpoint</option>
+            <option value="Mural">Mural</option>
+            <option value="Courtyard">Courtyard</option>
+            <option value="LocalShop">Local shop</option>
+            <option value="HistoricSite">Historic site</option>
+            <option value="Other">Other</option>
+          </select>
+          @if (editForm.category().touched()) {
+            @for (message of editForm.category().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <app-spot-content-fields
+          [photos]="photos()"
+          [pendingPhotos]="pendingPhotos()"
+          [photoErrors]="photoErrors()"
+          [clues]="editForm.clues"
+          [disabled]="saving()"
+          (photosSelected)="uploadPhotos($event)"
+          (photoRemoved)="removePhoto($event)"
+          (clueAdded)="addClue()"
+          (clueRemoved)="removeClue($event)"
+          (cluePhotosSelected)="uploadCluePhoto($event.key, $event.files)"
+          (cluePhotoRemoved)="removeCluePhoto($event.key, $event.reference)"
+        />
+
+        <div class="form-actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="
+              !editForm().valid() ||
+              photos().length === 0 ||
+              cluesIncomplete() ||
+              uploadPending() ||
+              saving()
+            "
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="saving()" (click)="cancelEdit()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="suggestion-list">
+      @for (suggestion of mine.value().suggestions; track suggestion.id) {
+        <app-spot-suggestion-card
+          [suggestion]="suggestion"
+          [disabled]="withdrawing() || saving()"
+          (edit)="startEdit($event)"
+          (withdraw)="withdraw($event)"
+        />
+      } @empty {
+        <p class="empty">You haven't suggested any spots yet.</p>
+      }
+    </div>
+  } @else {
+    <p>Loading your suggestions...</p>
+  }
+</div>
