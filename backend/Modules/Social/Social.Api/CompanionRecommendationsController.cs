@@ -22,7 +22,7 @@ public sealed class CompanionRecommendationsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<CompanionRecommendationDto>>> GetRecommendations()
+    public async Task<ActionResult<CompanionRecommendationsDto>> GetRecommendations()
     {
         return await _recommendationsQueries.GetRecommendationsAsync(User.GetUserId());
     }

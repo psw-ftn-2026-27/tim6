@@ -82,3 +82,15 @@
   font-size: var(--font-size-sm);
   text-align: right;
 }
+
+// The rating in the table looks like the rating in the distribution above.
+.experience-rating {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+
+  .material-symbols-outlined {
+    color: var(--color-warning);
+    font-size: var(--font-size-md);
+  }
+}
