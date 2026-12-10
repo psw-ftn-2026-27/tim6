@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Domain.ExplorerExperiences;
 using Games.Domain.SocialChallenges;
 using Games.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -53,6 +54,58 @@ public class SocialChallengeSolvingCommandTests : BaseIntegrationTest
         progresses.Should().OnlyContain(progress => progress.IsSolved() && progress.EarnedXp == challenge.Xp);
         assertContext.Set<SocialChallenge>().AsNoTracking().Single(stored => stored.Id == challenge.Id)
             .ActiveRun.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Explorers_without_a_recorded_total_xp_who_solve_a_social_challenge_together_each_get_one_of_their_own_earned_xp_plus_the_award_recorded_in_their_progress()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedOpenNowFountainWithFullRun;
+        var earnedBefore = challenge.ActiveRun!.Participants.ToDictionary(
+            participant => participant.TouristId,
+            participant => ChallengeProgressSeed.All
+                .Where(progress => progress.TouristId == participant.TouristId)
+                .Sum(progress => progress.EarnedXp));
+
+        var response = await client.PostAsJsonAsync($"/api/games/social-challenges/{challenge.Id}/check-position",
+            new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.ExplorerExperiences
+            .Where(experience => earnedBefore.Keys.Contains(experience.TouristId))
+            .ToDictionary(experience => experience.TouristId, experience => experience.TotalXp)
+            .Should().BeEquivalentTo(earnedBefore.ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value + challenge.Xp));
+        assertContext.ChallengeProgresses
+            .Where(progress => progress.ChallengeId == challenge.Id)
+            .ToDictionary(progress => progress.TouristId, progress => progress.LastXpAward)
+            .Should().BeEquivalentTo(earnedBefore.ToDictionary(
+                entry => entry.Key,
+                entry => (XpAward?)new XpAward(challenge.Xp, entry.Value, entry.Value + challenge.Xp)));
+    }
+
+    [Fact]
+    public async Task Explorer_with_a_recorded_total_xp_who_solves_a_social_challenge_gets_exactly_the_award_added_to_it_and_no_second_total_is_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedOpenNowLakeWithFullRunOfExplorerWithRecordedTotalXp;
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/social-challenges/{challenge.Id}/check-position",
+            new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences
+            .Where(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .Should().ContainSingle().Subject;
+        experience.TotalXp.Should().Be(totalBefore + challenge.Xp);
+        assertContext.ChallengeProgresses
+            .Single(progress => progress.ChallengeId == challenge.Id
+                && progress.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .LastXpAward.Should().Be(new XpAward(challenge.Xp, totalBefore, totalBefore + challenge.Xp));
     }
 
     [Fact]

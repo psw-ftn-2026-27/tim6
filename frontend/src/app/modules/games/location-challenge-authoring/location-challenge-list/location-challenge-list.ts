@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { FormField, form, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -15,7 +16,7 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { LocationChallengeDto, LocationDto } from '../../api/games-api-types';
+import { ChallengeStatus, LocationChallengeDto, LocationDto } from '../../api/games-api-types';
 import {
   LocationChallengeAction,
   LocationChallengeCard,
@@ -34,9 +35,11 @@ interface HiddenPointEntry {
   savedPins: MapPin[];
 }
 
+type ChallengeSort = 'newest' | 'oldest' | 'name' | 'xp';
+
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, GeographicMap, ImageUpload, LocationChallengeCard],
+  imports: [FormField, GeographicMap, ImageUpload, LocationChallengeCard, RouterLink],
   selector: 'app-location-challenge-list',
   styleUrl: './location-challenge-list.scss',
   templateUrl: './location-challenge-list.html',
@@ -53,6 +56,42 @@ export class LocationChallengeList {
   protected readonly challenges = httpResource<LocationChallengeDto[]>(
     () => '/api/games/location-challenges',
   );
+
+  // The "i" section that explains location challenges; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
+
+  // The server returns the whole list, so search, status filter and sort run here and combine.
+  private readonly filterModel = signal<{
+    name: string;
+    status: ChallengeStatus | '';
+    sort: ChallengeSort;
+  }>({ name: '', status: '', sort: 'newest' });
+
+  protected readonly filterForm = form(this.filterModel);
+
+  protected readonly visibleChallenges = computed<LocationChallengeDto[]>(() => {
+    const all = this.challenges.value() ?? [];
+    const name = this.filterModel().name.trim().toLowerCase();
+    const status = this.filterModel().status;
+    const sort = this.filterModel().sort;
+    const matching = all.filter(
+      (challenge) =>
+        challenge.name.toLowerCase().includes(name) &&
+        (status === '' || challenge.status === status),
+    );
+    return matching.sort((a, b) => {
+      switch (sort) {
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'oldest':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'xp':
+          return b.xp - a.xp;
+      }
+    });
+  });
 
   // The form section is open for a new challenge (editingChallengeId is null) or for a draft.
   protected readonly formOpen = signal(false);
@@ -75,7 +114,8 @@ export class LocationChallengeList {
       required(path.name, { message: 'Name is required.' });
       maxLength(path.name, 200, { message: 'Name can have at most 200 characters.' });
       required(path.xp, { message: 'XP is required.' });
-      min(path.xp, 1, { message: 'XP must be greater than 0.' });
+      min(path.xp, 1, { message: 'XP must be between 1 and 100.' });
+      max(path.xp, 100, { message: 'XP must be between 1 and 100.' });
     },
   );
 
@@ -107,6 +147,14 @@ export class LocationChallengeList {
 
   protected onPageHide(): void {
     this.imageUploading.deleteAll(this.uploaded, true);
+  }
+
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
   }
 
   protected startCreate(): void {

@@ -58,7 +58,11 @@
         <tbody>
           @for (questionnaire of questionnaires.value() ?? []; track questionnaire.id) {
             <tr>
-              <td>{{ questionnaire.name }}</td>
+              <td>
+                <a [routerLink]="['/exploration/questionnaires', questionnaire.id]">{{
+                  questionnaire.name
+                }}</a>
+              </td>
               <td>
                 <span
                   class="badge"

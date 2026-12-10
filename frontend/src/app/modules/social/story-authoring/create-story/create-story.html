@@ -1,0 +1,83 @@
+<div class="card stack narrow">
+  <h1>Add story</h1>
+
+  <form class="stack" novalidate (submit)="submit($event)">
+    <div class="field">
+      <span>Image</span>
+      <app-image-upload
+        [images]="images()"
+        [pending]="pendingFiles()"
+        [errors]="imageErrors()"
+        [maxImages]="1"
+        (filesSelected)="uploadImages($event)"
+        (removeImage)="removeImage($event)"
+      />
+    </div>
+
+    @if (options.isLoading()) {
+      <p class="meta">Loading what you can share...</p>
+    } @else if (options.error()) {
+      <p class="error">Could not load what you can share. Log in and try again.</p>
+    } @else {
+      <div class="field">
+        <label for="reference-type">The story is about</label>
+        <select id="reference-type" [formField]="form.referenceType" (change)="clearReferenceId()">
+          <option value="">Choose a kind</option>
+          <option value="Tour">A tour you completed</option>
+          <option value="Challenge">A challenge you solved</option>
+          <option value="Blog">Your published blog</option>
+        </select>
+        @for (message of form.referenceType().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      </div>
+
+      @if (form.referenceType().value() !== '') {
+        <div class="field">
+          @if (items().length === 0) {
+            <p class="notice">
+              @switch (form.referenceType().value()) {
+                @case ('Tour') {
+                  You have no completed tours yet.
+                }
+                @case ('Challenge') {
+                  You have no solved challenges yet.
+                }
+                @case ('Blog') {
+                  You have no published blogs yet.
+                }
+              }
+            </p>
+          } @else {
+            <label for="reference-id">Item</label>
+            <select id="reference-id" [formField]="form.referenceId">
+              <option value="">Choose one</option>
+              @for (item of items(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+            @for (message of form.referenceId().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+      }
+    }
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <p>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="
+          images().length !== 1 || pendingFiles().length > 0 || !form().valid() || pending()
+        "
+      >
+        Publish
+      </button>
+    </p>
+  </form>
+</div>

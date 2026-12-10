@@ -20,6 +20,7 @@ export interface SocialChallengeDto {
   xp: number;
   exitMessage: string;
   location: LocationDto | null;
+  createdAt: string;
 }
 
 export interface CreateSocialChallengeDto {
@@ -100,6 +101,29 @@ export interface SubmitAttemptDto {
   answers: SelectedAnswerDto[];
 }
 
+export interface XpAwardDto {
+  awardedXp: number;
+  totalXp: number;
+  level: number;
+  title: string;
+  raisedLevel: boolean;
+}
+
+export interface ExplorerLevelDto {
+  totalXp: number;
+  level: number;
+  title: string;
+  levelThreshold: number;
+  nextLevelThreshold: number | null;
+}
+
+export interface PartiallySolvedQuizDto {
+  id: string;
+  name: string;
+  earnedXp: number;
+  quizXp: number;
+}
+
 export interface QuizAttemptResultDto {
   correctAnswers: number;
   questionCount: number;
@@ -107,6 +131,7 @@ export interface QuizAttemptResultDto {
   earnedXp: number;
   quizXp: number;
   solvedQuiz: boolean;
+  xpAward: XpAwardDto | null;
 }
 
 export interface HiddenPointDto {
@@ -121,6 +146,7 @@ export interface LocationChallengeDto {
   status: ChallengeStatus;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  createdAt: string;
 }
 
 export interface CreateLocationChallengeDto {
@@ -137,7 +163,7 @@ export interface UpdateLocationChallengeDto {
   location: LocationDto | null;
 }
 
-export type ChallengeKind = 'Quiz' | 'SocialChallenge';
+export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge';
 
 export interface ChallengeOnMapDto {
   id: string;
@@ -158,11 +184,14 @@ export interface SocialChallengeRunStateDto {
   name: string;
   location: LocationDto | null;
   rangeInMeters: number;
+  timeWindowStart: string;
+  timeWindowEnd: string;
   status: SolvingStatus;
   activeCount: number;
   requiredPeople: number;
   earnedXp: number | null;
   exitMessage: string | null;
+  xpAward: XpAwardDto | null;
 }
 
 export interface AvailableLocationChallengeDto {
@@ -172,7 +201,13 @@ export interface AvailableLocationChallengeDto {
   xp: number;
   hasAttemptInProgress: boolean;
   isSolved: boolean;
+  foundHiddenPointCount: number;
+  hiddenPointCount: number;
 }
+
+export type AvailableLocationChallengeState = 'All' | 'Available' | 'InProgress' | 'Completed';
+
+export type AvailableLocationChallengeSort = 'Name' | 'HighestXp';
 
 export interface AttemptHiddenPointDto {
   id: string;
@@ -183,9 +218,20 @@ export interface AttemptHiddenPointDto {
 
 export interface LocationChallengeAttemptDto {
   id: string;
+  name: string;
   center: LocationDto;
   radiusInMeters: number;
   hiddenPoints: AttemptHiddenPointDto[];
   completedAt: string | null;
   earnedXp: number | null;
+  xpAward: XpAwardDto | null;
+}
+
+export interface CompletedChallengeDto {
+  touristId: string;
+  challengeId: string;
+  name: string;
+  kind: ChallengeKind;
+  earnedXp: number;
+  solvedAt: string;
 }

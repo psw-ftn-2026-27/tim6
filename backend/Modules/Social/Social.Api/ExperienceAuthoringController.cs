@@ -33,6 +33,12 @@ public sealed class ExperienceAuthoringController : ControllerBase
         return await _authoringQueries.GetMyExperiencesAsync(User.GetUserId());
     }
 
+    [HttpGet("mine/statistics")]
+    public async Task<ActionResult<MyExperienceStatisticsDto>> GetMyStatistics()
+    {
+        return await _authoringQueries.GetMyExperienceStatisticsAsync(User.GetUserId());
+    }
+
     [HttpGet("tours-open-for-writing")]
     public async Task<ActionResult<List<TourOpenForWritingDto>>> GetToursOpenForWriting()
     {

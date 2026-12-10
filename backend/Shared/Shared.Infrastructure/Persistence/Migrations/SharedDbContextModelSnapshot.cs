@@ -24,6 +24,26 @@ namespace Shared.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Shared.Domain.Emails.Email", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LinkPath")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Emails", "shared");
+                });
+
             modelBuilder.Entity("Shared.Domain.Images.Image", b =>
                 {
                     b.Property<Guid>("Id")
@@ -171,6 +191,60 @@ namespace Shared.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ExplorerPositions", "shared");
+                });
+
+            modelBuilder.Entity("Shared.Domain.Emails.Email", b =>
+                {
+                    b.OwnsMany("Shared.Domain.Emails.EmailField", "Data", b1 =>
+                        {
+                            b1.Property<Guid>("EmailId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Name")
+                                .IsRequired();
+
+                            b1.Property<string>("Value")
+                                .IsRequired();
+
+                            b1.HasKey("EmailId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Emails", "shared");
+
+                            b1
+                                .ToJson("Data")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EmailId");
+                        });
+
+                    b.OwnsOne("Shared.Domain.Emails.EmailTemplate", "Template", b1 =>
+                        {
+                            b1.Property<Guid>("EmailId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Body")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Subject")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("EmailId");
+
+                            b1.ToTable("Emails", "shared");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EmailId");
+                        });
+
+                    b.Navigation("Data");
+
+                    b.Navigation("Template")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shared.Domain.Images.Image", b =>

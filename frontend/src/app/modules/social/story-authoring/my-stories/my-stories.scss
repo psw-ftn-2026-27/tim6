@@ -1,0 +1,8 @@
+// Stories sit side by side in one row that scrolls sideways, like a story tray.
+.story-row {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}

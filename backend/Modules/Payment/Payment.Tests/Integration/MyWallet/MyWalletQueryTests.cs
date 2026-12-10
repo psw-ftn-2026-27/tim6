@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.MyWallet;
+using Payment.Application.Wallets;
 using Payment.Domain.Wallets;
 using Payment.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -47,6 +48,19 @@ public class MyWalletQueryTests : BaseIntegrationTest
         wallet!.Payments.Should().BeEquivalentTo(expectedPayments);
         wallet.Transactions.Select(transaction => transaction.Id)
             .Should().BeEquivalentTo(seeded.Transactions.Select(transaction => transaction.Id));
+    }
+
+    [Fact]
+    public async Task Author_sees_their_sale_incomes_with_amount_time_and_product_names()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.SellingAuthor, "explorer");
+        var expectedSaleIncomes = WalletSeed.SellingAuthorsWalletWithSaleIncome.SaleIncomes
+            .Select(saleIncome => new SaleIncomeDto(saleIncome.Id, saleIncome.Amount, saleIncome.ReceivedAt, saleIncome.ProductNames));
+
+        var wallet = await client.GetFromJsonAsync<WalletDto>("/api/payment/wallets/mine", JsonOptions);
+
+        wallet!.SaleIncomes.Should().BeEquivalentTo(expectedSaleIncomes);
+        wallet.Balance.Should().Be(WalletSeed.SellingAuthorsWalletWithSaleIncome.Balance());
     }
 
     [Fact]

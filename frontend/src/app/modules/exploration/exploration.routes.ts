@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { CreateTour } from './tour-authoring/create-tour/create-tour';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
 import { MyQuestionnaires } from './questionnaire-authoring/my-questionnaires/my-questionnaires';
+import { QuestionnaireResults } from './questionnaire-authoring/questionnaire-results/questionnaire-results';
 import { OpenQuestionnaire } from './questionnaire-responding/open-questionnaire/open-questionnaire';
 import { OpenQuestionnaires } from './questionnaire-responding/open-questionnaires/open-questionnaires';
 import { TourKeyPoints } from './tour-authoring/tour-key-points/tour-key-points';
@@ -18,6 +19,7 @@ export const explorationRoutes: Routes = [
   { path: 'mine/:id/key-points', component: TourKeyPoints, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateTour, canActivate: [roleGuard('explorer')] },
   { path: 'questionnaires', component: MyQuestionnaires },
+  { path: 'questionnaires/:id', component: QuestionnaireResults },
   { path: 'open-questionnaires', component: OpenQuestionnaires },
   { path: 'open-questionnaires/:id', component: OpenQuestionnaire },
   { path: 'preferences', component: MyPreferences },

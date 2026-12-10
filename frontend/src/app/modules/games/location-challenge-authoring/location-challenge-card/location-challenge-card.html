@@ -1,34 +1,28 @@
 <article class="card stack">
   <div class="header">
     <h2>{{ challenge().name }}</h2>
-    <span class="meta">
-      @switch (challenge().status) {
-        @case ('Draft') {
-          Draft
-        }
-        @case ('Published') {
-          Published
-        }
-        @case ('Retired') {
-          Retired
-        }
-        @case ('Archived') {
-          Archived
-        }
-      }
+    <span
+      class="badge"
+      [class.badge--success]="challenge().status === 'Published'"
+      [class.badge--warning]="challenge().status === 'Retired'"
+      [class.badge--archived]="challenge().status === 'Archived'"
+    >
+      {{ challenge().status }}
     </span>
   </div>
 
   <dl class="details">
     <div>
-      <dt>XP</dt>
-      <dd>{{ challenge().xp }}</dd>
-    </div>
-    <div>
       <dt>Hidden points</dt>
       <dd>{{ challenge().hiddenPoints.length }}</dd>
     </div>
+    <div>
+      <dt>XP</dt>
+      <dd>{{ challenge().xp }}</dd>
+    </div>
   </dl>
+
+  <p class="hint">Created {{ challenge().createdAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
 
   <app-geographic-map [pins]="pins()" />
 

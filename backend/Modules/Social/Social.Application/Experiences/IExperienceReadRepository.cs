@@ -7,5 +7,6 @@ public interface IExperienceReadRepository
 {
     Task<ExperienceDto?> GetByIdAsync(Guid id);
     Task<List<MyExperienceDto>> GetByAuthorAsync(Guid authorId);
+    Task<MyExperienceStatisticsDto> GetStatisticsByAuthorAsync(Guid authorId);
     Task<List<Guid>> GetTourIdsByAuthorAsync(Guid authorId);
 }

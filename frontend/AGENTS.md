@@ -19,6 +19,11 @@ One application. No Nx, no libraries, no `NgModule`, no component library. Stand
 components only, zoneless, `OnPush` by default (both are the `ng new` defaults; do not
 opt out of either).
 
+The platform-owned multi-stage `Dockerfile` builds the application and the final nginx
+image contains only the browser output. Its `nginx.conf` serves Angular routes and
+proxies `/api` and `/hubs` to the backend Compose service. Feature modules keep using
+relative URLs and do not add container-specific configuration.
+
 ```
 frontend/src/
   styles.scss                @use of the four partials below, nothing else   [platform]

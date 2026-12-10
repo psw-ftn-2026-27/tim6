@@ -1,8 +1,10 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.ExplorerExperiences;
 using Games.Application.SocialChallenges;
 using Games.Domain.ChallengeProgresses;
 using Games.Domain.Challenges;
+using Games.Domain.ExplorerExperiences;
 using Games.Domain.SocialChallenges;
 using Shared.Domain.Exceptions;
 
@@ -12,15 +14,21 @@ public sealed class SocialChallengeSolvingService
 {
     private readonly ISocialChallengeRepository _challengeRepository;
     private readonly IChallengeProgressRepository _progressRepository;
+    private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly ExperienceAwarding _experienceAwarding;
     private readonly IUnitOfWork _unitOfWork;
 
     public SocialChallengeSolvingService(
         ISocialChallengeRepository challengeRepository,
         IChallengeProgressRepository progressRepository,
+        ExplorerExperienceLoader experienceLoader,
+        ExperienceAwarding experienceAwarding,
         IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _progressRepository = progressRepository;
+        _experienceLoader = experienceLoader;
+        _experienceAwarding = experienceAwarding;
         _unitOfWork = unitOfWork;
     }
 
@@ -49,7 +57,8 @@ public sealed class SocialChallengeSolvingService
                 progress = new ChallengeProgress(challenge.Id, solverId);
                 _progressRepository.Add(progress);
             }
-            progress.RecordResult(challenge.Xp, true, now);
+            var experience = await _experienceLoader.LoadOrStartAsync(solverId);
+            _experienceAwarding.Award(progress, experience, challenge.Xp, true, now);
         }
         await _unitOfWork.SaveChangesAsync();
     }

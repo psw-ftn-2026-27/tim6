@@ -28,6 +28,18 @@ internal sealed class QuestionnaireReadRepository : IQuestionnaireReadRepository
             .ToListAsync();
     }
 
+    public Task<QuestionnaireDto?> GetOwnedAsync(Guid questionnaireId, Guid authorId)
+    {
+        return _dbContext.Questionnaires
+            .Where(questionnaire => questionnaire.Id == questionnaireId && questionnaire.AuthorId == authorId)
+            .Select(questionnaire => new QuestionnaireDto(
+                questionnaire.Id,
+                questionnaire.Name,
+                questionnaire.Description,
+                questionnaire.Status))
+            .FirstOrDefaultAsync();
+    }
+
     public async Task<PageResult<PublishedQuestionnaireDto>> GetPublishedAsync(Guid touristId, int page, int pageSize)
     {
         var published = _dbContext.Questionnaires

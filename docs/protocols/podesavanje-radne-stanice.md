@@ -15,13 +15,19 @@ Instalirajte sledeće, redom kojim su navedeni:
    ```
 2. **.NET 10 SDK** — [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0). Instalirajte SDK, ne samo runtime. Provera: `dotnet --version` ispisuje verziju koja počinje sa `10.`.
 3. **Razvojno okruženje** — Visual Studio 2026 (Community je dovoljan) sa paketom „ASP.NET and web development", ili Rider. Za rad na klijentskoj aplikaciji dovoljan je VS Code.
-4. **PostgreSQL 17** — [postgresql.org](https://www.postgresql.org/download/). Tokom instalacije:
+4. **Docker Desktop sa Docker Compose dodatkom** — [docker.com](https://www.docker.com/products/docker-desktop/). Potreban je za pokretanje kompletnog lokalnog okruženja i Docker smoke testa. Provera: `docker compose version` ispisuje verziju bez greške.
+5. **PostgreSQL 17** — [postgresql.org](https://www.postgresql.org/download/). Potreban je za pokretanje backend-a i integracionih testova bez Docker-a. Tokom instalacije:
    - lozinka korisnika `postgres` mora biti `admin`,
    - port ostaje podrazumevani `5432`.
 
-   Ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
-5. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
-6. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+   Ove vrednosti koristi primer konekcionog stringa za pokretanje bez Docker-a u odeljku „Prvo pokretanje". Konekcioni string se ne čuva u `appsettings.Development.json`. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
+6. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
+7. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+8. **Mailpit** — testni mail server potreban za native pokretanje i backend testove; Docker Compose ga pokreće automatski za kontejnerizovano okruženje. Mailpit mejl aplikacije zadržava kod sebe umesto da ga isporuči primaocu. Sa [stranice izdanja](https://github.com/axllent/mailpit/releases) preuzmite `mailpit-windows-amd64.zip` i raspakujte ga u direktorijum van projekta. Pokrećete ga iz PowerShell-a, sa putanjom do raspakovanog direktorijuma:
+   ```
+   & "<putanja>\mailpit.exe" --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025
+   ```
+   Mailpit radi dok je taj prozor otvoren, pa ga ostavite otvorenim dok radite i dok pokrećete testove. Provera: `http://localhost:8025` prikazuje sanduče Mailpit-a.
 
 ## 2. Projekat
 
@@ -45,11 +51,32 @@ npm install
 
 ## 3. Prvo pokretanje
 
-Iz direktorijuma `backend`:
+Za kompletno okruženje kroz Docker, iz korena repozitorijuma kopirajte šablon
+konfiguracije i pokrenite Compose:
 
+```powershell
+Copy-Item .env.example .env
+docker compose up --build --wait
+docker compose ps
 ```
+
+U `.env` pre pokretanja zamenite primer vrednosti za `POSTGRES_PASSWORD` i `JWT_KEY`.
+Servisi `db`, `mailpit`, `backend` i `frontend` treba da budu zdravi. Frontend je na
+`http://localhost:4200`, a Mailpit na `http://localhost:8025`, osim ako ste promenili
+portove u `.env`.
+
+Za fokusiran rad bez Docker-a prvo pokrenite lokalni PostgreSQL i Mailpit. Zatim iz
+direktorijuma `backend` u istom PowerShell terminalu postavite obaveznu konfiguraciju i
+pokrenite host:
+
+```powershell
+$env:ConnectionStrings__Database = "Host=localhost;Port=5432;Database=explorer;Username=postgres;Password=admin"
+$env:Jwt__Key = ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N"))
 dotnet run --project Host.Api
 ```
+
+Promenljive postavljene sa `$env:` važe samo u tom terminalu i ne upisuju se u kod.
+Ako otvorite novi terminal, ponovite prve dve komande.
 
 Pri prvom pokretanju aplikacija sama kreira potrebne strukture u bazi `explorer` (o tome detaljnije u protokolu [Migracije: lokalni rad](migracije-lokalni-rad.md)). Zatim u pregledaču otvorite `http://localhost:5000/scalar`: prikazuje se Scalar, interaktivni pregled svih endpoint-a. Kroz njega pozovite `POST /api/identity/register` sa proizvoljnom e-adresom i lozinkom koja ima bar šest znakova, veliko i malo slovo, cifru i specijalni znak (npr. `Lozinka1!`). Primer koji Scalar sam popuni (`"string"`) ne zadovoljava ta pravila i vraća odgovor 400. Odgovor sa JWT tokenom potvrđuje da aplikacija i baza rade zajedno.
 
@@ -63,7 +90,7 @@ U pregledaču otvorite `http://localhost:4200` i prijavite se nalogom koji ste u
 
 ## 4. Završna provera
 
-Zaustavite obe aplikacije, pa iz direktorijuma `backend` pokrenite:
+Zaustavite obe aplikacije, proverite da Mailpit radi, pa iz direktorijuma `backend` pokrenite:
 
 ```
 dotnet test
@@ -81,7 +108,8 @@ Kada svi testovi i obe provere klijenta prođu, radna stanica je spremna.
 ## Česti problemi
 
 - **`dotnet ef` ne postoji kao komanda** — niste pokrenuli `dotnet tool restore`, ili komandu pokrećete izvan repozitorijuma (alat je lokalan za projekat).
-- **Aplikacija pada pri pokretanju uz grešku o konekciji** — PostgreSQL servis nije pokrenut, ili lozinka korisnika `postgres` nije `admin`. Lozinku možete promeniti kroz pgAdmin; ne menjajte `appsettings.Development.json`.
+- **Aplikacija prijavljuje da nedostaje `ConnectionStrings__Database` ili `Jwt__Key`** — pokretanje bez Docker-a zahteva da u istom terminalu postavite obe promenljive komandama iz odeljka „Prvo pokretanje". Root `.env` automatski učitava Docker Compose, ali ga `dotnet run` ne učitava.
+- **Aplikacija pada pri povezivanju sa bazom** — PostgreSQL servis nije pokrenut ili se vrednosti u `ConnectionStrings__Database` ne poklapaju sa lokalnom instalacijom. Ispravite promenljivu okruženja; konekcioni string se ne upisuje u `appsettings.Development.json`.
 - **Testovi padaju uz grešku o konekciji, a aplikacija radi** — vidite protokol [Testna baza podataka](testna-baza.md).
 - **Klijentska aplikacija se učitava, ali prijava i registracija ne rade** — serverska aplikacija nije pokrenuta. Klijent zahteve šalje serveru na `localhost:5000`, pa oba moraju raditi istovremeno.
 - **`ng` ili `npm` ne postoji kao komanda** — Node.js nije instaliran ili terminal je otvoren pre instalacije; otvorite nov terminal.

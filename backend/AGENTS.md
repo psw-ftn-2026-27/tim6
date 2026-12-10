@@ -22,17 +22,21 @@ backend/
     Shared.Contracts/             inter-module contracts for Shared capabilities [platform]
                                    Jobs/ (IJobScheduler, IJobHandler,
                                    IPeriodicJobHandler, README)
+                                   Email/ (IEmailApi, README)
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException;
                                    Images/ (Image aggregate); Positions/
                                    (ExplorerPosition aggregate); Jobs/
                                    (ScheduledJob aggregate)                  [platform]
+                                   Emails/ (Email aggregate)
     Shared.Application/            image capability: ImageUploading,
                                    ImageReading, port interfaces; position
                                    capability: ExplorerPositioning,
                                    Positions/ repository interfaces; job
                                    capability: JobScheduling, JobRunning,
                                    Jobs/ repository interfaces               [platform]
+                                   email capability: EmailSending, Emails/
+                                   repository interface
     Shared.Api/                    ClaimsPrincipal.GetUserId(); image
                                    controllers under api/shared/images;
                                    position controller under
@@ -47,6 +51,8 @@ backend/
                                    (BackgroundService runner), public
                                    AddJobHandler<THandler>();
                                    AddShared wires both                      [platform]
+                                   email capability: Persistence/Emails/,
+                                   Emails/ (MailKit SMTP delivery)
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs, job execution off),
                                    WellKnownUsers                            [platform]
@@ -57,6 +63,8 @@ backend/
     Shared.Notifications.Tests/    Unit/ and Integration/ for the notification
                                    capability                                [platform]
     Shared.Jobs.Tests/             Unit/ and Integration/ for the job
+                                   capability                                [platform]
+    Shared.Emails.Tests/           Unit/ and Integration/ for the email
                                    capability                                [platform]
   Modules/
     Identity/
@@ -95,6 +103,19 @@ moves, and cancels a job through `IJobScheduler`, and implements `IJobHandler` (
 for module teams is `Shared.Contracts/Jobs/README.md`.
 Administrators read jobs by state and retry a failed one-time job under `api/shared/jobs`.
 A retry only returns the job to `Scheduled`, so the runner stays the only executor of jobs.
+
+The email capability registers through `SharedEmailsExtensions`. A module sends an email with
+`IEmailApi.SendAsync` from `Shared.Contracts/Email`: the recipient's user ID, a template whose
+fields are written as `{{field}}`, the field values, and an optional client link path for the
+reserved `link` field. Shared stores the email on the `shared` schema and schedules the job
+`shared.send-email` for now, so the command does not wait for the mail server. The job's
+handler belongs to Shared: it finds the address through `IRecipientAddressLookup` (declared in
+`Shared.Application`, implemented in the `Identity` project), fills the template, and hands the
+email to the SMTP server through `IEmailDelivery` (MailKit). `Email:SmtpHost`, `Email:SmtpPort`,
+`Email:SenderAddress`, and `Email:ClientBaseUrl` configure it; locally and in CI the SMTP server
+is Mailpit (SMTP on `1025`, web UI and HTTP API on `8025`). A notification is not also sent by
+email: a module that wants both channels calls both. The how-to for module teams is
+`Shared.Contracts/Email/README.md`.
 
 Tests live inside the module folder they test, so a team's ownership is one folder. There
 is no separate tests tree; the arch tests sit in `Host.Tests` beside the host.
@@ -416,9 +437,9 @@ is added.
   entities never get a configuration class of their own.
 - Aggregates generate their ID in the constructor (`base(Guid.NewGuid())`), never via EF
   value generation; seed data and tests depend on IDs existing before save.
-- Local development configuration (connection string with `postgres`/`admin`, dev JWT
-  key) lives in `appsettings.Development.json`. Production values are deliberately blank
-  in `appsettings.json`.
+- Connection strings and JWT signing keys are never stored in `appsettings` files. Local
+  values come from environment variables (`ConnectionStrings__Database`, `Jwt__Key`),
+  including when Docker Compose reads them from the gitignored root `.env` file.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
 - No C# primary constructors. Dependencies are assigned to `readonly` fields in an

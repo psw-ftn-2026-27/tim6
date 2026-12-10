@@ -1,5 +1,6 @@
 using Identity.Contracts;
 using Shared.Domain;
+using Shared.Domain.Exceptions;
 
 namespace Social.Application.Following;
 
@@ -17,6 +18,14 @@ public sealed class FollowingQueries
     public async Task<FollowStatusDto> GetFollowStatusAsync(Guid userId, Guid otherUserId)
     {
         return new FollowStatusDto(await _followReadRepository.GetFollowStatusAsync(userId, otherUserId));
+    }
+
+    public async Task<FollowableUserDto> GetUserAsync(Guid userId, Guid otherUserId)
+    {
+        var user = await _identityApi.GetUserByIdAsync(otherUserId)
+            ?? throw new NotFoundException($"User {otherUserId} does not exist.");
+        var status = await _followReadRepository.GetFollowStatusAsync(userId, otherUserId);
+        return new FollowableUserDto(user.UserId, user.Email, status);
     }
 
     public async Task<PageResult<FollowableUserDto>> SearchUsersAsync(

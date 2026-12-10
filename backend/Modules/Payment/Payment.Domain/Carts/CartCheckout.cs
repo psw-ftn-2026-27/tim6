@@ -25,6 +25,7 @@ public sealed class CartCheckout
     public List<PurchaseToken> Purchase(
         Cart cart,
         Wallet wallet,
+        IReadOnlyList<Wallet> authorWallets,
         IReadOnlyList<Product> products,
         Coupon? coupon,
         GiftCard? giftCard,
@@ -36,6 +37,7 @@ public sealed class CartCheckout
         var cartPrice = CalculatePrice(cart, productsInCart, coupon, giftCard, purchasedAt);
         var ownerIds = productsInCart.ToDictionary(product => product.EntityId, product => product.OwnerId);
         wallet.Pay(cartPrice.Items, ownerIds, purchasedAt);
+        PayAuthors(authorWallets, cartPrice.Items, ownerIds, purchasedAt);
 
         var tokens = CreatePurchaseTokens(cart.UserId, cartPrice.Items, purchasedAt);
 
@@ -44,6 +46,24 @@ public sealed class CartCheckout
         cart.Checkout();
 
         return tokens;
+    }
+
+    private static void PayAuthors(
+        IReadOnlyList<Wallet> authorWallets,
+        IReadOnlyList<CartItemPrice> itemPrices,
+        IReadOnlyDictionary<Guid, Guid> ownerIds,
+        DateTime paidAt)
+    {
+        var itemsByOwner = itemPrices.GroupBy(item => ownerIds[item.EntityId]);
+
+        foreach (var ownersItems in itemsByOwner)
+        {
+            var amount = ownersItems.Sum(item => item.PriceAfterCoupon);
+            if (amount == 0) continue;
+
+            var authorWallet = authorWallets.Single(authorWallet => authorWallet.UserId == ownersItems.Key);
+            authorWallet.ReceiveSaleIncome(amount, ownersItems.Select(item => item.Name).ToList(), paidAt);
+        }
     }
 
     private static List<CartItemPrice> CalculateItemPrices(
