@@ -46,33 +46,16 @@ internal sealed class ExperienceReadRepository : IExperienceReadRepository
             .ToListAsync();
     }
 
-    public async Task<MyExperienceStatisticsDto> GetStatisticsByAuthorAsync(Guid authorId)
+    public Task<List<RatedExperience>> GetRatedByAuthorAsync(Guid authorId)
     {
-        var experiences = await _dbContext.Experiences
+        return _dbContext.Experiences
             .Where(experience => experience.AuthorId == authorId)
-            .OrderByDescending(experience => experience.Rating.Value)
-            .ThenByDescending(experience => experience.CreatedAt)
-            .Select(experience => new
-            {
+            .Select(experience => new RatedExperience(
                 experience.TourName,
-                Rating = experience.Rating.Value,
-                MomentCount = experience.Moments.Count
-            })
+                experience.Rating.Value,
+                experience.Moments.Count,
+                experience.CreatedAt))
             .ToListAsync();
-
-        return new MyExperienceStatisticsDto(
-            experiences.Count,
-            experiences.Sum(experience => experience.MomentCount),
-            experiences.Count == 0 ? null : experiences.Average(experience => experience.Rating),
-            experiences.FirstOrDefault()?.TourName,
-            CountByRating(experiences.Select(experience => experience.Rating)));
-    }
-
-    private static List<RatingCountDto> CountByRating(IEnumerable<int> ratings)
-    {
-        return Enumerable.Range(Rating.Min, Rating.Max - Rating.Min + 1)
-            .Select(rating => new RatingCountDto(rating, ratings.Count(value => value == rating)))
-            .ToList();
     }
 
     public Task<List<Guid>> GetTourIdsByAuthorAsync(Guid authorId)
