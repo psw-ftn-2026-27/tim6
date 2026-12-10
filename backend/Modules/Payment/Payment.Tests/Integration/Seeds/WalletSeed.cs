@@ -16,9 +16,12 @@ internal static class WalletSeed
     public static readonly Guid ToppingUpExplorer = Guid.Parse("40000000-0000-0000-0000-000000000004");
     public static readonly Guid MultiAuthorBuyer = Guid.Parse("40000000-0000-0000-0000-000000000005");
     public static readonly Guid SellingAuthor = Guid.Parse("40000000-0000-0000-0000-000000000007");
+    public static readonly Guid SalesBuyer = Guid.Parse("40000000-0000-0000-0000-000000000009");
+    public static readonly Guid SecondSalesBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000a");
     public static readonly DateTime DemoExplorersPurchaseTime = DateTime.UtcNow.Date.AddDays(-1);
     public static readonly DateTime ReturningBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-2);
     public static readonly DateTime SellingAuthorsSaleTime = DateTime.UtcNow.Date.AddDays(-1);
+    public static readonly DateTime SalesBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-3);
 
     public static readonly Wallet ExplorersNewWallet = new(WellKnownUsers.Explorer);
     public static readonly Wallet DemoExplorersFundedWallet;

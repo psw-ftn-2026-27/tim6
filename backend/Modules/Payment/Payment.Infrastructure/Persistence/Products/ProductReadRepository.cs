@@ -34,6 +34,18 @@ internal sealed class ProductReadRepository : IProductReadRepository
             .ToListAsync();
     }
 
+    public Task<List<ProductDto>> GetOwnedInOfferWithoutSalesAsync(Guid ownerId)
+    {
+        return _dbContext.Products
+            .Where(product => product.OwnerId == ownerId
+                && product.IsInOffer
+                && !_dbContext.PurchaseTokens.Any(token => token.OwnerId == ownerId && token.EntityId == product.EntityId))
+            .OrderBy(product => product.Name)
+            .ThenBy(product => product.Id)
+            .Select(product => new ProductDto(product.Id, product.EntityId, product.Name, product.Price))
+            .ToListAsync();
+    }
+
     public async Task<PageResult<OfferProductDto>> GetInOfferPageAsync(
         DateOnly today,
         bool onlyDiscounted,

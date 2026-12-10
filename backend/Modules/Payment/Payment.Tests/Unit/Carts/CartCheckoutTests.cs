@@ -183,6 +183,34 @@ public class CartCheckoutTests
         freeAuthorsWallet.SaleIncomes.Should().BeEmpty();
     }
 
+    [Fact]
+    public void Purchased_cart_gives_each_item_a_token_with_its_products_owner_and_its_price_after_the_coupon_regardless_of_the_gift_card()
+    {
+        var firstAuthor = WellKnownUsers.SecondExplorer;
+        var secondAuthor = Guid.NewGuid();
+        var discountedProduct = new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", firstAuthor, 300);
+        var productOfSecondAuthor = new Product(Guid.NewGuid(), "Šetnja tvrđavom", secondAuthor, 100);
+        var cart = CreateCartWith(discountedProduct, productOfSecondAuthor);
+        var coupon = new Coupon(firstAuthor, discountedProduct.Id, 10, PurchasedAt.AddDays(1), PurchasedAt.AddDays(-1));
+        var giftCard = new GiftCard(WellKnownUsers.Administrator, cart.UserId, 250, "Srećan put!", PurchasedAt.AddDays(-1));
+
+        var tokens = _cartCheckout.Purchase(
+            cart,
+            CreateBuyersWalletWith(1000),
+            [new Wallet(firstAuthor), new Wallet(secondAuthor)],
+            [discountedProduct, productOfSecondAuthor],
+            coupon,
+            giftCard,
+            PurchasedAt);
+
+        var discountedToken = tokens.Single(token => token.EntityId == discountedProduct.EntityId);
+        discountedToken.OwnerId.Should().Be(firstAuthor);
+        discountedToken.PriceAfterCoupon.Should().Be(270);
+        var otherToken = tokens.Single(token => token.EntityId == productOfSecondAuthor.EntityId);
+        otherToken.OwnerId.Should().Be(secondAuthor);
+        otherToken.PriceAfterCoupon.Should().Be(100);
+    }
+
     private static Cart CreateCartWith(params Product[] products)
     {
         var cart = new Cart(WellKnownUsers.Explorer);

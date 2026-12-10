@@ -154,3 +154,18 @@ export interface DiscountDto {
   end: string;
   status: DiscountStatus;
 }
+
+export interface ProductSalesDto {
+  entityId: string;
+  name: string;
+  saleCount: number;
+  earnings: number;
+}
+
+export interface SalesOverviewDto {
+  totalEarnings: number;
+  buyerCount: number;
+  bestSellers: ProductSalesDto[];
+  soldProducts: ProductSalesDto[];
+  unsoldProducts: ProductDto[];
+}
