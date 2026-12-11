@@ -272,4 +272,25 @@ public class GroupHuntTests
 
         publishing.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Published_group_hunt_accepts_players()
+    {
+        var hunt = CreatePublishedHunt();
+
+        var check = () => hunt.EnsureAcceptsPlayers();
+
+        check.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Retired_group_hunt_no_longer_accepts_players()
+    {
+        var hunt = CreatePublishedHunt();
+        hunt.Retire();
+
+        var check = () => hunt.EnsureAcceptsPlayers();
+
+        check.Should().Throw<DomainException>();
+    }
 }

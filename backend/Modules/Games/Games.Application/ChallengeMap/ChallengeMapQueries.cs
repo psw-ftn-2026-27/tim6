@@ -1,5 +1,6 @@
 using Games.Application.Challenges;
 using Games.Application.GroupHunts;
+using Games.Application.HuntWaitingRooms;
 using Games.Application.Quizzes;
 using Games.Application.SocialChallenges;
 using Games.Domain.Challenges;
@@ -14,15 +15,18 @@ public sealed class ChallengeMapQueries
     private readonly IQuizReadRepository _quizReadRepository;
     private readonly ISocialChallengeReadRepository _challengeReadRepository;
     private readonly IGroupHuntReadRepository _huntReadRepository;
+    private readonly IHuntWaitingRoomRepository _roomRepository;
 
     public ChallengeMapQueries(
         IQuizReadRepository quizReadRepository,
         ISocialChallengeReadRepository challengeReadRepository,
-        IGroupHuntReadRepository huntReadRepository)
+        IGroupHuntReadRepository huntReadRepository,
+        IHuntWaitingRoomRepository roomRepository)
     {
         _quizReadRepository = quizReadRepository;
         _challengeReadRepository = challengeReadRepository;
         _huntReadRepository = huntReadRepository;
+        _roomRepository = roomRepository;
     }
 
     // The position is known only when both coordinates are given.
@@ -70,16 +74,33 @@ public sealed class ChallengeMapQueries
                 SocialChallenge.CanBeActivated(check));
         });
 
-        var hunts = await _huntReadRepository.GetPublishedForMapAsync();
-        var huntsOnMap = hunts.Select(hunt => ToGroupHuntOnMap(hunt, position));
+        var huntsOnMap = await GetGroupHuntsOnMapAsync(touristId, position, now);
 
         return quizzesOnMap.Concat(socialChallengesOnMap).Concat(huntsOnMap).ToList();
     }
 
-    // A group hunt is placed at its meeting point. Until the waiting room exists, nobody can start
-    // or solve one, so it is never solved and never activatable.
-    private static ChallengeOnMapDto ToGroupHuntOnMap(GroupHuntOnMapDto hunt, Location? position)
+    // The waiting count and whether the explorer is counted come from the loaded rooms, so the rule
+    // of two minutes exists only in the domain (P9). A hunt nobody joined has no room yet.
+    private async Task<IEnumerable<ChallengeOnMapDto>> GetGroupHuntsOnMapAsync(Guid touristId, Location? position,
+        DateTime now)
     {
+        var hunts = await _huntReadRepository.GetPublishedForMapAsync();
+        var rooms = await _roomRepository.GetByHuntIdsAsync(hunts.Select(hunt => hunt.Id).ToList());
+
+        return hunts.Select(hunt =>
+        {
+            var room = rooms.FirstOrDefault(candidate => candidate.HuntId == hunt.Id);
+            return ToGroupHuntOnMap(hunt, position, room?.CountWaiting(now) ?? 0, room?.IsCounted(touristId, now) ?? false);
+        });
+    }
+
+    // A group hunt is placed at its meeting point and its waiting room is entered within the
+    // activation radius; the server checks the other rules on joining. Until the game of the group
+    // hunt exists, nobody completes one, so it is never solved.
+    private static ChallengeOnMapDto ToGroupHuntOnMap(GroupHuntOnMapDto hunt, Location? position, int waitingCount,
+        bool isWaiting)
+    {
+        var meetingPoint = ToLocation(hunt.MeetingPoint);
         return new ChallengeOnMapDto(
             hunt.Id,
             ChallengeKind.GroupHunt,
@@ -88,8 +109,10 @@ public sealed class ChallengeMapQueries
             hunt.MeetingPoint,
             GroupHunt.ActivationRadius,
             false,
-            position?.DistanceTo(ToLocation(hunt.MeetingPoint)),
-            false);
+            position?.DistanceTo(meetingPoint),
+            Challenge.IsWithinRadius(meetingPoint, GroupHunt.ActivationRadius, position),
+            new GroupHuntOnMapSectionDto(hunt.Description, hunt.MeetingPointDescription, hunt.MinGroupSize,
+                hunt.MaxGroupSize, waitingCount, isWaiting));
     }
 
     private static Location ToLocation(LocationDto location)

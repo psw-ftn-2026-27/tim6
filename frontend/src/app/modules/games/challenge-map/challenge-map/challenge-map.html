@@ -78,14 +78,24 @@
   }
 
   @if (selected(); as challenge) {
-    <app-challenge-details
-      [challenge]="challenge"
-      [activating]="activating()"
-      [activateError]="activateError()"
-      [infoOpen]="infoOpen()"
-      (activate)="onActivate($event)"
-      (toggleInfo)="toggleInfo()"
-      (closeInfo)="closeInfo()"
-    />
+    @if (challenge.groupHunt; as groupHunt) {
+      <app-group-hunt-details
+        [challenge]="challenge"
+        [groupHunt]="groupHunt"
+        [joining]="activating()"
+        [joinError]="activateError()"
+        (join)="onJoinWaitingRoom($event)"
+      />
+    } @else {
+      <app-challenge-details
+        [challenge]="challenge"
+        [activating]="activating()"
+        [activateError]="activateError()"
+        [infoOpen]="infoOpen()"
+        (activate)="onActivate($event)"
+        (toggleInfo)="toggleInfo()"
+        (closeInfo)="closeInfo()"
+      />
+    }
   }
 </div>

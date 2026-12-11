@@ -7,8 +7,11 @@ using Games.Application.GamePlanning;
 using Games.Application.GamePlans;
 using Games.Application.GroupHuntAuthoring;
 using Games.Application.GroupHuntPublishing;
+using Games.Application.GroupHuntRuns;
 using Games.Application.GroupHunts;
 using Games.Application.GroupHuntStationAuthoring;
+using Games.Application.GroupHuntWaiting;
+using Games.Application.HuntWaitingRooms;
 using Games.Application.LocationChallengeAuthoring;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengePublishing;
@@ -31,13 +34,16 @@ using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
+using Games.Domain.HuntWaitingRooms;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
 using Games.Infrastructure.Persistence.GamePlans;
+using Games.Infrastructure.Persistence.GroupHuntRuns;
 using Games.Infrastructure.Persistence.GroupHunts;
+using Games.Infrastructure.Persistence.HuntWaitingRooms;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
@@ -82,6 +88,9 @@ public static class GamesModuleExtensions
         services.AddScoped<IGamePlanReadRepository, GamePlanReadRepository>();
         services.AddScoped<IGroupHuntRepository, GroupHuntRepository>();
         services.AddScoped<IGroupHuntReadRepository, GroupHuntReadRepository>();
+        services.AddScoped<IHuntWaitingRoomRepository, HuntWaitingRoomRepository>();
+        services.AddScoped<IGroupHuntRunRepository, GroupHuntRunRepository>();
+        services.AddScoped<IGroupHuntRunReadRepository, GroupHuntRunReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -122,9 +131,14 @@ public static class GamesModuleExtensions
         services.AddScoped<GroupHuntAuthoringQueries>();
         services.AddScoped<GroupHuntStationAuthoringService>();
         services.AddScoped<GroupHuntPublishingService>();
+        services.AddScoped<GroupHuntJoiner>();
+        services.AddScoped<GroupFormationRecorder>();
+        services.AddScoped<GroupHuntWaitingService>();
+        services.AddScoped<GroupHuntWaitingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();
+        services.AddJobHandler<WaitingRoomDeadlineHandler>();
 
         return services;
     }

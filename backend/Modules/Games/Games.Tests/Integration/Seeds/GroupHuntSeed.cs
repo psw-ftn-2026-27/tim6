@@ -10,6 +10,9 @@ internal static class GroupHuntSeed
     public static readonly GroupHunt DraftWithTwoStationsRiverside;
     public static readonly GroupHunt PublishedCityCenter;
     public static readonly GroupHunt RetiredParks;
+    public static readonly GroupHunt PublishedBridgeForUpToThree;
+    public static readonly GroupHunt PublishedDanubeParkWithoutWaitingRoom;
+    public static readonly GroupHunt RetiredRiverIslandForUpToThree;
 
     static GroupHuntSeed()
     {
@@ -76,7 +79,57 @@ internal static class GroupHuntSeed
             new Clue("Kod kapije.", null)));
         RetiredParks.Publish();
         RetiredParks.Retire();
+
+        PublishedBridgeForUpToThree = new("Most u grupi", "Potraga oko mosta.", "Na početku mosta", 2, 3, 80);
+        PublishedBridgeForUpToThree.PlaceAt(new Location(45.2496, 19.8662));
+        PublishedBridgeForUpToThree.AddStation(new StationContent(new Location(45.2493, 19.8670), 20,
+            "/api/shared/images/most-stanica-1.jpg",
+            [new Clue("Prvi stub.", null), new Clue("Pogled na tvrđavu.", null), new Clue("Ograda.", null)],
+            new Clue("Kod table.", null)));
+        PublishedBridgeForUpToThree.AddStation(new StationContent(new Location(45.2489, 19.8679), 20,
+            "/api/shared/images/most-stanica-2.jpg",
+            [new Clue("Sredina mosta.", null), new Clue("Brodovi.", null), new Clue("Fenjer.", null)],
+            new Clue("Kod klupe.", null)));
+        PublishedBridgeForUpToThree.AddStation(new StationContent(new Location(45.2485, 19.8688), 20,
+            "/api/shared/images/most-stanica-3.jpg",
+            [new Clue("Kraj mosta.", null), new Clue("Stepenice.", null), new Clue("Kej.", null)],
+            new Clue("Kod kioska.", null)));
+        PublishedBridgeForUpToThree.Publish();
+
+        PublishedDanubeParkWithoutWaitingRoom = new("Dunavski park u paru", "Potraga kroz Dunavski park.",
+            "Kod fontane u parku", 2, 2, 60);
+        PublishedDanubeParkWithoutWaitingRoom.PlaceAt(new Location(45.2550, 19.8510));
+        PublishedDanubeParkWithoutWaitingRoom.AddStation(new StationContent(new Location(45.2553, 19.8516), 20,
+            "/api/shared/images/dunavski-stanica-1.jpg",
+            [new Clue("Ostrvo.", null), new Clue("Labudovi.", null)],
+            new Clue("Kod mosta.", null)));
+        PublishedDanubeParkWithoutWaitingRoom.AddStation(new StationContent(new Location(45.2547, 19.8521), 20,
+            "/api/shared/images/dunavski-stanica-2.jpg",
+            [new Clue("Bista.", null), new Clue("Klupa.", null)],
+            new Clue("Kod staze.", null)));
+        PublishedDanubeParkWithoutWaitingRoom.AddStation(new StationContent(new Location(45.2544, 19.8505), 20,
+            "/api/shared/images/dunavski-stanica-3.jpg",
+            [new Clue("Platan.", null), new Clue("Česma.", null)],
+            new Clue("Kod ulaza.", null)));
+        PublishedDanubeParkWithoutWaitingRoom.Publish();
+
+        RetiredRiverIslandForUpToThree = new("Ada u grupi", "Potraga po adi.", "Kod pristaništa na adi", 2, 3, 70);
+        RetiredRiverIslandForUpToThree.PlaceAt(new Location(45.2390, 19.8770));
+        RetiredRiverIslandForUpToThree.AddStation(new StationContent(new Location(45.2393, 19.8776), 20,
+            "/api/shared/images/ada-stanica-1.jpg",
+            [new Clue("Čamci.", null), new Clue("Vrbe.", null), new Clue("Mreže.", null)],
+            new Clue("Kod sidra.", null)));
+        RetiredRiverIslandForUpToThree.AddStation(new StationContent(new Location(45.2387, 19.8782), 20,
+            "/api/shared/images/ada-stanica-2.jpg",
+            [new Clue("Pesak.", null), new Clue("Plaža.", null), new Clue("Tuš.", null)],
+            new Clue("Kod spasioca.", null)));
+        RetiredRiverIslandForUpToThree.AddStation(new StationContent(new Location(45.2384, 19.8765), 20,
+            "/api/shared/images/ada-stanica-3.jpg",
+            [new Clue("Most.", null), new Clue("Brana.", null), new Clue("Kej.", null)],
+            new Clue("Kod table.", null)));
+        RetiredRiverIslandForUpToThree.Publish();
+        RetiredRiverIslandForUpToThree.Retire();
     }
 
-    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks];
+    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree];
 }
