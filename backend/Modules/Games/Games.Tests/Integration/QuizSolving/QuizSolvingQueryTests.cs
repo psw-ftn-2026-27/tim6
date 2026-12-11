@@ -55,7 +55,8 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp,
             QuizSeed.PublishedFortressGates.Xp,
             attempt.SolvedQuiz,
-            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false));
+            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false),
+            null);
         result.Should().Be(expected);
     }
 
@@ -152,5 +153,28 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates.Id}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Result_of_the_attempt_that_completed_a_plan_shows_the_plan_bonus()
+    {
+        var client = Factory.CreateClientFor(GamePlanSeed.ExplorerWithEndedPlans, "explorer");
+        var bonus = GamePlanSeed.SucceededPlanOfExplorerWithEndedPlans.BonusAward!;
+
+        var result = await client.GetFromJsonAsync<QuizAttemptResultDto>(
+            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithEndedPlansSolvedMuseumStreet.Id}", JsonOptions);
+
+        result!.PlanBonus.Should().Be(XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter));
+    }
+
+    [Fact]
+    public async Task Result_of_another_challenge_of_the_plan_shows_no_plan_bonus()
+    {
+        var client = Factory.CreateClientFor(GamePlanSeed.ExplorerWithEndedPlans, "explorer");
+
+        var result = await client.GetFromJsonAsync<QuizAttemptResultDto>(
+            $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithEndedPlansSolvedFortressGates.Id}", JsonOptions);
+
+        result!.PlanBonus.Should().BeNull();
     }
 }

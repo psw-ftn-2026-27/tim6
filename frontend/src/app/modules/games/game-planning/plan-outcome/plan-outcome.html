@@ -1,0 +1,24 @@
+<div class="outcome">
+  @switch (plan().status) {
+    @case ('Succeeded') {
+      <span class="badge badge--success">Succeeded</span>
+      <span>You solved every challenge in time.</span>
+    }
+    @case ('Failed') {
+      <span class="badge badge--danger">Failed</span>
+      <span>The time ran out.</span>
+    }
+    @case ('Abandoned') {
+      <span class="badge">Abandoned</span>
+      <span>You abandoned the plan.</span>
+    }
+    @case ('Cancelled') {
+      <span class="badge badge--warning">Cancelled</span>
+      <span>The challenges in the plan were withdrawn.</span>
+    }
+  }
+</div>
+<p>Solved: {{ plan().solvedCount }}/{{ plan().totalCount }}</p>
+@if (plan().bonusXp !== null) {
+  <p>Bonus: +{{ plan().bonusXp }} XP</p>
+}

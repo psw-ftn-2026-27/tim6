@@ -4,6 +4,8 @@ using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.QuizSolving;
 using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlanning;
+using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -196,5 +198,27 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
             new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Solving_the_last_quiz_left_in_a_plan_before_its_deadline_ends_the_plan_as_succeeded_and_awards_the_bonus()
+    {
+        var explorerId = GamePlanSeed.ExplorerOneQuizFromFinishingAPlan;
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+        var totalBeforeBonus = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == explorerId)
+            .Sum(progress => progress.EarnedXp) + QuizSeed.PublishedOldTown.Xp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/attempts",
+            new SubmitAttemptDto(AtOldTown, [new SelectedAnswerDto(0, 0)]), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOneQuizFromFinishing.Id);
+        plan.Status.Should().Be(GamePlanStatus.Succeeded);
+        plan.BonusAward.Should().Be(new XpAward(PlanSettler.BonusXp, totalBeforeBonus, totalBeforeBonus + PlanSettler.BonusXp));
+        plan.CompletedByChallengeId.Should().Be(QuizSeed.PublishedOldTown.Id);
+        assertContext.ExplorerExperiences.Single(stored => stored.TouristId == explorerId)
+            .TotalXp.Should().Be(totalBeforeBonus + PlanSettler.BonusXp);
     }
 }

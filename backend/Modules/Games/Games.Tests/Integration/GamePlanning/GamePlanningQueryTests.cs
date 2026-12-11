@@ -5,6 +5,7 @@ using Games.Application.Challenges;
 using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
 using Games.Domain.GamePlanning;
+using Games.Domain.GamePlans;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -97,5 +98,20 @@ public class GamePlanningQueryTests : BaseIntegrationTest
         var response = await client.GetAsync($"{SuggestionUrl}&availableMinutes=480");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task History_holds_only_the_explorers_own_ended_plans_the_newest_first()
+    {
+        var explorerId = GamePlanSeed.ExplorerWithEndedPlans;
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+
+        var history = await client.GetFromJsonAsync<List<EndedPlanDto>>("/api/games/game-plan/history", JsonOptions);
+
+        var expectedIds = GamePlanSeed.All
+            .Where(plan => plan.ExplorerId == explorerId && plan.Status != GamePlanStatus.Active)
+            .OrderByDescending(plan => plan.StartedAt)
+            .Select(plan => plan.Id);
+        history!.Select(plan => plan.Id).Should().Equal(expectedIds);
     }
 }

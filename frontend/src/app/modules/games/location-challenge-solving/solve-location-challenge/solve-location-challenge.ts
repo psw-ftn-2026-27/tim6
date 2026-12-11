@@ -13,6 +13,7 @@ import {
 import { serverMessage } from '../../../../shared/util/server-message';
 import { LocationChallengeAttemptDto } from '../../api/games-api-types';
 import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
+import { XpAwardLine } from '../../explorer-experiences/xp-award-line/xp-award-line';
 import { findCondition } from '../available-challenge-card/available-challenge-card';
 import { LocationChallengeSolving } from '../location-challenge-solving';
 
@@ -20,7 +21,7 @@ import { LocationChallengeSolving } from '../location-challenge-solving';
 // not activate the challenge; it shows whatever attempt the server returns, and none means the
 // explorer has not activated it yet.
 @Component({
-  imports: [GeographicMap, RouterLink, SolvedPanel],
+  imports: [GeographicMap, RouterLink, SolvedPanel, XpAwardLine],
   selector: 'app-solve-location-challenge',
   styleUrl: './solve-location-challenge.scss',
   templateUrl: './solve-location-challenge.html',

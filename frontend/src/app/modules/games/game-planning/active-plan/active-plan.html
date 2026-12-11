@@ -9,63 +9,79 @@
     @if (activePlan.value(); as plan) {
       <app-geographic-map [pins]="pins()" [path]="path()" />
 
-      <section class="card stack">
-        <p>Solved: {{ plan.solvedCount }}/{{ plan.totalCount }}</p>
-        <p>Time left: {{ timeLeft() }}</p>
-        <ol class="plan">
-          @for (step of plan.steps; track step.challengeId) {
-            <li [class.plan__next]="step.challengeId === plan.nextChallengeId">
-              <span>
-                {{ step.name }} ·
-                @if (step.kind === 'Quiz') {
-                  Quiz
-                } @else {
-                  Location challenge
-                }
-              </span>
-              @if (step.isSolved) {
-                <span class="badge badge--success">Solved</span>
-              }
-              @if (step.challengeId === plan.nextChallengeId) {
-                <span class="badge badge--accent">Next</span>
-                <a
-                  class="button button--primary"
-                  [routerLink]="[
-                    step.kind === 'Quiz' ? '/games/quizzes' : '/games/location-challenges',
-                    step.challengeId,
-                    'solve',
-                  ]"
-                >
-                  Solve
-                </a>
-              }
-            </li>
-          }
-        </ol>
-      </section>
-
-      @if (confirming()) {
-        <p>Are you sure you want to abandon the plan? An abandoned plan cannot be continued.</p>
-        <div class="actions">
-          <button class="button" type="button" [disabled]="abandoning()" (click)="cancelAbandon()">
-            Cancel
-          </button>
-          <button
-            class="button button--danger"
-            type="button"
-            [disabled]="abandoning()"
-            (click)="abandon()"
-          >
-            Confirm
-          </button>
-        </div>
+      @if (timeIsUp()) {
+        <p>Time is up.</p>
+        <p><a routerLink="/games/game-plan">See how the plan ended</a></p>
       } @else {
-        <div class="actions">
-          <button class="button" type="button" (click)="askToAbandon()">Abandon plan</button>
-        </div>
+        <section class="card stack">
+          <p>Solved: {{ plan.solvedCount }}/{{ plan.totalCount }}</p>
+          <p>Time left: {{ timeLeft() }}</p>
+          <ol class="plan">
+            @for (step of plan.steps; track step.challengeId) {
+              <li [class.plan__next]="step.challengeId === plan.nextChallengeId">
+                <span>
+                  {{ step.name }} ·
+                  @if (step.kind === 'Quiz') {
+                    Quiz
+                  } @else {
+                    Location challenge
+                  }
+                </span>
+                @if (step.isSolved) {
+                  <span class="badge badge--success">Solved</span>
+                }
+                @if (step.challengeId === plan.nextChallengeId) {
+                  <span class="badge badge--accent">Next</span>
+                  <a
+                    class="button button--primary"
+                    [routerLink]="[
+                      step.kind === 'Quiz' ? '/games/quizzes' : '/games/location-challenges',
+                      step.challengeId,
+                      'solve',
+                    ]"
+                  >
+                    Solve
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (confirming()) {
+          <p>Are you sure you want to abandon the plan? An abandoned plan cannot be continued.</p>
+          <div class="actions">
+            <button class="button" type="button" [disabled]="abandoning()" (click)="cancelAbandon()">
+              Cancel
+            </button>
+            <button
+              class="button button--danger"
+              type="button"
+              [disabled]="abandoning()"
+              (click)="abandon()"
+            >
+              Confirm
+            </button>
+          </div>
+        } @else {
+          <div class="actions">
+            <button class="button" type="button" (click)="askToAbandon()">Abandon plan</button>
+          </div>
+        }
       }
     } @else {
       <p>You have no active plan.</p>
+      @if (lastOutcomeError()) {
+        <p class="error">{{ lastOutcomeError() }}</p>
+      } @else if (lastOutcome.hasValue()) {
+        @if (lastOutcome.value(); as last) {
+          <section class="card stack">
+            <h2>Your last plan</h2>
+            <app-plan-outcome [plan]="last" />
+            <p><a routerLink="/games/game-plan/history">Plan history</a></p>
+          </section>
+        }
+      }
       <p><a routerLink="/games/game-plan">Plan a game</a></p>
     }
   } @else {

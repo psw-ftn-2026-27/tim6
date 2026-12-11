@@ -10,15 +10,18 @@ public sealed class GamePlanningQueries
     private readonly PlanSuggestionLoader _suggestionLoader;
     private readonly IGamePlanRepository _planRepository;
     private readonly IChallengeProgressReadRepository _progressReadRepository;
+    private readonly IGamePlanReadRepository _planReadRepository;
 
     public GamePlanningQueries(
         PlanSuggestionLoader suggestionLoader,
         IGamePlanRepository planRepository,
-        IChallengeProgressReadRepository progressReadRepository)
+        IChallengeProgressReadRepository progressReadRepository,
+        IGamePlanReadRepository planReadRepository)
     {
         _suggestionLoader = suggestionLoader;
         _planRepository = planRepository;
         _progressReadRepository = progressReadRepository;
+        _planReadRepository = planReadRepository;
     }
 
     // Nothing is stored, so every request, also after the explorer removes a challenge, plans anew (P7).
@@ -55,6 +58,18 @@ public sealed class GamePlanningQueries
             progress.SolvedCount,
             progress.TotalCount,
             progress.NextChallengeId);
+    }
+
+    // Null when the explorer has not ended a plan yet.
+    public Task<EndedPlanDto?> GetLastPlanOutcomeAsync(Guid explorerId)
+    {
+        return _planReadRepository.GetLastEndedByExplorerAsync(explorerId);
+    }
+
+    // Only the explorer's own plans, the newest first (P8).
+    public Task<List<EndedPlanDto>> GetPlanHistoryAsync(Guid explorerId)
+    {
+        return _planReadRepository.GetEndedByExplorerAsync(explorerId);
     }
 
     private static ActivePlanStepDto ToStepDto(PlanStepProgress step, ChallengeForPlanDto challenge)

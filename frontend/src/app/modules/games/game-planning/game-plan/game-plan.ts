@@ -8,9 +8,15 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ActivePlanDto, ChallengeTheme, PlanSuggestionDto } from '../../api/games-api-types';
+import {
+  ActivePlanDto,
+  ChallengeTheme,
+  EndedPlanDto,
+  PlanSuggestionDto,
+} from '../../api/games-api-types';
 import { CHALLENGE_THEMES } from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 import { GamePlanning } from '../game-planning';
+import { PlanOutcome } from '../plan-outcome/plan-outcome';
 import { PlanSuggestion } from '../plan-suggestion/plan-suggestion';
 
 const MIN_AVAILABLE_MINUTES = 15;
@@ -27,7 +33,7 @@ interface PlanInput {
 // Suggests challenges between two points that fit the time the explorer has, and starts the
 // suggested plan. While a plan is active, the page only leads to it.
 @Component({
-  imports: [FormField, GeographicMap, PlanSuggestion, RouterLink],
+  imports: [FormField, GeographicMap, PlanOutcome, PlanSuggestion, RouterLink],
   selector: 'app-game-plan',
   templateUrl: './game-plan.html',
 })
@@ -42,6 +48,17 @@ export class GamePlan {
   protected readonly activePlanError = computed(() =>
     this.activePlan.error()
       ? serverMessage(this.activePlan.error(), 'The plan could not be loaded.')
+      : null,
+  );
+
+  // The server answers 204 with no body when the explorer has not ended a plan yet; the value is
+  // then null.
+  protected readonly lastOutcome = httpResource<EndedPlanDto | null>(
+    () => '/api/games/game-plan/last-outcome',
+  );
+  protected readonly lastOutcomeError = computed(() =>
+    this.lastOutcome.error()
+      ? serverMessage(this.lastOutcome.error(), 'The last plan could not be loaded.')
       : null,
   );
 

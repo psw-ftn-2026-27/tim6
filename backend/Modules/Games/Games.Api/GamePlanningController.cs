@@ -32,6 +32,19 @@ public sealed class GamePlanningController : ControllerBase
         return await _planningQueries.GetActivePlanAsync(User.GetUserId());
     }
 
+    // No content when the explorer has not ended a plan yet.
+    [HttpGet("last-outcome")]
+    public async Task<ActionResult<EndedPlanDto?>> GetLastOutcome()
+    {
+        return await _planningQueries.GetLastPlanOutcomeAsync(User.GetUserId());
+    }
+
+    [HttpGet("history")]
+    public async Task<ActionResult<List<EndedPlanDto>>> GetHistory()
+    {
+        return await _planningQueries.GetPlanHistoryAsync(User.GetUserId());
+    }
+
     [HttpPost]
     public async Task<ActionResult<Guid>> Start(PlanSuggestionQuery plan)
     {

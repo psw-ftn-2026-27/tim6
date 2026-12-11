@@ -10,6 +10,7 @@ internal static class LocationChallengeAttemptSeed
     public static readonly LocationChallengeAttempt ExplorersOpenCityArcadesWithNothingRevealed;
     public static readonly LocationChallengeAttempt ExplorerWithRecordedTotalXpsCompletedSquareStatues;
     public static readonly LocationChallengeAttempt ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed;
+    public static readonly LocationChallengeAttempt ExplorerOneLocationChallengeFromFinishingAPlansOpenBridgeViewsWithFirstPointRevealed;
 
     static LocationChallengeAttemptSeed()
     {
@@ -29,7 +30,11 @@ internal static class LocationChallengeAttemptSeed
 
         ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed = new(LocationChallengeSeed.PublishedBridgeViews.Id, ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, 150);
         ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed.Reveal(LocationChallengeSeed.PublishedBridgeViews.HiddenPoints[0].Id);
+
+        // The last challenge left in GamePlanSeed.ActivePlanOneLocationChallengeFromFinishing.
+        ExplorerOneLocationChallengeFromFinishingAPlansOpenBridgeViewsWithFirstPointRevealed = new(LocationChallengeSeed.PublishedBridgeViews.Id, GamePlanSeed.ExplorerOneLocationChallengeFromFinishingAPlan, 150);
+        ExplorerOneLocationChallengeFromFinishingAPlansOpenBridgeViewsWithFirstPointRevealed.Reveal(LocationChallengeSeed.PublishedBridgeViews.HiddenPoints[0].Id);
     }
 
-    public static LocationChallengeAttempt[] All => [ExplorersOpenBridgeViewsWithFirstPointRevealed, ExplorersCompletedSquareStatues, ExplorersOpenCityArcadesWithNothingRevealed, ExplorerWithRecordedTotalXpsCompletedSquareStatues, ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed];
+    public static LocationChallengeAttempt[] All => [ExplorersOpenBridgeViewsWithFirstPointRevealed, ExplorersCompletedSquareStatues, ExplorersOpenCityArcadesWithNothingRevealed, ExplorerWithRecordedTotalXpsCompletedSquareStatues, ExplorerWithRecordedTotalXpsOpenBridgeViewsWithFirstPointRevealed, ExplorerOneLocationChallengeFromFinishingAPlansOpenBridgeViewsWithFirstPointRevealed];
 }

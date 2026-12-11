@@ -3,6 +3,7 @@ import { ChallengeMap } from './challenge-map/challenge-map/challenge-map';
 import { CompletedChallengeList } from './completed-challenges/completed-challenge-list/completed-challenge-list';
 import { ActivePlan } from './game-planning/active-plan/active-plan';
 import { GamePlan } from './game-planning/game-plan/game-plan';
+import { PlanHistory } from './game-planning/plan-history/plan-history';
 import { GamesHome } from './games-home/games-home';
 import { CreateGroupHunt } from './group-hunt-authoring/create-group-hunt/create-group-hunt';
 import { GroupHuntDetail } from './group-hunt-authoring/group-hunt-detail/group-hunt-detail';
@@ -28,6 +29,7 @@ export const gamesRoutes: Routes = [
   { path: 'challenge-map', component: ChallengeMap, canActivate: [roleGuard('explorer')] },
   { path: 'game-plan', component: GamePlan, canActivate: [roleGuard('explorer')] },
   { path: 'game-plan/active', component: ActivePlan, canActivate: [roleGuard('explorer')] },
+  { path: 'game-plan/history', component: PlanHistory, canActivate: [roleGuard('explorer')] },
   { path: 'quizzes', component: QuizList, canActivate: [roleGuard('administrator')] },
   { path: 'quizzes/:id/solve', component: SolveQuiz, canActivate: [roleGuard('explorer')] },
   { path: 'location-challenges', component: LocationChallengeList, canActivate: [roleGuard('administrator')] },

@@ -1,7 +1,9 @@
+using Games.Application.ChallengeProgresses;
 using Games.Application.GamePlans;
 using Games.Domain.Challenges;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
+using Shared.Contracts.Jobs;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.GamePlanning;
@@ -11,18 +13,24 @@ public sealed class GamePlanningService
     private readonly IGamePlanRepository _planRepository;
     private readonly PlanSuggestionLoader _suggestionLoader;
     private readonly PlanStarter _planStarter;
+    private readonly IChallengeProgressReadRepository _progressReadRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IJobScheduler _jobs;
 
     public GamePlanningService(
         IGamePlanRepository planRepository,
         PlanSuggestionLoader suggestionLoader,
         PlanStarter planStarter,
-        IUnitOfWork unitOfWork)
+        IChallengeProgressReadRepository progressReadRepository,
+        IUnitOfWork unitOfWork,
+        IJobScheduler jobs)
     {
         _planRepository = planRepository;
         _suggestionLoader = suggestionLoader;
         _planStarter = planStarter;
+        _progressReadRepository = progressReadRepository;
         _unitOfWork = unitOfWork;
+        _jobs = jobs;
     }
 
     // The suggestion is computed again from what the explorer asked for, so the client cannot
@@ -47,6 +55,9 @@ public sealed class GamePlanningService
         _planRepository.Add(plan);
         await _unitOfWork.SaveChangesAsync();
 
+        // The job is stored apart from the plan, so it is scheduled only once the plan is saved (P2).
+        await _jobs.ScheduleAsync(PlanDeadlineJobHandler.Name, plan.Id, plan.Deadline);
+
         return plan.Id;
     }
 
@@ -58,7 +69,13 @@ public sealed class GamePlanningService
             throw new NotFoundException("You have no active plan.");
         }
 
-        plan.Abandon();
+        var challengesById = await _suggestionLoader.LoadPublishedAsync(explorerId);
+        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([explorerId]);
+        var solvedAt = completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
+
+        plan.Abandon(DateTime.UtcNow, challengesById.Keys, solvedAt);
         await _unitOfWork.SaveChangesAsync();
+
+        await _jobs.CancelAsync(PlanDeadlineJobHandler.Name, plan.Id);
     }
 }

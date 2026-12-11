@@ -13,6 +13,7 @@ public class GamePlanTests
     private static readonly Guid First = Guid.NewGuid();
     private static readonly Guid Second = Guid.NewGuid();
     private static readonly Guid Third = Guid.NewGuid();
+    private static readonly Dictionary<Guid, DateTime> NothingSolved = [];
 
     [Fact]
     public void Deadline_is_the_start_plus_the_available_time()
@@ -81,11 +82,91 @@ public class GamePlanTests
     public void Abandoned_plan_cannot_be_abandoned_again()
     {
         var plan = Plan(First);
-        plan.Abandon();
+        plan.Abandon(StartedAt.AddMinutes(10), [First], NothingSolved);
 
-        var act = () => plan.Abandon();
+        var act = () => plan.Abandon(StartedAt.AddMinutes(20), [First], NothingSolved);
 
         act.Should().Throw<DomainException>();
+    }
+
+    [Theory]
+    [InlineData(40, 50, GamePlanStatus.Succeeded)]
+    [InlineData(70, 75, GamePlanStatus.Active)]
+    [InlineData(40, 60, GamePlanStatus.Active)]
+    public void Plan_succeeds_only_when_every_challenge_left_is_solved_before_the_deadline(int secondSolvedAfterMinutes,
+        int settledAfterMinutes, GamePlanStatus expected)
+    {
+        var plan = Plan(First, Second);
+        var solvedAt = new Dictionary<Guid, DateTime>
+        {
+            [First] = StartedAt.AddMinutes(10),
+            [Second] = StartedAt.AddMinutes(secondSolvedAfterMinutes)
+        };
+
+        plan.Settle([First, Second], solvedAt, StartedAt.AddMinutes(settledAfterMinutes));
+
+        plan.Status.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Plan_whose_challenges_are_all_retired_is_cancelled()
+    {
+        var plan = Plan(First, Second);
+
+        plan.Settle([], NothingSolved, StartedAt.AddMinutes(10));
+
+        plan.Status.Should().Be(GamePlanStatus.Cancelled);
+    }
+
+    [Fact]
+    public void Plan_left_with_only_solved_challenges_after_a_retirement_succeeds()
+    {
+        var plan = Plan(First, Second);
+        var solvedAt = new Dictionary<Guid, DateTime> { [First] = StartedAt.AddMinutes(10) };
+
+        plan.Settle([First], solvedAt, StartedAt.AddMinutes(20));
+
+        plan.Status.Should().Be(GamePlanStatus.Succeeded);
+    }
+
+    [Fact]
+    public void Active_plan_expires_as_failed_at_its_deadline_whenever_the_job_runs()
+    {
+        var plan = Plan(First);
+
+        plan.Expire([First], NothingSolved);
+
+        plan.Status.Should().Be(GamePlanStatus.Failed);
+        plan.EndedAt.Should().Be(plan.Deadline);
+    }
+
+    [Fact]
+    public void Expiry_leaves_an_ended_plan_as_it_was()
+    {
+        var plan = Plan(First);
+        var abandonedAt = StartedAt.AddMinutes(10);
+        plan.Abandon(abandonedAt, [First], NothingSolved);
+
+        plan.Expire([First], NothingSolved);
+
+        plan.Status.Should().Be(GamePlanStatus.Abandoned);
+        plan.EndedAt.Should().Be(abandonedAt);
+    }
+
+    [Fact]
+    public void Ended_plan_records_how_many_of_its_published_challenges_were_solved_in_it()
+    {
+        var plan = Plan(First, Second, Third);
+        var solvedAt = new Dictionary<Guid, DateTime>
+        {
+            [First] = StartedAt.AddMinutes(10),
+            [Third] = StartedAt.AddMinutes(90)
+        };
+
+        plan.Expire([First, Second], solvedAt);
+
+        plan.SolvedCount.Should().Be(1);
+        plan.TotalCount.Should().Be(2);
     }
 
     // A sixty-minute plan with the challenges in the given order.

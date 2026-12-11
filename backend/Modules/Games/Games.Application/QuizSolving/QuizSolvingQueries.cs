@@ -67,9 +67,11 @@ public sealed class QuizSolvingQueries
 
         // The level comes from the award recorded with the attempt, so it stays as it was then (P10).
         var award = await _attemptReadRepository.GetXpAwardAsync(attemptId);
+        var bonus = await _attemptReadRepository.GetPlanBonusAsync(attemptId);
         return result with
         {
-            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter)
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter),
+            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter)
         };
     }
 }

@@ -142,6 +142,7 @@ export interface QuizAttemptResultDto {
   quizXp: number;
   solvedQuiz: boolean;
   xpAward: XpAwardDto | null;
+  planBonus: XpAwardDto | null;
 }
 
 export interface HiddenPointDto {
@@ -238,6 +239,7 @@ export interface LocationChallengeAttemptDto {
   completedAt: string | null;
   earnedXp: number | null;
   xpAward: XpAwardDto | null;
+  planBonus: XpAwardDto | null;
 }
 
 export interface CompletedChallengeDto {
@@ -339,6 +341,18 @@ export interface ActivePlanDto {
   solvedCount: number;
   totalCount: number;
   nextChallengeId: string | null;
+}
+
+export type GamePlanStatus = 'Active' | 'Abandoned' | 'Succeeded' | 'Failed' | 'Cancelled';
+
+export interface EndedPlanDto {
+  id: string;
+  status: GamePlanStatus;
+  startedAt: string;
+  endedAt: string | null;
+  solvedCount: number;
+  totalCount: number;
+  bonusXp: number | null;
 }
 
 export type SpotSuggestionSort = 'Newest' | 'Distance';

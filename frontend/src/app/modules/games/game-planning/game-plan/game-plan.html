@@ -10,6 +10,18 @@
       <p>You have an active plan.</p>
       <p><a routerLink="/games/game-plan/active">Go to your active plan</a></p>
     } @else {
+      @if (lastOutcomeError()) {
+        <p class="error">{{ lastOutcomeError() }}</p>
+      } @else if (lastOutcome.hasValue()) {
+        @if (lastOutcome.value(); as last) {
+          <section class="card stack">
+            <h2>Your last plan</h2>
+            <app-plan-outcome [plan]="last" />
+            <p><a routerLink="/games/game-plan/history">Plan history</a></p>
+          </section>
+        }
+      }
+
       <p>{{ mapHint() }}</p>
 
       <app-geographic-map

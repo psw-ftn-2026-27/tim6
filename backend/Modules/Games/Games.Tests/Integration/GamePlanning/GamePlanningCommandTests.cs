@@ -5,6 +5,8 @@ using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
 using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+using Shared.Contracts.Jobs;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -82,6 +84,7 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<GamesDbContext>();
         var stored = assertContext.GamePlans.Single(plan => plan.Id == GamePlanSeed.ExplorerActivePlan.Id);
         stored.Status.Should().Be(GamePlanStatus.Abandoned);
+        stored.EndedAt.Should().NotBeNull();
     }
 
     [Fact]
@@ -116,5 +119,21 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         var response = await client.PostAsync("/api/games/game-plan/active/abandon", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Deadline_job_ends_the_active_plan_as_failed_at_its_deadline()
+    {
+        var plan = GamePlanSeed.ExplorerActivePlan;
+        using var scope = Factory.Services.CreateScope();
+        var handler = scope.ServiceProvider.GetServices<IJobHandler>()
+            .Single(registered => registered.JobName == PlanDeadlineJobHandler.Name);
+
+        await handler.HandleAsync(plan.Id, plan.Deadline);
+
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.GamePlans.Single(candidate => candidate.Id == plan.Id);
+        stored.Status.Should().Be(GamePlanStatus.Failed);
+        stored.EndedAt.Should().Be(plan.Deadline);
     }
 }
