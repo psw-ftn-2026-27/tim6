@@ -1,3 +1,4 @@
+using Payment.Domain.Discounts;
 using Payment.Domain.Products;
 using Shared.Domain.Exceptions;
 
@@ -5,7 +6,12 @@ namespace Payment.Domain.Carts;
 
 public sealed class CartFiller
 {
-    public void AddProduct(Cart cart, Product product, bool isAlreadyPurchased)
+    public void AddProduct(
+        Cart cart,
+        Product product,
+        IReadOnlyCollection<Discount> productDiscounts,
+        DateOnly today,
+        bool isAlreadyPurchased)
     {
         if (!product.IsInOffer)
         {
@@ -17,6 +23,10 @@ public sealed class CartFiller
             throw new DomainException("A product that is already purchased cannot be added to the cart.");
         }
 
-        cart.AddItem(product.EntityId, product.Name, product.Price);
+        var activeDiscount = productDiscounts
+            .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
+        var price = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+
+        cart.AddItem(product.EntityId, product.Name, price);
     }
 }

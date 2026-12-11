@@ -342,6 +342,8 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("Price");
 
+                            b1.Property<int>("PriceWhenAdded");
+
                             b1.HasKey("CartId", "__synthesizedOrdinal");
 
                             b1.ToTable("Carts", "payment");
