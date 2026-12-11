@@ -7,6 +7,12 @@
   }
   @if (result().solvedQuiz) {
     <app-solved-panel [award]="result().xpAward" [earnedXp]="result().awardedXp" />
+    @if (result().planBonus; as bonus) {
+      <div class="stack" role="status">
+        <p><strong>Plan completed</strong></p>
+        <app-xp-award-line [award]="bonus" />
+      </div>
+    }
   } @else {
     <app-xp-award-line [award]="result().xpAward" />
     <p>The quiz is not solved yet.</p>

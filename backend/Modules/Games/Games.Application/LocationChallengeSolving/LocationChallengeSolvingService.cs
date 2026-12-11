@@ -1,6 +1,7 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
 using Games.Application.ExplorerExperiences;
+using Games.Application.GamePlanning;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallenges;
 using Games.Domain.ChallengeProgresses;
@@ -20,6 +21,7 @@ public sealed class LocationChallengeSolvingService
     private readonly ExplorerExperienceLoader _experienceLoader;
     private readonly LocationChallengeSolver _solver;
     private readonly ExperienceAwarding _experienceAwarding;
+    private readonly ActivePlanSettlement _planSettlement;
     private readonly IUnitOfWork _unitOfWork;
 
     public LocationChallengeSolvingService(
@@ -29,6 +31,7 @@ public sealed class LocationChallengeSolvingService
         ExplorerExperienceLoader experienceLoader,
         LocationChallengeSolver solver,
         ExperienceAwarding experienceAwarding,
+        ActivePlanSettlement planSettlement,
         IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
@@ -37,6 +40,7 @@ public sealed class LocationChallengeSolvingService
         _experienceLoader = experienceLoader;
         _solver = solver;
         _experienceAwarding = experienceAwarding;
+        _planSettlement = planSettlement;
         _unitOfWork = unitOfWork;
     }
 
@@ -68,7 +72,8 @@ public sealed class LocationChallengeSolvingService
 
         _solver.CheckLocation(challenge, attempt, new Location(position.Latitude, position.Longitude));
         // The check that reveals the last hidden point completes the attempt; its XP is recorded
-        // in the explorer's progress, like for every other kind of challenge.
+        // in the explorer's progress, like for every other kind of challenge, and may end their plan.
+        List<Guid> endedPlanIds = [];
         if (attempt.CompletedAt is DateTime completedAt)
         {
             var progress = await _progressRepository.GetAsync(challenge.Id, explorerId);
@@ -79,8 +84,11 @@ public sealed class LocationChallengeSolvingService
             }
             var experience = await _experienceLoader.LoadOrStartAsync(explorerId);
             _experienceAwarding.Award(progress, experience, challenge.Xp, true, completedAt);
+            endedPlanIds = await _planSettlement.SettleAfterSolvingAsync(progress, experience);
         }
         await _unitOfWork.SaveChangesAsync();
+
+        await _planSettlement.CancelDeadlinesAsync(endedPlanIds);
     }
 
     private async Task<LocationChallenge> GetChallengeAsync(Guid challengeId)

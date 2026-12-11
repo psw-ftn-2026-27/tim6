@@ -1,0 +1,35 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games/game-plan">Back to game plan</a></p>
+
+  <h1>Plan history</h1>
+
+  @if (loadError()) {
+    <p class="error">{{ loadError() }}</p>
+  } @else if (plans.hasValue()) {
+    <ul class="plans stack">
+      @for (plan of plans.value().items; track plan.id) {
+        <li class="card stack">
+          <!-- A plan abandoned before outcomes were introduced has no end time. -->
+          <p class="meta">{{ plan.endedAt ?? plan.startedAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
+          <app-plan-outcome [plan]="plan" />
+        </li>
+      } @empty {
+        <li class="empty">
+          <p>You have not finished a plan yet</p>
+        </li>
+      }
+    </ul>
+
+    <div class="actions">
+      <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+        Previous
+      </button>
+      <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+      <button class="button" type="button" [disabled]="page() >= pageCount()" (click)="nextPage()">
+        Next
+      </button>
+    </div>
+  } @else {
+    <p>Loading the history...</p>
+  }
+</div>

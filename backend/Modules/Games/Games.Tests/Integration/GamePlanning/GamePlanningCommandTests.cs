@@ -5,6 +5,8 @@ using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
 using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+using Shared.Contracts.Jobs;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -35,6 +37,10 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         stored.Deadline.Should().Be(stored.StartedAt.AddMinutes(Walk.AvailableMinutes));
         stored.Steps.Select(step => step.ChallengeId).Should().Contain(QuizSeed.PublishedOldTown.Id);
         stored.Steps.Select(step => step.Position).Should().Equal(Enumerable.Range(1, stored.Steps.Count));
+        var job = Factory.Jobs.Scheduled.Should()
+            .ContainSingle(scheduled => scheduled.JobName == PlanDeadlineJobHandler.Name && scheduled.EntityId == planId)
+            .Subject;
+        job.ScheduledFor.Should().BeCloseTo(stored.Deadline, TimeSpan.FromMilliseconds(1));
     }
 
     [Fact]
@@ -82,6 +88,7 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<GamesDbContext>();
         var stored = assertContext.GamePlans.Single(plan => plan.Id == GamePlanSeed.ExplorerActivePlan.Id);
         stored.Status.Should().Be(GamePlanStatus.Abandoned);
+        stored.EndedAt.Should().NotBeNull();
     }
 
     [Fact]
@@ -116,5 +123,24 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         var response = await client.PostAsync("/api/games/game-plan/active/abandon", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    // The job is not run through JobRunningService.RunAsync, which runs a job stored on the shared
+    // schema: the module's tests can neither seed that job nor read it, because the shared DbContext
+    // is internal to Shared. So the test calls the plan's handler the way the runner would.
+    [Fact]
+    public async Task Deadline_job_ends_the_active_plan_as_failed_at_its_deadline()
+    {
+        var plan = GamePlanSeed.ExplorerActivePlan;
+        using var scope = Factory.Services.CreateScope();
+        var handler = scope.ServiceProvider.GetServices<IJobHandler>()
+            .Single(registered => registered.JobName == PlanDeadlineJobHandler.Name);
+
+        await handler.HandleAsync(plan.Id, plan.Deadline);
+
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.GamePlans.Single(candidate => candidate.Id == plan.Id);
+        stored.Status.Should().Be(GamePlanStatus.Failed);
+        stored.EndedAt.Should().Be(plan.Deadline);
     }
 }
