@@ -10,10 +10,12 @@ namespace Games.Api;
 [Authorize(Roles = "explorer")]
 public sealed class GamePlanningController : ControllerBase
 {
+    private readonly GamePlanningService _planningService;
     private readonly GamePlanningQueries _planningQueries;
 
-    public GamePlanningController(GamePlanningQueries planningQueries)
+    public GamePlanningController(GamePlanningService planningService, GamePlanningQueries planningQueries)
     {
+        _planningService = planningService;
         _planningQueries = planningQueries;
     }
 
@@ -21,5 +23,25 @@ public sealed class GamePlanningController : ControllerBase
     public async Task<ActionResult<PlanSuggestionDto>> GetSuggestion([FromQuery] PlanSuggestionQuery query)
     {
         return await _planningQueries.GetPlanSuggestionAsync(User.GetUserId(), query);
+    }
+
+    // No content when the explorer has no active plan.
+    [HttpGet("active")]
+    public async Task<ActionResult<ActivePlanDto?>> GetActive()
+    {
+        return await _planningQueries.GetActivePlanAsync(User.GetUserId());
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Guid>> Start(PlanSuggestionQuery plan)
+    {
+        return await _planningService.StartAsync(User.GetUserId(), plan);
+    }
+
+    [HttpPost("active/abandon")]
+    public async Task<ActionResult> Abandon()
+    {
+        await _planningService.AbandonAsync(User.GetUserId());
+        return NoContent();
     }
 }

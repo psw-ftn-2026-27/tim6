@@ -1,0 +1,79 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games">Back to Games</a></p>
+
+  <h1>Active plan</h1>
+
+  @if (loadError()) {
+    <p class="error">{{ loadError() }}</p>
+  } @else if (activePlan.hasValue()) {
+    @if (activePlan.value(); as plan) {
+      <app-geographic-map [pins]="pins()" [path]="path()" />
+
+      <section class="card stack">
+        <p>Solved: {{ plan.solvedCount }}/{{ plan.totalCount }}</p>
+        <p>Time left: {{ timeLeft() }}</p>
+        <ol class="plan">
+          @for (step of plan.steps; track step.challengeId) {
+            <li [class.plan__next]="step.challengeId === plan.nextChallengeId">
+              <span>
+                {{ step.name }} ·
+                @if (step.kind === 'Quiz') {
+                  Quiz
+                } @else {
+                  Location challenge
+                }
+              </span>
+              @if (step.isSolved) {
+                <span class="badge badge--success">Solved</span>
+              }
+              @if (step.challengeId === plan.nextChallengeId) {
+                <span class="badge badge--accent">Next</span>
+                <a
+                  class="button button--primary"
+                  [routerLink]="[
+                    step.kind === 'Quiz' ? '/games/quizzes' : '/games/location-challenges',
+                    step.challengeId,
+                    'solve',
+                  ]"
+                >
+                  Solve
+                </a>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+
+      @if (confirming()) {
+        <p>Are you sure you want to abandon the plan? An abandoned plan cannot be continued.</p>
+        <div class="actions">
+          <button class="button" type="button" [disabled]="abandoning()" (click)="cancelAbandon()">
+            Cancel
+          </button>
+          <button
+            class="button button--danger"
+            type="button"
+            [disabled]="abandoning()"
+            (click)="abandon()"
+          >
+            Confirm
+          </button>
+        </div>
+      } @else {
+        <div class="actions">
+          <button class="button" type="button" (click)="askToAbandon()">Abandon plan</button>
+        </div>
+      }
+    } @else {
+      <p>You have no active plan.</p>
+      <p><a routerLink="/games/game-plan">Plan a game</a></p>
+    }
+  } @else {
+    <p>Loading the plan...</p>
+  }
+
+  <!-- Outside the plan, so it stays when the plan turns out to be gone. -->
+  @if (abandonError()) {
+    <p class="error">{{ abandonError() }}</p>
+  }
+</div>
