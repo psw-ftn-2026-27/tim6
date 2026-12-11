@@ -46,6 +46,30 @@ public class GamePlanningQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Active_plan_marks_the_solved_challenge_and_leaves_out_the_retired_one()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var plan = await client.GetFromJsonAsync<ActivePlanDto>("/api/games/game-plan/active", JsonOptions);
+
+        plan!.Id.Should().Be(GamePlanSeed.ExplorerActivePlan.Id);
+        plan.Steps.Select(step => (step.ChallengeId, step.IsSolved)).Should().Equal(
+            (QuizSeed.PublishedFortressGates.Id, false),
+            (QuizSeed.PublishedMuseumStreet.Id, true));
+        plan.NextChallengeId.Should().Be(QuizSeed.PublishedFortressGates.Id);
+    }
+
+    [Fact]
+    public async Task Explorer_without_a_plan_gets_an_empty_answer()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.GetAsync("/api/games/game-plan/active");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
     public async Task Plan_shorter_than_15_minutes_cannot_be_suggested()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

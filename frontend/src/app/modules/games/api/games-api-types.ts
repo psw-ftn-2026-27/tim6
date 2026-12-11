@@ -322,6 +322,35 @@ export interface PlanSuggestionDto {
   outcome: PlanOutcome;
 }
 
+export interface PlanSuggestionQuery {
+  startLatitude: number;
+  startLongitude: number;
+  endLatitude: number;
+  endLongitude: number;
+  availableMinutes: number;
+  themes: ChallengeTheme[] | null;
+  excludedIds: string[] | null;
+}
+
+export interface ActivePlanStepDto {
+  challengeId: string;
+  kind: ChallengeKind;
+  name: string;
+  location: LocationDto;
+  isSolved: boolean;
+}
+
+export interface ActivePlanDto {
+  id: string;
+  start: LocationDto;
+  end: LocationDto;
+  deadline: string;
+  steps: ActivePlanStepDto[];
+  solvedCount: number;
+  totalCount: number;
+  nextChallengeId: string | null;
+}
+
 export type SpotSuggestionSort = 'Newest' | 'Distance';
 
 export interface SpotSuggestionSearchDto {

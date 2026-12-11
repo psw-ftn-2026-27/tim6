@@ -1,15 +1,16 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   GeographicMap,
   MapCoordinate,
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ChallengeTheme, PlanSuggestionDto } from '../../api/games-api-types';
+import { ActivePlanDto, ChallengeTheme, PlanSuggestionDto } from '../../api/games-api-types';
 import { CHALLENGE_THEMES } from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
+import { GamePlanning } from '../game-planning';
 import { PlanSuggestion } from '../plan-suggestion/plan-suggestion';
 
 const MIN_AVAILABLE_MINUTES = 15;
@@ -23,13 +24,30 @@ interface PlanInput {
   themes: Record<ChallengeTheme, boolean>;
 }
 
-// Suggests challenges between two points that fit the time the explorer has.
+// Suggests challenges between two points that fit the time the explorer has, and starts the
+// suggested plan. While a plan is active, the page only leads to it.
 @Component({
   imports: [FormField, GeographicMap, PlanSuggestion, RouterLink],
   selector: 'app-game-plan',
   templateUrl: './game-plan.html',
 })
 export class GamePlan {
+  private readonly gamePlanning = inject(GamePlanning);
+  private readonly router = inject(Router);
+
+  // The server answers 204 with no body when there is no active plan; the value is then null.
+  protected readonly activePlan = httpResource<ActivePlanDto | null>(
+    () => '/api/games/game-plan/active',
+  );
+  protected readonly activePlanError = computed(() =>
+    this.activePlan.error()
+      ? serverMessage(this.activePlan.error(), 'The plan could not be loaded.')
+      : null,
+  );
+
+  protected readonly starting = signal(false);
+  protected readonly startError = signal<string | null>(null);
+
   protected readonly themes = CHALLENGE_THEMES;
 
   protected readonly start = signal<MapCoordinate | null>(null);
@@ -161,10 +179,12 @@ export class GamePlan {
   protected clearSuggestion(): void {
     this.requested.set(false);
     this.excludedIds.set([]);
+    this.startError.set(null);
   }
 
   protected submit(event: Event): void {
     event.preventDefault();
+    this.startError.set(null);
     // Asking again with nothing changed repeats the request, for example after a server error.
     if (this.requested()) {
       this.plan.reload();
@@ -175,6 +195,39 @@ export class GamePlan {
 
   protected remove(id: string): void {
     this.excludedIds.update((ids) => [...ids, id]);
+    this.startError.set(null);
+  }
+
+  // Sends what the suggestion was asked with, not the suggested challenges.
+  protected async startPlan(): Promise<void> {
+    const start = this.start();
+    const end = this.end();
+    const availableMinutes = this.planModel().availableMinutes;
+    if (start === null || end === null || availableMinutes === null) {
+      return;
+    }
+
+    this.starting.set(true);
+    this.startError.set(null);
+    try {
+      await this.gamePlanning.start({
+        startLatitude: start.latitude,
+        startLongitude: start.longitude,
+        endLatitude: end.latitude,
+        endLongitude: end.longitude,
+        availableMinutes,
+        themes: this.selectedThemes(),
+        excludedIds: this.excludedIds(),
+      });
+    } catch (failure) {
+      this.startError.set(serverMessage(failure, 'The plan could not be started.'));
+      // Another tab may have started a plan meanwhile; the page then shows the link to it.
+      this.activePlan.reload();
+      return;
+    } finally {
+      this.starting.set(false);
+    }
+    await this.router.navigate(['/games/game-plan/active']);
   }
 
   private samePoint(first: MapCoordinate, second: MapCoordinate): boolean {

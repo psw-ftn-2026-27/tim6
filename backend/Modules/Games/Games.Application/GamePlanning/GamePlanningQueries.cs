@@ -1,80 +1,64 @@
+using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
-using Games.Application.LocationChallenges;
-using Games.Application.Quizzes;
-using Games.Domain.Challenges;
-using Games.Domain.GamePlanning;
+using Games.Application.GamePlans;
+using Games.Domain.GamePlans;
 
 namespace Games.Application.GamePlanning;
 
 public sealed class GamePlanningQueries
 {
-    private readonly IQuizReadRepository _quizReadRepository;
-    private readonly ILocationChallengeReadRepository _challengeReadRepository;
-    private readonly GamePlanner _planner;
+    private readonly PlanSuggestionLoader _suggestionLoader;
+    private readonly IGamePlanRepository _planRepository;
+    private readonly IChallengeProgressReadRepository _progressReadRepository;
 
     public GamePlanningQueries(
-        IQuizReadRepository quizReadRepository,
-        ILocationChallengeReadRepository challengeReadRepository,
-        GamePlanner planner)
+        PlanSuggestionLoader suggestionLoader,
+        IGamePlanRepository planRepository,
+        IChallengeProgressReadRepository progressReadRepository)
     {
-        _quizReadRepository = quizReadRepository;
-        _challengeReadRepository = challengeReadRepository;
-        _planner = planner;
+        _suggestionLoader = suggestionLoader;
+        _planRepository = planRepository;
+        _progressReadRepository = progressReadRepository;
     }
 
     // Nothing is stored, so every request, also after the explorer removes a challenge, plans anew (P7).
-    public async Task<PlanSuggestionDto> GetPlanSuggestionAsync(Guid explorerId, PlanSuggestionQuery query)
+    public Task<PlanSuggestionDto> GetPlanSuggestionAsync(Guid explorerId, PlanSuggestionQuery query)
     {
-        var request = new PlanRequest(
-            new Location(query.StartLatitude, query.StartLongitude),
-            new Location(query.EndLatitude, query.EndLongitude),
-            query.AvailableMinutes,
-            query.Themes ?? []);
+        return _suggestionLoader.SuggestAsync(explorerId, query);
+    }
 
-        var quizzes = await _quizReadRepository.GetPublishedForPlanAsync(explorerId);
-        var locationChallenges = await _challengeReadRepository.GetPublishedForPlanAsync(explorerId);
-        var challengesById = quizzes.Concat(locationChallenges).ToDictionary(challenge => challenge.Id);
-        var candidates = challengesById.Values.Select(ToCandidate).ToList();
+    // Null when the explorer has no active plan.
+    public async Task<ActivePlanDto?> GetActivePlanAsync(Guid explorerId)
+    {
+        var plan = await _planRepository.GetActiveByExplorerAsync(explorerId);
+        if (plan is null)
+        {
+            return null;
+        }
 
-        var suggestion = _planner.Suggest(request, candidates, query.ExcludedIds ?? []);
+        var challengesById = await _suggestionLoader.LoadPublishedAsync(explorerId);
+        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([explorerId]);
+        var solvedAt = completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
 
-        var plannedChallenges = suggestion.Challenges
-            .Select(candidate => ToDto(candidate, challengesById))
+        var progress = plan.Progress(challengesById.Keys, solvedAt);
+
+        var steps = progress.Steps
+            .Select(step => ToStepDto(step, challengesById[step.ChallengeId]))
             .ToList();
 
-        return new PlanSuggestionDto(
-            plannedChallenges,
-            suggestion.WalkingMinutes,
-            suggestion.ChallengeMinutes,
-            suggestion.Outcome);
+        return new ActivePlanDto(
+            plan.Id,
+            new LocationDto(plan.Start.Latitude, plan.Start.Longitude),
+            new LocationDto(plan.End.Latitude, plan.End.Longitude),
+            plan.Deadline,
+            steps,
+            progress.SolvedCount,
+            progress.TotalCount,
+            progress.NextChallengeId);
     }
 
-    private static PlanCandidate ToCandidate(ChallengeForPlanDto challenge)
+    private static ActivePlanStepDto ToStepDto(PlanStepProgress step, ChallengeForPlanDto challenge)
     {
-        return new PlanCandidate(
-            challenge.Id,
-            challenge.Name,
-            ToLocation(challenge.Location),
-            challenge.Theme,
-            challenge.DurationInMinutes,
-            challenge.IsSolved);
-    }
-
-    // A candidate holds no kind, so it is read from the challenge the candidate was made of.
-    private static PlannedChallengeDto ToDto(PlanCandidate candidate,
-        Dictionary<Guid, ChallengeForPlanDto> challengesById)
-    {
-        return new PlannedChallengeDto(
-            candidate.ChallengeId,
-            challengesById[candidate.ChallengeId].Kind,
-            candidate.Name,
-            candidate.Theme,
-            candidate.DurationInMinutes,
-            new LocationDto(candidate.Location.Latitude, candidate.Location.Longitude));
-    }
-
-    private static Location ToLocation(LocationDto location)
-    {
-        return new Location(location.Latitude, location.Longitude);
+        return new ActivePlanStepDto(step.ChallengeId, challenge.Kind, challenge.Name, challenge.Location, step.IsSolved);
     }
 }
