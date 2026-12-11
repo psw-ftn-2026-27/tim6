@@ -1,4 +1,3 @@
-using Games.Application.ChallengeProgresses;
 using Games.Application.GamePlans;
 using Shared.Contracts.Jobs;
 
@@ -11,18 +10,15 @@ public sealed class PlanDeadlineJobHandler : IJobHandler
 
     private readonly IGamePlanRepository _planRepository;
     private readonly PlanSuggestionLoader _suggestionLoader;
-    private readonly IChallengeProgressReadRepository _progressReadRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public PlanDeadlineJobHandler(
         IGamePlanRepository planRepository,
         PlanSuggestionLoader suggestionLoader,
-        IChallengeProgressReadRepository progressReadRepository,
         IUnitOfWork unitOfWork)
     {
         _planRepository = planRepository;
         _suggestionLoader = suggestionLoader;
-        _progressReadRepository = progressReadRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -37,11 +33,10 @@ public sealed class PlanDeadlineJobHandler : IJobHandler
             return;
         }
 
-        var challengesById = await _suggestionLoader.LoadPublishedAsync(plan.ExplorerId);
-        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([plan.ExplorerId]);
-        var solvedAt = completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
+        var publishedIds = await _suggestionLoader.LoadPublishedIdsAsync(plan.ExplorerId);
+        var solvedAt = await _suggestionLoader.LoadSolvedAtAsync(plan.ExplorerId);
 
-        plan.Expire(challengesById.Keys, solvedAt);
+        plan.Expire(publishedIds, solvedAt);
         await _unitOfWork.SaveChangesAsync();
     }
 }

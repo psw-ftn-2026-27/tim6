@@ -1,7 +1,7 @@
-using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
 using Games.Application.GamePlans;
 using Games.Domain.GamePlans;
+using Shared.Domain;
 
 namespace Games.Application.GamePlanning;
 
@@ -9,18 +9,15 @@ public sealed class GamePlanningQueries
 {
     private readonly PlanSuggestionLoader _suggestionLoader;
     private readonly IGamePlanRepository _planRepository;
-    private readonly IChallengeProgressReadRepository _progressReadRepository;
     private readonly IGamePlanReadRepository _planReadRepository;
 
     public GamePlanningQueries(
         PlanSuggestionLoader suggestionLoader,
         IGamePlanRepository planRepository,
-        IChallengeProgressReadRepository progressReadRepository,
         IGamePlanReadRepository planReadRepository)
     {
         _suggestionLoader = suggestionLoader;
         _planRepository = planRepository;
-        _progressReadRepository = progressReadRepository;
         _planReadRepository = planReadRepository;
     }
 
@@ -40,8 +37,7 @@ public sealed class GamePlanningQueries
         }
 
         var challengesById = await _suggestionLoader.LoadPublishedAsync(explorerId);
-        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([explorerId]);
-        var solvedAt = completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
+        var solvedAt = await _suggestionLoader.LoadSolvedAtAsync(explorerId);
 
         var progress = plan.Progress(challengesById.Keys, solvedAt);
 
@@ -67,9 +63,10 @@ public sealed class GamePlanningQueries
     }
 
     // Only the explorer's own plans, the newest first (P8).
-    public Task<List<EndedPlanDto>> GetPlanHistoryAsync(Guid explorerId)
+    public Task<PageResult<EndedPlanDto>> GetPlanHistoryAsync(Guid explorerId, int page, int pageSize)
     {
-        return _planReadRepository.GetEndedByExplorerAsync(explorerId);
+        return _planReadRepository.GetEndedByExplorerAsync(explorerId, Math.Max(page, 1),
+            Math.Clamp(pageSize, 1, 100));
     }
 
     private static ActivePlanStepDto ToStepDto(PlanStepProgress step, ChallengeForPlanDto challenge)

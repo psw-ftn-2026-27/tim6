@@ -7,7 +7,7 @@
     <p class="error">{{ loadError() }}</p>
   } @else if (plans.hasValue()) {
     <ul class="plans stack">
-      @for (plan of plans.value(); track plan.id) {
+      @for (plan of plans.value().items; track plan.id) {
         <li class="card stack">
           <!-- A plan abandoned before outcomes were introduced has no end time. -->
           <p class="meta">{{ plan.endedAt ?? plan.startedAt | date: 'dd.MM.yyyy. HH:mm' }}</p>
@@ -19,6 +19,16 @@
         </li>
       }
     </ul>
+
+    <div class="actions">
+      <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+        Previous
+      </button>
+      <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+      <button class="button" type="button" [disabled]="page() >= pageCount()" (click)="nextPage()">
+        Next
+      </button>
+    </div>
   } @else {
     <p>Loading the history...</p>
   }

@@ -16,7 +16,7 @@ import {
 } from '../../api/games-api-types';
 import { CHALLENGE_THEMES } from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 import { GamePlanning } from '../game-planning';
-import { PlanOutcome } from '../plan-outcome/plan-outcome';
+import { LastPlan } from '../last-plan/last-plan';
 import { PlanSuggestion } from '../plan-suggestion/plan-suggestion';
 
 const MIN_AVAILABLE_MINUTES = 15;
@@ -33,7 +33,7 @@ interface PlanInput {
 // Suggests challenges between two points that fit the time the explorer has, and starts the
 // suggested plan. While a plan is active, the page only leads to it.
 @Component({
-  imports: [FormField, GeographicMap, PlanOutcome, PlanSuggestion, RouterLink],
+  imports: [FormField, GeographicMap, LastPlan, PlanSuggestion, RouterLink],
   selector: 'app-game-plan',
   templateUrl: './game-plan.html',
 })

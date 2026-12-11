@@ -1,5 +1,6 @@
 using System.Net;
 using FluentAssertions;
+using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
 using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
@@ -205,5 +206,6 @@ public class QuizPublishingCommandTests : BaseIntegrationTest
         var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOfOneUnsolvedSynagogueYardQuiz.Id);
         plan.Status.Should().Be(GamePlanStatus.Cancelled);
         plan.BonusAward.Should().BeNull();
+        Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
     }
 }

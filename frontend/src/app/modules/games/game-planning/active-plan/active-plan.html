@@ -75,11 +75,7 @@
         <p class="error">{{ lastOutcomeError() }}</p>
       } @else if (lastOutcome.hasValue()) {
         @if (lastOutcome.value(); as last) {
-          <section class="card stack">
-            <h2>Your last plan</h2>
-            <app-plan-outcome [plan]="last" />
-            <p><a routerLink="/games/game-plan/history">Plan history</a></p>
-          </section>
+          <app-last-plan [plan]="last" />
         }
       }
       <p><a routerLink="/games/game-plan">Plan a game</a></p>

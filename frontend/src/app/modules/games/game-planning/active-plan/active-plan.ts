@@ -9,12 +9,12 @@ import {
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ActivePlanDto, EndedPlanDto } from '../../api/games-api-types';
 import { GamePlanning } from '../game-planning';
-import { PlanOutcome } from '../plan-outcome/plan-outcome';
+import { LastPlan } from '../last-plan/last-plan';
 
 // The plan the explorer is playing: where to go next, how much is solved and how much time is
 // left. Without an active plan, how the last plan ended.
 @Component({
-  imports: [GeographicMap, PlanOutcome, RouterLink],
+  imports: [GeographicMap, LastPlan, RouterLink],
   selector: 'app-active-plan',
   styleUrl: './active-plan.scss',
   templateUrl: './active-plan.html',

@@ -37,6 +37,10 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         stored.Deadline.Should().Be(stored.StartedAt.AddMinutes(Walk.AvailableMinutes));
         stored.Steps.Select(step => step.ChallengeId).Should().Contain(QuizSeed.PublishedOldTown.Id);
         stored.Steps.Select(step => step.Position).Should().Equal(Enumerable.Range(1, stored.Steps.Count));
+        var job = Factory.Jobs.Scheduled.Should()
+            .ContainSingle(scheduled => scheduled.JobName == PlanDeadlineJobHandler.Name && scheduled.EntityId == planId)
+            .Subject;
+        job.ScheduledFor.Should().BeCloseTo(stored.Deadline, TimeSpan.FromMilliseconds(1));
     }
 
     [Fact]
@@ -121,6 +125,9 @@ public class GamePlanningCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
+    // The job is not run through JobRunningService.RunAsync, which runs a job stored on the shared
+    // schema: the module's tests can neither seed that job nor read it, because the shared DbContext
+    // is internal to Shared. So the test calls the plan's handler the way the runner would.
     [Fact]
     public async Task Deadline_job_ends_the_active_plan_as_failed_at_its_deadline()
     {

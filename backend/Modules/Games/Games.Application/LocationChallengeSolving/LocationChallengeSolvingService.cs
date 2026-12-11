@@ -9,7 +9,6 @@ using Games.Domain.Challenges;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
-using Shared.Contracts.Jobs;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.LocationChallengeSolving;
@@ -24,7 +23,6 @@ public sealed class LocationChallengeSolvingService
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly ActivePlanSettlement _planSettlement;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJobScheduler _jobs;
 
     public LocationChallengeSolvingService(
         ILocationChallengeRepository challengeRepository,
@@ -34,8 +32,7 @@ public sealed class LocationChallengeSolvingService
         LocationChallengeSolver solver,
         ExperienceAwarding experienceAwarding,
         ActivePlanSettlement planSettlement,
-        IUnitOfWork unitOfWork,
-        IJobScheduler jobs)
+        IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _attemptRepository = attemptRepository;
@@ -45,7 +42,6 @@ public sealed class LocationChallengeSolvingService
         _experienceAwarding = experienceAwarding;
         _planSettlement = planSettlement;
         _unitOfWork = unitOfWork;
-        _jobs = jobs;
     }
 
     public async Task<Guid> ActivateAsync(Guid explorerId, Guid challengeId, LocationDto position)
@@ -92,10 +88,7 @@ public sealed class LocationChallengeSolvingService
         }
         await _unitOfWork.SaveChangesAsync();
 
-        foreach (var planId in endedPlanIds)
-        {
-            await _jobs.CancelAsync(PlanDeadlineJobHandler.Name, planId);
-        }
+        await _planSettlement.CancelDeadlinesAsync(endedPlanIds);
     }
 
     private async Task<LocationChallenge> GetChallengeAsync(Guid challengeId)

@@ -1,3 +1,4 @@
+using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
 using Games.Application.LocationChallenges;
 using Games.Application.Quizzes;
@@ -6,31 +7,32 @@ using Games.Domain.GamePlanning;
 
 namespace Games.Application.GamePlanning;
 
-// The one place a plan is suggested from what the explorer asked for. Showing a suggestion and
-// starting a plan need the same one, so it lives here instead of being repeated in each class.
+// The one place a plan is suggested from what the explorer asked for, and where the published
+// challenges and the explorer's solving times a plan is measured against are read. Showing,
+// starting, settling and ending a plan need the same steps, so they live here instead of being
+// repeated in each class.
 public sealed class PlanSuggestionLoader
 {
     private readonly IQuizReadRepository _quizReadRepository;
     private readonly ILocationChallengeReadRepository _challengeReadRepository;
+    private readonly IChallengeProgressReadRepository _progressReadRepository;
     private readonly GamePlanner _planner;
 
     public PlanSuggestionLoader(
         IQuizReadRepository quizReadRepository,
         ILocationChallengeReadRepository challengeReadRepository,
+        IChallengeProgressReadRepository progressReadRepository,
         GamePlanner planner)
     {
         _quizReadRepository = quizReadRepository;
         _challengeReadRepository = challengeReadRepository;
+        _progressReadRepository = progressReadRepository;
         _planner = planner;
     }
 
     public async Task<PlanSuggestionDto> SuggestAsync(Guid explorerId, PlanSuggestionQuery query)
     {
-        var request = new PlanRequest(
-            new Location(query.StartLatitude, query.StartLongitude),
-            new Location(query.EndLatitude, query.EndLongitude),
-            query.AvailableMinutes,
-            query.Themes ?? []);
+        var request = ToRequest(query);
 
         var challengesById = await LoadPublishedAsync(explorerId);
         var candidates = challengesById.Values.Select(ToCandidate).ToList();
@@ -46,6 +48,28 @@ public sealed class PlanSuggestionLoader
             suggestion.WalkingMinutes,
             suggestion.ChallengeMinutes,
             suggestion.Outcome);
+    }
+
+    public static PlanRequest ToRequest(PlanSuggestionQuery query)
+    {
+        return new PlanRequest(
+            new Location(query.StartLatitude, query.StartLongitude),
+            new Location(query.EndLatitude, query.EndLongitude),
+            query.AvailableMinutes,
+            query.Themes ?? []);
+    }
+
+    public async Task<HashSet<Guid>> LoadPublishedIdsAsync(Guid explorerId)
+    {
+        var challengesById = await LoadPublishedAsync(explorerId);
+        return [.. challengesById.Keys];
+    }
+
+    // When the explorer solved each challenge they have solved.
+    public async Task<Dictionary<Guid, DateTime>> LoadSolvedAtAsync(Guid explorerId)
+    {
+        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([explorerId]);
+        return completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
     }
 
     // The published quizzes and location challenges, which are the kinds a plan can hold.

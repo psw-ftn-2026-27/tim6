@@ -7,6 +7,7 @@ using Games.Domain.Challenges;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
 using Games.Tests.Integration.Seeds;
+using Shared.Domain;
 using Shared.Tests;
 using Xunit;
 
@@ -106,12 +107,80 @@ public class GamePlanningQueryTests : BaseIntegrationTest
         var explorerId = GamePlanSeed.ExplorerWithEndedPlans;
         var client = Factory.CreateClientFor(explorerId, "explorer");
 
-        var history = await client.GetFromJsonAsync<List<EndedPlanDto>>("/api/games/game-plan/history", JsonOptions);
+        var history = await client.GetFromJsonAsync<PageResult<EndedPlanDto>>("/api/games/game-plan/history", JsonOptions);
 
         var expectedIds = GamePlanSeed.All
             .Where(plan => plan.ExplorerId == explorerId && plan.Status != GamePlanStatus.Active)
             .OrderByDescending(plan => plan.StartedAt)
             .Select(plan => plan.Id);
-        history!.Select(plan => plan.Id).Should().Equal(expectedIds);
+        history!.Items.Select(plan => plan.Id).Should().Equal(expectedIds);
+        history.TotalCount.Should().Be(expectedIds.Count());
+    }
+
+    [Fact]
+    public async Task History_page_holds_only_the_plans_of_that_page()
+    {
+        var explorerId = GamePlanSeed.ExplorerWithEndedPlans;
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+
+        var history = await client.GetFromJsonAsync<PageResult<EndedPlanDto>>(
+            "/api/games/game-plan/history?page=2&pageSize=1", JsonOptions);
+
+        var endedPlans = GamePlanSeed.All
+            .Where(plan => plan.ExplorerId == explorerId && plan.Status != GamePlanStatus.Active)
+            .OrderByDescending(plan => plan.StartedAt)
+            .ToList();
+        history!.Items.Select(plan => plan.Id).Should().Equal(endedPlans[1].Id);
+        history.TotalCount.Should().Be(endedPlans.Count);
+    }
+
+    [Fact]
+    public async Task Last_outcome_is_the_explorers_newest_ended_plan()
+    {
+        var explorerId = GamePlanSeed.ExplorerWithEndedPlans;
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+
+        var outcome = await client.GetFromJsonAsync<EndedPlanDto>("/api/games/game-plan/last-outcome", JsonOptions);
+
+        var newest = GamePlanSeed.All
+            .Where(plan => plan.ExplorerId == explorerId && plan.Status != GamePlanStatus.Active)
+            .MaxBy(plan => plan.StartedAt)!;
+        outcome!.Id.Should().Be(newest.Id);
+        outcome.Status.Should().Be(newest.Status);
+        outcome.BonusXp.Should().Be(newest.BonusAward?.Amount);
+    }
+
+    [Fact]
+    public async Task Explorer_who_has_not_ended_a_plan_gets_no_last_outcome()
+    {
+        var client = Factory.CreateClientFor(GamePlanSeed.ExplorerWithAPlanOfOneUnsolvedQuiz, "explorer");
+
+        var response = await client.GetAsync("/api/games/game-plan/last-outcome");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Theory]
+    [InlineData("/api/games/game-plan/last-outcome")]
+    [InlineData("/api/games/game-plan/history")]
+    public async Task Anonymous_user_cannot_read_ended_plans(string url)
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(url);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Theory]
+    [InlineData("/api/games/game-plan/last-outcome")]
+    [InlineData("/api/games/game-plan/history")]
+    public async Task Administrator_cannot_read_ended_plans(string url)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(url);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Application.GamePlanning;
 using Games.Application.QuizSolving;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
@@ -220,5 +221,6 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
         plan.CompletedByChallengeId.Should().Be(QuizSeed.PublishedOldTown.Id);
         assertContext.ExplorerExperiences.Single(stored => stored.TouristId == explorerId)
             .TotalXp.Should().Be(totalBeforeBonus + PlanSettler.BonusXp);
+        Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
     }
 }

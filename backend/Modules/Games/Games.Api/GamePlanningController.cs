@@ -2,6 +2,7 @@ using Games.Application.GamePlanning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
+using Shared.Domain;
 
 namespace Games.Api;
 
@@ -40,9 +41,11 @@ public sealed class GamePlanningController : ControllerBase
     }
 
     [HttpGet("history")]
-    public async Task<ActionResult<List<EndedPlanDto>>> GetHistory()
+    public async Task<ActionResult<PageResult<EndedPlanDto>>> GetHistory(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        return await _planningQueries.GetPlanHistoryAsync(User.GetUserId());
+        return await _planningQueries.GetPlanHistoryAsync(User.GetUserId(), page, pageSize);
     }
 
     [HttpPost]

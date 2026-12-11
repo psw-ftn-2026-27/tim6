@@ -3,6 +3,7 @@ using Games.Application.GamePlanning;
 using Games.Application.GamePlans;
 using Games.Domain.GamePlans;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain;
 
 namespace Games.Infrastructure.Persistence.GamePlans;
 
@@ -15,9 +16,17 @@ internal sealed class GamePlanReadRepository : IGamePlanReadRepository
         _dbContext = dbContext;
     }
 
-    public Task<List<EndedPlanDto>> GetEndedByExplorerAsync(Guid explorerId)
+    public async Task<PageResult<EndedPlanDto>> GetEndedByExplorerAsync(Guid explorerId, int page, int pageSize)
     {
-        return EndedByExplorer(explorerId).ToListAsync();
+        var ended = EndedByExplorer(explorerId);
+
+        var totalCount = await ended.CountAsync();
+        var items = await ended
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PageResult<EndedPlanDto>(items, totalCount);
     }
 
     public Task<EndedPlanDto?> GetLastEndedByExplorerAsync(Guid explorerId)

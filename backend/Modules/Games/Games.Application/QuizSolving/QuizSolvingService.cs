@@ -8,7 +8,6 @@ using Games.Domain.Challenges;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.QuizAttempts;
 using Games.Domain.Quizzes;
-using Shared.Contracts.Jobs;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.QuizSolving;
@@ -22,7 +21,6 @@ public sealed class QuizSolvingService
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly ActivePlanSettlement _planSettlement;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJobScheduler _jobs;
 
     public QuizSolvingService(
         IQuizRepository quizRepository,
@@ -31,8 +29,7 @@ public sealed class QuizSolvingService
         ExplorerExperienceLoader experienceLoader,
         ExperienceAwarding experienceAwarding,
         ActivePlanSettlement planSettlement,
-        IUnitOfWork unitOfWork,
-        IJobScheduler jobs)
+        IUnitOfWork unitOfWork)
     {
         _quizRepository = quizRepository;
         _progressRepository = progressRepository;
@@ -41,7 +38,6 @@ public sealed class QuizSolvingService
         _experienceAwarding = experienceAwarding;
         _planSettlement = planSettlement;
         _unitOfWork = unitOfWork;
-        _jobs = jobs;
     }
 
     public async Task<Guid> SubmitAttemptAsync(Guid quizId, Guid touristId, SubmitAttemptDto dto)
@@ -73,10 +69,7 @@ public sealed class QuizSolvingService
         var endedPlanIds = await _planSettlement.SettleAfterSolvingAsync(progress, experience);
         await _unitOfWork.SaveChangesAsync();
 
-        foreach (var planId in endedPlanIds)
-        {
-            await _jobs.CancelAsync(PlanDeadlineJobHandler.Name, planId);
-        }
+        await _planSettlement.CancelDeadlinesAsync(endedPlanIds);
 
         return attempt.Id;
     }

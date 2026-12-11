@@ -1,7 +1,6 @@
 using Games.Application.GamePlanning;
 using Games.Application.LocationChallenges;
 using Games.Domain.LocationChallenges;
-using Shared.Contracts.Jobs;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.LocationChallengePublishing;
@@ -11,18 +10,15 @@ public sealed class LocationChallengePublishingService
     private readonly ILocationChallengeRepository _challengeRepository;
     private readonly ActivePlanSettlement _planSettlement;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJobScheduler _jobs;
 
     public LocationChallengePublishingService(
         ILocationChallengeRepository challengeRepository,
         ActivePlanSettlement planSettlement,
-        IUnitOfWork unitOfWork,
-        IJobScheduler jobs)
+        IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _planSettlement = planSettlement;
         _unitOfWork = unitOfWork;
-        _jobs = jobs;
     }
 
     public async Task PublishAsync(Guid challengeId)
@@ -41,10 +37,7 @@ public sealed class LocationChallengePublishingService
         var endedPlanIds = await _planSettlement.SettleAfterRetiringAsync(challenge.Id);
         await _unitOfWork.SaveChangesAsync();
 
-        foreach (var planId in endedPlanIds)
-        {
-            await _jobs.CancelAsync(PlanDeadlineJobHandler.Name, planId);
-        }
+        await _planSettlement.CancelDeadlinesAsync(endedPlanIds);
     }
 
     public async Task ArchiveAsync(Guid challengeId)

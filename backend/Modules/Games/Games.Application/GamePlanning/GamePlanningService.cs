@@ -1,7 +1,4 @@
-using Games.Application.ChallengeProgresses;
 using Games.Application.GamePlans;
-using Games.Domain.Challenges;
-using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
 using Shared.Contracts.Jobs;
 using Shared.Domain.Exceptions;
@@ -13,7 +10,6 @@ public sealed class GamePlanningService
     private readonly IGamePlanRepository _planRepository;
     private readonly PlanSuggestionLoader _suggestionLoader;
     private readonly PlanStarter _planStarter;
-    private readonly IChallengeProgressReadRepository _progressReadRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJobScheduler _jobs;
 
@@ -21,14 +17,12 @@ public sealed class GamePlanningService
         IGamePlanRepository planRepository,
         PlanSuggestionLoader suggestionLoader,
         PlanStarter planStarter,
-        IChallengeProgressReadRepository progressReadRepository,
         IUnitOfWork unitOfWork,
         IJobScheduler jobs)
     {
         _planRepository = planRepository;
         _suggestionLoader = suggestionLoader;
         _planStarter = planStarter;
-        _progressReadRepository = progressReadRepository;
         _unitOfWork = unitOfWork;
         _jobs = jobs;
     }
@@ -40,16 +34,10 @@ public sealed class GamePlanningService
         var suggestion = await _suggestionLoader.SuggestAsync(explorerId, query);
         var activePlan = await _planRepository.GetActiveByExplorerAsync(explorerId);
 
-        var request = new PlanRequest(
-            new Location(query.StartLatitude, query.StartLongitude),
-            new Location(query.EndLatitude, query.EndLongitude),
-            query.AvailableMinutes,
-            query.Themes ?? []);
-
         var plan = _planStarter.Start(
             explorerId,
             activePlan,
-            request,
+            PlanSuggestionLoader.ToRequest(query),
             suggestion.Challenges.Select(challenge => challenge.Id).ToList(),
             DateTime.UtcNow);
         _planRepository.Add(plan);
@@ -69,11 +57,10 @@ public sealed class GamePlanningService
             throw new NotFoundException("You have no active plan.");
         }
 
-        var challengesById = await _suggestionLoader.LoadPublishedAsync(explorerId);
-        var completed = await _progressReadRepository.GetCompletedChallengesByUsersAsync([explorerId]);
-        var solvedAt = completed.ToDictionary(challenge => challenge.ChallengeId, challenge => challenge.SolvedAt);
+        var publishedIds = await _suggestionLoader.LoadPublishedIdsAsync(explorerId);
+        var solvedAt = await _suggestionLoader.LoadSolvedAtAsync(explorerId);
 
-        plan.Abandon(DateTime.UtcNow, challengesById.Keys, solvedAt);
+        plan.Abandon(DateTime.UtcNow, publishedIds, solvedAt);
         await _unitOfWork.SaveChangesAsync();
 
         await _jobs.CancelAsync(PlanDeadlineJobHandler.Name, plan.Id);
