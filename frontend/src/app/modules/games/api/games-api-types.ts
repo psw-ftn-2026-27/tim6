@@ -188,6 +188,16 @@ export interface ChallengeOnMapDto {
   isSolved: boolean;
   distanceInMeters: number | null;
   canActivate: boolean;
+  groupHunt: GroupHuntOnMapSectionDto | null;
+}
+
+export interface GroupHuntOnMapSectionDto {
+  description: string;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  waitingCount: number;
+  isWaiting: boolean;
 }
 
 export type SolvingStatus = 'Active' | 'Left' | 'Solved' | 'Closed';
@@ -429,4 +439,32 @@ export type StationMoveDirection = 'Up' | 'Down';
 
 export interface MoveStationDto {
   direction: StationMoveDirection;
+}
+
+export interface WaitingRoomHuntDto {
+  id: string;
+  name: string;
+  meetingPoint: LocationDto;
+  meetingAreaRadiusInMeters: number;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+}
+
+export interface GroupMemberDto {
+  touristId: string;
+  email: string;
+}
+
+export interface FormedGroupDto {
+  formedAt: string;
+  members: GroupMemberDto[];
+}
+
+export interface WaitingRoomDto {
+  hunt: WaitingRoomHuntDto;
+  waitingCount: number;
+  isWaiting: boolean;
+  formationDeadline: string | null;
+  formedGroup: FormedGroupDto | null;
 }

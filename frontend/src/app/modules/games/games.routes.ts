@@ -6,6 +6,7 @@ import { GamesHome } from './games-home/games-home';
 import { CreateGroupHunt } from './group-hunt-authoring/create-group-hunt/create-group-hunt';
 import { GroupHuntDetail } from './group-hunt-authoring/group-hunt-detail/group-hunt-detail';
 import { GroupHuntList } from './group-hunt-authoring/group-hunt-list/group-hunt-list';
+import { WaitingRoom } from './group-hunt-waiting/waiting-room/waiting-room';
 import { LocationChallengeList } from './location-challenge-authoring/location-challenge-list/location-challenge-list';
 import { AvailableChallenges } from './location-challenge-solving/available-challenges/available-challenges';
 import { SolveLocationChallenge } from './location-challenge-solving/solve-location-challenge/solve-location-challenge';
@@ -40,4 +41,5 @@ export const gamesRoutes: Routes = [
   { path: 'group-hunts', component: GroupHuntList, canActivate: [roleGuard('administrator')] },
   { path: 'group-hunts/create', component: CreateGroupHunt, canActivate: [roleGuard('administrator')] },
   { path: 'group-hunts/:id', component: GroupHuntDetail, canActivate: [roleGuard('administrator')] },
+  { path: 'group-hunts/:id/waiting-room', component: WaitingRoom, canActivate: [roleGuard('explorer')] },
 ];
