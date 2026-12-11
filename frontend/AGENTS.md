@@ -159,8 +159,8 @@ construct means adding a lesson, so treat it as a platform decision.
 - Periodic check: a `setInterval` started on the page, stopped with `clearInterval` in
   `inject(DestroyRef).onDestroy(...)` and when the work it serves ends; a new check does not
   start while the previous one is pending. Used only when a card requires repetition
-  (E22, G22, and Games' group hunt waiting room and group hunt game); the map README has
-  the example.
+  (E22, G22, and Games' group hunt waiting room, group hunt game and game plan countdown);
+  the map README has the example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.

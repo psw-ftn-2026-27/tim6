@@ -1,4 +1,4 @@
-using Games.Domain.Challenges;
+using Games.Domain.GamePlanning;
 using Shared.Domain.Exceptions;
 
 namespace Games.Domain.GamePlans;
@@ -7,14 +7,14 @@ namespace Games.Domain.GamePlans;
 // one lives here (P1).
 public sealed class PlanStarter
 {
-    public GamePlan Start(Guid explorerId, GamePlan? activePlan, Location start, Location end,
-        int availableMinutes, IReadOnlyList<Guid> challengeIds, DateTime startedAt)
+    public GamePlan Start(Guid explorerId, GamePlan? activePlan, PlanRequest request,
+        IReadOnlyList<Guid> challengeIds, DateTime now)
     {
         if (activePlan is not null)
         {
             throw new DomainException("You already have an active plan.");
         }
 
-        return new GamePlan(explorerId, start, end, availableMinutes, challengeIds, startedAt);
+        return new GamePlan(explorerId, request, challengeIds, now);
     }
 }

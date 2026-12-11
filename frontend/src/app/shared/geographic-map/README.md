@@ -302,7 +302,7 @@ Adresa, tipovi i imena polja u primeru su ilustracija; svaki tim koristi svoje.
 ## Provera na svakih 10 sekundi
 
 Kad kartica traži da se nešto proverava u ponavljanju (E22, G22, a u Games-u čekaonica i igra
-grupne potrage), stranica pokrene
+grupne potrage i odbrojavanje plana igre), stranica pokrene
 `setInterval` i zaustavi ga sa `clearInterval`, i kad se stranica napusti
 (`inject(DestroyRef).onDestroy(...)`) i kad se završi posao kome provera služi (na primer kad
 sesija završi). Pozicija se uzima iz resursa stranice (`explorerPosition()` iz primera

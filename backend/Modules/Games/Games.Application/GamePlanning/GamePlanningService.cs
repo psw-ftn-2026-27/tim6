@@ -1,5 +1,6 @@
 using Games.Application.GamePlans;
 using Games.Domain.Challenges;
+using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
 using Shared.Domain.Exceptions;
 
@@ -31,12 +32,16 @@ public sealed class GamePlanningService
         var suggestion = await _suggestionLoader.SuggestAsync(explorerId, query);
         var activePlan = await _planRepository.GetActiveByExplorerAsync(explorerId);
 
-        var plan = _planStarter.Start(
-            explorerId,
-            activePlan,
+        var request = new PlanRequest(
             new Location(query.StartLatitude, query.StartLongitude),
             new Location(query.EndLatitude, query.EndLongitude),
             query.AvailableMinutes,
+            query.Themes ?? []);
+
+        var plan = _planStarter.Start(
+            explorerId,
+            activePlan,
+            request,
             suggestion.Challenges.Select(challenge => challenge.Id).ToList(),
             DateTime.UtcNow);
         _planRepository.Add(plan);

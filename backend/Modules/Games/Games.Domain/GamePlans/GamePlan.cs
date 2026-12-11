@@ -1,4 +1,5 @@
 using Games.Domain.Challenges;
+using Games.Domain.GamePlanning;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -21,8 +22,7 @@ public sealed class GamePlan : AggregateRoot
 
     private GamePlan() { }
 
-    public GamePlan(Guid explorerId, Location start, Location end, int availableMinutes,
-        IReadOnlyList<Guid> challengeIds, DateTime startedAt)
+    public GamePlan(Guid explorerId, PlanRequest request, IReadOnlyList<Guid> challengeIds, DateTime startedAt)
         : base(Guid.NewGuid())
     {
         if (challengeIds.Count == 0)
@@ -31,10 +31,10 @@ public sealed class GamePlan : AggregateRoot
         }
 
         ExplorerId = explorerId;
-        Start = start;
-        End = end;
+        Start = request.Start;
+        End = request.End;
         StartedAt = startedAt;
-        Deadline = startedAt.AddMinutes(availableMinutes);
+        Deadline = startedAt.AddMinutes(request.AvailableMinutes);
         Status = GamePlanStatus.Active;
         _steps.AddRange(challengeIds.Select((challengeId, index) => new PlanStep(challengeId, index + 1)));
     }

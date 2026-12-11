@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Games.Domain.Challenges;
+using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
 using Shared.Domain.Exceptions;
 using Xunit;
@@ -31,8 +32,10 @@ public class GamePlanTests
 
     [Theory]
     [InlineData(-1, false)]
+    [InlineData(0, false)]
     [InlineData(1, true)]
     [InlineData(3599, true)]
+    [InlineData(3600, false)]
     [InlineData(3601, false)]
     public void Challenge_is_solved_in_the_plan_only_between_its_start_and_deadline(int secondsAfterStart, bool isSolved)
     {
@@ -88,7 +91,9 @@ public class GamePlanTests
     // A sixty-minute plan with the challenges in the given order.
     private static GamePlan Plan(params Guid[] challengeIds)
     {
-        return new GamePlan(Guid.NewGuid(), new Location(45.25, 19.84), new Location(45.25, 19.86), 60,
-            challengeIds, StartedAt);
+        var request = new PlanRequest(new Location(45.25, 19.84), new Location(45.25, 19.86), 60,
+            [ChallengeTheme.Sights]);
+
+        return new GamePlan(Guid.NewGuid(), request, challengeIds, StartedAt);
     }
 }
