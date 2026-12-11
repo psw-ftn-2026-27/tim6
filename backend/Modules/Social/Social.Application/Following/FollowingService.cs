@@ -36,9 +36,10 @@ public sealed class FollowingService
     public async Task CancelFollowRequestAsync(Guid userId, Guid requestId)
     {
         var request = await GetRequestAsync(requestId);
+        var existingFollow = await _followRepository.GetAsync(request.SenderId, request.RecipientId);
 
-        request.EnsureCanBeCancelledBy(userId);
-        _requestRepository.Remove(request);
+        var followToRemove = _requestProcessor.Cancel(request, userId, existingFollow);
+        RemoveFollowAndRequest(followToRemove, request);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -55,8 +56,12 @@ public sealed class FollowingService
     {
         var request = await GetRequestAsync(requestId);
         var reversePendingRequest = await _requestRepository.GetAsync(userId, request.SenderId);
+        var existingFollow = await _followRepository.GetAsync(request.SenderId, request.RecipientId);
+        var reverseExistingFollow = await _followRepository.GetAsync(request.RecipientId, request.SenderId);
 
-        foreach (var follow in _requestProcessor.Accept(request, userId, reversePendingRequest))
+        var missingFollows = _requestProcessor.Accept(
+            request, userId, reversePendingRequest, existingFollow, reverseExistingFollow);
+        foreach (var follow in missingFollows)
         {
             _followRepository.Add(follow);
         }
@@ -73,9 +78,10 @@ public sealed class FollowingService
     public async Task RejectFollowRequestAsync(Guid userId, Guid requestId)
     {
         var request = await GetRequestAsync(requestId);
+        var existingFollow = await _followRepository.GetAsync(request.SenderId, request.RecipientId);
 
-        request.EnsureCanBeRejectedBy(userId);
-        _requestRepository.Remove(request);
+        var followToRemove = _requestProcessor.Reject(request, userId, existingFollow);
+        RemoveFollowAndRequest(followToRemove, request);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -92,6 +98,16 @@ public sealed class FollowingService
     {
         return await _requestRepository.GetByIdAsync(requestId)
             ?? throw new NotFoundException($"Follow request {requestId} does not exist.");
+    }
+
+    private void RemoveFollowAndRequest(Follow? followToRemove, FollowRequest request)
+    {
+        if (followToRemove is not null)
+        {
+            _followRepository.Remove(followToRemove);
+        }
+
+        _requestRepository.Remove(request);
     }
 
     private void AddOutcome(FollowRequestOutcome outcome)

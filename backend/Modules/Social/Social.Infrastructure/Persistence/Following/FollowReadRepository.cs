@@ -1,22 +1,35 @@
 using Microsoft.EntityFrameworkCore;
+using Neo4j.Driver;
 using Social.Application.Following;
 using Social.Domain.Following;
 
 namespace Social.Infrastructure.Persistence.Following;
 
+/// <summary>
+/// Reads follows from the graph and pending requests from PostgreSQL; a read that needs both
+/// combines them in memory.
+/// </summary>
 internal sealed class FollowReadRepository : IFollowReadRepository
 {
     private readonly SocialDbContext _dbContext;
+    private readonly IDriver _graph;
 
-    public FollowReadRepository(SocialDbContext dbContext)
+    public FollowReadRepository(SocialDbContext dbContext, IDriver graph)
     {
         _dbContext = dbContext;
+        _graph = graph;
     }
 
     public async Task<FollowStatus> GetFollowStatusAsync(Guid userId, Guid otherUserId)
     {
-        if (await _dbContext.Follows.AnyAsync(follow =>
-                follow.FollowerId == userId && follow.FollowedUserId == otherUserId))
+        var follows = await _graph.ExecutableQuery("""
+                MATCH (:User {id: $userId})-[follows:FOLLOWS]->(:User {id: $otherUserId})
+                RETURN follows
+                """)
+            .WithParameters(new { userId = userId.ToString(), otherUserId = otherUserId.ToString() })
+            .ExecuteAsync();
+
+        if (follows.Result.Count > 0)
         {
             return FollowStatus.Following;
         }
@@ -29,24 +42,33 @@ internal sealed class FollowReadRepository : IFollowReadRepository
 
     public async Task<Dictionary<Guid, FollowStatus>> GetFollowStatusesAsync(Guid userId, List<Guid> otherUserIds)
     {
-        var relations = await _dbContext.Follows
-            .Where(follow => follow.FollowerId == userId && otherUserIds.Contains(follow.FollowedUserId))
-            .Select(follow => new { UserId = follow.FollowedUserId, Status = FollowStatus.Following })
-            .Concat(_dbContext.FollowRequests
-                .Where(request => request.SenderId == userId && otherUserIds.Contains(request.RecipientId))
-                .Select(request => new { UserId = request.RecipientId, Status = FollowStatus.Pending }))
+        var followed = await _graph.ExecutableQuery("""
+                MATCH (:User {id: $userId})-[:FOLLOWS]->(followed:User)
+                WHERE followed.id IN $otherUserIds
+                RETURN followed.id AS id
+                """)
+            .WithParameters(new
+            {
+                userId = userId.ToString(),
+                otherUserIds = otherUserIds.Select(otherUserId => otherUserId.ToString()).ToList()
+            })
+            .ExecuteAsync();
+
+        var pendingRecipientIds = await _dbContext.FollowRequests
+            .Where(request => request.SenderId == userId && otherUserIds.Contains(request.RecipientId))
+            .Select(request => request.RecipientId)
             .ToListAsync();
 
         var statuses = otherUserIds.Distinct().ToDictionary(otherUserId => otherUserId, _ => FollowStatus.Follow);
-        foreach (var relation in relations.Where(relation => relation.Status == FollowStatus.Pending))
+        foreach (var recipientId in pendingRecipientIds)
         {
-            statuses[relation.UserId] = FollowStatus.Pending;
+            statuses[recipientId] = FollowStatus.Pending;
         }
 
         // Written after Pending, so Following wins when both exist for the same user.
-        foreach (var relation in relations.Where(relation => relation.Status == FollowStatus.Following))
+        foreach (var record in followed.Result)
         {
-            statuses[relation.UserId] = FollowStatus.Following;
+            statuses[Guid.Parse(record["id"].As<string>())] = FollowStatus.Following;
         }
 
         return statuses;
@@ -61,12 +83,18 @@ internal sealed class FollowReadRepository : IFollowReadRepository
             .ToListAsync();
     }
 
-    public Task<List<FollowedUserDto>> GetFollowedUsersAsync(Guid followerId)
+    public async Task<List<FollowedUserDto>> GetFollowedUsersAsync(Guid followerId)
     {
-        return _dbContext.Follows
-            .Where(follow => follow.FollowerId == followerId)
-            .Select(follow => new FollowedUserDto(follow.FollowedUserId, null))
-            .ToListAsync();
+        var followed = await _graph.ExecutableQuery("""
+                MATCH (:User {id: $followerId})-[:FOLLOWS]->(followed:User)
+                RETURN followed.id AS id
+                """)
+            .WithParameters(new { followerId = followerId.ToString() })
+            .ExecuteAsync();
+
+        return followed.Result
+            .Select(record => new FollowedUserDto(Guid.Parse(record["id"].As<string>()), null))
+            .ToList();
     }
 
     public Task<List<ReceivedFollowRequestDto>> GetReceivedRequestsAsync(Guid recipientId)
@@ -78,15 +106,20 @@ internal sealed class FollowReadRepository : IFollowReadRepository
             .ToListAsync();
     }
 
-    public Task<List<FollowerDto>> GetFollowersAsync(Guid followedUserId)
+    public async Task<List<FollowerDto>> GetFollowersAsync(Guid followedUserId)
     {
-        return _dbContext.Follows
-            .Where(follow => follow.FollowedUserId == followedUserId)
-            .Select(follow => new FollowerDto(
-                follow.FollowerId,
-                _dbContext.Follows.Any(other =>
-                    other.FollowerId == followedUserId && other.FollowedUserId == follow.FollowerId),
+        var followers = await _graph.ExecutableQuery("""
+                MATCH (follower:User)-[:FOLLOWS]->(user:User {id: $followedUserId})
+                RETURN follower.id AS id, EXISTS { (user)-[:FOLLOWS]->(follower) } AS isFollowedBack
+                """)
+            .WithParameters(new { followedUserId = followedUserId.ToString() })
+            .ExecuteAsync();
+
+        return followers.Result
+            .Select(record => new FollowerDto(
+                Guid.Parse(record["id"].As<string>()),
+                record["isFollowedBack"].As<bool>(),
                 null))
-            .ToListAsync();
+            .ToList();
     }
 }

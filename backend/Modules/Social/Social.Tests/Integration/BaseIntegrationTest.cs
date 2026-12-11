@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Exploration.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence;
+using Neo4j.Driver;
 using Payment.Infrastructure.Persistence;
 using Shared.Tests;
 using Social.Infrastructure.Persistence;
@@ -29,8 +30,29 @@ public abstract class BaseIntegrationTest
     {
         Factory = factory;
         Factory.Reseed<SocialDbContext>(SocialSeed.All);
+        Factory.ReseedGraph(SeedFollowsAsync);
         Factory.Reseed<ExplorationDbContext>([.. TourSeed.All, .. TourExecutionSeed.All]);
         Factory.Reseed<PaymentDbContext>(PurchaseTokenSeed.All);
         Factory.Reseed<GamesDbContext>([.. LocationChallengeSeed.All, .. ChallengeProgressSeed.All]);
+    }
+
+    private static Task SeedFollowsAsync(IDriver graph)
+    {
+        return graph.ExecutableQuery("""
+                UNWIND $follows AS follow
+                MERGE (follower:User {id: follow.followerId})
+                MERGE (followed:User {id: follow.followedUserId})
+                CREATE (follower)-[:FOLLOWS {createdAt: follow.createdAt}]->(followed)
+                """)
+            .WithParameters(new
+            {
+                follows = FollowSeed.All.Select(follow => new Dictionary<string, object>
+                {
+                    ["followerId"] = follow.FollowerId.ToString(),
+                    ["followedUserId"] = follow.FollowedUserId.ToString(),
+                    ["createdAt"] = follow.CreatedAt
+                }).ToList()
+            })
+            .ExecuteAsync();
     }
 }
