@@ -60,13 +60,19 @@ public sealed class CartQueries
         int walletBalance,
         CartPrice cartPrice)
     {
-        var items = cartPrice.Items.Select(item => new CartItemDto(
-            item.EntityId,
-            item.Name,
-            item.OriginalPrice,
-            products.Any(product => product.EntityId == item.EntityId && product.IsInOffer),
-            item.CouponDiscount,
-            item.PriceAfterCoupon)).ToList();
+        var items = cartPrice.Items.Select(item =>
+        {
+            var cartItem = cart.Items.Single(cartItem => cartItem.EntityId == item.EntityId);
+            return new CartItemDto(
+                item.EntityId,
+                item.Name,
+                cartItem.PriceWhenAdded,
+                item.OriginalPrice,
+                cartItem.IsPriceChanged,
+                products.Any(product => product.EntityId == item.EntityId && product.IsInOffer),
+                item.CouponDiscount,
+                item.PriceAfterCoupon);
+        }).ToList();
 
         return new CartDto(
             items,

@@ -61,6 +61,7 @@ public static class PaymentModuleExtensions
 
         services.AddScoped<CartFiller>();
         services.AddScoped<CartCheckout>();
+        services.AddScoped<CartRepricer>();
 
         services.AddScoped<MyWalletService>();
         services.AddScoped<MyWalletQueries>();
@@ -84,6 +85,9 @@ public static class PaymentModuleExtensions
         services.AddScoped<SalesOverviewQueries>();
 
         services.AddScoped<IPaymentApi, PaymentApi>();
+
+        services.AddJobHandler<DiscountStartHandler>();
+        services.AddJobHandler<DiscountEndHandler>();
 
         return services;
     }

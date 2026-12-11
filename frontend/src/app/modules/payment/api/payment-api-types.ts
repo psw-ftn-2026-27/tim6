@@ -114,7 +114,9 @@ export interface CouponDto {
 export interface CartItemDto {
   entityId: string;
   name: string;
+  priceWhenAdded: number;
   price: number;
+  isPriceChanged: boolean;
   isAvailable: boolean;
   couponDiscount: number;
   priceAfterCoupon: number;

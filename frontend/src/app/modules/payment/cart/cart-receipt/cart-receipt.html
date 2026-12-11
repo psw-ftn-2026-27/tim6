@@ -8,7 +8,15 @@
         @if (!item.isAvailable) {
           <span class="badge badge--warning">unavailable</span>
         }
-        <p class="price-line">Original price: <span class="ec-amount">{{ item.price }} EC</span></p>
+        @if (item.isPriceChanged) {
+          <span class="badge badge--warning">price changed</span>
+          <p class="price-line">
+            Previous price: <s class="ec-amount previous-price">{{ item.priceWhenAdded }} EC</s>
+          </p>
+          <p class="price-line">Current price: <span class="ec-amount">{{ item.price }} EC</span></p>
+        } @else {
+          <p class="price-line">Original price: <span class="ec-amount">{{ item.price }} EC</span></p>
+        }
         @if (item.couponDiscount > 0) {
           <p class="price-line discount">
             Coupon: <span class="ec-amount">−{{ item.couponDiscount }} EC</span>
