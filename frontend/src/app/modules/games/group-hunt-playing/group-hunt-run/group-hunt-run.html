@@ -1,0 +1,57 @@
+<div class="stack">
+  <p><a routerLink="/games">Back to Games</a></p>
+
+  @if (runError()) {
+    <p class="error">{{ runError() }}</p>
+  } @else if (run(); as run) {
+    <h1>{{ run.huntName }}</h1>
+
+    @if (run.status === 'Succeeded') {
+      <h2>Hunt completed!</h2>
+      <p>Finished {{ run.completedAt | date: 'dd.MM.yyyy. HH:mm' }} · in {{ duration(run) }}</p>
+      <app-solved-panel [award]="run.xpAward" [earnedXp]="run.xpAward?.awardedXp ?? 0" />
+    } @else {
+      <p>Station {{ run.activeStationNumber }} of {{ run.stationCount }} · {{ elapsedMinutes() }} min</p>
+
+      <app-run-members
+        [members]="run.members"
+        [myId]="myId()"
+        [myArrivalExpired]="myArrivalExpired()"
+      />
+      <app-run-clues [clues]="run.myClues" />
+
+      <app-geographic-map
+        [simulatorEnabled]="true"
+        [explorerPosition]="explorerPosition()"
+        (explorerMoved)="onExplorerMoved($event)"
+      />
+
+      @if (moveError()) {
+        <p class="error">{{ moveError() }}</p>
+      } @else if (loadError()) {
+        <p class="error">{{ loadError() }}</p>
+      }
+
+      <div>
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="checkingIn() || explorerPosition() === null"
+          (click)="checkIn()"
+        >
+          I'm here
+        </button>
+      </div>
+      @if (explorerPosition() === null) {
+        <p>Click the map to set your position first.</p>
+      }
+      @if (checkInError()) {
+        <p class="error">{{ checkInError() }}</p>
+      }
+    }
+
+    <app-found-stations [stations]="run.foundStations" />
+  } @else {
+    <p>Loading your group...</p>
+  }
+</div>

@@ -1,0 +1,13 @@
+@if (stations().length > 0) {
+  <section class="card stack">
+    <h2>Found stations</h2>
+    @for (station of newestFirst(); track station.number) {
+      <figure class="station">
+        @if (station.photo) {
+          <img class="station-photo" [src]="station.photo" [alt]="'Station ' + station.number" />
+        }
+        <figcaption>Station {{ station.number }}</figcaption>
+      </figure>
+    }
+  </section>
+}

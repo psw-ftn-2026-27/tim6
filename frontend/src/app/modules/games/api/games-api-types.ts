@@ -491,6 +491,37 @@ export interface FormedGroupDto {
   members: GroupMemberDto[];
 }
 
+export type GroupHuntRunStatus = 'InProgress' | 'Succeeded';
+
+export interface RunMemberDto {
+  id: string;
+  email: string;
+  clueCount: number;
+  waitingSecondsLeft: number | null;
+}
+
+export interface FoundStationDto {
+  number: number;
+  photo: string | null;
+  foundAt: string;
+}
+
+export interface GroupHuntRunStateDto {
+  id: string;
+  huntId: string;
+  huntName: string;
+  status: GroupHuntRunStatus;
+  activeStationNumber: number;
+  stationCount: number;
+  formedAt: string;
+  completedAt: string | null;
+  duration: string | null;
+  members: RunMemberDto[];
+  myClues: ClueDto[];
+  foundStations: FoundStationDto[];
+  xpAward: XpAwardDto | null;
+}
+
 export interface WaitingRoomDto {
   hunt: WaitingRoomHuntDto;
   waitingCount: number;

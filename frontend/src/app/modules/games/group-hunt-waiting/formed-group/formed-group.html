@@ -5,4 +5,9 @@
       <li>{{ member.email }}</li>
     }
   </ul>
+  <div>
+    <a class="button button--primary" [routerLink]="['/games/group-hunt-runs', group().runId]"
+      >Go to your group</a
+    >
+  </div>
 </section>
