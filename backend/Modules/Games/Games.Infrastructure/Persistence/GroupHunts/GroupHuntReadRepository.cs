@@ -1,6 +1,7 @@
 using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
 using Games.Application.GroupHuntAuthoring;
+using Games.Application.GroupHuntPlaying;
 using Games.Application.GroupHunts;
 using Games.Application.GroupHuntWaiting;
 using Games.Domain.Challenges;
@@ -96,6 +97,20 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.MeetingPointDescription,
                 hunt.MinGroupSize,
                 hunt.MaxGroupSize))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<RunHuntDto?> GetForRunAsync(Guid id)
+    {
+        return _dbContext.GroupHunts
+            .AsNoTracking()
+            .Where(hunt => hunt.Id == id)
+            .Select(hunt => new RunHuntDto(
+                hunt.Name,
+                hunt.Stations
+                    .OrderBy(station => station.Number)
+                    .Select(station => new RunStationDto(station.Number, station.Photo))
+                    .ToList()))
             .FirstOrDefaultAsync();
     }
 

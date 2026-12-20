@@ -1,5 +1,6 @@
 using Games.Application.ChallengeMap;
 using Games.Application.GroupHuntAuthoring;
+using Games.Application.GroupHuntPlaying;
 using Games.Application.GroupHuntWaiting;
 
 namespace Games.Application.GroupHunts;
@@ -12,4 +13,6 @@ public interface IGroupHuntReadRepository
     Task<List<GroupHuntOnMapDto>> GetPublishedForMapAsync();
     // Without stations and clues; null for a draft, which explorers do not see.
     Task<WaitingRoomHuntDto?> GetForWaitingRoomAsync(Guid id);
+    // Only the name and the station photos, without clues or hidden points.
+    Task<RunHuntDto?> GetForRunAsync(Guid id);
 }
