@@ -1,5 +1,6 @@
 using Games.Application.GroupHuntRuns;
 using Games.Domain.GroupHuntRuns;
+using Games.Domain.GroupHunts;
 using Games.Domain.HuntWaitingRooms;
 using Shared.Contracts.Notifications;
 
@@ -22,12 +23,12 @@ public sealed class GroupFormationRecorder
     }
 
     // The run is saved together with the room by the caller's unit of work, so the members leave the
-    // room and the run appears at once.
-    public void AddRunOf(HuntWaitingRoom room, WaitingRoomOutcome outcome, DateTime now)
+    // room and the run appears at once. The run unlocks the first station of the hunt as it forms.
+    public void AddRunOf(GroupHunt hunt, WaitingRoomOutcome outcome, DateTime now)
     {
         if (outcome.GroupFormed)
         {
-            _runRepository.Add(new GroupHuntRun(room.HuntId, outcome.Members, now));
+            _runRepository.Add(new GroupHuntRun(hunt, outcome.Members, now, Random.Shared));
         }
     }
 

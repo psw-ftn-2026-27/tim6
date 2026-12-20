@@ -11,9 +11,10 @@ internal static class GroupHuntRunSeed
 
     // WellKnownUsers.Explorer has no Identity user, so their email is unknown.
     public static readonly GroupHuntRun CityCenterGroupOfDemoExplorerAndExplorer = new(
-        GroupHuntSeed.PublishedCityCenter.Id,
+        GroupHuntSeed.PublishedCityCenter,
         [IdentityDemoExplorer, WellKnownUsers.Explorer],
-        new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc));
+        new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc),
+        new Random(1));
 
     public static GroupHuntRun[] All => [CityCenterGroupOfDemoExplorerAndExplorer];
 }

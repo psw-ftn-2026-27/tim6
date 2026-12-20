@@ -40,7 +40,7 @@ public sealed class WaitingRoomDeadlineHandler : IJobHandler
 
         var now = DateTime.UtcNow;
         var outcome = room.FormGroupAtDeadline(hunt.AcceptsPlayers(), now);
-        _formationRecorder.AddRunOf(room, outcome, now);
+        _formationRecorder.AddRunOf(hunt, outcome, now);
         await _unitOfWork.SaveChangesAsync();
 
         await _formationRecorder.NotifyMembersAsync(room, outcome);

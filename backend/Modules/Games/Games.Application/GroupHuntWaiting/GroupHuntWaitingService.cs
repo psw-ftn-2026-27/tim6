@@ -47,7 +47,7 @@ public sealed class GroupHuntWaitingService
         var now = DateTime.UtcNow;
 
         var outcome = _joiner.Join(hunt, room, otherRooms, progress, touristId, ToLocation(position), now);
-        await CompleteAsync(room, outcome, now);
+        await CompleteAsync(hunt, room, outcome, now);
     }
 
     // A retired hunt no longer counts its waiters, so their signals are rejected.
@@ -59,7 +59,7 @@ public sealed class GroupHuntWaitingService
 
         hunt.EnsureAcceptsPlayers();
         var outcome = room.Signal(touristId, ToLocation(position), now);
-        await CompleteAsync(room, outcome, now);
+        await CompleteAsync(hunt, room, outcome, now);
     }
 
     public async Task LeaveAsync(Guid huntId, Guid touristId)
@@ -72,9 +72,9 @@ public sealed class GroupHuntWaitingService
 
     // Save, then schedule or cancel the deadline job, then notify: the job and the notifications are
     // stored outside the module's transaction, so they follow only a saved room.
-    private async Task CompleteAsync(HuntWaitingRoom room, WaitingRoomOutcome outcome, DateTime now)
+    private async Task CompleteAsync(GroupHunt hunt, HuntWaitingRoom room, WaitingRoomOutcome outcome, DateTime now)
     {
-        _formationRecorder.AddRunOf(room, outcome, now);
+        _formationRecorder.AddRunOf(hunt, outcome, now);
         await _unitOfWork.SaveChangesAsync();
 
         await UpdateDeadlineJobAsync(room, outcome);
