@@ -29,6 +29,18 @@ public class GroupHuntWaitingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Waiting_room_after_the_group_formed_leads_to_the_run_of_the_group()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.IdentityDemoExplorer, "explorer");
+        var run = GroupHuntRunSeed.CityCenterGroupOfDemoExplorerAndExplorer;
+
+        var waitingRoom = await client.GetFromJsonAsync<WaitingRoomDto>(
+            $"/api/games/group-hunts/{run.HuntId}/waiting-room", JsonOptions);
+
+        waitingRoom!.FormedGroup!.RunId.Should().Be(run.Id);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_open_a_waiting_room()
     {
         var client = Factory.CreateClient();

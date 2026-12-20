@@ -1,3 +1,4 @@
+using Games.Application.Challenges;
 using Games.Application.GroupHuntPlaying;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +11,20 @@ namespace Games.Api;
 [Authorize(Roles = "explorer")]
 public sealed class GroupHuntPlayingController : ControllerBase
 {
+    private readonly GroupHuntPlayingService _playingService;
     private readonly GroupHuntPlayingQueries _playingQueries;
 
-    public GroupHuntPlayingController(GroupHuntPlayingQueries playingQueries)
+    public GroupHuntPlayingController(GroupHuntPlayingService playingService, GroupHuntPlayingQueries playingQueries)
     {
+        _playingService = playingService;
         _playingQueries = playingQueries;
+    }
+
+    [HttpPost("{id:guid}/check-in")]
+    public async Task<ActionResult> CheckIn(Guid id, LocationDto position)
+    {
+        await _playingService.CheckInAsync(id, User.GetUserId(), position);
+        return NoContent();
     }
 
     [HttpGet("{id:guid}")]

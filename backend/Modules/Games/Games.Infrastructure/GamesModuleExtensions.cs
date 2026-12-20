@@ -35,6 +35,7 @@ using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
+using Games.Domain.GroupHuntRuns;
 using Games.Domain.HuntWaitingRooms;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
@@ -132,6 +133,8 @@ public static class GamesModuleExtensions
         services.AddScoped<GroupFormationRecorder>();
         services.AddScoped<GroupHuntWaitingService>();
         services.AddScoped<GroupHuntWaitingQueries>();
+        services.AddScoped<GroupHuntPlay>();
+        services.AddScoped<GroupHuntPlayingService>();
         services.AddScoped<GroupHuntPlayingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 

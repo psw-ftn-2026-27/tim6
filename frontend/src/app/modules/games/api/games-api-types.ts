@@ -486,6 +486,7 @@ export interface GroupMemberDto {
 }
 
 export interface FormedGroupDto {
+  runId: string;
   formedAt: string;
   members: GroupMemberDto[];
 }

@@ -1,3 +1,3 @@
 namespace Games.Application.GroupHuntWaiting;
 
-public sealed record GroupHuntRunDto(DateTime FormedAt, List<Guid> MemberIds);
+public sealed record GroupHuntRunDto(Guid Id, DateTime FormedAt, List<Guid> MemberIds);

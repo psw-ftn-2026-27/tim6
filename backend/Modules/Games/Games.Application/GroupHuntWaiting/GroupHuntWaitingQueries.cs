@@ -57,6 +57,6 @@ public sealed class GroupHuntWaitingQueries
         var members = run.MemberIds
             .Select(memberId => new GroupMemberDto(memberId, users.GetValueOrDefault(memberId)?.Email ?? UnknownMemberName))
             .ToList();
-        return new FormedGroupDto(run.FormedAt, members);
+        return new FormedGroupDto(run.Id, run.FormedAt, members);
     }
 }

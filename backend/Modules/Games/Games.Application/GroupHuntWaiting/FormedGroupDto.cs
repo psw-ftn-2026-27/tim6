@@ -1,3 +1,4 @@
 namespace Games.Application.GroupHuntWaiting;
 
-public sealed record FormedGroupDto(DateTime FormedAt, List<GroupMemberDto> Members);
+// RunId leads "Go to your group" straight to the run of the group.
+public sealed record FormedGroupDto(Guid RunId, DateTime FormedAt, List<GroupMemberDto> Members);
