@@ -8,6 +8,7 @@ internal static class TourSeed
     public static readonly Tour FortressWalk = new(WellKnownUsers.Explorer, "Šetnja tvrđavom", "Šetnja počinje na Gornjem platou Petrovaradinske tvrđave, vodi pored Sahat kule i podzemnih vojnih galerija, a završava se pogledom na Dunav.", TourDifficulty.Easy, ["istorija", "priroda"], new RecommendedGroupSize(2, 6));
     public static readonly Tour CityStroll = new(WellKnownUsers.Explorer, "Šetnja centrom", "Kratak opis gradske šetnje.", TourDifficulty.Moderate, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour SecondExplorersTrail = new(WellKnownUsers.SecondExplorer, "Tuđa staza", "Kratak opis staze drugog autora.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(2, 6));
+    public static readonly Tour DraftFortressViewsFromFortressToursWishes = new(WellKnownUsers.Explorer, "Vidikovci tvrđave", "Kratak opis ture po vidikovcima tvrđave.", TourDifficulty.Moderate, ["tvrđava", "istorija", "pogled"], new RecommendedGroupSize(2, 6), QuestionnaireSeed.ClosedFortressToursWishesWithFiveAnswers.Id);
     public static readonly Tour PublishableRiverside;
     public static readonly Tour PublishedVineyards;
     public static readonly Tour PublishedMonasteries;
@@ -15,6 +16,7 @@ internal static class TourSeed
     public static readonly Tour PublishedFortressUndergroundWithPreview;
     public static readonly Tour PublishedPalicWithoutPreview;
     public static readonly Tour PublishedKovilMissingFromOffer;
+    public static readonly Tour PublishedForestTrailWithUntrimmedTag;
 
     static TourSeed()
     {
@@ -62,7 +64,13 @@ internal static class TourSeed
         PublishedKovilMissingFromOffer.AddKeyPoint("Manastir Kovilj", "Polazna tačka ture, kod manastira.", "/api/shared/images/manastir-kovilj.jpg", null, new Location(45.2290, 20.0190), true, new TourLength(0));
         PublishedKovilMissingFromOffer.AddKeyPoint("Vidikovac u ritu", "Drveni vidikovac nad močvarom.", "/api/shared/images/vidikovac-rit.jpg", null, new Location(45.2350, 20.0400), false, new TourLength(2.1));
         PublishedKovilMissingFromOffer.Publish(new TourPrice(false, 200));
+
+        PublishedForestTrailWithUntrimmedTag = new(WellKnownUsers.Explorer, "Staza kroz Stražilovo", "Staza vodi od izletišta Stražilovo kroz listopadnu šumu Fruške gore do Brankovog groba, uz izvor sa pitkom vodom i predah na šumskoj čistini.", TourDifficulty.Moderate, ["Šuma ", "priroda"], new RecommendedGroupSize(2, 8));
+        PublishedForestTrailWithUntrimmedTag.AddTransportTime(TransportMode.Walking, 70);
+        PublishedForestTrailWithUntrimmedTag.AddKeyPoint("Izletište Stražilovo", "Polazna tačka staze, kod planinarskog doma.", "/api/shared/images/strazilovo.jpg", null, new Location(45.1660, 19.9030), true, new TourLength(0));
+        PublishedForestTrailWithUntrimmedTag.AddKeyPoint("Brankov grob", "Kraj staze, na vrhu brda.", "/api/shared/images/brankov-grob.jpg", null, new Location(45.1600, 19.9100), false, new TourLength(1.9));
+        PublishedForestTrailWithUntrimmedTag.Publish(new TourPrice(false, 250));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
 }

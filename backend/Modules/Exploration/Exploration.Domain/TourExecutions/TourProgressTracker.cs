@@ -16,7 +16,7 @@ public sealed class TourProgressTracker
             return;
         }
 
-        execution.CompleteKeyPoint(nextKeyPoint.Id);
+        execution.CompleteKeyPoint(nextKeyPoint.Id, tour.KeyPoints.Count);
         if (NextKeyPoint(execution, tour) is null)
         {
             execution.Complete();

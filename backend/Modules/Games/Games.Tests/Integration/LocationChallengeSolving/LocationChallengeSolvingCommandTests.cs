@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlanning;
+using Games.Domain.GamePlans;
 using Games.Domain.LocationChallenges;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
@@ -150,6 +153,51 @@ public class LocationChallengeSolvingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_without_a_recorded_total_xp_who_completes_a_location_challenge_gets_one_of_the_xp_earned_before_plus_the_award_recorded_in_the_progress()
+    {
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+        var earnedBefore = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer)
+            .Sum(progress => progress.EarnedXp);
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences.Single(stored => stored.TouristId == WellKnownUsers.Explorer);
+        experience.TotalXp.Should().Be(earnedBefore + challenge.Xp);
+        var progress = assertContext.ChallengeProgresses.Single(stored =>
+            stored.ChallengeId == challenge.Id && stored.TouristId == WellKnownUsers.Explorer);
+        progress.LastXpAward.Should().Be(new XpAward(challenge.Xp, earnedBefore, earnedBefore + challenge.Xp));
+    }
+
+    [Fact]
+    public async Task Explorer_with_a_recorded_total_xp_who_completes_a_location_challenge_gets_exactly_the_award_added_to_it_and_no_second_total_is_stored()
+    {
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences
+            .Where(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .Should().ContainSingle().Subject;
+        experience.TotalXp.Should().Be(totalBefore + challenge.Xp);
+        assertContext.ChallengeProgresses
+            .Single(stored => stored.ChallengeId == challenge.Id
+                && stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .LastXpAward.Should().Be(new XpAward(challenge.Xp, totalBefore, totalBefore + challenge.Xp));
+    }
+
+    [Fact]
     public async Task Check_far_from_every_hidden_point_leaves_the_attempt_unchanged()
     {
         var openAttempt = LocationChallengeAttemptSeed.ExplorersOpenBridgeViewsWithFirstPointRevealed;
@@ -200,5 +248,23 @@ public class LocationChallengeSolvingCommandTests : BaseIntegrationTest
         var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", FarAway);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Completing_the_last_location_challenge_left_in_a_plan_before_its_deadline_ends_the_plan_as_succeeded_with_the_bonus()
+    {
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(GamePlanSeed.ExplorerOneLocationChallengeFromFinishingAPlan, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOneLocationChallengeFromFinishing.Id);
+        plan.Status.Should().Be(GamePlanStatus.Succeeded);
+        plan.BonusAward!.Amount.Should().Be(PlanSettler.BonusXp);
+        plan.CompletedByChallengeId.Should().Be(challenge.Id);
     }
 }

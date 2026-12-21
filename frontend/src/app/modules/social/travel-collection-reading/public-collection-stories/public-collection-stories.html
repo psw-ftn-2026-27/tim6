@@ -1,0 +1,28 @@
+<div class="backdrop">
+  <!-- hasValue comes first, so the story stays on screen while the page reloads it. -->
+  @if (collection.hasValue()) {
+    @if (story(); as current) {
+      <app-public-collection-story-viewer
+        [story]="current"
+        [tourId]="collection.value().tourId"
+        [tourName]="collection.value().tourName"
+        [canLike]="collection.value().followsAuthor"
+        [index]="index()"
+        [total]="collection.value().stories.length"
+        [pending]="pending()"
+        [error]="error()"
+        (previous)="previous()"
+        (next)="next()"
+        (toggleLike)="toggleLike()"
+      />
+    } @else {
+      <div class="empty"><p>This collection has no stories.</p></div>
+      <p><a class="button" routerLink="/social/collections">Back to Collections</a></p>
+    }
+  } @else if (collection.error()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+    <p><a class="button" routerLink="/social/collections">Back to Collections</a></p>
+  } @else {
+    <p>Loading the stories...</p>
+  }
+</div>

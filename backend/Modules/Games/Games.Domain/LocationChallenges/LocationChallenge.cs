@@ -3,7 +3,7 @@ using Shared.Domain.Exceptions;
 
 namespace Games.Domain.LocationChallenges;
 
-public sealed class LocationChallenge : Challenge
+public sealed class LocationChallenge : ThemedChallenge
 {
     private const int MaxNameLength = 200;
     private const int MinHiddenPoints = 1;
@@ -24,31 +24,34 @@ public sealed class LocationChallenge : Challenge
         Name = null!;
     }
 
-    public LocationChallenge(string name, int xp, List<HiddenPoint> hiddenPoints)
+    public LocationChallenge(string name, int xp, List<HiddenPoint> hiddenPoints, ThemeAndDuration themeAndDuration)
         : base(Guid.NewGuid())
     {
-        Validate(name, xp, hiddenPoints);
+        Validate(name, xp, hiddenPoints, themeAndDuration);
 
         Name = name;
         Xp = xp;
         _hiddenPoints.AddRange(hiddenPoints);
+        ThemeAndDuration = themeAndDuration;
     }
 
-    public void Edit(string name, int xp, List<HiddenPoint> hiddenPoints)
+    public void Edit(string name, int xp, List<HiddenPoint> hiddenPoints, ThemeAndDuration themeAndDuration)
     {
         if (Status != ChallengeStatus.Draft)
         {
             throw new DomainException("Only a draft location challenge can be edited.");
         }
-        Validate(name, xp, hiddenPoints);
+        Validate(name, xp, hiddenPoints, themeAndDuration);
 
         Name = name;
         Xp = xp;
         _hiddenPoints.Clear();
         _hiddenPoints.AddRange(hiddenPoints);
+        ThemeAndDuration = themeAndDuration;
     }
 
-    private static void Validate(string name, int xp, List<HiddenPoint> hiddenPoints)
+    private static void Validate(string name, int xp, List<HiddenPoint> hiddenPoints,
+        ThemeAndDuration themeAndDuration)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -62,9 +65,14 @@ public sealed class LocationChallenge : Challenge
         {
             throw new DomainException("A location challenge rewards a positive amount of XP.");
         }
+        if (xp > MaxXp)
+        {
+            throw new DomainException($"A location challenge rewards at most {MaxXp} XP.");
+        }
         if (hiddenPoints is null || hiddenPoints.Count < MinHiddenPoints)
         {
             throw new DomainException($"A location challenge has at least {MinHiddenPoints} hidden point.");
         }
+        EnsureThemeAndDuration(themeAndDuration);
     }
 }

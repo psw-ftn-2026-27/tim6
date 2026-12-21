@@ -19,6 +19,9 @@ using Social.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+RequireConfiguration(builder.Configuration, "ConnectionStrings:Database", "ConnectionStrings__Database");
+RequireConfiguration(builder.Configuration, "Jwt:Key", "Jwt__Key");
+
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 builder.Services.AddControllers()
@@ -82,7 +85,18 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapSocialConversationHub();
 app.MapExplorationConversationHub();
+app.MapSharedNotificationsHub();
 
 app.Run();
+
+static void RequireConfiguration(IConfiguration configuration, string key, string environmentVariable)
+{
+    if (string.IsNullOrWhiteSpace(configuration[key]))
+    {
+        throw new InvalidOperationException(
+            $"Required environment variable {environmentVariable} is not set. " +
+            "For Docker, copy .env.example to .env. For native startup, set the variable in the current terminal.");
+    }
+}
 
 public partial class Program;

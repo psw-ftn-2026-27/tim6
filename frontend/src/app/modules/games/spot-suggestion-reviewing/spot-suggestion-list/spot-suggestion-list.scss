@@ -1,0 +1,31 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+// The list on the left and the map beside it; on a narrow screen the map goes below the list.
+.layout {
+  align-items: start;
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+// The magnifier sits inside the search field, on its left.
+.search {
+  position: relative;
+
+  .material-symbols-outlined {
+    color: var(--color-text-muted);
+    left: var(--space-2);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: var(--space-6);
+  }
+}

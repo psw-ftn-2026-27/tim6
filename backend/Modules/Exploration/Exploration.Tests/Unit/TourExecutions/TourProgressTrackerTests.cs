@@ -46,6 +46,17 @@ public class TourProgressTrackerTests
     }
 
     [Fact]
+    public void Tourist_reaching_a_key_point_updates_the_completion_percentage_by_the_tour_key_point_count()
+    {
+        var tour = CreatePublishedTour();
+        var execution = CreateActiveExecution(tour);
+
+        _progressTracker.ReportPosition(execution, tour, FirstKeyPointLocation);
+
+        execution.CompletionPercentage.Should().Be(50);
+    }
+
+    [Fact]
     public void Being_near_a_later_key_point_completes_nothing_while_the_next_one_is_not_completed()
     {
         var tour = CreatePublishedTour();

@@ -1,0 +1,28 @@
+<article class="card stack">
+  <!-- The cover is the image of the oldest story in the collection. -->
+  <img class="card__image" [src]="collection().coverImage" alt="" />
+
+  <div class="collection__text">
+    <!-- Every published collection is a verified experience, so every card carries the badge. -->
+    <p><span class="badge badge--success">Verified experience</span></p>
+    <h3 class="collection__name" [title]="collection().name">{{ collection().name }}</h3>
+    <p class="collection__line" [title]="collection().tourName">{{ collection().tourName }}</p>
+    <p class="meta collection__line">by {{ collection().authorEmail ?? collection().authorId }}</p>
+    <p class="meta">
+      {{ collection().storyCount }} {{ collection().storyCount === 1 ? 'story' : 'stories' }}
+    </p>
+    @if (tags().length > 0) {
+      <p class="collection__tags">
+        @for (tag of tags(); track tag) {
+          <span class="badge">{{ tag }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  <p class="actions">
+    <a class="button button--primary" [routerLink]="['/social/collections', collection().id]">
+      View
+    </a>
+  </p>
+</article>

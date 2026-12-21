@@ -10,7 +10,6 @@ internal static class CouponSeed
         null,
         10,
         DateTime.UtcNow.AddDays(10),
-        "SAVE0010",
         DateTime.UtcNow);
 
     public static readonly Coupon SecondExplorersProductCoupon = new(
@@ -18,8 +17,20 @@ internal static class CouponSeed
         ProductSeed.WithdrawnTour.Id,
         20,
         DateTime.UtcNow.AddDays(20),
-        "SAVE0020",
         DateTime.UtcNow);
 
-    public static Coupon[] All => [ExplorersAllProductsCoupon, SecondExplorersProductCoupon];
+    public static readonly Coupon SalesAuthorsCouponRedeemedBySalesBuyer;
+
+    static CouponSeed()
+    {
+        SalesAuthorsCouponRedeemedBySalesBuyer = new(
+            ProductSeed.SalesAuthor,
+            ProductSeed.SalesAuthorsTourSoldWithAndWithoutCoupon.Id,
+            10,
+            DateTime.UtcNow.AddDays(10),
+            WalletSeed.SalesBuyersPurchaseTime.AddDays(-1));
+        SalesAuthorsCouponRedeemedBySalesBuyer.Redeem(WalletSeed.SalesBuyer, WalletSeed.SalesBuyersPurchaseTime);
+    }
+
+    public static Coupon[] All => [ExplorersAllProductsCoupon, SecondExplorersProductCoupon, SalesAuthorsCouponRedeemedBySalesBuyer];
 }

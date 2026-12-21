@@ -9,4 +9,6 @@ public sealed record LocationChallengeDto(
     int Xp,
     ChallengeStatus Status,
     List<HiddenPointDto> HiddenPoints,
-    LocationDto? Location);
+    LocationDto? Location,
+    DateTime CreatedAt,
+    ThemeAndDurationDto? ThemeAndDuration);

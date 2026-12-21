@@ -36,6 +36,16 @@ public class ModuleIsolationTests : BaseArchitectureTests
 
     [Theory]
     [MemberData(nameof(ModuleNames))]
+    public void Only_module_application_may_depend_on_shared_contracts(string module)
+    {
+        foreach (var layer in Layers.Where(layer => layer != "Application"))
+        {
+            AssertNoDependency($"{module}.{layer}", "Shared.Contracts");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
     public void Module_does_not_depend_on_identity_internals(string module)
     {
         foreach (var assembly in Layers.Select(layer => $"{module}.{layer}"))

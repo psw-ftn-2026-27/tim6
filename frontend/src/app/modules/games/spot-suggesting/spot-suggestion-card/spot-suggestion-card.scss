@@ -1,0 +1,56 @@
+// The name on the left and the state badge on the right.
+.row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.reason {
+  border-left: 3px solid var(--color-danger);
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+// The card's actions in one place at its bottom: "Edit" on the left, the destructive
+// "Withdraw" apart on the right, as a quieter text action.
+.card-actions {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+
+  .button {
+    gap: var(--space-1);
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+}
+
+.text-action {
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-2);
+  text-decoration: underline;
+}
+
+.text-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.text-action--danger {
+  color: var(--color-danger);
+  margin-left: auto;
+}

@@ -1,0 +1,53 @@
+<div class="stack">
+  <p><a routerLink="/payment">Nazad</a></p>
+
+  <h1>Pregled prodaje</h1>
+
+  @if (overview.isLoading()) {
+    <p>Učitavanje pregleda prodaje...</p>
+  } @else if (loadError()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else {
+    @if (overview.value(); as current) {
+      <section class="card stack">
+        <h2>Sažetak</h2>
+        <p>Ukupna zarada: {{ current.totalEarnings }} EC</p>
+        <p>Broj kupaca: {{ current.buyerCount }}</p>
+        @if (current.bestSellers.length === 0) {
+          <p>Prodaja još nema.</p>
+        } @else {
+          <p>Najprodavanije: {{ bestSellerNames(current) }}</p>
+        }
+      </section>
+
+      <h2>Prodati proizvodi</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Naziv</th>
+              <th scope="col">Broj prodaja</th>
+              <th scope="col">Zarada</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of current.soldProducts; track product.entityId) {
+              <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.saleCount }}</td>
+                <td>{{ product.earnings }} EC</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Proizvodi bez prodaje</h2>
+      <ul>
+        @for (product of current.unsoldProducts; track product.id) {
+          <li>{{ product.name }}</li>
+        }
+      </ul>
+    }
+  }
+</div>

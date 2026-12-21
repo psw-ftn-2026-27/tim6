@@ -1,0 +1,97 @@
+<div class="field">
+  <label for="hunt-name">Name</label>
+  <p id="hunt-name-help" class="meta">Name explorers see, at most 200 characters</p>
+  <input id="hunt-name" type="text" aria-describedby="hunt-name-help" [formField]="fields().name" />
+  @if (fields().name().touched()) {
+    @for (message of fields().name().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="field">
+  <label for="hunt-description">Description</label>
+  <textarea id="hunt-description" rows="3" [formField]="fields().description"></textarea>
+  @if (fields().description().touched()) {
+    @for (message of fields().description().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="field">
+  <span class="meta">Meeting point</span>
+  <p class="meta">Click the map where the group gathers</p>
+  <app-geographic-map
+    [pins]="meetingPointPins()"
+    [selectionEnabled]="true"
+    [showSelectedLocation]="false"
+    (locationSelected)="meetingPointSelected.emit($event)"
+  />
+  @if (fields().meetingPoint().value() === null) {
+    <p class="meta">The meeting point is required.</p>
+  }
+</div>
+
+<div class="field">
+  <label for="hunt-meeting-point-description">Meeting point description</label>
+  <p id="hunt-meeting-point-description-help" class="meta">
+    A short description that helps the group find the meeting point
+  </p>
+  <input
+    id="hunt-meeting-point-description"
+    type="text"
+    aria-describedby="hunt-meeting-point-description-help"
+    [formField]="fields().meetingPointDescription"
+  />
+  @if (fields().meetingPointDescription().touched()) {
+    @for (message of fields().meetingPointDescription().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="row">
+  <div class="field">
+    <label for="hunt-min-group-size">Smallest group</label>
+    <p id="hunt-min-group-size-help" class="meta">2–6, not larger than the largest group</p>
+    <input
+      id="hunt-min-group-size"
+      type="number"
+      aria-describedby="hunt-min-group-size-help"
+      [formField]="fields().minGroupSize"
+    />
+    @if (fields().minGroupSize().touched()) {
+      @for (message of fields().minGroupSize().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+
+  <div class="field">
+    <label for="hunt-max-group-size">Largest group</label>
+    <p id="hunt-max-group-size-help" class="meta">2–6; each station needs this many clues</p>
+    <input
+      id="hunt-max-group-size"
+      type="number"
+      aria-describedby="hunt-max-group-size-help"
+      [formField]="fields().maxGroupSize"
+    />
+    @if (fields().maxGroupSize().touched()) {
+      @for (message of fields().maxGroupSize().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+</div>
+
+<div class="field">
+  <label for="hunt-xp">XP</label>
+  <p id="hunt-xp-help" class="meta">XP awarded for solving, 1–100</p>
+  <input id="hunt-xp" type="number" aria-describedby="hunt-xp-help" [formField]="fields().xp" />
+  @if (fields().xp().touched()) {
+    @for (message of fields().xp().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>

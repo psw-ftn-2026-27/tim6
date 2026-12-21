@@ -1,0 +1,104 @@
+<article class="viewer">
+  <div class="viewer__row">
+    <!-- An arrow that has nowhere to go stays hidden but keeps its place, so the image never moves. -->
+    <button
+      class="icon-button"
+      type="button"
+      title="Previous story"
+      aria-label="Previous story"
+      [style.visibility]="hasPrevious() ? 'visible' : 'hidden'"
+      (click)="previous.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+
+    <div class="viewer__card">
+      <div class="viewer__bars">
+        @for (filled of bars(); track $index) {
+          <span class="viewer__bar" [class.viewer__bar--filled]="filled"></span>
+        }
+      </div>
+
+      <div class="viewer__header">
+        <h1 class="viewer__author" [title]="story().authorEmail ?? story().authorId">
+          {{ story().authorEmail ?? story().authorId }}
+          <span class="viewer__label">{{ label() }}</span>
+        </h1>
+        <a class="icon-button" routerLink="/social/following" title="Close" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </a>
+      </div>
+
+      <div class="viewer__frame">
+        <img class="viewer__image" [src]="story().image" alt="" />
+      </div>
+
+      <div class="viewer__caption">
+        <div class="viewer__text">
+          <p class="viewer__reference">
+            <!-- A tour and a blog open by their stored id; a challenge shows only its name. -->
+            @switch (story().referenceType) {
+              @case ('Tour') {
+                <a
+                  [routerLink]="['/exploration/tours', story().referenceId]"
+                  [title]="story().referenceName"
+                >
+                  {{ story().referenceName }}
+                </a>
+              }
+              @case ('Blog') {
+                <a [routerLink]="['/social', story().referenceId]" [title]="story().referenceName">
+                  {{ story().referenceName }}
+                </a>
+              }
+              @case ('Challenge') {
+                <span [title]="story().referenceName">{{ story().referenceName }}</span>
+              }
+            }
+          </p>
+          <p class="viewer__time">{{ publishedAt() }}</p>
+        </div>
+
+        <!-- The heart toggles: an empty heart likes the story, a filled one removes the like. -->
+        @if (story().isLiked) {
+          <button
+            class="icon-button icon-button--active"
+            type="button"
+            title="Remove like"
+            aria-label="Remove like"
+            [disabled]="pending()"
+            (click)="toggleLike.emit()"
+          >
+            <span class="material-symbols-outlined icon--filled" aria-hidden="true">favorite</span>
+          </button>
+        } @else {
+          <button
+            class="icon-button"
+            type="button"
+            title="Like"
+            aria-label="Like"
+            [disabled]="pending()"
+            (click)="toggleLike.emit()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+          </button>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="notice notice--danger" role="alert">{{ error() }}</p>
+      }
+    </div>
+
+    <button
+      class="icon-button"
+      type="button"
+      title="Next story"
+      aria-label="Next story"
+      [style.visibility]="hasNext() ? 'visible' : 'hidden'"
+      (click)="next.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+  </div>
+</article>

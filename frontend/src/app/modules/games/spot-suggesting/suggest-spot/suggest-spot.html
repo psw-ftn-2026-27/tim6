@@ -1,0 +1,137 @@
+<div class="page stack">
+  <a class="back-link" routerLink="/games/hidden-spots">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Back to hidden spots
+  </a>
+
+  <h1>Suggest a spot</h1>
+
+  <form class="card form" (submit)="submit($event)">
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <section class="form-section">
+      <h2>Location</h2>
+      <p class="hint">
+        You must be within 50 m of the spot. "Move me" sets where you are; "Pick the spot" chooses
+        the spot, which is where you are until you pick it.
+      </p>
+      <div class="map-panel">
+        <div class="segmented" role="group" aria-label="What a click on the map does">
+          <button
+            type="button"
+            [class.segmented__option--active]="mapMode() === 'move'"
+            [attr.aria-pressed]="mapMode() === 'move'"
+            (click)="mapMode.set('move')"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">directions_walk</span>
+            Move me
+          </button>
+          <button
+            type="button"
+            [class.segmented__option--active]="mapMode() === 'pick'"
+            [attr.aria-pressed]="mapMode() === 'pick'"
+            (click)="mapMode.set('pick')"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+            Pick the spot
+          </button>
+        </div>
+        <app-geographic-map
+          [pins]="spotPins()"
+          [circle]="circle()"
+          [simulatorEnabled]="mapMode() === 'move'"
+          [selectionEnabled]="mapMode() === 'pick'"
+          [showSelectedLocation]="false"
+          [explorerPosition]="explorerPosition()"
+          (explorerMoved)="onExplorerMoved($event)"
+          (locationSelected)="pickedLocation.set($event)"
+        />
+      </div>
+      @if (moveError()) {
+        <p class="error">{{ moveError() }}</p>
+      } @else if (loadError()) {
+        <p class="error">{{ loadError() }}</p>
+      } @else if (explorerPosition() === null) {
+        <p class="hint">Choose "Move me" and click on the map to set your position.</p>
+      }
+    </section>
+
+    <section class="form-section">
+      <h2>About the spot</h2>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" type="text" [formField]="spotForm.name" />
+        @if (spotForm.name().touched()) {
+          @for (message of spotForm.name().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" [formField]="spotForm.description"></textarea>
+        @if (spotForm.description().touched()) {
+          @for (message of spotForm.description().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" [formField]="spotForm.category">
+          <option value="">Choose a category</option>
+          <option value="Viewpoint">Viewpoint</option>
+          <option value="Mural">Mural</option>
+          <option value="Courtyard">Courtyard</option>
+          <option value="LocalShop">Local shop</option>
+          <option value="HistoricSite">Historic site</option>
+          <option value="Other">Other</option>
+        </select>
+        @if (spotForm.category().touched()) {
+          @for (message of spotForm.category().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>Photos and clues</h2>
+      <app-spot-content-fields
+        [photos]="photos()"
+        [pendingPhotos]="pendingPhotos()"
+        [photoErrors]="photoErrors()"
+        [clues]="spotForm.clues"
+        [disabled]="pending()"
+        (photosSelected)="uploadPhotos($event)"
+        (photoRemoved)="removePhoto($event)"
+        (clueAdded)="addClue()"
+        (clueRemoved)="removeClue($event)"
+        (cluePhotosSelected)="uploadCluePhoto($event.key, $event.files)"
+        (cluePhotoRemoved)="removeCluePhoto($event.key, $event.reference)"
+      />
+    </section>
+
+    <div class="form-actions">
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="
+          !spotForm().valid() ||
+          photos().length === 0 ||
+          cluesIncomplete() ||
+          uploadPending() ||
+          explorerPosition() === null ||
+          pending()
+        "
+      >
+        Submit
+      </button>
+      <a class="button" routerLink="/games/hidden-spots">Cancel</a>
+    </div>
+  </form>
+</div>

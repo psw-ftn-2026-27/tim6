@@ -1,0 +1,58 @@
+<!-- The page is its own address; the lightly dimmed backdrop only makes it look like it opens over My stories. -->
+<div class="backdrop">
+  @if (insights.hasValue()) {
+    <!-- The story's image on the left and the insights card of the same size on the right. -->
+    <div class="insights-row">
+      <div class="insights-frame">
+        <img class="insights-frame__image" [src]="insights.value().image" alt="" />
+      </div>
+
+      <article class="insights">
+        <div class="insights__header">
+          <h1 class="insights__title">Story insights</h1>
+          <a class="icon-button" routerLink="/social/stories/mine" title="Close" aria-label="Close">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </a>
+        </div>
+
+        <div class="insights__counts">
+          <span class="insights__count" title="Views">
+            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+            {{ insights.value().viewCount }} {{ insights.value().viewCount === 1 ? 'view' : 'views' }}
+          </span>
+          <span class="insights__count" title="Likes">
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+            {{ insights.value().likeCount }} {{ insights.value().likeCount === 1 ? 'like' : 'likes' }}
+          </span>
+        </div>
+
+        <h2 class="insights__subtitle">Viewers</h2>
+
+        @if (insights.value().users.length === 0) {
+          <div class="empty"><p>No one has viewed this story yet.</p></div>
+        } @else {
+          <!-- Those who liked the story come first, marked with a red heart. Only this list scrolls. -->
+          <ul class="insights__users">
+            @for (user of insights.value().users; track user.userId) {
+              <li class="insights__user">
+                <span class="insights__email" [title]="user.email ?? user.userId">
+                  {{ user.email ?? user.userId }}
+                </span>
+                @if (user.hasLiked) {
+                  <span class="insights__heart" role="img" aria-label="Liked" title="Liked">
+                    <span class="material-symbols-outlined icon--filled" aria-hidden="true">favorite</span>
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </div>
+  } @else if (insights.error()) {
+    <p class="notice notice--danger" role="alert">{{ errorMessage() }}</p>
+    <p><a class="button" routerLink="/social/stories/mine">Back to My stories</a></p>
+  } @else {
+    <p>Loading the insights...</p>
+  }
+</div>

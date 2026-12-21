@@ -9,6 +9,7 @@ internal static class ProductSeed
     public static readonly Product WithdrawnSalashes;
     public static readonly Product FortressUndergroundInOffer = new(TourSeed.PublishedFortressUndergroundWithPreview.Id, TourSeed.PublishedFortressUndergroundWithPreview.Name, TourSeed.PublishedFortressUndergroundWithPreview.AuthorId, 500);
     public static readonly Product PalicInOffer = new(TourSeed.PublishedPalicWithoutPreview.Id, TourSeed.PublishedPalicWithoutPreview.Name, TourSeed.PublishedPalicWithoutPreview.AuthorId, 300);
+    public static readonly Product ForestTrailInOffer = new(TourSeed.PublishedForestTrailWithUntrimmedTag.Id, TourSeed.PublishedForestTrailWithUntrimmedTag.Name, TourSeed.PublishedForestTrailWithUntrimmedTag.AuthorId, 250);
 
     static ProductSeed()
     {
@@ -16,5 +17,5 @@ internal static class ProductSeed
         WithdrawnSalashes.WithdrawFromOffer();
     }
 
-    public static Product[] All => [VineyardsInOffer, MonasteriesInOffer, WithdrawnSalashes, FortressUndergroundInOffer, PalicInOffer];
+    public static Product[] All => [VineyardsInOffer, MonasteriesInOffer, WithdrawnSalashes, FortressUndergroundInOffer, PalicInOffer, ForestTrailInOffer];
 }

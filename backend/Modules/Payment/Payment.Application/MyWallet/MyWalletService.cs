@@ -1,5 +1,6 @@
 using Payment.Application.Wallets;
 using Payment.Domain.Wallets;
+using Shared.Domain.Exceptions;
 
 namespace Payment.Application.MyWallet;
 
@@ -22,6 +23,18 @@ public sealed class MyWalletService
             _walletRepository.Add(new Wallet(userId));
         }
 
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task TopUpAsync(Guid userId, TopUpDto dto)
+    {
+        var wallet = await _walletRepository.GetByUserIdAsync(userId);
+        if (wallet is null)
+        {
+            throw new NotFoundException($"User {userId} has no wallet.");
+        }
+
+        wallet.TopUp(dto.Amount, DateTime.UtcNow);
         await _unitOfWork.SaveChangesAsync();
     }
 }

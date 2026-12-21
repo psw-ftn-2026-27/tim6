@@ -19,7 +19,7 @@ namespace Social.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("social")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -237,26 +237,59 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("ClubMembers", "social");
                 });
 
-            modelBuilder.Entity("Social.Domain.Following.Follow", b =>
+            modelBuilder.Entity("Social.Domain.DismissedRecommendations.DismissedRecommendation", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("FollowedUserId")
+                    b.Property<DateTime>("DismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DismissedUserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("FollowerId")
+                    b.Property<Guid>("DismisserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FollowedUserId");
-
-                    b.HasIndex("FollowerId", "FollowedUserId")
+                    b.HasIndex("DismisserId", "DismissedUserId")
                         .IsUnique()
-                        .HasDatabaseName("IX_Follows_FollowerId_FollowedUserId");
+                        .HasDatabaseName("IX_DismissedRecommendations_DismisserId_DismissedUserId");
 
-                    b.ToTable("Follows", "social");
+                    b.ToTable("DismissedRecommendations", "social");
+                });
+
+            modelBuilder.Entity("Social.Domain.Experiences.Experience", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Story")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TourName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId", "TourId")
+                        .IsUnique();
+
+                    b.ToTable("Experiences", "social");
                 });
 
             modelBuilder.Entity("Social.Domain.Following.FollowRequest", b =>
@@ -270,29 +303,76 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("RecipientId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("RespondedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("SenderId", "RecipientId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId");
+
+                    b.ToTable("FollowRequests", "social");
+                });
+
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsHighlight")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Stories", "social");
+                });
+
+            modelBuilder.Entity("Social.Domain.TravelCollections.TravelCollection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.PrimitiveCollection<string[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("RecipientId");
+                    b.HasIndex("AuthorId", "TourId")
+                        .IsUnique();
 
-                    b.HasIndex("SenderId");
-
-                    b.HasIndex("SenderId", "RecipientId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_FollowRequests_SenderId_RecipientId_Pending")
-                        .HasFilter("\"Status\" = 'Pending'");
-
-                    b.ToTable("FollowRequests", "social");
+                    b.ToTable("TravelCollections", "social");
                 });
 
             modelBuilder.Entity("Shared.Domain.Conversations.ChatMessage", b =>
@@ -464,6 +544,137 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ClubId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.Experiences.Experience", b =>
+                {
+                    b.OwnsMany("Social.Domain.Experiences.ExperienceMoment", "Moments", b1 =>
+                        {
+                            b1.Property<Guid>("ExperienceId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Description")
+                                .IsRequired();
+
+                            b1.Property<string>("Image")
+                                .IsRequired();
+
+                            b1.HasKey("ExperienceId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Experiences", "social");
+
+                            b1
+                                .ToJson("Moments")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExperienceId");
+                        });
+
+                    b.OwnsOne("Social.Domain.Experiences.Rating", "Rating", b1 =>
+                        {
+                            b1.Property<Guid>("ExperienceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("ExperienceId");
+
+                            b1.ToTable("Experiences", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExperienceId");
+                        });
+
+                    b.Navigation("Moments");
+
+                    b.Navigation("Rating")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.Stories.Story", b =>
+                {
+                    b.OwnsMany("Social.Domain.Stories.StoryLike", "Likes", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("LikedAt");
+
+                            b1.Property<Guid>("UserId");
+
+                            b1.HasKey("StoryId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1
+                                .ToJson("Likes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.OwnsOne("Social.Domain.Stories.StoryReference", "Reference", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<Guid>("ReferenceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("StoryId");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.OwnsMany("Social.Domain.Stories.StoryView", "Views", b1 =>
+                        {
+                            b1.Property<Guid>("StoryId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("ViewedAt");
+
+                            b1.Property<Guid>("ViewerId");
+
+                            b1.HasKey("StoryId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Stories", "social");
+
+                            b1
+                                .ToJson("Views")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StoryId");
+                        });
+
+                    b.Navigation("Likes");
+
+                    b.Navigation("Reference")
+                        .IsRequired();
+
+                    b.Navigation("Views");
                 });
 
             modelBuilder.Entity("Shared.Domain.Conversations.Conversation", b =>

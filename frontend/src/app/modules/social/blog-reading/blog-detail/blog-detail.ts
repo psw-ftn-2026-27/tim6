@@ -5,10 +5,10 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogDto, FollowStatusDto, MyVoteDto, VoteSign } from '../../api/social-api-types';
+import { FollowButton } from '../../following/follow-button/follow-button';
 import { BlogComments, CommentEdit } from '../blog-comments/blog-comments';
 import { BlogReading } from '../blog-reading';
 import { BlogVote } from '../blog-vote/blog-vote';
-import { FollowButton } from '../follow-button/follow-button';
 
 @Component({
   imports: [BlogComments, BlogVote, FollowButton, MarkdownComponent, RouterLink],
@@ -28,7 +28,7 @@ export class BlogDetail {
     const authorId = this.detail.hasValue() ? this.detail.value().authorId : undefined;
     const canFollowAuthor =
       this.auth.isLoggedIn() && authorId !== undefined && authorId !== this.auth.user()?.id;
-    return canFollowAuthor ? `/api/social/users/${authorId}/follow-status` : undefined;
+    return canFollowAuthor ? `/api/social/follows/users/${authorId}/status` : undefined;
   });
 
   protected readonly myVote = httpResource<MyVoteDto>(() =>
@@ -52,10 +52,11 @@ export class BlogDetail {
     this.error.set(null);
     try {
       await this.blogReading.sendFollowRequest(recipientId);
-      this.followStatus.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not send the follow request.'));
     } finally {
+      // A failed command may still have changed the server state, so the status is re-read either way.
+      this.followStatus.reload();
       this.followPending.set(false);
     }
   }

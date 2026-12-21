@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { FormField, form, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, apply, form, max, maxLength, min, required } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import {
   GeographicMap,
@@ -15,12 +16,23 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { LocationChallengeDto, LocationDto } from '../../api/games-api-types';
+import {
+  ChallengeStatus,
+  ChallengeTheme,
+  LocationChallengeDto,
+  LocationDto,
+  ThemeAndDurationDto,
+} from '../../api/games-api-types';
 import {
   LocationChallengeAction,
   LocationChallengeCard,
 } from '../location-challenge-card/location-challenge-card';
 import { LocationChallengeAuthoring } from '../location-challenge-authoring';
+import {
+  CHALLENGE_THEMES,
+  ThemeAndDurationInput,
+  themeAndDurationSchema,
+} from '../../challenge-themes/theme-and-duration-form/theme-and-duration-form';
 
 // One hidden point in the open form: its image section and its own map. The key tells the
 // points apart while one is removed or its photo is still uploading.
@@ -34,9 +46,11 @@ interface HiddenPointEntry {
   savedPins: MapPin[];
 }
 
+type ChallengeSort = 'newest' | 'oldest' | 'name' | 'xp';
+
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, GeographicMap, ImageUpload, LocationChallengeCard],
+  imports: [FormField, GeographicMap, ImageUpload, LocationChallengeCard, RouterLink],
   selector: 'app-location-challenge-list',
   styleUrl: './location-challenge-list.scss',
   templateUrl: './location-challenge-list.html',
@@ -54,6 +68,42 @@ export class LocationChallengeList {
     () => '/api/games/location-challenges',
   );
 
+  // The "i" section that explains location challenges; closed until the "i" button is clicked.
+  protected readonly infoOpen = signal(false);
+
+  // The server returns the whole list, so search, status filter and sort run here and combine.
+  private readonly filterModel = signal<{
+    name: string;
+    status: ChallengeStatus | '';
+    sort: ChallengeSort;
+  }>({ name: '', status: '', sort: 'newest' });
+
+  protected readonly filterForm = form(this.filterModel);
+
+  protected readonly visibleChallenges = computed<LocationChallengeDto[]>(() => {
+    const all = this.challenges.value() ?? [];
+    const name = this.filterModel().name.trim().toLowerCase();
+    const status = this.filterModel().status;
+    const sort = this.filterModel().sort;
+    const matching = all.filter(
+      (challenge) =>
+        challenge.name.toLowerCase().includes(name) &&
+        (status === '' || challenge.status === status),
+    );
+    return matching.sort((a, b) => {
+      switch (sort) {
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'oldest':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'xp':
+          return b.xp - a.xp;
+      }
+    });
+  });
+
   // The form section is open for a new challenge (editingChallengeId is null) or for a draft.
   protected readonly formOpen = signal(false);
   protected readonly editingChallengeId = signal<string | null>(null);
@@ -62,20 +112,31 @@ export class LocationChallengeList {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
+  protected readonly themes = CHALLENGE_THEMES;
+  // The card whose small theme and duration form is open.
+  protected readonly themeFormChallengeId = signal<string | null>(null);
 
   // The rule on the number of hidden points (P4) is checked by the server; its message is
   // shown above the form. The start location is chosen on the map, not typed.
   protected readonly challengeForm = form(
-    signal<{ name: string; xp: number; location: LocationDto | null }>({
+    signal<{
+      name: string;
+      xp: number;
+      location: LocationDto | null;
+      themeAndDuration: ThemeAndDurationInput;
+    }>({
       name: '',
       xp: 1,
       location: null,
+      themeAndDuration: { theme: '', durationInMinutes: null },
     }),
     (path) => {
       required(path.name, { message: 'Name is required.' });
       maxLength(path.name, 200, { message: 'Name can have at most 200 characters.' });
       required(path.xp, { message: 'XP is required.' });
-      min(path.xp, 1, { message: 'XP must be greater than 0.' });
+      min(path.xp, 1, { message: 'XP must be between 1 and 100.' });
+      max(path.xp, 100, { message: 'XP must be between 1 and 100.' });
+      apply(path.themeAndDuration, themeAndDurationSchema);
     },
   );
 
@@ -109,13 +170,27 @@ export class LocationChallengeList {
     this.imageUploading.deleteAll(this.uploaded, true);
   }
 
+  protected toggleInfo(): void {
+    this.infoOpen.update((open) => !open);
+  }
+
+  protected closeInfo(): void {
+    this.infoOpen.set(false);
+  }
+
   protected startCreate(): void {
     this.cancelAction();
+    this.closeThemeForm();
     this.discardUploads();
     this.error.set(null);
     this.formError.set(null);
     this.editingChallengeId.set(null);
-    this.challengeForm().reset({ name: '', xp: 1, location: null });
+    this.challengeForm().reset({
+      name: '',
+      xp: 1,
+      location: null,
+      themeAndDuration: { theme: '', durationInMinutes: null },
+    });
     this.hiddenPoints.set([]);
     this.formOpen.set(true);
   }
@@ -123,6 +198,7 @@ export class LocationChallengeList {
   // The list returns whole challenges, so the form is filled from the clicked card's data.
   protected startEdit(challenge: LocationChallengeDto): void {
     this.cancelAction();
+    this.closeThemeForm();
     this.discardUploads();
     this.error.set(null);
     this.formError.set(null);
@@ -131,6 +207,10 @@ export class LocationChallengeList {
       name: challenge.name,
       xp: challenge.xp,
       location: challenge.location,
+      themeAndDuration: {
+        theme: challenge.themeAndDuration?.theme ?? '',
+        durationInMinutes: challenge.themeAndDuration?.durationInMinutes ?? null,
+      },
     });
     this.hiddenPoints.set(
       challenge.hiddenPoints.map((point) => ({
@@ -260,6 +340,11 @@ export class LocationChallengeList {
       name: value.name,
       xp: value.xp,
       location: value.location,
+      // Save is disabled until a theme is chosen and the duration is entered.
+      themeAndDuration: {
+        theme: value.themeAndDuration.theme as ChallengeTheme,
+        durationInMinutes: value.themeAndDuration.durationInMinutes as number,
+      },
       hiddenPoints: this.hiddenPoints().map((point) => ({
         image: point.images[0].reference,
         location: point.location as LocationDto,
@@ -285,8 +370,37 @@ export class LocationChallengeList {
     }
   }
 
+  protected openThemeForm(challengeId: string): void {
+    this.cancelForm();
+    this.cancelAction();
+    this.error.set(null);
+    this.themeFormChallengeId.set(challengeId);
+  }
+
+  protected closeThemeForm(): void {
+    this.themeFormChallengeId.set(null);
+  }
+
+  protected async saveThemeAndDuration(
+    challengeId: string,
+    dto: ThemeAndDurationDto,
+  ): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    try {
+      await this.locationChallengeAuthoring.setThemeAndDuration(challengeId, dto);
+      this.closeThemeForm();
+      this.challenges.reload();
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'The theme and duration were not saved.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
   protected startAction(challengeId: string, action: LocationChallengeAction): void {
     this.cancelForm();
+    this.closeThemeForm();
     this.confirmingChallengeId.set(challengeId);
     this.confirmingAction.set(action);
   }

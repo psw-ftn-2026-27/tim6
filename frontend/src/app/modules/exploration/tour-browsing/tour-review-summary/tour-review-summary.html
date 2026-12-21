@@ -1,0 +1,16 @@
+<div class="stack">
+  @if (summary().averageRating; as average) {
+    <p class="average">{{ average.toFixed(1) }} / 5</p>
+  }
+  <p class="meta">{{ summary().totalCount }} reviews</p>
+
+  <ul class="distribution">
+    @for (row of rows(); track row.rating) {
+      <li>
+        <span>{{ row.rating }}</span>
+        <span class="bar"><span class="bar__fill" [style.width.%]="barWidth(row.count)"></span></span>
+        <span class="meta">{{ row.count }}</span>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,13 @@
+// A very lightly dimmed backdrop, mixed from the app's own colours, so the story card
+// stands out in front of it.
+.backdrop {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-bg));
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 36rem;
+  justify-content: center;
+  padding: var(--space-5) var(--space-3);
+}

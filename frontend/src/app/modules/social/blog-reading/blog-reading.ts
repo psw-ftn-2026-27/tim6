@@ -25,7 +25,7 @@ export class BlogReading {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/${id}/votes`, dto));
   }
 
-  async sendFollowRequest(recipientId: string): Promise<string> {
-    return firstValueFrom(this.http.post<string>(`/api/social/users/${recipientId}/follow-requests`, {}));
+  async sendFollowRequest(recipientId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`/api/social/follows/users/${recipientId}/requests`, {}));
   }
 }

@@ -5,6 +5,12 @@
   justify-content: space-between;
 }
 
+// Draft keeps the plain grey badge; Archived is a darker grey than it.
+.badge--archived {
+  background: var(--color-text-muted);
+  color: var(--color-surface);
+}
+
 .details {
   display: flex;
   flex-wrap: wrap;

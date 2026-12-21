@@ -1,0 +1,15 @@
+<section class="stack">
+  <h2>Try again</h2>
+  <div class="grid">
+    @for (quiz of quizzes(); track quiz.id) {
+      <article class="card stack">
+        <h3>{{ quiz.name }}</h3>
+        <p>{{ quiz.earnedXp }}/{{ quiz.quizXp }} XP</p>
+        <p class="meta">Go to the quiz location to try again</p>
+        <a class="button button--primary" [routerLink]="['/games/quizzes', quiz.id, 'solve']">
+          Try again
+        </a>
+      </article>
+    }
+  </div>
+</section>

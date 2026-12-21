@@ -12,7 +12,7 @@ public class CartCommandTests : BaseIntegrationTest
     public CartCommandTests(PaymentApiFactory factory) : base(factory) { }
 
     [Fact]
-    public async Task Buyer_without_a_cart_adding_a_product_gets_a_cart_with_an_item_holding_its_name_price_and_entity()
+    public async Task Buyer_without_a_cart_adding_a_product_on_an_active_discount_gets_a_cart_with_an_item_holding_its_name_discounted_price_and_entity()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
         var product = ProductSeed.PaidTourInOffer;
@@ -28,7 +28,7 @@ public class CartCommandTests : BaseIntegrationTest
         var item = stored.Items.Should().ContainSingle().Subject;
         item.EntityId.Should().Be(product.EntityId);
         item.Name.Should().Be(product.Name);
-        item.Price.Should().Be(product.Price);
+        item.Price.Should().Be(DiscountSeed.ExplorersActiveDiscount.PriceFor(product.Price));
     }
 
     [Fact]

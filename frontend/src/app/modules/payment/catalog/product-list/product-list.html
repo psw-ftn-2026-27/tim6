@@ -8,6 +8,27 @@
 
   <h1>Ponuda</h1>
 
+  <div class="filters">
+    <div class="choices">
+      <label>
+        <input
+          type="checkbox"
+          [formField]="offerForm.onlyDiscounted"
+          (change)="offerChoiceChanged()"
+        />
+        Samo na popustu
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="offer-order">Redosled</label>
+      <select id="offer-order" [formField]="offerForm.order" (change)="offerChoiceChanged()">
+        <option value="name">Po nazivu</option>
+        <option value="discount">Po procentu popusta</option>
+      </select>
+    </div>
+  </div>
+
   @if (products.isLoading()) {
     <p>Učitavanje ponude...</p>
   } @else if (products.error()) {
@@ -30,7 +51,15 @@
           @for (product of products.value()?.items ?? []; track product.id) {
             <tr>
               <td>{{ product.name }}</td>
-              <td>{{ product.price }} EC</td>
+              <td>
+                @if (product.discountedPrice !== null) {
+                  <s class="old-price">{{ product.price }} EC</s>
+                  <strong>{{ product.discountedPrice }} EC</strong>
+                  <span class="meta">-{{ product.discountPercentage }}%</span>
+                } @else {
+                  {{ product.price }} EC
+                }
+              </td>
               @if (isExplorer()) {
                 <td>
                   <button

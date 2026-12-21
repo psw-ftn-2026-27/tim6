@@ -31,7 +31,8 @@ public class SocialChallengeAuthoringQueryTests : BaseIntegrationTest
             challenge.RangeInMeters,
             challenge.Xp,
             challenge.ExitMessage,
-            challenge.Location is null ? null : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude)));
+            challenge.Location is null ? null : new LocationDto(challenge.Location.Latitude, challenge.Location.Longitude),
+            challenge.CreatedAt.AddTicks(-(challenge.CreatedAt.Ticks % TimeSpan.TicksPerMicrosecond))));
         challenges.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
     }
 

@@ -4,11 +4,12 @@
   </p>
 } @else {
   <div class="stack">
+    <p><a class="button" routerLink="/games">Back to Games</a></p>
+
     <h1>Location challenges</h1>
 
     <app-geographic-map
       [pins]="pins()"
-      [circle]="circle()"
       [simulatorEnabled]="true"
       [explorerPosition]="explorerPosition()"
       (explorerMoved)="onExplorerMoved($event)"
@@ -22,66 +23,40 @@
       <p class="meta">Click on the map to set your position.</p>
     }
 
-    @if (activeChallenge(); as challenge) {
-      <section class="card stack">
-        <h2>{{ challenge.name }}</h2>
-
-        @if (attempt.isLoading()) {
-          <p>Loading the attempt...</p>
-        } @else if (attemptError()) {
-          <p class="error">{{ attemptError() }}</p>
-        } @else if (attempt.hasValue()) {
-          @if (attempt.value(); as active) {
-            @if (active.completedAt !== null) {
-              <p class="notice notice--success">
-                Challenge solved! You earned {{ active.earnedXp }} XP.
-              </p>
-            } @else {
-              <p class="meta">
-                Find the places where these photos were taken. They are all inside the circle.
-              </p>
-            }
-
-            <div class="grid">
-              @for (point of active.hiddenPoints; track point.id) {
-                <figure class="hidden-point">
-                  <img class="photo" [src]="point.image" alt="" />
-                  <figcaption>
-                    @if (point.isRevealed) {
-                      <span class="badge badge--success">Revealed</span>
-                    } @else {
-                      <span class="badge">Hidden</span>
-                    }
-                  </figcaption>
-                </figure>
-              }
-            </div>
-
-            @if (active.completedAt === null) {
-              <div class="actions">
-                <button
-                  class="button button--primary"
-                  type="button"
-                  [disabled]="explorerPosition() === null || checking()"
-                  (click)="checkLocation()"
-                >
-                  Check location
-                </button>
-                @if (checkError()) {
-                  <p class="error">{{ checkError() }}</p>
-                }
-              </div>
-            }
-          }
-        }
-
-        <div class="actions">
-          <button class="button" type="button" [disabled]="checking()" (click)="closeSection()">
-            Back to challenges
-          </button>
+    <div class="filters">
+      <div class="field">
+        <label for="name-search">Search by name</label>
+        <div class="search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            id="name-search"
+            type="search"
+            placeholder="Search by name..."
+            [formField]="filterForm.name"
+          />
         </div>
-      </section>
-    } @else if (challenges.isLoading()) {
+      </div>
+
+      <div class="field">
+        <label for="state-filter">State</label>
+        <select id="state-filter" [formField]="filterForm.state">
+          <option value="All">All</option>
+          <option value="Available">Available</option>
+          <option value="InProgress">In progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort" [formField]="filterForm.sort">
+          <option value="Name">Name A–Z</option>
+          <option value="HighestXp">XP high to low</option>
+        </select>
+      </div>
+    </div>
+
+    @if (challenges.isLoading()) {
       <p>Loading location challenges...</p>
     } @else if (challenges.error()) {
       <p class="error">
@@ -97,7 +72,13 @@
           (activate)="activate(challenge)"
         />
       } @empty {
-        <p>There are no published location challenges yet.</p>
+        <div class="empty">
+          @if (isFiltered()) {
+            <p>No challenges match your search</p>
+          } @else {
+            <p>There are no published location challenges yet.</p>
+          }
+        </div>
       }
     }
   </div>

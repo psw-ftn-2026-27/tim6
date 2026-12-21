@@ -34,20 +34,50 @@ public class PurchaseCommandTests : BaseIntegrationTest
         assertContext.PurchaseTokens.Count().Should().Be(tokenCountBefore + 1);
         var token = assertContext.PurchaseTokens.Single(token => token.UserId == WalletSeed.ReturningBuyer && token.EntityId == product.EntityId);
         token.Name.Should().Be(product.Name);
+        token.PriceAfterCoupon.Should().Be(CartSeed.ReturningBuyersCartWithPaidTour.Items.Single().Price);
         token.PurchasedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         assertContext.Carts.Single(cart => cart.Id == CartSeed.ReturningBuyersCartWithPaidTour.Id).Items.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Purchase_without_enough_EC_is_rejected_and_no_payment_or_token_is_stored_and_the_cart_stays_the_same()
+    public async Task Purchase_of_a_cart_with_tours_of_two_authors_gives_each_author_one_sale_income_and_opens_a_wallet_for_the_author_without_one()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.MultiAuthorBuyer, "explorer");
+        var authorsTour = ProductSeed.PaidTourInOffer;
+        var walletlessAuthorsTour = ProductSeed.WalletlessAuthorsTourInOffer;
+        var walletlessAuthorsSecondTour = ProductSeed.WalletlessAuthorsSecondTourInOffer;
+        using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
+        var authorsSaleIncomeCountBefore = arrangeContext.Wallets
+            .Single(wallet => wallet.UserId == authorsTour.OwnerId).SaleIncomes.Count;
+
+        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var authorsSaleIncomes = assertContext.Wallets.Single(wallet => wallet.UserId == authorsTour.OwnerId).SaleIncomes;
+        authorsSaleIncomes.Should().HaveCount(authorsSaleIncomeCountBefore + 1);
+        authorsSaleIncomes.Should().ContainSingle(saleIncome =>
+            saleIncome.Amount == authorsTour.Price && saleIncome.ProductNames.SequenceEqual(new[] { authorsTour.Name }));
+        var walletlessAuthorsIncome = assertContext.Wallets
+            .Single(wallet => wallet.UserId == ProductSeed.WalletlessAuthor).SaleIncomes.Should().ContainSingle().Which;
+        walletlessAuthorsIncome.Amount.Should().Be(walletlessAuthorsTour.Price + walletlessAuthorsSecondTour.Price);
+        walletlessAuthorsIncome.ProductNames.Should().BeEquivalentTo([walletlessAuthorsTour.Name, walletlessAuthorsSecondTour.Name]);
+        walletlessAuthorsIncome.ReceivedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public async Task Purchase_without_enough_EC_is_rejected_and_no_payment_token_sale_income_or_author_wallet_is_stored_and_the_cart_stays_the_same()
     {
         var client = Factory.CreateClientFor(WalletSeed.UnderfundedBuyer, "explorer");
         using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
         var tokenCountBefore = arrangeContext.PurchaseTokens.Count();
+        var walletCountBefore = arrangeContext.Wallets.Count();
+        var authorsSaleIncomeCountBefore = arrangeContext.Wallets
+            .Single(wallet => wallet.UserId == ProductSeed.PaidTourInOffer.OwnerId).SaleIncomes.Count;
         var paymentCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.UnderfundedBuyersWallet.Id).Payments.Count;
         var itemCountBefore = arrangeContext.Carts
-            .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithPaidTour.Id).Items.Count;
+            .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id).Items.Count;
 
         var response = await client.PostAsync("/api/payment/purchases/mine", null);
 
@@ -56,8 +86,11 @@ public class PurchaseCommandTests : BaseIntegrationTest
         assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.UnderfundedBuyersWallet.Id)
             .Payments.Count.Should().Be(paymentCountBefore);
         assertContext.PurchaseTokens.Count().Should().Be(tokenCountBefore);
-        assertContext.Carts.Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithPaidTour.Id)
+        assertContext.Carts.Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id)
             .Items.Count.Should().Be(itemCountBefore);
+        assertContext.Wallets.Count().Should().Be(walletCountBefore);
+        assertContext.Wallets.Single(wallet => wallet.UserId == ProductSeed.PaidTourInOffer.OwnerId)
+            .SaleIncomes.Count.Should().Be(authorsSaleIncomeCountBefore);
     }
 
     [Fact]
@@ -77,20 +110,23 @@ public class PurchaseCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Buyer_without_a_wallet_purchasing_a_free_tour_gets_a_purchase_token()
+    public async Task Buyer_without_a_wallet_cannot_purchase_their_cart()
     {
         var client = Factory.CreateClientFor(WalletSeed.WalletlessBuyer, "explorer");
-        var product = ProductSeed.FreeTourInOffer;
         using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
         var tokenCountBefore = arrangeContext.PurchaseTokens.Count();
+        var walletCountBefore = arrangeContext.Wallets.Count();
+        var itemCountBefore = arrangeContext.Carts
+            .Single(cart => cart.Id == CartSeed.WalletlessBuyersCartWithFreeTour.Id).Items.Count;
 
         var response = await client.PostAsync("/api/payment/purchases/mine", null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
-        assertContext.PurchaseTokens.Count().Should().Be(tokenCountBefore + 1);
-        assertContext.PurchaseTokens.Should().ContainSingle(token => token.UserId == WalletSeed.WalletlessBuyer && token.EntityId == product.EntityId);
-        assertContext.Wallets.Should().ContainSingle(wallet => wallet.UserId == WalletSeed.WalletlessBuyer);
+        assertContext.PurchaseTokens.Count().Should().Be(tokenCountBefore);
+        assertContext.Wallets.Count().Should().Be(walletCountBefore);
+        assertContext.Carts.Single(cart => cart.Id == CartSeed.WalletlessBuyersCartWithFreeTour.Id)
+            .Items.Count.Should().Be(itemCountBefore);
     }
 
     [Fact]
@@ -138,6 +174,8 @@ public class PurchaseCommandTests : BaseIntegrationTest
             token.UserId == WalletSeed.ReturningBuyer && token.EntityId == product.EntityId);
         token.CouponId.Should().Be(coupon.Id);
         token.CouponDiscount.Should().Be(30);
+        token.OwnerId.Should().Be(product.OwnerId);
+        token.PriceAfterCoupon.Should().Be(270);
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).RedeemedByUserIds
             .Should().Contain(WalletSeed.ReturningBuyer);
         var storedGiftCard = assertContext.GiftCards.Single(stored => stored.Id == giftCard.Id);
@@ -156,7 +194,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var paymentCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.UnderfundedBuyersWallet.Id).Payments.Count;
         var itemCountBefore = arrangeContext.Carts
-            .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithPaidTour.Id).Items.Count;
+            .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id).Items.Count;
 
         var response = await client.PostAsync(
             $"/api/payment/purchases/mine?couponCode={coupon.Code}&giftCardId={foreignGiftCard.Id}",
@@ -166,7 +204,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.UnderfundedBuyersWallet.Id)
             .Payments.Should().HaveCount(paymentCountBefore);
-        assertContext.Carts.Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithPaidTour.Id)
+        assertContext.Carts.Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id)
             .Items.Should().HaveCount(itemCountBefore);
         assertContext.PurchaseTokens.Should().HaveCount(tokenCountBefore);
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).RedeemedByUserIds.Should().BeEmpty();

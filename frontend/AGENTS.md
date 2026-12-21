@@ -19,6 +19,11 @@ One application. No Nx, no libraries, no `NgModule`, no component library. Stand
 components only, zoneless, `OnPush` by default (both are the `ng new` defaults; do not
 opt out of either).
 
+The platform-owned multi-stage `Dockerfile` builds the application and the final nginx
+image contains only the browser output. Its `nginx.conf` serves Angular routes and
+proxies `/api` and `/hubs` to the backend Compose service. Feature modules keep using
+relative URLs and do not add container-specific configuration.
+
 ```
 frontend/src/
   styles.scss                @use of the four partials below, nothing else   [platform]
@@ -33,6 +38,8 @@ frontend/src/
   app/
     core/                    auth (state, interceptor, login, register), home,
                              privacy, app.routes.ts                           [platform]
+                             job-reading/: the administrator's jobs page at
+                             /admin/jobs, guarded by auth/role-guard.ts       [platform]
     shared/
       util/
       api/                   shared types (PageResult, ProblemDetails,
@@ -47,6 +54,8 @@ frontend/src/
                              position" below                                   [platform]
         explorer-positioning.ts  service: move
       analytics/             consent choice and GA4 events, see its README.md  [platform]
+      copy-link/             "Copy link" button, see "Shared copy link and
+                             return after sign-in" below                       [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -60,8 +69,9 @@ frontend/src/
           create-tour/
           my-tours/
           tour-authoring.ts  the group's service: its commands, nothing else
-        <name>.routes.ts     the module's routes, lazy-loaded by core/app.routes.ts; the
-                             only module file imported from outside the module
+        <name>.routes.ts     the module's routes, lazy-loaded by core/app.routes.ts
+        notifications/       optional notification handlers owned by this module;
+          notification-providers.ts  registration entry point for app.config.ts
 ```
 
 A module is a flat list of use-case groups. A group is a flat list of component
@@ -97,6 +107,16 @@ nothing.
   the backend, nothing structurally prevents a violation.
 - Routes are lazy-loaded per module with `loadChildren` from `core/app.routes.ts`. That
   file is platform-owned and set up once.
+- A module may expose `notifications/notification-providers.ts` as a second, narrow
+  public entry point. Only platform-owned `app.config.ts` imports its provider function.
+  It registers the module's notification handlers in the root injector with `multi: true`.
+  Keep this entry point and its handler imports small: they are loaded at startup, while
+  pages and route tables remain lazy-loaded. A feature team owns its handler and string
+  type identifiers; adding a new type does not change `shared/`.
+- `shared/notifications/` owns the handler interface, injection token and dispatcher.
+  A handler declares `supportedTypes` and may build its module's public route from the
+  notification's optional `EntityId` (`Guid`). The dispatcher rejects duplicate type registrations and treats an
+  unregistered type safely. Shared never imports a feature module or its type identifiers.
 - A module uses another module in exactly two ways. To show the other module's screen,
   navigate to its route with `routerLink`; a URL is plain text, so nothing is imported.
   To show the other module's data, the module's own backend composes it through
@@ -139,10 +159,19 @@ construct means adding a lesson, so treat it as a platform decision.
 - Periodic check: a `setInterval` started on the page, stopped with `clearInterval` in
   `inject(DestroyRef).onDestroy(...)` and when the work it serves ends; a new check does not
   start while the previous one is pending. Used only when a card requires repetition
-  (E22, G22); the map README has the example.
+  (E22, G22, and Games' group hunt waiting room, group hunt game and game plan countdown);
+  the map README has the example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.
+- Role guard: each route whose page requires a role gets
+  `canActivate: [roleGuard('...')]` with that role, route by route, never on a whole
+  module. `roleGuard` in `core/auth/role-guard.ts` reads `Auth.user()` and sends a user
+  without the role to the home page. A page requires a role when the reads it needs on
+  load are all restricted to that role on the server, or, for a form with no read on
+  load, when its command is. Public pages have no guard, for example Social's public
+  page for a shared experience, `experiences/:id`; that exemption covers only this route,
+  not its siblings such as `experiences/mine` and `experiences/create`.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades. Platform exception: `Analytics` in
   `shared/analytics/` subscribes to `router.events` to record page views; modules never
@@ -159,6 +188,10 @@ construct means adding a lesson, so treat it as a platform decision.
   measurement ID and nothing else, and only `shared/analytics/` imports them.
 
 ## Styling
+
+Shared icons use the `material-symbols` outlined font loaded in `src/styles/_base.scss`.
+Render a symbol with `<span class="material-symbols-outlined" aria-hidden="true">icon_name</span>`;
+an icon-only button also needs an `aria-label` describing its action.
 
 No component library. Styling is plain SCSS, deliberately minimal: elegant defaults in
 lean files that students extend, not a design system. The four global partials in
@@ -292,3 +325,18 @@ it. A module page that turns on the simulator wires it:
 - When its own module needs the position, the page reads it from the same resource and
   passes it to its module's endpoints. Proximity checks and what to do without a position
   belong to that module, never to the map or the service.
+
+## Shared copy link and return after sign-in
+
+`shared/copy-link/` holds `<app-copy-link />`, a button that copies the full address of the
+current page and shows "Link copied" (or "Could not copy the link") for about two seconds. It
+has no inputs or outputs; a page only places it. It reads the address through `DOCUMENT` and
+writes it with `navigator.clipboard` itself, because both are outside the subset; no page or
+module touches either. Its README has the usage, in Serbian.
+
+The login and register pages accept a `returnUrl` query parameter, bound as a signal input.
+After success they navigate there instead of the home page, and each carries it on its link to
+the other. Only a path inside the application (starting with a single `/`) is accepted;
+anything else goes home (`core/auth/return-url.ts`). A page that shows a guest its own "Log in"
+or "Register" link passes its own path, built from its route parameters as plain text:
+`routerLink="/login" [queryParams]="{ returnUrl: '/social/experiences/' + id() }"`.

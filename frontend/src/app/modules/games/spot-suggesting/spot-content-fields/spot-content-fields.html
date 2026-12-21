@@ -1,0 +1,81 @@
+<div class="field">
+  <span class="field-label">Photos</span>
+  <p class="hint">1 to {{ maxPhotos }} photos of the spot</p>
+  <app-image-upload
+    [images]="photos()"
+    [pending]="pendingPhotos()"
+    [errors]="photoErrors()"
+    [maxImages]="maxPhotos"
+    (filesSelected)="photosSelected.emit($event)"
+    (removeImage)="photoRemoved.emit($event)"
+  />
+  @if (photos().length === 0 && pendingPhotos().length === 0) {
+    <p class="hint">At least one photo is required.</p>
+  }
+</div>
+
+<div class="clues">
+  <span class="field-label">Clues</span>
+  <p class="hint">Optional, up to 6 clues; each is a short text or a photo</p>
+
+  @for (clue of clues(); track clue.key().value(); let clueIndex = $index) {
+    <fieldset class="clue">
+      <legend>Clue {{ clueIndex + 1 }}</legend>
+      <button
+        class="small-action small-action--danger clue__remove"
+        type="button"
+        [attr.aria-label]="'Remove clue ' + (clueIndex + 1)"
+        [disabled]="disabled() || clue.pendingFiles().value().length > 0"
+        (click)="clueRemoved.emit(clue.key().value())"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        Remove
+      </button>
+
+      <div class="field">
+        <label for="clue-kind-{{ clueIndex }}">Kind</label>
+        <select id="clue-kind-{{ clueIndex }}" [formField]="clue.kind">
+          <option value="text">Text</option>
+          <option value="photo">Photo</option>
+        </select>
+      </div>
+
+      @if (clue.kind().value() === 'text') {
+        <div class="field">
+          <label for="clue-text-{{ clueIndex }}">Text</label>
+          <input id="clue-text-{{ clueIndex }}" type="text" [formField]="clue.text" />
+          @if (clue.text().touched() && clue.text().value().trim() === '') {
+            <p class="error">The clue's text is required.</p>
+          }
+        </div>
+      } @else {
+        <div class="field">
+          <span class="field-label">Photo</span>
+          <app-image-upload
+            [images]="clue.images().value()"
+            [pending]="clue.pendingFiles().value()"
+            [errors]="clue.imageErrors().value()"
+            [maxImages]="1"
+            (filesSelected)="cluePhotosSelected.emit({ key: clue.key().value(), files: $event })"
+            (removeImage)="cluePhotoRemoved.emit({ key: clue.key().value(), reference: $event })"
+          />
+          @if (clue.images().value().length === 0 && clue.pendingFiles().value().length === 0) {
+            <p class="hint">A photo is required.</p>
+          }
+        </div>
+      }
+    </fieldset>
+  } @empty {
+    <p class="hint">The spot has no clues.</p>
+  }
+
+  <button
+    class="small-action"
+    type="button"
+    [disabled]="disabled() || !canAddClue()"
+    (click)="clueAdded.emit()"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+    Add clue
+  </button>
+</div>

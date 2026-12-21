@@ -1,0 +1,94 @@
+<article class="card stack">
+  <!-- The cover is the image of the oldest story in the group. -->
+  <img class="card__image" [src]="group().coverImage" alt="" />
+
+  <div class="collection__text">
+    <h3 class="collection__name" [title]="name()">{{ name() }}</h3>
+    <p class="meta">
+      {{ group().storyCount }} {{ group().storyCount === 1 ? 'story' : 'stories' }}
+    </p>
+    @if (tags().length > 0) {
+      <p class="collection__tags">
+        @for (tag of tags(); track tag) {
+          <span class="badge">{{ tag }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  @if (confirmingUnpublish()) {
+    <div class="stack">
+      <p>Unpublish this collection?</p>
+      <p class="actions">
+        <button
+          class="button"
+          type="button"
+          [disabled]="pending()"
+          (click)="cancelUnpublish.emit()"
+        >
+          Cancel
+        </button>
+        <button
+          class="button button--danger"
+          type="button"
+          [disabled]="pending()"
+          (click)="confirmUnpublish.emit()"
+        >
+          Confirm
+        </button>
+      </p>
+    </div>
+  } @else {
+    <p class="actions">
+      @switch (group().collection?.status) {
+        @case ('Published') {
+          <a class="button" [routerLink]="['/social/collections/mine/tours', group().tourId]">
+            View
+          </a>
+          <button class="button" type="button" [disabled]="pending()" (click)="startEdit.emit()">
+            Edit
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="startUnpublish.emit()"
+          >
+            Unpublish
+          </button>
+        }
+        @case ('Withdrawn') {
+          <a class="button" [routerLink]="['/social/collections/mine/tours', group().tourId]">
+            View
+          </a>
+          <button class="button" type="button" [disabled]="pending()" (click)="startEdit.emit()">
+            Edit
+          </button>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending()"
+            (click)="republish.emit()"
+          >
+            Publish again
+          </button>
+        }
+        @default {
+          <a
+            class="button button--primary"
+            [routerLink]="['/social/collections/mine/tours', group().tourId, 'publish']"
+          >
+            Publish
+          </a>
+          <a class="button" [routerLink]="['/social/collections/mine/tours', group().tourId]">
+            View
+          </a>
+        }
+      }
+    </p>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+</article>

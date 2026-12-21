@@ -13,12 +13,16 @@ public sealed class CatalogQueries
         _productReadRepository = productReadRepository;
     }
 
-    public Task<PageResult<ProductDto>> GetOfferAsync(int page, int pageSize)
+    public Task<PageResult<OfferProductDto>> GetOfferAsync(
+        int page,
+        int pageSize,
+        bool onlyDiscounted,
+        bool orderByDiscount)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _productReadRepository.GetInOfferPageAsync(page, pageSize);
+        return _productReadRepository.GetInOfferPageAsync(Today(), onlyDiscounted, orderByDiscount, page, pageSize);
     }
 
     public async Task<int> GetPriceAsync(Guid entityId)
@@ -31,4 +35,6 @@ public sealed class CatalogQueries
 
         return price.Value;
     }
+
+    private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
 }

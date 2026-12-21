@@ -1,5 +1,8 @@
+export type TransactionType = 'AdministratorDeposit' | 'TopUp' | 'Spending';
+
 export interface TransactionDto {
   id: string;
+  type: TransactionType;
   amount: number;
   createdAt: string;
   isCancelled: boolean;
@@ -15,10 +18,18 @@ export interface PaymentDto {
   paidAt: string;
 }
 
+export interface SaleIncomeDto {
+  id: string;
+  amount: number;
+  receivedAt: string;
+  productNames: string[];
+}
+
 export interface WalletDto {
   balance: number;
   transactions: TransactionDto[];
   payments: PaymentDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface WalletSummaryDto {
@@ -32,9 +43,14 @@ export interface WalletDetailsDto {
   email: string | null;
   balance: number;
   transactions: TransactionDto[];
+  saleIncomes: SaleIncomeDto[];
 }
 
 export interface DepositDto {
+  amount: number;
+}
+
+export interface TopUpDto {
   amount: number;
 }
 
@@ -70,10 +86,19 @@ export interface ProductDto {
   price: number;
 }
 
+export interface OfferProductDto {
+  id: string;
+  entityId: string;
+  name: string;
+  price: number;
+  discountedPrice: number | null;
+  discountPercentage: number | null;
+}
+
 export interface CreateCouponDto {
   productId: string | null;
   discountPercentage: number;
-  validUntil: string;
+  expiresAt: string;
 }
 
 export interface CouponDto {
@@ -89,7 +114,9 @@ export interface CouponDto {
 export interface CartItemDto {
   entityId: string;
   name: string;
+  priceWhenAdded: number;
   price: number;
+  isPriceChanged: boolean;
   isAvailable: boolean;
   couponDiscount: number;
   priceAfterCoupon: number;
@@ -110,4 +137,54 @@ export interface PurchaseDto {
   entityId: string;
   name: string;
   purchasedAt: string;
+}
+
+export interface SaveDiscountDto {
+  productIds: string[];
+  percentage: number;
+  start: string;
+  end: string;
+}
+
+export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
+
+export interface DiscountDto {
+  id: string;
+  products: ProductDto[];
+  percentage: number;
+  start: string;
+  end: string;
+  status: DiscountStatus;
+}
+
+export interface ProductSalesDto {
+  productId: string;
+  name: string;
+  salesDuringDiscount: number;
+  salesBeforeDiscount: number;
+  isComparisonIncomplete: boolean;
+}
+
+export interface DiscountReportDto {
+  percentage: number;
+  start: string;
+  end: string;
+  precedingStart: string;
+  precedingEnd: string;
+  products: ProductSalesDto[];
+}
+
+export interface SoldProductDto {
+  entityId: string;
+  name: string;
+  saleCount: number;
+  earnings: number;
+}
+
+export interface SalesOverviewDto {
+  totalEarnings: number;
+  buyerCount: number;
+  bestSellers: SoldProductDto[];
+  soldProducts: SoldProductDto[];
+  unsoldProducts: ProductDto[];
 }

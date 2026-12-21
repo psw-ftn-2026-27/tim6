@@ -1,0 +1,28 @@
+<!-- The page is its own address; the lightly dimmed backdrop only makes it look like it opens over Following. -->
+<div class="backdrop">
+  <!-- hasValue comes first, so the story stays on screen while the page reloads it. -->
+  @if (stories.hasValue()) {
+    @if (story(); as current) {
+      <app-story-viewer
+        [story]="current"
+        label="Stories"
+        [index]="index()"
+        [total]="stories.value().length"
+        [pending]="pending()"
+        [error]="error()"
+        (previous)="previous()"
+        (next)="next()"
+        (toggleLike)="toggleLike()"
+      />
+    } @else {
+      <div class="empty"><p>This user has no active stories you can view.</p></div>
+      <p><a class="button" routerLink="/social/following">Back to Following</a></p>
+    }
+  } @else if (stories.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load the stories. Log in and try again.
+    </p>
+  } @else {
+    <p>Loading the stories...</p>
+  }
+</div>

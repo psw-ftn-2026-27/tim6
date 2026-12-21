@@ -1,0 +1,31 @@
+<div class="card stack narrow">
+  <h1>New group hunt</h1>
+
+  <p>
+    <a class="button" routerLink="/games/group-hunts">Back to group hunts</a>
+  </p>
+
+  <p class="meta">Save the basic data first; the stations are added on the hunt's page.</p>
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  <form class="stack" (submit)="submit($event)">
+    <app-group-hunt-details-fields
+      [fields]="detailsForm"
+      (meetingPointSelected)="selectMeetingPoint($event)"
+    />
+
+    <div class="actions">
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!detailsForm().valid() || pending()"
+      >
+        Save
+      </button>
+      <a class="button" routerLink="/games/group-hunts">Cancel</a>
+    </div>
+  </form>
+</div>

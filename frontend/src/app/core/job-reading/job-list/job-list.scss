@@ -1,0 +1,12 @@
+.job-row--selected {
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+}
+
+.job-attempt__time {
+  white-space: nowrap;
+}
+
+// An error may span several lines, so its line breaks are kept.
+.job-attempt__error {
+  white-space: pre-wrap;
+}

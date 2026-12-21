@@ -9,6 +9,7 @@ public sealed class SocialMapperProfile : Profile
     public SocialMapperProfile()
     {
         CreateMap<Blog, BlogDto>()
+            .ForCtorParam(nameof(BlogDto.AuthorEmail), options => options.MapFrom(_ => (string?)null))
             .ForCtorParam(nameof(BlogDto.Score), options => options.MapFrom(_ => 0));
         CreateMap<Comment, CommentDto>();
     }

@@ -33,7 +33,10 @@ public class QuizAuthoringQueryTests : BaseIntegrationTest
                         question.Text,
                         question.Options.Select(option => new AnswerOptionDto(option.Text, option.IsCorrect)).ToList()))
                     .ToList(),
-                quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude)));
+                quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude),
+                quiz.ThemeAndDuration is null
+                    ? null
+                    : new ThemeAndDurationDto(quiz.ThemeAndDuration.Theme, quiz.ThemeAndDuration.DurationInMinutes)));
         quizzes.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers().WithStrictOrdering());
     }
 
@@ -49,6 +52,23 @@ public class QuizAuthoringQueryTests : BaseIntegrationTest
             quiz.Id,
             quiz.Status,
             Location = quiz.Location is null ? null : new LocationDto(quiz.Location.Latitude, quiz.Location.Longitude)
+        });
+        quizzes.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Administrator_sees_the_theme_and_duration_of_every_quiz()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var quizzes = await client.GetFromJsonAsync<List<QuizDto>>("/api/games/quizzes", JsonOptions);
+
+        var expected = QuizSeed.All.Select(quiz => new
+        {
+            quiz.Id,
+            ThemeAndDuration = quiz.ThemeAndDuration is null
+                ? null
+                : new ThemeAndDurationDto(quiz.ThemeAndDuration.Theme, quiz.ThemeAndDuration.DurationInMinutes)
         });
         quizzes.Should().BeEquivalentTo(expected);
     }

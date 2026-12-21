@@ -5,7 +5,18 @@
 } @else {
   <div class="stack">
     <div class="page-header">
-      <h1>Quizzes</h1>
+      <div class="title">
+        <h1>Quizzes</h1>
+        <button
+          class="button"
+          type="button"
+          aria-label="About quiz statuses"
+          [attr.aria-expanded]="infoOpen()"
+          (click)="toggleInfo()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        </button>
+      </div>
       <button
         class="button button--primary"
         type="button"
@@ -15,6 +26,42 @@
         New quiz
       </button>
     </div>
+
+    @if (infoOpen()) {
+      <section class="card stack">
+        <h2>About quiz statuses</h2>
+        <p>
+          A quiz moves through four statuses. Publishing and archiving cannot be undone by editing,
+          so check the quiz before you publish it.
+        </p>
+        <dl class="stack">
+          <div>
+            <dt>Draft</dt>
+            <dd>
+              Explorers do not see it. It can be edited, deleted and published; publishing needs a
+              location.
+            </dd>
+          </div>
+          <div>
+            <dt>Published</dt>
+            <dd>Explorers see it. It can no longer be edited; it can only be retired.</dd>
+          </div>
+          <div>
+            <dt>Retired</dt>
+            <dd>
+              Explorers do not see it. It cannot be edited; it can be republished or archived.
+            </dd>
+          </div>
+          <div>
+            <dt>Archived</dt>
+            <dd>Explorers do not see it. It can only be deleted.</dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <button class="button" type="button" (click)="closeInfo()">Close</button>
+        </div>
+      </section>
+    }
 
     @if (formOpen()) {
       <form class="card stack" (submit)="save($event)">
@@ -49,6 +96,35 @@
           <input id="xp" type="number" [formField]="quizForm.xp" />
           @if (quizForm.xp().touched()) {
             @for (message of quizForm.xp().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="theme">Theme</label>
+          <select id="theme" [formField]="quizForm.themeAndDuration.theme">
+            <option value="">Choose a theme</option>
+            @for (theme of themes; track theme) {
+              <option [value]="theme">{{ theme }}</option>
+            }
+          </select>
+          @if (quizForm.themeAndDuration.theme().touched()) {
+            @for (message of quizForm.themeAndDuration.theme().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="duration">Duration in minutes</label>
+          <input
+            id="duration"
+            type="number"
+            [formField]="quizForm.themeAndDuration.durationInMinutes"
+          />
+          @if (quizForm.themeAndDuration.durationInMinutes().touched()) {
+            @for (message of quizForm.themeAndDuration.durationInMinutes().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
             }
           }
@@ -180,6 +256,10 @@
           (startAction)="startAction(quiz.id, $event)"
           (confirmAction)="runAction(quiz, $event)"
           (cancelAction)="cancelAction()"
+          [themeFormOpen]="themeFormQuizId() === quiz.id"
+          (openThemeForm)="openThemeForm(quiz.id)"
+          (saveThemeAndDuration)="saveThemeAndDuration(quiz.id, $event)"
+          (cancelThemeForm)="closeThemeForm()"
         />
       } @empty {
         <div class="empty">

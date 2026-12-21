@@ -52,7 +52,7 @@
 
       <h2>Transakcije</h2>
 
-      @if (current.transactions.length === 0) {
+      @if (current.transactions.length === 0 && current.saleIncomes.length === 0) {
         <div class="empty">
           <p>Još nema transakcija.</p>
         </div>
@@ -61,6 +61,7 @@
           <table class="table">
             <thead>
               <tr>
+                <th scope="col">Vrsta</th>
                 <th scope="col">Iznos</th>
                 <th scope="col">Vreme uplate</th>
                 <th scope="col">Storniranje</th>
@@ -69,7 +70,8 @@
             <tbody>
               @for (transaction of current.transactions; track transaction.id) {
                 <tr [class.cancelled]="transaction.isCancelled">
-                  <td>{{ transaction.amount }} EC</td>
+                  <td>{{ typeLabel(transaction.type) }}</td>
+                  <td class="amount">{{ transaction.amount }} EC</td>
                   <td>{{ time(transaction.createdAt) }}</td>
                   <td>
                     @if (transaction.isCancelled) {
@@ -92,7 +94,7 @@
                 </tr>
                 @if (cancellingTransactionId() === transaction.id) {
                   <tr>
-                    <td colspan="3">
+                    <td colspan="4">
                       <form class="stack" (submit)="cancelTransaction($event, transaction.id)">
                         @if (cancelError()) {
                           <p class="notice notice--danger" role="alert">{{ cancelError() }}</p>
@@ -124,6 +126,14 @@
                     </td>
                   </tr>
                 }
+              }
+              @for (saleIncome of current.saleIncomes; track saleIncome.id) {
+                <tr>
+                  <td>Priliv od prodaje: {{ saleIncome.productNames.join(', ') }}</td>
+                  <td class="amount">{{ saleIncome.amount }} EC</td>
+                  <td>{{ time(saleIncome.receivedAt) }}</td>
+                  <td></td>
+                </tr>
               }
             </tbody>
           </table>

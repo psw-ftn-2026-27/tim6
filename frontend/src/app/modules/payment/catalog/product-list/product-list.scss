@@ -8,3 +8,15 @@
   display: flex;
   gap: var(--space-4);
 }
+
+.filters {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.old-price {
+  color: var(--color-text-muted);
+  margin-right: var(--space-2);
+}

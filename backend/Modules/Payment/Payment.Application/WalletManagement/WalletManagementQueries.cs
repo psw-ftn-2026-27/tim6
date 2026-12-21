@@ -47,7 +47,8 @@ public sealed class WalletManagementQueries
         }
 
         var transactions = await _walletReadRepository.GetTransactionsAsync(wallet.Id);
+        var saleIncomes = await _walletReadRepository.GetSaleIncomesAsync(wallet.Id);
         var user = await _identityApi.GetUserByIdAsync(wallet.UserId);
-        return new WalletDetailsDto(wallet.Id, user?.Email, wallet.Balance(), transactions);
+        return new WalletDetailsDto(wallet.Id, user?.Email, wallet.Balance(), transactions, saleIncomes);
     }
 }

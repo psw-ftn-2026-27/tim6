@@ -1,0 +1,22 @@
+<div class="backdrop">
+  @if (stories.hasValue()) {
+    @if (story(); as current) {
+      <app-collection-story-viewer
+        [story]="current"
+        [index]="index()"
+        [total]="stories.value().length"
+        (previous)="previous()"
+        (next)="next()"
+      />
+    } @else {
+      <div class="empty"><p>This collection has no stories.</p></div>
+      <p><a class="button" routerLink="/social/collections/mine">Back to My collections</a></p>
+    }
+  } @else if (stories.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load the stories. Log in and try again.
+    </p>
+  } @else {
+    <p>Loading the stories...</p>
+  }
+</div>

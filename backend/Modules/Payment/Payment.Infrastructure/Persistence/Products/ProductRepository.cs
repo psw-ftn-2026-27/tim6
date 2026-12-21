@@ -13,7 +13,7 @@ internal sealed class ProductRepository : IProductRepository
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyCollection<Product>> GetOwnedAsync(Guid ownerId)
+    public async Task<IReadOnlyCollection<Product>> GetByOwnerIdAsync(Guid ownerId)
     {
         return await _dbContext.Products
             .Where(product => product.OwnerId == ownerId)
@@ -29,6 +29,14 @@ internal sealed class ProductRepository : IProductRepository
     {
         return _dbContext.Products
             .Where(product => entityIds.Contains(product.EntityId))
+            .ToListAsync();
+    }
+
+    public Task<List<Product>> GetByIdsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        var idList = ids.ToList();
+        return _dbContext.Products
+            .Where(product => idList.Contains(product.Id))
             .ToListAsync();
     }
 

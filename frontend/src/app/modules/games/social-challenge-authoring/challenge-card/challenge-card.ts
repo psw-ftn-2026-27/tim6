@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import { SocialChallengeDto } from '../../api/games-api-types';
@@ -6,8 +7,13 @@ import { SocialChallengeDto } from '../../api/games-api-types';
 // the same server command; they differ only in the button and the question.
 export type ChallengeAction = 'publish' | 'republish' | 'retire' | 'archive' | 'delete';
 
+// The server sends "HH:mm:ss"; the card and the edit form show hours and minutes only.
+export function shortTime(time: string): string {
+  return time.slice(0, 5);
+}
+
 @Component({
-  imports: [GeographicMap],
+  imports: [DatePipe, GeographicMap],
   selector: 'app-challenge-card',
   styleUrl: './challenge-card.scss',
   templateUrl: './challenge-card.html',
@@ -27,15 +33,15 @@ export class ChallengeCard {
     return location === null ? [] : [location];
   });
 
+  protected readonly timeWindowText = computed(() => {
+    const timeWindow = this.challenge().timeWindow;
+    return `${shortTime(timeWindow.start)}–${shortTime(timeWindow.end)}`;
+  });
+
   protected confirm(): void {
     const action = this.confirming();
     if (action !== null) {
       this.confirmAction.emit(action);
     }
-  }
-
-  // The server sends "HH:mm:ss"; the card shows hours and minutes only.
-  protected shortTime(time: string): string {
-    return time.slice(0, 5);
   }
 }

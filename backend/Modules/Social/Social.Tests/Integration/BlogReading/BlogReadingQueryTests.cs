@@ -82,6 +82,39 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Published_blog_is_shown_with_its_authors_email()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDto>(
+            $"/api/social/blogs/{BlogSeed.DemoExplorerPublishedParkWalk.Id}", JsonOptions);
+
+        blog!.AuthorEmail.Should().Be(BlogSeed.IdentityDemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task Published_blogs_are_listed_with_their_authors_email()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published", JsonOptions);
+
+        blogs!.Items.Should().ContainSingle(blog => blog.Id == BlogSeed.DemoExplorerPublishedParkWalk.Id)
+            .Which.AuthorEmail.Should().Be(BlogSeed.IdentityDemoExplorerEmail);
+    }
+
+    [Fact]
+    public async Task An_author_without_an_identity_record_is_shown_without_an_email()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDto>(
+            $"/api/social/blogs/{BlogSeed.PublishedRiverbank.Id}", JsonOptions);
+
+        blog!.AuthorEmail.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Draft_blog_cannot_be_read()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

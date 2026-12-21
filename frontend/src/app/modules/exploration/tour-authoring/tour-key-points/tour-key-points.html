@@ -11,6 +11,7 @@
     <app-geographic-map
       [pins]="route()"
       [route]="route()"
+      [circle]="circle()"
       [selectionEnabled]="isDraft()"
       [showSelectedLocation]="false"
       (locationSelected)="onLocationSelected($event)"

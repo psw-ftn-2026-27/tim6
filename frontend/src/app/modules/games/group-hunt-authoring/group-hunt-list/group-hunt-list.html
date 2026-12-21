@@ -1,0 +1,68 @@
+<div class="stack">
+  <div class="page-header">
+    <h1>Group hunts</h1>
+    <a class="button button--primary" routerLink="/games/group-hunts/create">New hunt</a>
+  </div>
+
+  <p>
+    <a class="button" routerLink="/games">Back to challenges</a>
+  </p>
+
+  <div class="filters">
+    <div class="field">
+      <label for="name-search">Search by name</label>
+      <div class="search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          id="name-search"
+          type="search"
+          placeholder="Search by name..."
+          [formField]="filterForm.name"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="status-filter">Status</label>
+      <select id="status-filter" [formField]="filterForm.status">
+        <option value="">All</option>
+        <option value="Draft">Draft</option>
+        <option value="Published">Published</option>
+        <option value="Retired">Retired</option>
+        <option value="Archived">Archived</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sort">Sort</label>
+      <select id="sort" [formField]="filterForm.sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name">Name A–Z</option>
+        <option value="xp">XP high to low</option>
+      </select>
+    </div>
+  </div>
+
+  @if (hunts.isLoading()) {
+    <p>Loading group hunts...</p>
+  } @else if (hunts.error()) {
+    <p class="error">Group hunts could not be loaded.</p>
+  } @else if ((hunts.value() ?? []).length === 0) {
+    <p>There are no group hunts yet.</p>
+  } @else {
+    @for (hunt of visibleHunts(); track hunt.id) {
+      <app-group-hunt-card
+        [hunt]="hunt"
+        [confirming]="confirmingHuntId() === hunt.id ? confirmingAction() : null"
+        [pending]="pending()"
+        [error]="errorHuntId() === hunt.id ? error() : null"
+        (startAction)="startAction(hunt.id, $event)"
+        (confirmAction)="runAction(hunt.id, $event)"
+        (cancelAction)="cancelAction()"
+      />
+    } @empty {
+      <p>No group hunts match your search</p>
+    }
+  }
+</div>

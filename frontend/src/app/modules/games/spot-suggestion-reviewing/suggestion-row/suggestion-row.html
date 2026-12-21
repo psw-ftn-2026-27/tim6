@@ -1,0 +1,8 @@
+<a class="card stack row" [routerLink]="['/games/spot-suggestions', suggestion().id]">
+  <h2>{{ suggestion().name }}</h2>
+  <app-suggestion-meta
+    [category]="suggestion().category"
+    [submittedAt]="suggestion().submittedAt"
+    [status]="suggestion().status"
+  />
+</a>

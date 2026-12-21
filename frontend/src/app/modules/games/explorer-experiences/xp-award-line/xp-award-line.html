@@ -1,0 +1,13 @@
+@if (award(); as award) {
+  @if (award.awardedXp > 0) {
+    <div class="stack">
+      <p>+{{ award.awardedXp }} XP · Total: {{ award.totalXp }} XP · Level {{ award.level }}</p>
+      @if (award.raisedLevel) {
+        <div class="notice notice--success level-up" role="status">
+          <app-level-badge [level]="award.level" />
+          <p>Level up! You are now Level {{ award.level }} · {{ award.title }}.</p>
+        </div>
+      }
+    </div>
+  }
+}

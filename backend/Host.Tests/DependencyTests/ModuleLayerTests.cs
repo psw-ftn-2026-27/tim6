@@ -22,13 +22,13 @@ public class ModuleLayerTests : BaseArchitectureTests
     {
         AssertNoDependency($"{module}.Domain",
             $"{module}.Application", $"{module}.Infrastructure", $"{module}.Api", $"{module}.Contracts",
-            "Shared.Api", "Shared.Infrastructure");
+            "Shared.Contracts", "Shared.Api", "Shared.Infrastructure");
         AssertNoNamespaceDependency($"{module}.Domain", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore");
     }
 
     [Theory]
     [MemberData(nameof(ModuleNames))]
-    public void Application_depends_only_on_domain_contracts_and_shared_domain(string module)
+    public void Application_depends_only_on_domain_and_contracts(string module)
     {
         AssertNoDependency($"{module}.Application",
             $"{module}.Infrastructure", $"{module}.Api",
@@ -42,14 +42,14 @@ public class ModuleLayerTests : BaseArchitectureTests
     {
         AssertNoDependency($"{module}.Contracts",
             $"{module}.Domain", $"{module}.Application", $"{module}.Infrastructure", $"{module}.Api",
-            "Shared.Domain", "Shared.Api", "Shared.Infrastructure");
+            "Shared.Contracts", "Shared.Domain", "Shared.Api", "Shared.Infrastructure");
     }
 
     [Theory]
     [MemberData(nameof(ModuleNames))]
     public void Api_does_not_depend_on_infrastructure_shared_infrastructure_or_ef(string module)
     {
-        AssertNoDependency($"{module}.Api", $"{module}.Infrastructure", "Shared.Infrastructure");
+        AssertNoDependency($"{module}.Api", $"{module}.Infrastructure", "Shared.Contracts", "Shared.Infrastructure");
         AssertNoNamespaceDependency($"{module}.Api", "Microsoft.EntityFrameworkCore");
     }
 
@@ -67,6 +67,6 @@ public class ModuleLayerTests : BaseArchitectureTests
     [MemberData(nameof(ModuleNames))]
     public void Infrastructure_does_not_depend_on_api_or_shared_api(string module)
     {
-        AssertNoDependency($"{module}.Infrastructure", $"{module}.Api", "Shared.Api");
+        AssertNoDependency($"{module}.Infrastructure", $"{module}.Api", "Shared.Contracts", "Shared.Api");
     }
 }

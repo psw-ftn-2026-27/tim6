@@ -1,3 +1,4 @@
+using Payment.Domain.Discounts;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -11,8 +12,13 @@ public sealed class Product : AggregateRoot
     public int Price { get; private set; }
     public bool IsInOffer { get; private set; }
 
+    // Withdrawing, returning, and putting in the offer again never move this day.
+    // Products put in the offer before this day was recorded have none.
+    public DateOnly? FirstOfferedOn { get; private init; }
+
     private Product() { }
 
+    // Kept for products whose first day in the offer is not known, such as the seeds of other modules' tests.
     public Product(Guid entityId, string name, Guid ownerId, int price) : base(Guid.NewGuid())
     {
         EnsureValidPrice(price);
@@ -22,6 +28,12 @@ public sealed class Product : AggregateRoot
         OwnerId = ownerId;
         Price = price;
         IsInOffer = true;
+    }
+
+    public Product(Guid entityId, string name, Guid ownerId, int price, DateOnly today)
+        : this(entityId, name, ownerId, price)
+    {
+        FirstOfferedOn = today;
     }
 
     public void WithdrawFromOffer()
@@ -43,6 +55,12 @@ public sealed class Product : AggregateRoot
         Name = name;
         Price = price;
         IsInOffer = true;
+    }
+
+    // A product without a recorded first day is treated as having been in the offer.
+    public bool WasInOfferThroughout(DiscountPeriod period)
+    {
+        return FirstOfferedOn is null || FirstOfferedOn <= period.Start;
     }
 
     private static void EnsureValidPrice(int price)

@@ -2,7 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Application.GamePlanning;
 using Games.Application.QuizSolving;
+using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlanning;
+using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -18,6 +22,7 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
     private static readonly LocationDto AtOldTown = new(45.2551, 19.8451);
 
     private static readonly List<SelectedAnswerDto> AllCorrectFortressGatesAnswers = [new(0, 0), new(1, 0)];
+    private static readonly List<SelectedAnswerDto> AllWrongFortressGatesAnswers = [new(0, 1), new(1, 1)];
 
     public QuizSolvingCommandTests(GamesApiFactory factory) : base(factory) { }
 
@@ -64,6 +69,69 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
             stored.ChallengeId == quiz.Id && stored.TouristId == WellKnownUsers.Explorer);
         progress.EarnedXp.Should().Be(quiz.Xp);
         progress.SolvedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Explorer_without_a_recorded_total_xp_gets_one_of_the_xp_earned_before_plus_the_award_and_the_attempt_records_the_award()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var earnedBefore = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer)
+            .Sum(progress => progress.EarnedXp);
+        var awardedXp = QuizSeed.PublishedFortressGates.Xp - ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedFortressGates.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var attemptId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences.Single(stored => stored.TouristId == WellKnownUsers.Explorer);
+        experience.TotalXp.Should().Be(earnedBefore + awardedXp);
+        var attempt = assertContext.QuizAttempts.Single(stored => stored.Id == attemptId);
+        attempt.XpAward.Should().Be(new XpAward(awardedXp, earnedBefore, earnedBefore + awardedXp));
+    }
+
+    [Fact]
+    public async Task Explorer_with_a_recorded_total_xp_gets_exactly_the_award_added_to_it_and_no_second_total_is_stored()
+    {
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+        var awardedXp = QuizSeed.PublishedFortressGates.Xp
+            - ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedFortressGates.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var attemptId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var experience = assertContext.ExplorerExperiences
+            .Where(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .Should().ContainSingle().Subject;
+        experience.TotalXp.Should().Be(totalBefore + awardedXp);
+        var attempt = assertContext.QuizAttempts.Single(stored => stored.Id == attemptId);
+        attempt.XpAward.Should().Be(new XpAward(awardedXp, totalBefore, totalBefore + awardedXp));
+    }
+
+    [Fact]
+    public async Task Attempt_with_no_correct_answer_records_an_award_of_no_xp_and_leaves_the_total_xp_unchanged()
+    {
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
+        var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedFortressGates.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllWrongFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var attemptId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var attempt = assertContext.QuizAttempts.Single(stored => stored.Id == attemptId);
+        attempt.CorrectAnswers.Should().Be(0);
+        attempt.XpAward.Should().Be(new XpAward(0, totalBefore, totalBefore));
+        assertContext.ExplorerExperiences
+            .Single(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
+            .TotalXp.Should().Be(totalBefore);
     }
 
     [Fact]
@@ -131,5 +199,28 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
             new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Solving_the_last_quiz_left_in_a_plan_before_its_deadline_ends_the_plan_as_succeeded_and_awards_the_bonus()
+    {
+        var explorerId = GamePlanSeed.ExplorerOneQuizFromFinishingAPlan;
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+        var totalBeforeBonus = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == explorerId)
+            .Sum(progress => progress.EarnedXp) + QuizSeed.PublishedOldTown.Xp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/attempts",
+            new SubmitAttemptDto(AtOldTown, [new SelectedAnswerDto(0, 0)]), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOneQuizFromFinishing.Id);
+        plan.Status.Should().Be(GamePlanStatus.Succeeded);
+        plan.BonusAward.Should().Be(new XpAward(PlanSettler.BonusXp, totalBeforeBonus, totalBeforeBonus + PlanSettler.BonusXp));
+        plan.CompletedByChallengeId.Should().Be(QuizSeed.PublishedOldTown.Id);
+        assertContext.ExplorerExperiences.Single(stored => stored.TouristId == explorerId)
+            .TotalXp.Should().Be(totalBeforeBonus + PlanSettler.BonusXp);
+        Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
     }
 }

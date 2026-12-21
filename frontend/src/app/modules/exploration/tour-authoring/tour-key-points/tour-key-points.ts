@@ -2,7 +2,11 @@ import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { GeographicMap, MapCoordinate } from '../../../../shared/geographic-map/geographic-map';
+import {
+  GeographicMap,
+  MapCircle,
+  MapCoordinate,
+} from '../../../../shared/geographic-map/geographic-map';
 import {
   ImageUpload,
   ImageUploadError,
@@ -11,8 +15,15 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { KeyPointDto, TourKeyPointsDto } from '../../api/exploration-api-types';
+import {
+  KeyPointDto,
+  TourKeyPointsDto,
+  TourSuggestionDto,
+} from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
+
+// The radius of the most-requested area, as the server counts it.
+const AREA_RADIUS_METERS = 2000;
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
@@ -36,6 +47,20 @@ export class TourKeyPoints {
   );
   protected readonly isDraft = computed(
     () => this.tour.hasValue() && this.tour.value().status === 'Draft',
+  );
+
+  // The suggestion of the tour survey the tour was created from; not read for other tours.
+  protected readonly suggestion = httpResource<TourSuggestionDto>(() => {
+    const questionnaireId = this.tour.hasValue() ? this.tour.value().questionnaireId : null;
+    return questionnaireId === null
+      ? undefined
+      : `/api/exploration/questionnaires/${questionnaireId}/tour-suggestion`;
+  });
+  // The area tourists ask for as a 2 km circle; a rejected suggestion shows no circle and no message.
+  protected readonly circle = computed<MapCircle | null>(() =>
+    this.suggestion.hasValue()
+      ? { center: this.suggestion.value().center, radiusMeters: AREA_RADIUS_METERS }
+      : null,
   );
 
   protected readonly pending = signal(false);

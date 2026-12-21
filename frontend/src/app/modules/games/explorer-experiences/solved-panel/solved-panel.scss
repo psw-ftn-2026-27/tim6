@@ -1,0 +1,66 @@
+.solved-panel {
+  animation: solved-appear 0.4s ease-out;
+  background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+}
+
+.solved-panel p,
+.headline {
+  margin: 0;
+}
+
+.headline {
+  color: var(--color-success);
+  font-size: var(--font-size-xl);
+}
+
+.xp {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.total {
+  color: var(--color-text-muted);
+}
+
+// The level-up part stands out inside the panel.
+.level-up {
+  align-items: center;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  display: flex;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  gap: var(--space-4);
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.message {
+  font-style: italic;
+}
+
+// The panel grows slightly into place as it appears.
+@keyframes solved-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solved-panel {
+    animation: none;
+  }
+}

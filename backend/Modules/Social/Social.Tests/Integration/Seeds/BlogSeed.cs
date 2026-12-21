@@ -16,6 +16,7 @@ internal static class BlogSeed
     public static readonly Blog ArchivedLakeTrip;
     public static readonly Blog DemoExplorerCommentedBridgeWalk;
     public static readonly Blog VotedCastleTour;
+    public static readonly Blog DemoExplorerPublishedParkWalk;
 
     static BlogSeed()
     {
@@ -39,7 +40,10 @@ internal static class BlogSeed
         VotedCastleTour.CastVote(WellKnownUsers.Administrator, VoteSign.Up, DateTime.UtcNow);
         VotedCastleTour.CastVote(WellKnownUsers.Explorer, VoteSign.Up, DateTime.UtcNow);
         VotedCastleTour.CastVote(WellKnownUsers.SecondExplorer, VoteSign.Down, DateTime.UtcNow);
+
+        DemoExplorerPublishedParkWalk = new(IdentityDemoExplorer, "Šetnja kroz park", "Utisci sa jutarnje šetnje Dunavskim parkom.", ["https://example.com/park.jpg"]);
+        DemoExplorerPublishedParkWalk.Publish();
     }
 
-    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, ArchivedLakeTrip, DemoExplorerCommentedBridgeWalk, VotedCastleTour];
+    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, ArchivedLakeTrip, DemoExplorerCommentedBridgeWalk, VotedCastleTour, DemoExplorerPublishedParkWalk];
 }

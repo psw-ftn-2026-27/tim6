@@ -1,17 +1,20 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { Analytics } from '../../../../shared/analytics/analytics';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ProductDto } from '../../api/payment-api-types';
+import { OfferProductDto } from '../../api/payment-api-types';
 import { Catalog } from '../catalog';
 
 const PAGE_SIZE = 20;
 
+type OfferOrder = 'name' | 'discount';
+
 @Component({
-  imports: [RouterLink],
+  imports: [FormField, RouterLink],
   selector: 'app-product-list',
   styleUrl: './product-list.scss',
   templateUrl: './product-list.html',
@@ -26,11 +29,19 @@ export class ProductList {
     () => this.auth.user()?.roles.includes('explorer') ?? false,
   );
 
+  // The filter, the order and the page start over on every visit.
+  protected readonly offerForm = form(
+    signal<{ onlyDiscounted: boolean; order: OfferOrder }>({ onlyDiscounted: false, order: 'name' }),
+  );
   protected readonly page = signal(1);
 
-  // The resource reads the page signal, so changing the page loads that page again.
-  protected readonly products = httpResource<PageResult<ProductDto>>(
-    () => `/api/payment/products/offer?page=${this.page()}&pageSize=${PAGE_SIZE}`,
+  // The resource reads the filter, the order and the page, so changing any of them reads the
+  // offer again. The server filters and sorts the whole offer, not only the shown page.
+  protected readonly products = httpResource<PageResult<OfferProductDto>>(
+    () =>
+      `/api/payment/products/offer?page=${this.page()}&pageSize=${PAGE_SIZE}` +
+      `&onlyDiscounted=${this.offerForm.onlyDiscounted().value()}` +
+      `&orderByDiscount=${this.offerForm.order().value() === 'discount'}`,
   );
 
   protected readonly pageCount = computed(() => {
@@ -47,6 +58,11 @@ export class ProductList {
     message: string;
   } | null>(null);
 
+  // A new filter or order shows the offer from its first page.
+  protected offerChoiceChanged(): void {
+    this.page.set(1);
+  }
+
   protected previousPage(): void {
     this.page.update((page) => page - 1);
   }
@@ -55,7 +71,7 @@ export class ProductList {
     this.page.update((page) => page + 1);
   }
 
-  protected async addToCart(product: ProductDto): Promise<void> {
+  protected async addToCart(product: OfferProductDto): Promise<void> {
     this.pending.set(true);
     this.addOutcome.set(null);
     try {

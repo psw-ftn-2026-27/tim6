@@ -1,0 +1,13 @@
+// The challenges in the order they are played, the next one in bold.
+.plan li {
+  margin-bottom: var(--space-2);
+}
+
+.plan__next {
+  font-weight: 600;
+}
+
+.plan .badge,
+.plan .button {
+  margin-left: var(--space-3);
+}

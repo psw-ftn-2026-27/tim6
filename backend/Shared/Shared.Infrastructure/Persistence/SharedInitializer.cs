@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Shared.Application.Notifications;
 
 namespace Shared.Infrastructure.Persistence;
 
@@ -19,6 +20,7 @@ internal sealed class SharedInitializer : IHostedService
 
         var dbContext = scope.ServiceProvider.GetRequiredService<SharedDbContext>();
         await dbContext.Database.MigrateAsync();
+        _ = scope.ServiceProvider.GetRequiredService<NotificationTypeCatalog>();
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

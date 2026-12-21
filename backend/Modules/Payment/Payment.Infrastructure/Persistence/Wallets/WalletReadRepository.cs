@@ -23,6 +23,7 @@ internal sealed class WalletReadRepository : IWalletReadRepository
             .OrderByDescending(transaction => transaction.CreatedAt)
             .Select(transaction => new TransactionDto(
                 transaction.Id,
+                transaction.Type,
                 transaction.Amount,
                 transaction.CreatedAt,
                 transaction.IsCancelled,
@@ -46,6 +47,20 @@ internal sealed class WalletReadRepository : IWalletReadRepository
             .ToListAsync();
     }
 
+    public Task<List<SaleIncomeDto>> GetSaleIncomesAsync(Guid walletId)
+    {
+        return _dbContext.Wallets
+            .Where(wallet => wallet.Id == walletId)
+            .SelectMany(wallet => wallet.SaleIncomes)
+            .OrderByDescending(saleIncome => saleIncome.ReceivedAt)
+            .Select(saleIncome => new SaleIncomeDto(
+                saleIncome.Id,
+                saleIncome.Amount,
+                saleIncome.ReceivedAt,
+                saleIncome.ProductNames))
+            .ToListAsync();
+    }
+
     public async Task<PageResult<WalletBalanceDto>> GetPageAsync(int page, int pageSize)
     {
         var orderedWallets = _dbContext.Wallets.OrderBy(wallet => wallet.Id);
@@ -60,7 +75,8 @@ internal sealed class WalletReadRepository : IWalletReadRepository
                 wallet.Transactions
                     .Where(transaction => !transaction.IsCancelled)
                     .Sum(transaction => transaction.Amount)
-                    - wallet.Payments.Sum(payment => payment.Price)))
+                    - wallet.Payments.Sum(payment => payment.Price)
+                    + wallet.SaleIncomes.Sum(saleIncome => saleIncome.Amount)))
             .ToListAsync();
 
         return new PageResult<WalletBalanceDto>(items, totalCount);

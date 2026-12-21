@@ -1,0 +1,55 @@
+h3 {
+  margin: 0;
+}
+
+// The photo and the small map sit side by side and wrap on a narrow screen.
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.photo {
+  border-radius: var(--radius);
+  height: 12rem;
+  object-fit: cover;
+  width: 12rem;
+}
+
+// The shared map is 24rem high by default; the card shows a small one.
+app-geographic-map {
+  flex: 1;
+  height: 12rem;
+  min-height: 12rem;
+  min-width: 12rem;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.clues {
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.clue-photo {
+  border-radius: var(--radius);
+  height: 4rem;
+  object-fit: cover;
+  width: 4rem;
+}

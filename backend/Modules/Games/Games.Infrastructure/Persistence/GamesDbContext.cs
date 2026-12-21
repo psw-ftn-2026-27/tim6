@@ -1,16 +1,26 @@
 using Games.Application;
 using Games.Domain.ChallengeProgresses;
+using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlans;
+using Games.Domain.GroupHunts;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
 using Games.Domain.QuizAttempts;
 using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
+using Games.Domain.SpotBankEntries;
+using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
+using Games.Infrastructure.Persistence.ExplorerExperiences;
+using Games.Infrastructure.Persistence.GamePlans;
+using Games.Infrastructure.Persistence.GroupHunts;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.SpotBankEntries;
+using Games.Infrastructure.Persistence.SpotSuggestions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence;
@@ -25,6 +35,11 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<ChallengeProgress> ChallengeProgresses => Set<ChallengeProgress>();
     public DbSet<LocationChallenge> LocationChallenges => Set<LocationChallenge>();
     public DbSet<LocationChallengeAttempt> LocationChallengeAttempts => Set<LocationChallengeAttempt>();
+    public DbSet<ExplorerExperience> ExplorerExperiences => Set<ExplorerExperience>();
+    public DbSet<SpotSuggestion> SpotSuggestions => Set<SpotSuggestion>();
+    public DbSet<SpotBankEntry> SpotBankEntries => Set<SpotBankEntry>();
+    public DbSet<GamePlan> GamePlans => Set<GamePlan>();
+    public DbSet<GroupHunt> GroupHunts => Set<GroupHunt>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -35,5 +50,10 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureChallengeProgresses();
         builder.ConfigureLocationChallenges();
         builder.ConfigureLocationChallengeAttempts();
+        builder.ConfigureExplorerExperiences();
+        builder.ConfigureSpotSuggestions();
+        builder.ConfigureSpotBankEntries();
+        builder.ConfigureGamePlans();
+        builder.ConfigureGroupHunts();
     }
 }

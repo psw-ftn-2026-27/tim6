@@ -1,0 +1,36 @@
+h2 {
+  margin: 0;
+}
+
+.reason {
+  border-left: 3px solid var(--color-danger);
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+// The explorer's line breaks are kept.
+.description {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+img {
+  border-radius: var(--radius);
+  max-height: 12rem;
+  max-width: 100%;
+}
+
+.clues {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.clues li + li {
+  margin-top: var(--space-2);
+}

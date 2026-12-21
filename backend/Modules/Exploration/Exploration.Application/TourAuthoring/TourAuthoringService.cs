@@ -1,5 +1,8 @@
 using AutoMapper;
+using Exploration.Application.QuestionnaireAnswers;
+using Exploration.Application.Questionnaires;
 using Exploration.Application.Tours;
+using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Tours;
 using Payment.Contracts;
 using Shared.Domain.Exceptions;
@@ -9,14 +12,21 @@ namespace Exploration.Application.TourAuthoring;
 public sealed class TourAuthoringService
 {
     private readonly ITourRepository _tourRepository;
+    private readonly IQuestionnaireRepository _questionnaireRepository;
+    private readonly IQuestionnaireAnswerRepository _answerRepository;
+    private readonly QuestionnaireResultsCalculator _resultsCalculator;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPaymentApi _paymentApi;
 
-    public TourAuthoringService(ITourRepository tourRepository, IUnitOfWork unitOfWork, IMapper mapper,
-        IPaymentApi paymentApi)
+    public TourAuthoringService(ITourRepository tourRepository, IQuestionnaireRepository questionnaireRepository,
+        IQuestionnaireAnswerRepository answerRepository, QuestionnaireResultsCalculator resultsCalculator,
+        IUnitOfWork unitOfWork, IMapper mapper, IPaymentApi paymentApi)
     {
         _tourRepository = tourRepository;
+        _questionnaireRepository = questionnaireRepository;
+        _answerRepository = answerRepository;
+        _resultsCalculator = resultsCalculator;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _paymentApi = paymentApi;
@@ -24,8 +34,14 @@ public sealed class TourAuthoringService
 
     public async Task<TourDto> CreateAsync(Guid authorId, CreateTourDto dto)
     {
+        if (dto.QuestionnaireId is not null)
+        {
+            await EnsureTourSuggestedAsync(dto.QuestionnaireId.Value, authorId);
+        }
+
         var groupSize = new RecommendedGroupSize(dto.RecommendedGroupSize.Min, dto.RecommendedGroupSize.Max);
-        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, groupSize);
+        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, groupSize,
+            dto.QuestionnaireId);
 
         _tourRepository.Add(tour);
         await _unitOfWork.SaveChangesAsync();
@@ -75,6 +91,18 @@ public sealed class TourAuthoringService
             await _paymentApi.ReturnProductToOfferAsync(tour.Id);
         }
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task EnsureTourSuggestedAsync(Guid questionnaireId, Guid authorId)
+    {
+        var questionnaire = await _questionnaireRepository.GetByIdAsync(questionnaireId);
+        if (questionnaire is null || questionnaire.AuthorId != authorId)
+        {
+            throw new NotFoundException($"Tour survey {questionnaireId} does not exist.");
+        }
+
+        var answers = await _answerRepository.GetByQuestionnaireAsync(questionnaireId);
+        _resultsCalculator.Calculate(answers).SuggestTour();
     }
 
     private async Task<Tour> GetOwnedTourAsync(Guid tourId, Guid authorId)

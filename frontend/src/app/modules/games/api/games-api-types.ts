@@ -10,6 +10,13 @@ export interface LocationDto {
   longitude: number;
 }
 
+export type ChallengeTheme = 'Action' | 'Calm' | 'Food' | 'Sights';
+
+export interface ThemeAndDurationDto {
+  theme: ChallengeTheme;
+  durationInMinutes: number;
+}
+
 export interface SocialChallengeDto {
   id: string;
   name: string;
@@ -20,6 +27,7 @@ export interface SocialChallengeDto {
   xp: number;
   exitMessage: string;
   location: LocationDto | null;
+  createdAt: string;
 }
 
 export interface CreateSocialChallengeDto {
@@ -60,6 +68,7 @@ export interface QuizDto {
   status: ChallengeStatus;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto | null;
 }
 
 export interface CreateQuizDto {
@@ -68,6 +77,7 @@ export interface CreateQuizDto {
   xp: number;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface UpdateQuizDto {
@@ -76,6 +86,7 @@ export interface UpdateQuizDto {
   xp: number;
   questions: QuestionDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface QuestionForSolvingDto {
@@ -100,6 +111,29 @@ export interface SubmitAttemptDto {
   answers: SelectedAnswerDto[];
 }
 
+export interface XpAwardDto {
+  awardedXp: number;
+  totalXp: number;
+  level: number;
+  title: string;
+  raisedLevel: boolean;
+}
+
+export interface ExplorerLevelDto {
+  totalXp: number;
+  level: number;
+  title: string;
+  levelThreshold: number;
+  nextLevelThreshold: number | null;
+}
+
+export interface PartiallySolvedQuizDto {
+  id: string;
+  name: string;
+  earnedXp: number;
+  quizXp: number;
+}
+
 export interface QuizAttemptResultDto {
   correctAnswers: number;
   questionCount: number;
@@ -107,6 +141,8 @@ export interface QuizAttemptResultDto {
   earnedXp: number;
   quizXp: number;
   solvedQuiz: boolean;
+  xpAward: XpAwardDto | null;
+  planBonus: XpAwardDto | null;
 }
 
 export interface HiddenPointDto {
@@ -121,6 +157,8 @@ export interface LocationChallengeDto {
   status: ChallengeStatus;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  createdAt: string;
+  themeAndDuration: ThemeAndDurationDto | null;
 }
 
 export interface CreateLocationChallengeDto {
@@ -128,6 +166,7 @@ export interface CreateLocationChallengeDto {
   xp: number;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
 export interface UpdateLocationChallengeDto {
@@ -135,9 +174,10 @@ export interface UpdateLocationChallengeDto {
   xp: number;
   hiddenPoints: HiddenPointDto[];
   location: LocationDto | null;
+  themeAndDuration: ThemeAndDurationDto;
 }
 
-export type ChallengeKind = 'Quiz' | 'SocialChallenge';
+export type ChallengeKind = 'Quiz' | 'SocialChallenge' | 'LocationChallenge' | 'GroupHunt';
 
 export interface ChallengeOnMapDto {
   id: string;
@@ -158,11 +198,14 @@ export interface SocialChallengeRunStateDto {
   name: string;
   location: LocationDto | null;
   rangeInMeters: number;
+  timeWindowStart: string;
+  timeWindowEnd: string;
   status: SolvingStatus;
   activeCount: number;
   requiredPeople: number;
   earnedXp: number | null;
   exitMessage: string | null;
+  xpAward: XpAwardDto | null;
 }
 
 export interface AvailableLocationChallengeDto {
@@ -172,7 +215,13 @@ export interface AvailableLocationChallengeDto {
   xp: number;
   hasAttemptInProgress: boolean;
   isSolved: boolean;
+  foundHiddenPointCount: number;
+  hiddenPointCount: number;
 }
+
+export type AvailableLocationChallengeState = 'All' | 'Available' | 'InProgress' | 'Completed';
+
+export type AvailableLocationChallengeSort = 'Name' | 'HighestXp';
 
 export interface AttemptHiddenPointDto {
   id: string;
@@ -183,9 +232,244 @@ export interface AttemptHiddenPointDto {
 
 export interface LocationChallengeAttemptDto {
   id: string;
+  name: string;
   center: LocationDto;
   radiusInMeters: number;
   hiddenPoints: AttemptHiddenPointDto[];
   completedAt: string | null;
   earnedXp: number | null;
+  xpAward: XpAwardDto | null;
+  planBonus: XpAwardDto | null;
+}
+
+export interface CompletedChallengeDto {
+  touristId: string;
+  challengeId: string;
+  name: string;
+  kind: ChallengeKind;
+  earnedXp: number;
+  solvedAt: string;
+}
+
+export type SpotCategory =
+  'Viewpoint' | 'Mural' | 'Courtyard' | 'LocalShop' | 'HistoricSite' | 'Other';
+
+export type SpotSuggestionStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface ClueDto {
+  text: string | null;
+  photo: string | null;
+}
+
+export interface SpotSuggestionDto {
+  id: string;
+  name: string;
+  description: string;
+  category: SpotCategory;
+  photos: string[];
+  clues: ClueDto[];
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  rejectionReason: string | null;
+}
+
+export interface MySpotSuggestionsDto {
+  suggestions: SpotSuggestionDto[];
+  maxPending: number;
+}
+
+export interface EditSpotDto {
+  name: string;
+  description: string;
+  category: SpotCategory;
+  photos: string[];
+  clues: ClueDto[];
+}
+
+export interface SuggestSpotDto {
+  name: string;
+  description: string;
+  category: SpotCategory;
+  location: LocationDto;
+  photos: string[];
+  clues: ClueDto[];
+  position: LocationDto;
+}
+
+export type PlanOutcome = 'Plan' | 'NoChallengeFits' | 'RouteDoesNotFit';
+
+export interface PlannedChallengeDto {
+  id: string;
+  kind: ChallengeKind;
+  name: string;
+  theme: ChallengeTheme;
+  durationInMinutes: number;
+  location: LocationDto;
+}
+
+export interface PlanSuggestionDto {
+  challenges: PlannedChallengeDto[];
+  walkingMinutes: number;
+  challengeMinutes: number;
+  outcome: PlanOutcome;
+}
+
+export interface PlanSuggestionQuery {
+  startLatitude: number;
+  startLongitude: number;
+  endLatitude: number;
+  endLongitude: number;
+  availableMinutes: number;
+  themes: ChallengeTheme[] | null;
+  excludedIds: string[] | null;
+}
+
+export interface ActivePlanStepDto {
+  challengeId: string;
+  kind: ChallengeKind;
+  name: string;
+  location: LocationDto;
+  isSolved: boolean;
+}
+
+export interface ActivePlanDto {
+  id: string;
+  start: LocationDto;
+  end: LocationDto;
+  deadline: string;
+  steps: ActivePlanStepDto[];
+  solvedCount: number;
+  totalCount: number;
+  nextChallengeId: string | null;
+}
+
+export type GamePlanStatus = 'Active' | 'Abandoned' | 'Succeeded' | 'Failed' | 'Cancelled';
+
+export interface EndedPlanDto {
+  id: string;
+  status: GamePlanStatus;
+  startedAt: string;
+  endedAt: string | null;
+  solvedCount: number;
+  totalCount: number;
+  bonusXp: number | null;
+}
+
+export type SpotSuggestionSort = 'Newest' | 'Distance';
+
+export interface SpotSuggestionSearchDto {
+  searchTerm: string | null;
+  category: SpotCategory | null;
+  status: SpotSuggestionStatus | null;
+  submittedFrom: string | null;
+  submittedTo: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  radiusInMeters: number | null;
+  sort: SpotSuggestionSort;
+  page: number;
+  pageSize: number;
+}
+
+export interface SpotSuggestionSummaryDto {
+  id: string;
+  name: string;
+  category: SpotCategory;
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  location: LocationDto;
+}
+
+export interface NearbySpotBankEntryDto {
+  id: string;
+  name: string;
+  location: LocationDto;
+}
+
+export interface NearbyChallengeDto {
+  id: string;
+  kind: ChallengeKind;
+  name: string;
+  status: ChallengeStatus;
+  location: LocationDto;
+}
+
+export interface SpotSuggestionDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  category: SpotCategory;
+  location: LocationDto;
+  photos: string[];
+  clues: ClueDto[];
+  submittedAt: string;
+  status: SpotSuggestionStatus;
+  rejectionReason: string | null;
+  surroundingsRadiusInMeters: number;
+  nearbySpotBankEntries: NearbySpotBankEntryDto[];
+  nearbyChallenges: NearbyChallengeDto[];
+}
+
+export interface RejectSpotSuggestionDto {
+  reason: string;
+}
+
+export interface GroupHuntDetailsDto {
+  name: string;
+  description: string;
+  meetingPoint: LocationDto;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+}
+
+export interface StationDto {
+  id: string;
+  number: number;
+  location: LocationDto | null;
+  radiusInMeters: number | null;
+  photo: string | null;
+  clues: ClueDto[];
+  helpClue: ClueDto | null;
+}
+
+export interface GroupHuntDto {
+  id: string;
+  name: string;
+  description: string;
+  meetingPoint: LocationDto | null;
+  meetingPointDescription: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+  status: ChallengeStatus;
+  createdAt: string;
+  stations: StationDto[];
+}
+
+export interface GroupHuntSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  status: ChallengeStatus;
+  minGroupSize: number;
+  maxGroupSize: number;
+  xp: number;
+  stationCount: number;
+  createdAt: string;
+}
+
+export interface StationContentDto {
+  location: LocationDto | null;
+  radiusInMeters: number | null;
+  photo: string | null;
+  clues: ClueDto[];
+  helpClue: ClueDto | null;
+}
+
+export type StationMoveDirection = 'Up' | 'Down';
+
+export interface MoveStationDto {
+  direction: StationMoveDirection;
 }

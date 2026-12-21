@@ -1,0 +1,10 @@
+// The Actions column keeps one width, wide enough for "Follow back" and "Remove",
+// and sits at the right edge; the User column takes the remaining space.
+.table .actions-column {
+  text-align: right;
+  width: 14rem;
+}
+
+.actions-column .actions {
+  justify-content: flex-end;
+}

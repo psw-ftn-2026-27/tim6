@@ -18,6 +18,8 @@ internal static class QuizConfiguration
         builder.Property(quiz => quiz.Status).HasConversion<string>().HasMaxLength(20);
 
         builder.OwnsOne(quiz => quiz.Location);
+        builder.OwnsOne(quiz => quiz.ThemeAndDuration, themeAndDuration =>
+            themeAndDuration.Property(value => value.Theme).HasConversion<string>().HasMaxLength(20));
 
         builder.OwnsMany(quiz => quiz.Questions, questions =>
         {

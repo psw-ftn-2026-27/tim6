@@ -1,17 +1,50 @@
 <section class="card stack">
   <div class="header">
     <h2>{{ challenge().name }}</h2>
-    <span class="meta">
+    <div class="kind">
+      <span class="meta">
+        @switch (challenge().kind) {
+          @case ('Quiz') {
+            Quiz
+          }
+          @case ('SocialChallenge') {
+            Social challenge
+          }
+        }
+      </span>
+      <button
+        class="button"
+        type="button"
+        aria-label="About this kind of challenge"
+        [attr.aria-expanded]="infoOpen()"
+        (click)="toggleInfo.emit()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+      </button>
+    </div>
+  </div>
+
+  @if (infoOpen()) {
+    <section class="info stack">
       @switch (challenge().kind) {
         @case ('Quiz') {
-          Quiz
+          <h3>About quizzes</h3>
+          <p>A quiz is activated at its location and solved by answering its questions.</p>
         }
         @case ('SocialChallenge') {
-          Social challenge
+          <h3>About social challenges</h3>
+          <!-- The same text as the first paragraph of "About social challenges" on the solving page. -->
+          <p>
+            A social challenge brings explorers together. It is open during the same time of day,
+            every day, and is solved by gathering with other explorers at its place.
+          </p>
         }
       }
-    </span>
-  </div>
+      <div class="actions">
+        <button class="button" type="button" (click)="closeInfo.emit()">Close</button>
+      </div>
+    </section>
+  }
 
   <dl class="details">
     <div>

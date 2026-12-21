@@ -18,12 +18,10 @@ internal sealed class FollowRequestRepository : IFollowRequestRepository
         return _dbContext.FollowRequests.FirstOrDefaultAsync(request => request.Id == requestId);
     }
 
-    public Task<FollowRequest?> GetPendingAsync(Guid senderId, Guid recipientId)
+    public Task<FollowRequest?> GetAsync(Guid senderId, Guid recipientId)
     {
         return _dbContext.FollowRequests.FirstOrDefaultAsync(request =>
-            request.SenderId == senderId
-            && request.RecipientId == recipientId
-            && request.Status == FollowRequestStatus.Pending);
+            request.SenderId == senderId && request.RecipientId == recipientId);
     }
 
     public void Add(FollowRequest request)

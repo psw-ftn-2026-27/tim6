@@ -1,0 +1,78 @@
+<div class="stack">
+  <h1>My stories</h1>
+
+  <p>
+    <a class="button button--primary" routerLink="/social/stories/create">Add story</a>
+  </p>
+
+  @if (stories.isLoading()) {
+    <p>Loading your stories...</p>
+  } @else if (stories.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your stories. Log in and try again.
+    </p>
+  } @else {
+    <section class="stack">
+      <h2>Active</h2>
+      <div class="story-row">
+        @for (story of active(); track story.id) {
+          <app-story-card
+            [story]="story"
+            [confirmingDelete]="confirmingStoryId() === story.id"
+            [pending]="pending()"
+            [error]="errorStoryId() === story.id ? error() : null"
+            (markAsHighlight)="markAsHighlight(story.id)"
+            (removeHighlight)="removeHighlight(story.id)"
+            (startDelete)="startDelete(story.id)"
+            (confirmDelete)="confirmDelete(story.id)"
+            (cancelDelete)="cancelDelete()"
+          />
+        } @empty {
+          <div class="empty"><p>You have no active stories.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Highlights</h2>
+      <div class="story-row">
+        @for (story of highlights(); track story.id) {
+          <app-story-card
+            [story]="story"
+            [confirmingDelete]="confirmingStoryId() === story.id"
+            [pending]="pending()"
+            [error]="errorStoryId() === story.id ? error() : null"
+            (markAsHighlight)="markAsHighlight(story.id)"
+            (removeHighlight)="removeHighlight(story.id)"
+            (startDelete)="startDelete(story.id)"
+            (confirmDelete)="confirmDelete(story.id)"
+            (cancelDelete)="cancelDelete()"
+          />
+        } @empty {
+          <div class="empty"><p>You have no highlights.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Archive</h2>
+      <div class="story-row">
+        @for (story of archive(); track story.id) {
+          <app-story-card
+            [story]="story"
+            [confirmingDelete]="confirmingStoryId() === story.id"
+            [pending]="pending()"
+            [error]="errorStoryId() === story.id ? error() : null"
+            (markAsHighlight)="markAsHighlight(story.id)"
+            (removeHighlight)="removeHighlight(story.id)"
+            (startDelete)="startDelete(story.id)"
+            (confirmDelete)="confirmDelete(story.id)"
+            (cancelDelete)="cancelDelete()"
+          />
+        } @empty {
+          <div class="empty"><p>Your archive is empty.</p></div>
+        }
+      </div>
+    </section>
+  }
+</div>

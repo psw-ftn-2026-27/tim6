@@ -1,0 +1,21 @@
+// Type, Date and Actions keep one width each, sized for their longest content
+// ("Received", a date such as "Nov 20, 2026", "Accept" and "Reject"); the User
+// column takes the remaining space.
+.table .type-column {
+  white-space: nowrap;
+  width: 7rem;
+}
+
+.table .date-column {
+  white-space: nowrap;
+  width: 8rem;
+}
+
+.table .actions-column {
+  text-align: right;
+  width: 11rem;
+}
+
+.actions-column .actions {
+  justify-content: flex-end;
+}

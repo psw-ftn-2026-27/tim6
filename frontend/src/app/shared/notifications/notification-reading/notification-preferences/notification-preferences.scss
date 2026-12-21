@@ -1,0 +1,29 @@
+.preferences-heading,
+.preferences-item {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.preferences-list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+}
+
+.preferences-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.preferences-item__details {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.preferences-item__description { color: var(--color-text-muted); }

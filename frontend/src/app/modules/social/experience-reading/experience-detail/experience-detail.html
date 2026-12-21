@@ -1,0 +1,55 @@
+<div class="stack">
+  @if (detail.isLoading()) {
+    <p>Loading experience...</p>
+  } @else if (notFound()) {
+    <p class="notice notice--danger" role="alert">Experience not found</p>
+  } @else if (detail.error()) {
+    <p class="notice notice--danger" role="alert">Could not load the experience.</p>
+  } @else {
+    @if (detail.value(); as experience) {
+      <h1>{{ experience.tourName }}</h1>
+
+      <p class="meta">Rating: {{ experience.rating }} / 5</p>
+
+      <p class="story">{{ experience.story }}</p>
+
+      @for (moment of experience.moments; track $index) {
+        <figure class="moment">
+          <img [src]="moment.image" alt="" />
+          <figcaption>{{ moment.description }}</figcaption>
+        </figure>
+      }
+
+      <div class="actions">
+        @if (auth.isLoggedIn()) {
+          <a class="button button--primary" [routerLink]="['/exploration/tours', experience.tourId]">
+            View tour
+          </a>
+        }
+        <app-copy-link />
+      </div>
+
+      @if (!auth.isLoggedIn()) {
+        <div class="guest-call">
+          <p class="guest-call__message">Log in or register to see and buy this tour.</p>
+          <p class="guest-call__actions">
+            <a
+              class="button button--primary"
+              routerLink="/login"
+              [queryParams]="{ returnUrl: '/social/experiences/' + id() }"
+            >
+              Log in
+            </a>
+            <a
+              class="button"
+              routerLink="/register"
+              [queryParams]="{ returnUrl: '/social/experiences/' + id() }"
+            >
+              Register
+            </a>
+          </p>
+        </div>
+      }
+    }
+  }
+</div>

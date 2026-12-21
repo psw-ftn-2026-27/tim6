@@ -1,0 +1,111 @@
+<div class="stack">
+  <h1>Jobs</h1>
+
+  <div class="actions" role="group" aria-label="Job state">
+    @for (option of statuses; track option) {
+      <button
+        class="button"
+        type="button"
+        [class.button--primary]="option === status()"
+        [attr.aria-pressed]="option === status()"
+        [disabled]="pending()"
+        (click)="choose(option)"
+      >
+        {{ option }}
+      </button>
+    }
+  </div>
+
+  @if (error(); as error) {
+    <p class="notice notice--danger" role="alert">{{ error }}</p>
+  }
+
+  @if (jobs.error()) {
+    <p class="notice notice--danger" role="alert">Could not load jobs.</p>
+  } @else if (jobs.hasValue()) {
+    @if (jobs.value().items.length === 0) {
+      <p>No jobs in this state.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Entity ID</th>
+              <th scope="col">Scheduled for</th>
+              <th scope="col">State</th>
+              <th scope="col">Attempts</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of jobs.value().items; track job.id) {
+              <tr [class.job-row--selected]="job.id === selectedId()">
+                <td>{{ job.jobName }}</td>
+                <td>{{ job.entityId ?? '-' }}</td>
+                <td>{{ job.scheduledFor | date: 'd MMM y, HH:mm:ss' }}</td>
+                <td>{{ job.status }}</td>
+                <td>{{ job.attempts.length }}</td>
+                <td>
+                  @if (job.status === 'Failed') {
+                    <div class="actions">
+                      <button class="button" type="button" [disabled]="pending()" (click)="select(job)">
+                        Show errors
+                      </button>
+                      @if (!job.isPeriodic) {
+                        <button class="button" type="button" [disabled]="pending()" (click)="retry(job)">
+                          Run again
+                        </button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="actions">
+      <button class="button" type="button" [disabled]="pending() || page() <= 1" (click)="previousPage()">
+        Previous
+      </button>
+      <span>Page {{ page() }} of {{ pageCount() }}</span>
+      <button
+        class="button"
+        type="button"
+        [disabled]="pending() || page() >= pageCount()"
+        (click)="nextPage()"
+      >
+        Next
+      </button>
+    </div>
+
+    @if (selectedJob(); as job) {
+      <section class="stack" aria-labelledby="job-attempts-heading">
+        <h2 id="job-attempts-heading">Attempts of {{ job.jobName }}</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (attempt of job.attempts; track $index) {
+                <tr>
+                  <td class="job-attempt__time">{{ attempt.attemptedAt | date: 'd MMM y, HH:mm:ss' }}</td>
+                  <td class="job-attempt__error">{{ attempt.error ?? 'No error recorded.' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  } @else {
+    <p>Loading jobs...</p>
+  }
+</div>

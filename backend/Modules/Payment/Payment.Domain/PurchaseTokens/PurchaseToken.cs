@@ -10,6 +10,8 @@ public sealed class PurchaseToken : AggregateRoot
     public DateTime PurchasedAt { get; private set; }
     public Guid? CouponId { get; private set; }
     public int CouponDiscount { get; private set; }
+    public Guid OwnerId { get; private set; }
+    public int PriceAfterCoupon { get; private set; }
 
     private PurchaseToken() { }
 
@@ -18,6 +20,8 @@ public sealed class PurchaseToken : AggregateRoot
         Guid entityId,
         string name,
         DateTime purchasedAt,
+        Guid ownerId,
+        int priceAfterCoupon,
         Guid? couponId = null,
         int couponDiscount = 0) : base(Guid.NewGuid())
     {
@@ -27,5 +31,7 @@ public sealed class PurchaseToken : AggregateRoot
         PurchasedAt = purchasedAt;
         CouponId = couponId;
         CouponDiscount = couponDiscount;
+        OwnerId = ownerId;
+        PriceAfterCoupon = priceAfterCoupon;
     }
 }

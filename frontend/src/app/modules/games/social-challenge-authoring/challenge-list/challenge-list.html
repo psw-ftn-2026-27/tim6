@@ -1,12 +1,111 @@
 @if (!isAdministrator()) {
   <p class="notice notice--danger" role="alert">
-    Nemaš pristup ovoj stranici. Društvenim izazovima upravlja administrator.
+    You do not have access to this page. Social challenges are managed by an administrator.
   </p>
 } @else {
   <div class="stack">
     <div class="page-header">
-      <h1>Društveni izazovi</h1>
-      <a class="button button--primary" routerLink="/games/challenges/create">Nov izazov</a>
+      <div class="title">
+        <h1>Social challenges</h1>
+        <button
+          class="button"
+          type="button"
+          aria-label="About social challenges"
+          [attr.aria-expanded]="infoOpen()"
+          (click)="toggleInfo()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        </button>
+      </div>
+      <a class="button button--primary" routerLink="/games/challenges/create">New challenge</a>
+    </div>
+
+    <p>
+      <a class="button" routerLink="/games">Back to challenges</a>
+    </p>
+
+    @if (infoOpen()) {
+      <section class="card stack">
+        <h2>About social challenges</h2>
+        <p>
+          A social challenge brings explorers together. It is placed on the map and is open
+          during the same time of day, every day. Explorers solve it by gathering at its location
+          during that time: once enough of them are within range at the same moment, each of them
+          earns the XP and sees the exit message.
+        </p>
+        <dl class="stack">
+          <div>
+            <dt>Name</dt>
+            <dd>What explorers see on the map and in their list of completed challenges.</dd>
+          </div>
+          <div>
+            <dt>Start and end</dt>
+            <dd>
+              The daily time window in which the challenge can be solved. Start and end differ, the
+              window lasts 1 to 6 hours and may cross midnight (for example 22:00–02:00).
+            </dd>
+          </div>
+          <div>
+            <dt>Number of people</dt>
+            <dd>How many explorers must gather at the same time, 2–30.</dd>
+          </div>
+          <div>
+            <dt>Range in meters</dt>
+            <dd>How close to the location an explorer must be to count, 20–300.</dd>
+          </div>
+          <div>
+            <dt>XP</dt>
+            <dd>The experience points each explorer earns for solving it, 1–100.</dd>
+          </div>
+          <div>
+            <dt>Exit message</dt>
+            <dd>The message explorers see once they solve the challenge.</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>Where explorers gather. A draft can be saved without it, but not published.</dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <button class="button" type="button" (click)="closeInfo()">Close</button>
+        </div>
+      </section>
+    }
+
+    <div class="filters">
+      <div class="field">
+        <label for="name-search">Search by name</label>
+        <div class="search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            id="name-search"
+            type="search"
+            placeholder="Search by name..."
+            [formField]="filterForm.name"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="status-filter">Status</label>
+        <select id="status-filter" [formField]="filterForm.status">
+          <option value="">All</option>
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+          <option value="Retired">Retired</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort" [formField]="filterForm.sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="xp">XP high to low</option>
+        </select>
+      </div>
     </div>
 
     @if (error()) {
@@ -14,18 +113,26 @@
     }
 
     @if (challenges.isLoading()) {
-      <p>Učitavanje izazova...</p>
+      <p>Loading challenges...</p>
     } @else if (challenges.error()) {
-      <p class="notice notice--danger" role="alert">
-        Izazovi nisu učitani. Prijavite se kao administrator i pokušajte ponovo.
-      </p>
+      <p class="notice notice--danger" role="alert">Challenges could not be loaded.</p>
+    } @else if ((challenges.value() ?? []).length === 0) {
+      <div class="empty">
+        <p>There are no challenges yet.</p>
+      </div>
     } @else {
-      @for (challenge of challenges.value() ?? []; track challenge.id) {
+      @for (challenge of visibleChallenges(); track challenge.id) {
         @if (editingChallengeId() === challenge.id) {
           <form class="card stack" (submit)="save($event, challenge)">
             <div class="field">
-              <label for="name">Naziv</label>
-              <input id="name" type="text" [formField]="editForm.name" />
+              <label for="name">Name</label>
+              <p id="name-help" class="meta">Name explorers see, at most 200 characters</p>
+              <input
+                id="name"
+                type="text"
+                aria-describedby="name-help"
+                [formField]="editForm.name"
+              />
               @if (editForm.name().touched()) {
                 @for (message of editForm.name().errors(); track $index) {
                   <p class="error">{{ message.message }}</p>
@@ -35,8 +142,16 @@
 
             <div class="row">
               <div class="field">
-                <label for="start">Početak</label>
-                <input id="start" type="time" step="1" [formField]="editForm.start" />
+                <label for="start">Start (HH:mm)</label>
+                <p id="start-help" class="meta">
+                  Start and end differ, 1 to 6 hours, may cross midnight
+                </p>
+                <input
+                  id="start"
+                  type="time"
+                  aria-describedby="start-help"
+                  [formField]="editForm.start"
+                />
                 @if (editForm.start().touched()) {
                   @for (message of editForm.start().errors(); track $index) {
                     <p class="error">{{ message.message }}</p>
@@ -45,8 +160,16 @@
               </div>
 
               <div class="field">
-                <label for="end">Kraj</label>
-                <input id="end" type="time" step="1" [formField]="editForm.end" />
+                <label for="end">End (HH:mm)</label>
+                <p id="end-help" class="meta">
+                  Start and end differ, 1 to 6 hours, may cross midnight
+                </p>
+                <input
+                  id="end"
+                  type="time"
+                  aria-describedby="end-help"
+                  [formField]="editForm.end"
+                />
                 @if (editForm.end().touched()) {
                   @for (message of editForm.end().errors(); track $index) {
                     <p class="error">{{ message.message }}</p>
@@ -56,8 +179,14 @@
             </div>
 
             <div class="field">
-              <label for="required-people">Potreban broj ljudi</label>
-              <input id="required-people" type="number" [formField]="editForm.requiredPeople" />
+              <label for="required-people">Number of people</label>
+              <p id="required-people-help" class="meta">Number of people who must gather, 2–30</p>
+              <input
+                id="required-people"
+                type="number"
+                aria-describedby="required-people-help"
+                [formField]="editForm.requiredPeople"
+              />
               @if (editForm.requiredPeople().touched()) {
                 @for (message of editForm.requiredPeople().errors(); track $index) {
                   <p class="error">{{ message.message }}</p>
@@ -66,8 +195,14 @@
             </div>
 
             <div class="field">
-              <label for="range">Opseg u metrima</label>
-              <input id="range" type="number" [formField]="editForm.rangeInMeters" />
+              <label for="range">Range in meters</label>
+              <p id="range-help" class="meta">Radius in meters around the location, 20–300</p>
+              <input
+                id="range"
+                type="number"
+                aria-describedby="range-help"
+                [formField]="editForm.rangeInMeters"
+              />
               @if (editForm.rangeInMeters().touched()) {
                 @for (message of editForm.rangeInMeters().errors(); track $index) {
                   <p class="error">{{ message.message }}</p>
@@ -77,7 +212,8 @@
 
             <div class="field">
               <label for="xp">XP</label>
-              <input id="xp" type="number" [formField]="editForm.xp" />
+              <p id="xp-help" class="meta">XP awarded for solving, 1–100</p>
+              <input id="xp" type="number" aria-describedby="xp-help" [formField]="editForm.xp" />
               @if (editForm.xp().touched()) {
                 @for (message of editForm.xp().errors(); track $index) {
                   <p class="error">{{ message.message }}</p>
@@ -86,8 +222,16 @@
             </div>
 
             <div class="field">
-              <label for="exit-message">Izlazna poruka</label>
-              <textarea id="exit-message" rows="3" [formField]="editForm.exitMessage"></textarea>
+              <label for="exit-message">Exit message</label>
+              <p id="exit-message-help" class="meta">
+                Message explorers see after they solve the challenge
+              </p>
+              <textarea
+                id="exit-message"
+                rows="3"
+                aria-describedby="exit-message-help"
+                [formField]="editForm.exitMessage"
+              ></textarea>
               @if (editForm.exitMessage().touched()) {
                 @for (message of editForm.exitMessage().errors(); track $index) {
                   <p class="error">{{ message.message }}</p>
@@ -96,7 +240,10 @@
             </div>
 
             <div class="field">
-              <span class="meta">Lokacija</span>
+              <span class="meta">Location</span>
+              <p class="meta">
+                Click the map where explorers gather; required to publish
+              </p>
               <app-geographic-map
                 [pins]="editSavedPins()"
                 [selectionEnabled]="true"
@@ -110,7 +257,7 @@
                     [disabled]="pending()"
                     (click)="removeLocation()"
                   >
-                    Ukloni lokaciju
+                    Remove location
                   </button>
                 </div>
               }
@@ -126,10 +273,10 @@
                 type="submit"
                 [disabled]="!editForm().valid() || pending()"
               >
-                Sačuvaj
+                Save
               </button>
               <button class="button" type="button" [disabled]="pending()" (click)="cancelEdit()">
-                Otkaži
+                Cancel
               </button>
             </div>
           </form>
@@ -146,7 +293,7 @@
         }
       } @empty {
         <div class="empty">
-          <p>Još nema izazova.</p>
+          <p>No challenges match your search</p>
         </div>
       }
     }

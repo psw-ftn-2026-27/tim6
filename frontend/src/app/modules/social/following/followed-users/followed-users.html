@@ -3,6 +3,40 @@
 
   <app-follow-tabs active="following" />
 
+  <section class="stack">
+    <h2>Stories</h2>
+    <!-- The server returns users with unviewed stories first, newest story first within each part. -->
+    <div class="story-row">
+      <a class="story-author story-author--add" routerLink="/social/stories/create">
+        <span class="story-author__circle">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        </span>
+        <span class="story-author__name">Add story</span>
+      </a>
+      @if (storyAuthors.hasValue()) {
+        @for (author of storyAuthors.value(); track author.userId) {
+          <a
+            class="story-author"
+            [class.story-author--unviewed]="author.hasUnviewedStories"
+            [routerLink]="['/social/stories/users', author.userId]"
+            [title]="author.email ?? author.userId"
+          >
+            <span class="story-author__circle">
+              <!-- The newest active story of the user, shrunk into the circle. -->
+              <img class="story-author__image" [src]="author.latestStoryImage" alt="" />
+            </span>
+            <span class="story-author__name">{{ author.email ?? author.userId }}</span>
+          </a>
+        }
+      }
+    </div>
+    @if (storyAuthors.isLoading()) {
+      <p>Loading stories...</p>
+    } @else if (storyAuthors.error()) {
+      <p class="notice notice--danger" role="alert">Could not load the stories.</p>
+    }
+  </section>
+
   @if (error()) {
     <p class="notice notice--danger" role="alert">{{ error() }}</p>
   }
@@ -16,19 +50,32 @@
   } @else if ((followedUsers.value() ?? []).length === 0) {
     <div class="empty"><p>You do not follow anyone yet.</p></div>
   } @else {
+    <div class="field">
+      <label for="following-filter">Filter by email</label>
+      <input id="following-filter" type="search" [formField]="filterForm.email" />
+    </div>
+
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
             <th scope="col">User</th>
-            <th scope="col">Actions</th>
+            <th class="actions-column" scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
-          @for (user of followedUsers.value() ?? []; track user.userId) {
+          @for (user of visibleUsers(); track user.userId) {
             <tr>
-              <td>{{ user.userId }}</td>
-              <td>
+              <td>{{ user.email ?? user.userId }}</td>
+              <td class="actions-column">
+                <a
+                  class="button"
+                  title="View highlights"
+                  aria-label="View highlights"
+                  [routerLink]="['/social/stories/users', user.userId, 'highlights']"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                </a>
                 <button
                   class="button"
                   type="button"
@@ -38,6 +85,10 @@
                   Unfollow
                 </button>
               </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2">No followed users match the filter.</td>
             </tr>
           }
         </tbody>

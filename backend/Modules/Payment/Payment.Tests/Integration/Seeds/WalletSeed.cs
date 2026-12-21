@@ -10,12 +10,18 @@ internal static class WalletSeed
     public const string IdentityDemoExplorerEmail = "explorer1@explorer.dev";
     public static readonly Guid IdentityDemoSecondExplorer = Guid.Parse("20000000-0000-0000-0000-000000000002");
     public const string IdentityDemoSecondExplorerEmail = "explorer2@explorer.dev";
-    public const string IdentityDemoExplorerWithoutWalletEmail = "explorer3@explorer.dev";
     public static readonly Guid ReturningBuyer = Guid.Parse("40000000-0000-0000-0000-000000000001");
     public static readonly Guid UnderfundedBuyer = Guid.Parse("40000000-0000-0000-0000-000000000002");
     public static readonly Guid WalletlessBuyer = Guid.Parse("40000000-0000-0000-0000-000000000003");
+    public static readonly Guid ToppingUpExplorer = Guid.Parse("40000000-0000-0000-0000-000000000004");
+    public static readonly Guid MultiAuthorBuyer = Guid.Parse("40000000-0000-0000-0000-000000000005");
+    public static readonly Guid SellingAuthor = Guid.Parse("40000000-0000-0000-0000-000000000007");
+    public static readonly Guid SalesBuyer = Guid.Parse("40000000-0000-0000-0000-000000000009");
+    public static readonly Guid SecondSalesBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000a");
     public static readonly DateTime DemoExplorersPurchaseTime = DateTime.UtcNow.Date.AddDays(-1);
     public static readonly DateTime ReturningBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-2);
+    public static readonly DateTime SellingAuthorsSaleTime = DateTime.UtcNow.Date.AddDays(-1);
+    public static readonly DateTime SalesBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-3);
 
     public static readonly Wallet ExplorersNewWallet = new(WellKnownUsers.Explorer);
     public static readonly Wallet DemoExplorersFundedWallet;
@@ -25,6 +31,11 @@ internal static class WalletSeed
     public static readonly Transaction RecentDeposit;
     public static readonly Wallet ReturningBuyersWalletWithPayments;
     public static readonly Wallet UnderfundedBuyersWallet;
+    public static readonly Wallet ToppingUpExplorersWalletWithDepositAndTopUp;
+    public static readonly Transaction DepositBeforeTopUp;
+    public static readonly Transaction TopUp;
+    public static readonly Wallet MultiAuthorBuyersFundedWallet;
+    public static readonly Wallet SellingAuthorsWalletWithSaleIncome;
 
     static WalletSeed()
     {
@@ -57,8 +68,21 @@ internal static class WalletSeed
 
         UnderfundedBuyersWallet = new(UnderfundedBuyer);
         UnderfundedBuyersWallet.Deposit(WellKnownUsers.Administrator, 100, DateTime.UtcNow.AddHours(-5));
+
+        ToppingUpExplorersWalletWithDepositAndTopUp = new(ToppingUpExplorer);
+        ToppingUpExplorersWalletWithDepositAndTopUp.Deposit(WellKnownUsers.Administrator, 150, DateTime.UtcNow.AddHours(-4));
+        DepositBeforeTopUp = ToppingUpExplorersWalletWithDepositAndTopUp.Transactions[0];
+        ToppingUpExplorersWalletWithDepositAndTopUp.TopUp(80, DateTime.UtcNow.AddHours(-2));
+        TopUp = ToppingUpExplorersWalletWithDepositAndTopUp.Transactions[1];
+
+        MultiAuthorBuyersFundedWallet = new(MultiAuthorBuyer);
+        MultiAuthorBuyersFundedWallet.Deposit(WellKnownUsers.Administrator, 1000, DateTime.UtcNow.AddHours(-6));
+
+        SellingAuthorsWalletWithSaleIncome = new(SellingAuthor);
+        SellingAuthorsWalletWithSaleIncome.ReceiveSaleIncome(250, ["Fruškogorski manastiri", "Bački salaši"], SellingAuthorsSaleTime);
     }
 
     public static Wallet[] All =>
-        [ExplorersNewWallet, DemoExplorersFundedWallet, DemoSecondExplorersWallet, ReturningBuyersWalletWithPayments, UnderfundedBuyersWallet];
+        [ExplorersNewWallet, DemoExplorersFundedWallet, DemoSecondExplorersWallet, ReturningBuyersWalletWithPayments, UnderfundedBuyersWallet,
+            ToppingUpExplorersWalletWithDepositAndTopUp, MultiAuthorBuyersFundedWallet, SellingAuthorsWalletWithSaleIncome];
 }

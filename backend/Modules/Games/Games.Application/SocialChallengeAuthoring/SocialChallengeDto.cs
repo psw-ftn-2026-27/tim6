@@ -12,4 +12,5 @@ public sealed record SocialChallengeDto(
     int RangeInMeters,
     int Xp,
     string ExitMessage,
-    LocationDto? Location);
+    LocationDto? Location,
+    DateTime CreatedAt);

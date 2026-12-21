@@ -70,13 +70,9 @@ internal sealed class PaymentModuleInitializer : IHostedService
         }
 
         var senderWallet = await dbContext.Wallets.SingleAsync(wallet => wallet.UserId == FirstDemoExplorer);
-        var recipientWallet = await dbContext.Wallets.SingleAsync(wallet => wallet.UserId == SecondDemoExplorer);
         var giftCard = new GiftCardIssuer().Issue(
             senderWallet,
-            recipientWallet,
-            50,
-            "Srećan put!",
-            createdAt);
+            new GiftCardSendingDetails(SecondDemoExplorer, 50, "Srećan put!", createdAt));
 
         dbContext.GiftCards.Add(giftCard);
         await dbContext.SaveChangesAsync();

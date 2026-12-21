@@ -83,6 +83,7 @@
     } @else {
       @if (isCompleted()) {
         <p>Tour completed!</p>
+        <p><a [routerLink]="['/exploration/tours', tourId()]">Leave a review</a></p>
         <p><a routerLink="/exploration">Back to tours</a></p>
       }
 

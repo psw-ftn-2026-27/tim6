@@ -16,23 +16,28 @@
   } @else if (rows().length === 0) {
     <div class="empty"><p>You have no follow requests.</p></div>
   } @else {
+    <div class="field">
+      <label for="requests-filter">Filter by email</label>
+      <input id="requests-filter" type="search" [formField]="filterForm.email" />
+    </div>
+
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
             <th scope="col">User</th>
-            <th scope="col">Type</th>
-            <th scope="col">Date</th>
-            <th scope="col">Actions</th>
+            <th class="type-column" scope="col">Type</th>
+            <th class="date-column" scope="col">Date</th>
+            <th class="actions-column" scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
-          @for (request of rows(); track request.direction + request.id) {
+          @for (request of visibleRows(); track request.direction + request.id) {
             <tr>
-              <td>{{ request.userId }}</td>
-              <td>{{ request.direction === 'sent' ? 'Sent' : 'Received' }}</td>
-              <td>{{ request.createdAt }}</td>
-              <td>
+              <td>{{ request.email ?? request.userId }}</td>
+              <td class="type-column">{{ request.direction === 'sent' ? 'Sent' : 'Received' }}</td>
+              <td class="date-column">{{ request.createdAt | date: 'mediumDate' }}</td>
+              <td class="actions-column">
                 <div class="actions">
                   @if (request.direction === 'sent') {
                     <button
@@ -63,6 +68,10 @@
                   }
                 </div>
               </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No requests match the filter.</td>
             </tr>
           }
         </tbody>

@@ -9,12 +9,14 @@ namespace Payment.Tests.Unit.Coupons;
 
 public class CouponIssuerTests
 {
+    private static readonly DateOnly OfferedOn = new(2026, 10, 1);
+
     [Fact]
     public void Coupon_for_one_product_can_only_be_issued_by_its_owner()
     {
-        var ownedProduct = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 200);
-        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150);
-        var details = new CouponIssueDetails(
+        var ownedProduct = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 200, OfferedOn);
+        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150, OfferedOn);
+        var details = new CouponIssuingDetails(
             WellKnownUsers.Explorer,
             anotherOwnersProduct.Id,
             20,
@@ -30,8 +32,8 @@ public class CouponIssuerTests
     [Fact]
     public void Owner_without_products_cannot_receive_a_coupon()
     {
-        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150);
-        var details = new CouponIssueDetails(
+        var anotherOwnersProduct = new Product(Guid.NewGuid(), "Bački salaši", WellKnownUsers.SecondExplorer, 150, OfferedOn);
+        var details = new CouponIssuingDetails(
             WellKnownUsers.Explorer,
             null,
             20,

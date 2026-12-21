@@ -19,5 +19,6 @@ internal static class QuizAttemptConfiguration
         {
             answers.ToJson();
         });
+        builder.OwnsOne(attempt => attempt.XpAward);
     }
 }

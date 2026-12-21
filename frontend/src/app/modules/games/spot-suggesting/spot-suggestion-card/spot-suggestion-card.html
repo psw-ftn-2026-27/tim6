@@ -1,0 +1,63 @@
+<section class="card stack">
+  <div class="row">
+    <h2>{{ suggestion().name }}</h2>
+    @switch (suggestion().status) {
+      @case ('Pending') {
+        <span class="badge badge--warning">Pending</span>
+      }
+      @case ('Approved') {
+        <span class="badge badge--success">Approved</span>
+      }
+      @case ('Rejected') {
+        <span class="badge badge--danger">Rejected</span>
+      }
+    }
+  </div>
+  <p class="meta">
+    @switch (suggestion().category) {
+      @case ('Viewpoint') {
+        Viewpoint
+      }
+      @case ('Mural') {
+        Mural
+      }
+      @case ('Courtyard') {
+        Courtyard
+      }
+      @case ('LocalShop') {
+        Local shop
+      }
+      @case ('HistoricSite') {
+        Historic site
+      }
+      @case ('Other') {
+        Other
+      }
+    }
+    · Suggested {{ suggestion().submittedAt | date: 'dd.MM.yyyy. HH:mm' }}
+  </p>
+  @if (suggestion().status === 'Rejected' && suggestion().rejectionReason) {
+    <p class="reason">Reason: {{ suggestion().rejectionReason }}</p>
+  }
+  @if (suggestion().status === 'Pending') {
+    <div class="card-actions">
+      <button
+        class="button"
+        type="button"
+        [disabled]="disabled()"
+        (click)="edit.emit(suggestion())"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+        Edit
+      </button>
+      <button
+        class="text-action text-action--danger"
+        type="button"
+        [disabled]="disabled()"
+        (click)="withdraw.emit(suggestion().id)"
+      >
+        Withdraw
+      </button>
+    </div>
+  }
+</section>

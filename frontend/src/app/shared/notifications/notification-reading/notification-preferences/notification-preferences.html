@@ -1,0 +1,23 @@
+<p><a routerLink="/notifications">Back to notifications</a></p>
+<div class="preferences-heading">
+  <h1>Notification preferences</h1>
+  <button class="button" type="button" [disabled]="pending() || !preferences.value()?.length" (click)="disableAll()">Disable all</button>
+</div>
+@if (error(); as error) { <p class="error" role="alert">{{ error }}</p> }
+@if (preferences.error()) { <p class="error" role="alert">Could not load notification preferences.</p> }
+@if (preferences.isLoading()) { <p>Loading...</p> }
+@if (preferences.value(); as types) {
+  <ul class="preferences-list">
+    @for (preference of types; track preference.type) {
+      <li class="preferences-item">
+        <span class="preferences-item__details">
+          <strong>{{ preference.name }}</strong>
+          <span class="preferences-item__description">{{ preference.description }}</span>
+        </span>
+        <button class="button" type="button" [disabled]="pending()" (click)="setTypeEnabled(preference)" [attr.aria-label]="(preference.enabled ? 'Disable ' : 'Enable ') + preference.name">
+          {{ preference.enabled ? 'Enabled' : 'Disabled' }}
+        </button>
+      </li>
+    }
+  </ul>
+}

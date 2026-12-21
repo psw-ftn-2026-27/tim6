@@ -10,6 +10,14 @@ One deployable ASP.NET Core host. One database. One schema per module. No foreig
 across schemas. A module refers to another module's data by ID only and resolves it
 through that module's public surface, never with a join.
 
+One deliberate exception: Social keeps accepted follows in a Neo4j graph (a follow is a
+directed relationship between two user nodes), because queries over the follow network
+are graph traversals. Everything else, including pending follow requests, stays in
+PostgreSQL. The graph belongs to Social; the platform provides only the infrastructure
+(the pinned `Neo4j.Driver`, the `Neo4j` configuration section, the CI service, and
+`ReseedGraph` in `Shared.Tests`). Another module that wants a graph raises it with the
+platform team first.
+
 ```
 backend/
   Explorer.slnx                    solution (slnx format)                    [platform]
@@ -19,14 +27,24 @@ backend/
                                    exception middleware, OpenAPI + Scalar    [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
+    Shared.Contracts/             inter-module contracts for Shared capabilities [platform]
+                                   Jobs/ (IJobScheduler, IJobHandler,
+                                   IPeriodicJobHandler, README)
+                                   Email/ (IEmailApi, README)
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException;
                                    Images/ (Image aggregate); Positions/
-                                   (ExplorerPosition aggregate)              [platform]
+                                   (ExplorerPosition aggregate); Jobs/
+                                   (ScheduledJob aggregate)                  [platform]
+                                   Emails/ (Email aggregate)
     Shared.Application/            image capability: ImageUploading,
                                    ImageReading, port interfaces; position
                                    capability: ExplorerPositioning,
-                                   Positions/ repository interfaces          [platform]
+                                   Positions/ repository interfaces; job
+                                   capability: JobScheduling, JobRunning,
+                                   Jobs/ repository interfaces               [platform]
+                                   email capability: EmailSending, Emails/
+                                   repository interface
     Shared.Api/                    ClaimsPrincipal.GetUserId(); image
                                    controllers under api/shared/images;
                                    position controller under
@@ -36,13 +54,25 @@ backend/
                                    image capability: Persistence/ (schema
                                    `shared`), Images/ (file storage,
                                    Magick.NET processing); position
-                                   capability: Persistence/Positions/;
+                                   capability: Persistence/Positions/; job
+                                   capability: Persistence/Jobs/, Jobs/
+                                   (BackgroundService runner), public
+                                   AddJobHandler<THandler>();
                                    AddShared wires both                      [platform]
+                                   email capability: Persistence/Emails/,
+                                   Emails/ (MailKit SMTP delivery)
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
-                                   reseed, test JWTs), WellKnownUsers        [platform]
+                                   reseed, graph reseed, test JWTs, job execution off),
+                                   WellKnownUsers                            [platform]
     Shared.Images.Tests/           Unit/ and Integration/ for the image
                                    capability                                [platform]
     Shared.Positions.Tests/        Unit/ and Integration/ for the position
+                                   capability                                [platform]
+    Shared.Notifications.Tests/    Unit/ and Integration/ for the notification
+                                   capability                                [platform]
+    Shared.Jobs.Tests/             Unit/ and Integration/ for the job
+                                   capability                                [platform]
+    Shared.Emails.Tests/           Unit/ and Integration/ for the email
                                    capability                                [platform]
   Modules/
     Identity/
@@ -71,6 +101,30 @@ capabilities share (the `SharedDbContext`, its initializer and `IUnitOfWork`) an
 one internal registration class per capability, `SharedImagesExtensions` and
 `SharedPositionsExtensions`; a new capability adds its own class and one call.
 
+The scheduled-job capability registers through `SharedJobsExtensions`. A module schedules,
+moves, and cancels a job through `IJobScheduler`, and implements `IJobHandler` (or
+`IPeriodicJobHandler`) in its `Application`; it registers the handler with
+`services.AddJobHandler<THandler>()` from `Shared.Infrastructure`, called in its own
+`AddXxxModule`, so the line naming `IJobHandler` stays in Shared. Jobs are rows on the
+`shared` schema, run by a `BackgroundService` one at a time; `Jobs:ExecutionEnabled`
+(default `true`) and `Jobs:PollingIntervalSeconds` (default `5`) configure it. The how-to
+for module teams is `Shared.Contracts/Jobs/README.md`.
+Administrators read jobs by state and retry a failed one-time job under `api/shared/jobs`.
+A retry only returns the job to `Scheduled`, so the runner stays the only executor of jobs.
+
+The email capability registers through `SharedEmailsExtensions`. A module sends an email with
+`IEmailApi.SendAsync` from `Shared.Contracts/Email`: the recipient's user ID, a template whose
+fields are written as `{{field}}`, the field values, and an optional client link path for the
+reserved `link` field. Shared stores the email on the `shared` schema and schedules the job
+`shared.send-email` for now, so the command does not wait for the mail server. The job's
+handler belongs to Shared: it finds the address through `IRecipientAddressLookup` (declared in
+`Shared.Application`, implemented in the `Identity` project), fills the template, and hands the
+email to the SMTP server through `IEmailDelivery` (MailKit). `Email:SmtpHost`, `Email:SmtpPort`,
+`Email:SenderAddress`, and `Email:ClientBaseUrl` configure it; locally and in CI the SMTP server
+is Mailpit (SMTP on `1025`, web UI and HTTP API on `8025`). A notification is not also sent by
+email: a module that wants both channels calls both. The how-to for module teams is
+`Shared.Contracts/Email/README.md`.
+
 Tests live inside the module folder they test, so a team's ownership is one folder. There
 is no separate tests tree; the arch tests sit in `Host.Tests` beside the host.
 
@@ -82,21 +136,24 @@ The compiler enforces the layering instead of a reviewer having to spot it.
 ## Reference rules
 
 - `Domain` references `Shared.Domain` and nothing else. No EF Core, no ASP.NET.
-- `Application` references `Domain` and its own `Contracts`. Never `Infrastructure`,
-  never ASP.NET.
+- `Application` references `Domain`, its own `Contracts`, and `Shared.Contracts`. Never
+  `Infrastructure`, never ASP.NET.
 - `Contracts` references nothing. Primitives, IDs, and contract types built from them.
 - `Api` references `Application` and `Shared.Api`, plus
   `<FrameworkReference Include="Microsoft.AspNetCore.App" />`.
 - `Infrastructure` references `Application`, `Domain`, and `Shared.Infrastructure`.
 - A module may reference another module's `Contracts` project and nothing else from it.
+- Only a module's `Application` project may reference `Shared.Contracts`; no module may
+  reference another `Shared` project except `Shared.Domain` where the layer rules allow it.
 - No module references the `Identity` implementation project. Other modules carry a
   `UserId` as a plain ID and may reference `Identity.Contracts` when they need the
   user's basic identity data.
 - `Host.Api` references every module's `Infrastructure` (for DI) and `Api` (for controller
   discovery), plus the `Identity` project, `Shared.Infrastructure`, and `Shared.Api`.
-- The Shared image and position capabilities follow the same rules: `Shared.Application`
-  references `Shared.Domain` only, `Shared.Api` references `Shared.Application`, and
-  `Shared.Infrastructure` references `Shared.Application` and `Shared.Domain`.
+- The Shared capabilities follow the same rules: `Shared.Contracts` references nothing,
+  `Shared.Application` references `Shared.Contracts` and `Shared.Domain`, `Shared.Api`
+  references `Shared.Application`, and `Shared.Infrastructure` references
+  `Shared.Application` and `Shared.Domain`.
 - No module depends on `Shared.Application`, `Shared.Domain.Images`, or
   `Shared.Domain.Positions`. A module stores an image only as its reference string,
   `/api/shared/images/{fileName}`, and receives a position from its own page, which reads
@@ -198,6 +255,16 @@ are named after what the module actually needs and return aggregates.
 `DbContext` implements it, which requires no code because the method is already there.
 Commands call it exactly once, at the end. This is the transaction boundary.
 
+**Unit of work with the graph (Social only).** The graph repository keeps the same shape
+as any write repository: synchronous `Add` and `Remove` that only record the change. A
+`SaveChangesInterceptor` registered on the module's `DbContext` applies the recorded
+graph operations, in order, before EF writes to PostgreSQL; the `DbContext` stays the
+`IUnitOfWork`, and services do not change. Each graph operation is idempotent (create the
+relationship only if it is missing, delete it only if it exists), so a retried command is
+safe. All-or-nothing holds only inside PostgreSQL: if the graph write succeeds and the
+PostgreSQL write fails, the graph change is not undone. That gap is accepted and covered
+by idempotent retries; do not add compensating machinery for it.
+
 **Read side.** `I<Aggregate>ReadRepository` is implemented in `Infrastructure` by
 projecting directly to DTOs. Aggregates may also expose side-effect-free
 query methods that return values derived from their own state; commands use them as guards,
@@ -234,6 +301,11 @@ middleware in `Host.Api` maps `DomainException` to 400, `NotFoundException` to 4
 anything else to a logged 500, all as ProblemDetails. Services and controllers contain no
 try/catch and no validation code.
 
+The one exception is `JobRunningService.RunAsync` in Shared: it catches a job handler's
+exception and records it as a failed attempt, because a failing handler is an outcome to
+store, not an error for a caller. The job runner's loop in `Shared.Infrastructure` likewise
+logs an exception and moves on to the next job instead of stopping the host.
+
 ## Events
 
 There are none. Modules communicate synchronously through `I<Name>Api` in `Contracts`.
@@ -246,6 +318,13 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+Scheduled jobs are not events either. A module schedules a job through `IJobScheduler`, and
+at the scheduled time Shared calls module code through `IJobHandler` from
+`Shared.Contracts/Jobs`, which the module implements in its `Application` and registers with
+`AddJobHandler<THandler>()`. The interface reverses the dependency arrow, so Shared knows no
+module. A job runs in its own transaction: the handler saves through its module's unit of
+work, and Shared records the outcome separately.
 
 SignalR notifications to connected frontend clients are not domain or integration events.
 When a feature explicitly requires live updates, its hub belongs to that feature's `Api`
@@ -326,11 +405,21 @@ is one call, or one HTTP request; needing two means the aggregate lacks a method
 otherwise split the test. Repeated unit-test setup goes into a private method of the test
 class; variations of primitive inputs use `[Theory]`. Tests share no mutable state.
 
+**Scheduled jobs in tests.** `ExplorerApiFactory` turns job execution off
+(`Jobs:ExecutionEnabled` is `false`) for every module's tests; scheduling still works. A test
+that needs a job to run calls `JobRunningService.RunAsync` itself.
+
 **Integration tests.** Each concern has one channel. State enters only through seeds,
 restored by `Reseed` before every test. The action is the single HTTP request.
 Observation goes through `Factory.CreateContext<TContext>()`, read-only, opened in a
 `using` where it is needed and never reused across Act. Never prepare state through
 another endpoint or by writing through a context.
+
+A module that stores data in the graph also calls `Factory.ReseedGraph(seed)` in its test
+base class, next to `Reseed`: it deletes the whole graph and runs the module's seed.
+Observation goes through `Factory.GraphDriver`, read-only, like a context. Neo4j Community
+has one user database, so tests and local development share the graph; running the
+module's tests empties the local development graph.
 
 **Seeds.** `Integration/Seeds/` holds one static class of named instances per aggregate
 and a module class gathering them in `All`. Instances are built only through
@@ -372,9 +461,12 @@ is added.
   entities never get a configuration class of their own.
 - Aggregates generate their ID in the constructor (`base(Guid.NewGuid())`), never via EF
   value generation; seed data and tests depend on IDs existing before save.
-- Local development configuration (connection string with `postgres`/`admin`, dev JWT
-  key) lives in `appsettings.Development.json`. Production values are deliberately blank
-  in `appsettings.json`.
+- Connection strings, JWT signing keys and the Neo4j password are never stored in
+  `appsettings` files. Local values come from environment variables
+  (`ConnectionStrings__Database`, `Jwt__Key`, `Neo4j__Password`), including when Docker
+  Compose reads them from the gitignored root `.env` file. The Neo4j address and user for
+  native development (`bolt://localhost:7687`, `neo4j`) are not secrets and live in
+  `appsettings.Development.json`.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
 - No C# primary constructors. Dependencies are assigned to `readonly` fields in an

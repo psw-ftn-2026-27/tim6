@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CreateLocationChallengeDto, UpdateLocationChallengeDto } from '../api/games-api-types';
+import {
+  CreateLocationChallengeDto,
+  ThemeAndDurationDto,
+  UpdateLocationChallengeDto,
+} from '../api/games-api-types';
 
 const BASE_URL = '/api/games/location-challenges';
 
@@ -16,6 +20,11 @@ export class LocationChallengeAuthoring {
 
   async update(id: string, dto: UpdateLocationChallengeDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${BASE_URL}/${id}`, dto));
+  }
+
+  // Allowed in every status except archived, so also when the challenge can no longer be edited.
+  async setThemeAndDuration(id: string, dto: ThemeAndDurationDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/${id}/theme-and-duration`, dto));
   }
 
   async delete(id: string): Promise<void> {

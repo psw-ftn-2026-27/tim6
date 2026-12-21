@@ -24,7 +24,7 @@ Datoteka je u vlasništvu platformskog tima. Menja se kada se u sistem uvodi nov
 
 ## Host.Api
 
-Sadrži projekat koji predstavlja ulaznu tačku i kompozicioni koren cele aplikacije. To je jedini projekat koji se pokreće. U njemu se rešava registracija svih modula i osnovna konfiguracija procesa obrade HTTP odgovora i zahteva (provera JWT tokena, middleware koji izuzetke pretvara u HTTP odgovore). Tu su i konfiguracione datoteke `appsettings.json` i `appsettings.Development.json`, u kojima su podaci za povezivanje sa bazom i ključ za potpisivanje tokena.
+Sadrži projekat koji predstavlja ulaznu tačku i kompozicioni koren cele aplikacije. To je jedini projekat koji se pokreće. U njemu se rešava registracija svih modula i osnovna konfiguracija procesa obrade HTTP odgovora i zahteva (provera JWT tokena, middleware koji izuzetke pretvara u HTTP odgovore). Konfiguracione datoteke `appsettings.json` i `appsettings.Development.json` sadrže samo netajne podrazumevane vrednosti; konekcioni string i JWT ključ dolaze iz promenljivih okruženja `ConnectionStrings__Database` i `Jwt__Key`.
 
 Projekat je u vlasništvu platformskog tima. Menja se kada se u sistem dodaje nov modul koji treba registrovati ili kada se menja ponašanje koje važi za celu aplikaciju, na primer obrada grešaka ili provera tokena.
 

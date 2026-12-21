@@ -1,0 +1,59 @@
+<div class="stack">
+  <h1>Tour surveys</h1>
+
+  @if (questionnaires.isLoading()) {
+    <p>Loading tour surveys...</p>
+  } @else if (questionnaires.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load tour surveys. Log in and try again.
+    </p>
+  } @else if (questionnaires.hasValue()) {
+    @if (questionnaires.value().items.length === 0) {
+      <div class="empty">
+        <p>There are no tour surveys yet.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Answered</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (questionnaire of questionnaires.value().items; track questionnaire.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/exploration/open-questionnaires', questionnaire.id]">
+                    {{ questionnaire.name }}
+                  </a>
+                </td>
+                <td>
+                  <span class="badge" [class.badge--success]="questionnaire.answered">
+                    {{ questionnaire.answered ? 'Yes' : 'No' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="pages">
+        <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+          Previous
+        </button>
+        <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+        <button
+          class="button"
+          type="button"
+          [disabled]="page() >= pageCount()"
+          (click)="nextPage()"
+        >
+          Next
+        </button>
+      </p>
+    }
+  }
+</div>

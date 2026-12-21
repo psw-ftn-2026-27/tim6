@@ -1,3 +1,4 @@
+using Games.Application.ExplorerExperiences;
 using Games.Application.QuizAttempts;
 using Games.Application.QuizSolving;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,31 @@ internal sealed class QuizAttemptReadRepository : IQuizAttemptReadRepository
                     .Where(quiz => quiz.Id == attempt.QuizId)
                     .Select(quiz => quiz.Xp)
                     .FirstOrDefault(),
-                attempt.SolvedQuiz))
+                attempt.SolvedQuiz,
+                null,
+                null))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<RecordedXpAwardDto?> GetXpAwardAsync(Guid attemptId)
+    {
+        return _dbContext.QuizAttempts
+            .Where(attempt => attempt.Id == attemptId && attempt.XpAward != null)
+            .Select(attempt => new RecordedXpAwardDto(attempt.XpAward!.Amount, attempt.XpAward.TotalBefore, attempt.XpAward.TotalAfter))
+            .FirstOrDefaultAsync();
+    }
+
+    // A quiz is solved once, so only its solving attempt carries the bonus of the plan it completed.
+    public Task<RecordedXpAwardDto?> GetPlanBonusAsync(Guid attemptId)
+    {
+        return _dbContext.QuizAttempts
+            .Where(attempt => attempt.Id == attemptId && attempt.SolvedQuiz)
+            .Join(_dbContext.GamePlans,
+                attempt => new { ChallengeId = (Guid?)attempt.QuizId, ExplorerId = attempt.TouristId },
+                plan => new { ChallengeId = plan.CompletedByChallengeId, plan.ExplorerId },
+                (attempt, plan) => plan)
+            .Where(plan => plan.BonusAward != null)
+            .Select(plan => new RecordedXpAwardDto(plan.BonusAward!.Amount, plan.BonusAward.TotalBefore, plan.BonusAward.TotalAfter))
             .FirstOrDefaultAsync();
     }
 }

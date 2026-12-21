@@ -2,6 +2,7 @@ using Shared.Domain;
 using Social.Application.ClubInvitations;
 using Social.Application.ClubMembership;
 using Social.Application.ClubModeration;
+using Social.Domain.DismissedRecommendations;
 
 namespace Social.Application.Clubs;
 
@@ -15,4 +16,5 @@ public interface IClubReadRepository
     Task<List<ClubMemberDto>> GetMembersAsync(Guid clubId);
     Task<List<ClubInvitationDto>> GetInvitationsAsync(Guid clubId);
     Task<List<ReceivedClubInvitationDto>> GetInvitationsForUserAsync(Guid userId);
+    Task<List<ClubMembers>> GetClubsOfMemberAsync(Guid userId);
 }

@@ -1,0 +1,17 @@
+// The row is a link, but reads like a card, not like underlined text.
+.row {
+  color: inherit;
+  display: block;
+  text-decoration: none;
+}
+
+.row:hover,
+.row:focus-visible {
+  border-color: var(--color-accent);
+}
+
+// A long name without spaces wraps instead of widening the row.
+.row h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

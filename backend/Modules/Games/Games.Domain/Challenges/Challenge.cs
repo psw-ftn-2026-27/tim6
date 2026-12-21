@@ -8,6 +8,9 @@ namespace Games.Domain.Challenges;
 // validation and editing.
 public abstract class Challenge : AggregateRoot
 {
+    // The most XP one challenge rewards, so that one challenge does not skip several levels (P9).
+    public const int MaxXp = 100;
+
     public Location? Location { get; private set; }
     public ChallengeStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
@@ -49,6 +52,7 @@ public abstract class Challenge : AggregateRoot
 
     public void Publish()
     {
+        EnsureReadyToPublish();
         if (Status != ChallengeStatus.Draft && Status != ChallengeStatus.Retired)
         {
             throw new DomainException($"Only a draft or retired {KindName} can be published.");
@@ -60,6 +64,10 @@ public abstract class Challenge : AggregateRoot
 
         Status = ChallengeStatus.Published;
     }
+
+    // Extra conditions a kind of challenge sets for publishing; Publish calls it, so a kind
+    // cannot forget the shared state transition. Most kinds have none.
+    protected virtual void EnsureReadyToPublish() { }
 
     public void Retire()
     {

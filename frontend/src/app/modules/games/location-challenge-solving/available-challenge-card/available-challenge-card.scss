@@ -1,6 +1,7 @@
 .header {
   align-items: baseline;
   display: flex;
+  gap: var(--space-3);
   justify-content: space-between;
 }
 

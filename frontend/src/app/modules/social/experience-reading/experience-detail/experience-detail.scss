@@ -1,0 +1,51 @@
+// Long lines are hard to read, so the story stops at about 65 characters per line.
+// pre-line keeps the line breaks the author typed.
+.story {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.moment img {
+  border-radius: var(--radius);
+  max-height: 16rem;
+  max-width: 100%;
+  object-fit: contain;
+  align-self: flex-start;
+}
+
+.moment figcaption {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+
+// A guest cannot open the tour, so the way in stands out from the rest of the page.
+.guest-call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.guest-call__message {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.guest-call__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+}

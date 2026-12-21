@@ -1,0 +1,28 @@
+<!-- The page is its own address; the lightly dimmed backdrop only makes it look like it opens over Following. -->
+<div class="backdrop">
+  <!-- hasValue comes first, so the highlight stays on screen while the page reloads it. -->
+  @if (highlights.hasValue()) {
+    @if (highlight(); as current) {
+      <app-story-viewer
+        [story]="current"
+        label="Highlights"
+        [index]="index()"
+        [total]="highlights.value().length"
+        [pending]="pending()"
+        [error]="error()"
+        (previous)="previous()"
+        (next)="next()"
+        (toggleLike)="toggleLike()"
+      />
+    } @else {
+      <div class="empty"><p>This user has no highlights you can view.</p></div>
+      <p><a class="button" routerLink="/social/following">Back to Following</a></p>
+    }
+  } @else if (highlights.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load the highlights. Log in and try again.
+    </p>
+  } @else {
+    <p>Loading the highlights...</p>
+  }
+</div>

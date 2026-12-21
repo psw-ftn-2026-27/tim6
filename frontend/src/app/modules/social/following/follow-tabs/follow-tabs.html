@@ -23,4 +23,20 @@
   >
     Following
   </a>
+  <a
+    class="tabs__link"
+    routerLink="/social/people"
+    [class.tabs__link--active]="active() === 'people'"
+    [attr.aria-current]="active() === 'people' ? 'page' : null"
+  >
+    Find people
+  </a>
+  <a
+    class="tabs__link"
+    routerLink="/social/companions"
+    [class.tabs__link--active]="active() === 'companions'"
+    [attr.aria-current]="active() === 'companions' ? 'page' : null"
+  >
+    Companions
+  </a>
 </nav>
