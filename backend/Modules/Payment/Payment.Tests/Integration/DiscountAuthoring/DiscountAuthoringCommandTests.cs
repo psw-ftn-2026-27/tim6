@@ -319,6 +319,23 @@ public class DiscountAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Ending_a_discount_early_puts_the_regular_price_back_on_its_products_in_carts_at_once()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var cartId = CartSeed.DiscountedTourBuyersCartWithTourOnActiveDiscount.Id;
+        var product = ProductSeed.PaidTourInOffer;
+
+        var response = await client.PostAsync($"/api/payment/discounts/{DiscountSeed.ExplorersActiveDiscount.Id}/end-early", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var item = assertContext.Carts.Single(cart => cart.Id == cartId).Items
+            .Single(item => item.EntityId == product.EntityId);
+        item.Price.Should().Be(product.Price);
+        item.IsPriceChanged.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Scheduled_discount_cannot_be_ended_early_and_stays_as_it_was()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

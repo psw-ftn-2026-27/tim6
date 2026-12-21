@@ -60,6 +60,12 @@ public sealed class Discount : AggregateRoot
         IsEndedEarly = true;
     }
 
+    // The only place that computes a discounted price; rounded down.
+    public int PriceFor(int regularPrice)
+    {
+        return regularPrice * (100 - Percentage) / 100;
+    }
+
     public DiscountStatus StatusOn(DateOnly today)
     {
         if (IsEndedEarly || today > Period.End)

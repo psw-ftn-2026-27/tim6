@@ -34,6 +34,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         assertContext.PurchaseTokens.Count().Should().Be(tokenCountBefore + 1);
         var token = assertContext.PurchaseTokens.Single(token => token.UserId == WalletSeed.ReturningBuyer && token.EntityId == product.EntityId);
         token.Name.Should().Be(product.Name);
+        token.PriceAfterCoupon.Should().Be(CartSeed.ReturningBuyersCartWithPaidTour.Items.Single().Price);
         token.PurchasedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         assertContext.Carts.Single(cart => cart.Id == CartSeed.ReturningBuyersCartWithPaidTour.Id).Items.Should().BeEmpty();
     }
