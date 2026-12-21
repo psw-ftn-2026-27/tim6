@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Neo4j.Driver;
 using Social.Domain.Blogs;
 
 namespace Social.Infrastructure.Persistence;
@@ -27,6 +28,9 @@ internal sealed class SocialModuleInitializer : IHostedService
         using var scope = _serviceProvider.CreateScope();
 
         var dbContext = scope.ServiceProvider.GetRequiredService<SocialDbContext>();
+        var graph = scope.ServiceProvider.GetRequiredService<IDriver>();
+        await EnsureUniqueUsersAsync(graph);
+        await CopyFollowsToGraphAsync(dbContext, graph);
         await dbContext.Database.MigrateAsync();
 
         if (_environment.IsDevelopment() && !await dbContext.Blogs.AnyAsync())
@@ -37,6 +41,61 @@ internal sealed class SocialModuleInitializer : IHostedService
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>
+    /// One node per user, so MERGE never creates a second node for the same user, even when two
+    /// commands run at once. The constraint also indexes the lookup by id.
+    /// </summary>
+    private static async Task EnsureUniqueUsersAsync(IDriver graph)
+    {
+        await graph.ExecutableQuery(
+                "CREATE CONSTRAINT user_id_unique IF NOT EXISTS FOR (user:User) REQUIRE user.id IS UNIQUE")
+            .ExecuteAsync();
+    }
+
+    /// <summary>
+    /// Follows used to live in the PostgreSQL table <c>Follows</c>. While that table exists, its rows are
+    /// copied to the graph, and the EF migration that runs next drops it, so this step runs once per
+    /// environment. MERGE makes the copy idempotent: an interrupted copy completes on the next start
+    /// without duplicating follows. The rows have no creation time, so they get the time of the copy.
+    /// </summary>
+    private static async Task CopyFollowsToGraphAsync(SocialDbContext dbContext, IDriver graph)
+    {
+        if (!await dbContext.Database.CanConnectAsync())
+        {
+            return;
+        }
+
+        var followsTableExists = await dbContext.Database
+            .SqlQueryRaw<bool>("""SELECT to_regclass('social."Follows"') IS NOT NULL AS "Value" """)
+            .SingleAsync();
+        if (!followsTableExists)
+        {
+            return;
+        }
+
+        var follows = await dbContext.Database
+            .SqlQueryRaw<FollowRow>("""SELECT "FollowerId", "FollowedUserId" FROM social."Follows" """)
+            .ToListAsync();
+
+        await graph.ExecutableQuery("""
+                UNWIND $follows AS follow
+                MERGE (follower:User {id: follow.followerId})
+                MERGE (followed:User {id: follow.followedUserId})
+                MERGE (follower)-[follows:FOLLOWS]->(followed)
+                ON CREATE SET follows.createdAt = $migratedAt
+                """)
+            .WithParameters(new
+            {
+                follows = follows.Select(follow => new Dictionary<string, object>
+                {
+                    ["followerId"] = follow.FollowerId.ToString(),
+                    ["followedUserId"] = follow.FollowedUserId.ToString()
+                }).ToList(),
+                migratedAt = DateTime.UtcNow
+            })
+            .ExecuteAsync();
+    }
 
     private static List<Blog> CreateDemoBlogs()
     {
@@ -73,5 +132,11 @@ internal sealed class SocialModuleInitializer : IHostedService
         knowledgeBase.AddComment(ThirdExplorer, "Pročitajte lekciju pre nego što pitate. Srećno sa učenjem!");
 
         return [domain, server, client, knowledgeBase];
+    }
+
+    private sealed class FollowRow
+    {
+        public Guid FollowerId { get; set; }
+        public Guid FollowedUserId { get; set; }
     }
 }

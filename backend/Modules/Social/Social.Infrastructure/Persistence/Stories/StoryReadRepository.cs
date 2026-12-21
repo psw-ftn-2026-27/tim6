@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Neo4j.Driver;
 using Social.Application.Stories;
 using Social.Application.StoryAuthoring;
 using Social.Application.StoryViewing;
@@ -10,10 +11,12 @@ namespace Social.Infrastructure.Persistence.Stories;
 internal sealed class StoryReadRepository : IStoryReadRepository
 {
     private readonly SocialDbContext _dbContext;
+    private readonly IDriver _graph;
 
-    public StoryReadRepository(SocialDbContext dbContext)
+    public StoryReadRepository(SocialDbContext dbContext, IDriver graph)
     {
         _dbContext = dbContext;
+        _graph = graph;
     }
 
     public Task<List<MyStoryDto>> GetByAuthorAsync(Guid authorId, DateTime activeSince)
@@ -72,10 +75,9 @@ internal sealed class StoryReadRepository : IStoryReadRepository
     public async Task<List<FollowedStoryAuthorDto>> GetFollowedAuthorsWithActiveStoriesAsync(
         Guid followerId, DateTime activeSince)
     {
+        var followedUserIds = await GetFollowedUserIdsAsync(followerId);
         var activeStories = await _dbContext.Stories
-            .Where(story => story.PublishedAt > activeSince
-                && _dbContext.Follows.Any(follow =>
-                    follow.FollowerId == followerId && follow.FollowedUserId == story.AuthorId))
+            .Where(story => story.PublishedAt > activeSince && followedUserIds.Contains(story.AuthorId))
             .Select(story => new
             {
                 story.AuthorId,
@@ -99,28 +101,58 @@ internal sealed class StoryReadRepository : IStoryReadRepository
             .ToList();
     }
 
-    public Task<List<StoryDto>> GetActiveByAuthorForFollowerAsync(Guid viewerId, Guid authorId, DateTime activeSince)
+    public async Task<List<StoryDto>> GetActiveByAuthorForFollowerAsync(Guid viewerId, Guid authorId, DateTime activeSince)
     {
+        if (!await FollowsAsync(viewerId, authorId))
+        {
+            return [];
+        }
+
         var stories = _dbContext.Stories
-            .Where(story => story.AuthorId == authorId
-                && story.PublishedAt > activeSince
-                && _dbContext.Follows.Any(follow =>
-                    follow.FollowerId == viewerId && follow.FollowedUserId == authorId))
+            .Where(story => story.AuthorId == authorId && story.PublishedAt > activeSince)
             .OrderBy(story => story.PublishedAt);
 
-        return ToStoryDtosAsync(stories, viewerId);
+        return await ToStoryDtosAsync(stories, viewerId);
     }
 
-    public Task<List<StoryDto>> GetHighlightsByAuthorForAuthorOrFollowerAsync(Guid viewerId, Guid authorId)
+    public async Task<List<StoryDto>> GetHighlightsByAuthorForAuthorOrFollowerAsync(Guid viewerId, Guid authorId)
     {
+        if (viewerId != authorId && !await FollowsAsync(viewerId, authorId))
+        {
+            return [];
+        }
+
         var stories = _dbContext.Stories
-            .Where(story => story.AuthorId == authorId
-                && story.IsHighlight
-                && (viewerId == authorId || _dbContext.Follows.Any(follow =>
-                    follow.FollowerId == viewerId && follow.FollowedUserId == authorId)))
+            .Where(story => story.AuthorId == authorId && story.IsHighlight)
             .OrderBy(story => story.PublishedAt);
 
-        return ToStoryDtosAsync(stories, viewerId);
+        return await ToStoryDtosAsync(stories, viewerId);
+    }
+
+    // Follows live in the graph and stories in PostgreSQL, so the follows are read first
+    // and the stories are filtered by them.
+    private async Task<List<Guid>> GetFollowedUserIdsAsync(Guid followerId)
+    {
+        var result = await _graph.ExecutableQuery("""
+                MATCH (:User {id: $followerId})-[:FOLLOWS]->(followed:User)
+                RETURN followed.id AS id
+                """)
+            .WithParameters(new { followerId = followerId.ToString() })
+            .ExecuteAsync();
+
+        return result.Result.Select(record => Guid.Parse((string)record["id"])).ToList();
+    }
+
+    private async Task<bool> FollowsAsync(Guid followerId, Guid followedUserId)
+    {
+        var result = await _graph.ExecutableQuery("""
+                MATCH (:User {id: $followerId})-[follows:FOLLOWS]->(:User {id: $followedUserId})
+                RETURN count(follows) > 0 AS follows
+                """)
+            .WithParameters(new { followerId = followerId.ToString(), followedUserId = followedUserId.ToString() })
+            .ExecuteAsync();
+
+        return (bool)result.Result[0]["follows"];
     }
 
     public Task<List<CollectionStoryDto>> GetHighlightsOfTourByAuthorAsync(Guid authorId, Guid tourId)

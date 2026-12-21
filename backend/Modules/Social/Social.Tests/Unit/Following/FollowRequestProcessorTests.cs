@@ -58,10 +58,21 @@ public class FollowRequestProcessorTests
     {
         var request = new FollowRequest(_senderId, _recipientId);
 
-        var follows = _processor.Accept(request, _recipientId, null);
+        var follows = _processor.Accept(request, _recipientId, null, null, null);
 
         follows.Should().ContainSingle()
             .Which.Should().BeEquivalentTo(new { FollowerId = _senderId, FollowedUserId = _recipientId });
+    }
+
+    [Fact]
+    public void Accepting_a_request_adds_no_follow_when_the_sender_already_follows_the_recipient()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+        var existingFollow = new Follow(_senderId, _recipientId);
+
+        var follows = _processor.Accept(request, _recipientId, null, existingFollow, null);
+
+        follows.Should().BeEmpty();
     }
 
     [Fact]
@@ -70,9 +81,77 @@ public class FollowRequestProcessorTests
         var request = new FollowRequest(_senderId, _recipientId);
         var reversePendingRequest = new FollowRequest(_recipientId, _senderId);
 
-        var follows = _processor.Accept(request, _recipientId, reversePendingRequest);
+        var follows = _processor.Accept(request, _recipientId, reversePendingRequest, null, null);
 
         follows.Select(follow => (follow.FollowerId, follow.FollowedUserId)).Should().BeEquivalentTo(
             [(_senderId, _recipientId), (_recipientId, _senderId)]);
+    }
+
+    [Fact]
+    public void Accepting_a_request_adds_only_the_reverse_follow_when_the_sender_already_follows_and_a_reverse_request_is_pending()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+        var reversePendingRequest = new FollowRequest(_recipientId, _senderId);
+        var existingFollow = new Follow(_senderId, _recipientId);
+
+        var follows = _processor.Accept(request, _recipientId, reversePendingRequest, existingFollow, null);
+
+        follows.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new { FollowerId = _recipientId, FollowedUserId = _senderId });
+    }
+
+    [Fact]
+    public void Accepting_a_request_adds_no_reverse_follow_when_the_recipient_already_follows_the_sender()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+        var reversePendingRequest = new FollowRequest(_recipientId, _senderId);
+        var reverseExistingFollow = new Follow(_recipientId, _senderId);
+
+        var follows = _processor.Accept(request, _recipientId, reversePendingRequest, null, reverseExistingFollow);
+
+        follows.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new { FollowerId = _senderId, FollowedUserId = _recipientId });
+    }
+
+    [Fact]
+    public void Rejecting_a_request_removes_the_senders_follow_when_it_exists()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+        var existingFollow = new Follow(_senderId, _recipientId);
+
+        var followToRemove = _processor.Reject(request, _recipientId, existingFollow);
+
+        followToRemove.Should().BeSameAs(existingFollow);
+    }
+
+    [Fact]
+    public void Rejecting_a_request_removes_nothing_when_the_sender_does_not_follow()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+
+        var followToRemove = _processor.Reject(request, _recipientId, null);
+
+        followToRemove.Should().BeNull();
+    }
+
+    [Fact]
+    public void Cancelling_a_request_removes_the_senders_follow_when_it_exists()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+        var existingFollow = new Follow(_senderId, _recipientId);
+
+        var followToRemove = _processor.Cancel(request, _senderId, existingFollow);
+
+        followToRemove.Should().BeSameAs(existingFollow);
+    }
+
+    [Fact]
+    public void Cancelling_a_request_removes_nothing_when_the_sender_does_not_follow()
+    {
+        var request = new FollowRequest(_senderId, _recipientId);
+
+        var followToRemove = _processor.Cancel(request, _senderId, null);
+
+        followToRemove.Should().BeNull();
     }
 }

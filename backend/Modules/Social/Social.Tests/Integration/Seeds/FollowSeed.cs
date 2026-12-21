@@ -4,9 +4,10 @@ using Social.Domain.Following;
 namespace Social.Tests.Integration.Seeds;
 
 /// <summary>
-/// Follow baseline built from the three well-known users plus <see cref="ThirdExplorer"/>, a user local to
-/// this test project, because three users give only three pairs and the follow tests need six states.
-/// Together with <see cref="FollowRequestSeed"/> it describes:
+/// Follow baseline built from the three well-known users plus <see cref="ThirdExplorer"/> and
+/// <see cref="FourthExplorer"/>, users local to this test project, because three users give only three pairs
+/// and the follow tests need seven states. Follows are stored in the graph, so the test base class writes
+/// <see cref="All"/> there. Together with <see cref="FollowRequestSeed"/> it describes:
 /// <list type="bullet">
 /// <item>Administrator and Explorer have no relationship at all.</item>
 /// <item>Administrator and SecondExplorer follow each other.</item>
@@ -15,6 +16,8 @@ namespace Social.Tests.Integration.Seeds;
 /// <item>Administrator follows ThirdExplorer, who does not follow back.</item>
 /// <item>ThirdExplorer follows SecondExplorer, who does not follow back.</item>
 /// <item>ThirdExplorer and Explorer have requests to each other awaiting an answer, and neither follows the other.</item>
+/// <item>FourthExplorer already follows ThirdExplorer, and FourthExplorer's request to ThirdExplorer is still
+/// awaiting an answer: the state an acceptance leaves when it writes the follow but fails to delete the request.</item>
 /// </list>
 /// The well-known users and ThirdExplorer have no identity record, so their email is unknown. The pairs below
 /// use the demo explorers that the Identity module creates in Development, so their email is known:
@@ -32,6 +35,12 @@ internal static class FollowSeed
     /// three users; feature modules store users as plain IDs, so this one needs no identity record.
     /// </summary>
     public static readonly Guid ThirdExplorer = Guid.Parse("00000000-0000-0000-0000-000000000004");
+
+    /// <summary>
+    /// A fifth user only this module's tests know, for the interrupted acceptance, so that no other
+    /// user's lists change.
+    /// </summary>
+    public static readonly Guid FourthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000005");
 
     /// <summary>
     /// Demo explorers created by the Identity module at startup in Development, so the Identity
@@ -65,6 +74,9 @@ internal static class FollowSeed
     public static readonly Follow DemoExplorerFollowsSecondDemoExplorer =
         new(DemoExplorer, SecondDemoExplorer);
 
+    public static readonly Follow FourthExplorerFollowsThirdExplorerWithRequestStillPending =
+        new(FourthExplorer, ThirdExplorer);
+
     public static Follow[] All =>
     [
         AdministratorFollowsSecondExplorer,
@@ -72,6 +84,7 @@ internal static class FollowSeed
         AdministratorFollowsThirdExplorer,
         ThirdExplorerFollowsSecondExplorer,
         DemoExplorerFollowsSecondDemoExplorer,
+        FourthExplorerFollowsThirdExplorerWithRequestStillPending,
         ThirdExplorerFollowsDemoExplorer,
         ThirdExplorerFollowsSecondDemoExplorer
     ];

@@ -8,15 +8,17 @@ namespace Social.Tests.Unit.Following;
 public class FollowTests
 {
     [Fact]
-    public void A_follow_records_who_follows_whom()
+    public void A_new_follow_records_who_follows_whom_and_when_it_began()
     {
         var followerId = Guid.NewGuid();
         var followedUserId = Guid.NewGuid();
+        var before = DateTime.UtcNow;
 
         var follow = new Follow(followerId, followedUserId);
 
         follow.FollowerId.Should().Be(followerId);
         follow.FollowedUserId.Should().Be(followedUserId);
+        follow.CreatedAt.Should().BeOnOrAfter(before).And.BeOnOrBefore(DateTime.UtcNow);
     }
 
     [Fact]

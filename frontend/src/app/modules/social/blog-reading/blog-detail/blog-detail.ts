@@ -52,10 +52,11 @@ export class BlogDetail {
     this.error.set(null);
     try {
       await this.blogReading.sendFollowRequest(recipientId);
-      this.followStatus.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not send the follow request.'));
     } finally {
+      // A failed command may still have changed the server state, so the status is re-read either way.
+      this.followStatus.reload();
       this.followPending.set(false);
     }
   }

@@ -29,15 +29,50 @@ public sealed class FollowRequestProcessor
         return new FollowRequestOutcome(new FollowRequest(senderId, recipientId), null);
     }
 
-    public List<Follow> Accept(FollowRequest request, Guid actorId, FollowRequest? reversePendingRequest)
+    /// <summary>
+    /// Returns only the follows that are still missing, so accepting a request again after an
+    /// interrupted attempt does not create a second follow.
+    /// </summary>
+    public List<Follow> Accept(
+        FollowRequest request,
+        Guid actorId,
+        FollowRequest? reversePendingRequest,
+        Follow? existingFollow,
+        Follow? reverseExistingFollow)
     {
-        var follows = new List<Follow> { request.Accept(actorId) };
+        var follow = request.Accept(actorId);
+        var missingFollows = new List<Follow>();
 
-        if (reversePendingRequest is not null)
+        if (existingFollow is null)
         {
-            follows.Add(new Follow(reversePendingRequest.SenderId, reversePendingRequest.RecipientId));
+            missingFollows.Add(follow);
         }
 
-        return follows;
+        if (reversePendingRequest is not null && reverseExistingFollow is null)
+        {
+            missingFollows.Add(new Follow(reversePendingRequest.SenderId, reversePendingRequest.RecipientId));
+        }
+
+        return missingFollows;
+    }
+
+    /// <summary>
+    /// Returns the sender's follow of the recipient to remove, or null when there is none. The follow
+    /// exists only when an earlier acceptance wrote it but failed to delete the request.
+    /// </summary>
+    public Follow? Reject(FollowRequest request, Guid actorId, Follow? existingFollow)
+    {
+        request.EnsureCanBeRejectedBy(actorId);
+        return existingFollow;
+    }
+
+    /// <summary>
+    /// Returns the sender's follow of the recipient to remove, or null when there is none. The follow
+    /// exists only when an earlier acceptance wrote it but failed to delete the request.
+    /// </summary>
+    public Follow? Cancel(FollowRequest request, Guid actorId, Follow? existingFollow)
+    {
+        request.EnsureCanBeCancelledBy(actorId);
+        return existingFollow;
     }
 }

@@ -21,11 +21,15 @@ internal static class FollowRequestSeed
     public static readonly FollowRequest DemoExplorerPendingRequestToThirdDemoExplorer =
         new(FollowSeed.DemoExplorer, FollowSeed.ThirdDemoExplorer);
 
+    public static readonly FollowRequest FourthExplorerPendingRequestToAlreadyFollowedThirdExplorer =
+        new(FollowSeed.FourthExplorer, FollowSeed.ThirdExplorer);
+
     public static FollowRequest[] All =>
     [
         SecondExplorerPendingRequestToExplorer,
         ThirdExplorerPendingRequestToExplorer,
         ExplorerPendingRequestToThirdExplorer,
-        DemoExplorerPendingRequestToThirdDemoExplorer
+        DemoExplorerPendingRequestToThirdDemoExplorer,
+        FourthExplorerPendingRequestToAlreadyFollowedThirdExplorer
     ];
 }
