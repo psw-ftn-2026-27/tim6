@@ -1,0 +1,58 @@
+<section class="card stack">
+  <div class="header">
+    <h2>{{ challenge().name }}</h2>
+    <span class="meta">Group hunt</span>
+  </div>
+
+  <p>{{ groupHunt().description }}</p>
+  <p>Meeting point: {{ groupHunt().meetingPointDescription }}</p>
+
+  <dl class="details">
+    <div>
+      <dt>Group size</dt>
+      <dd>{{ groupHunt().minGroupSize }}–{{ groupHunt().maxGroupSize }}</dd>
+    </div>
+    <div>
+      <dt>XP</dt>
+      <dd>{{ challenge().xp }}</dd>
+    </div>
+    @if (challenge().distanceInMeters !== null) {
+      <div>
+        <dt>Distance</dt>
+        <dd>{{ challenge().distanceInMeters?.toFixed(0) }} m</dd>
+      </div>
+    }
+  </dl>
+
+  <p>{{ groupHunt().waitingCount }} waiting</p>
+
+  @if (groupHunt().isWaiting) {
+    <p>You are waiting here</p>
+    <div>
+      <a
+        class="button button--primary"
+        [routerLink]="['/games/group-hunts', challenge().id, 'waiting-room']"
+      >
+        Open waiting room
+      </a>
+    </div>
+  } @else {
+    <div>
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="!challenge().canActivate || joining()"
+        (click)="join.emit(challenge().id)"
+      >
+        Join waiting room
+      </button>
+    </div>
+    @if (!challenge().canActivate) {
+      <p class="meta">Get within 100 m of the meeting point</p>
+    }
+  }
+
+  @if (joinError()) {
+    <p class="error">{{ joinError() }}</p>
+  }
+</section>

@@ -61,6 +61,19 @@ public class ChallengeMapQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Group_hunt_shows_how_many_counted_explorers_wait_and_whether_the_explorer_is_one_of_them()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var room = HuntWaitingRoomSeed.CityCenterWithWaitingSecondExplorerAndStaleWaiter;
+
+        var challenges = await client.GetFromJsonAsync<List<ChallengeOnMapDto>>("/api/games/challenge-map", JsonOptions);
+
+        var shown = challenges!.Single(challenge => challenge.Id == room.HuntId);
+        shown.GroupHunt!.WaitingCount.Should().Be(room.CountWaiting(DateTime.UtcNow));
+        shown.GroupHunt.IsWaiting.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Challenge_the_explorer_solved_is_marked_solved_and_cannot_be_activated()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

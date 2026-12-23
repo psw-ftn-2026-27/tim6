@@ -1,0 +1,72 @@
+<div class="stack">
+  <p><a routerLink="/games/challenge-map">Back to challenge map</a></p>
+
+  @if (room(); as room) {
+    <h1>{{ room.hunt.name }}</h1>
+    <p>Meeting point: {{ room.hunt.meetingPointDescription }}</p>
+  }
+
+  <app-geographic-map
+    [pins]="pins()"
+    [simulatorEnabled]="true"
+    [explorerPosition]="explorerPosition()"
+    [circle]="meetingArea()"
+    (explorerMoved)="onExplorerMoved($event)"
+  />
+
+  @if (moveError()) {
+    <p class="error">{{ moveError() }}</p>
+  } @else if (loadError()) {
+    <p class="error">{{ loadError() }}</p>
+  }
+
+  @if (checkError()) {
+    <p class="error">{{ checkError() }}</p>
+  }
+
+  @if (roomError()) {
+    <p class="error">{{ roomError() }}</p>
+  } @else if (room(); as room) {
+    @switch (view()) {
+      @case ('waiting') {
+        <p>
+          {{ room.waitingCount }} waiting, group of {{ room.hunt.minGroupSize }}–{{
+            room.hunt.maxGroupSize
+          }}
+        </p>
+        @if (room.waitingCount >= room.hunt.minGroupSize) {
+          <p>Group forms when full or in 10 minutes</p>
+        } @else {
+          <p>Waiting for more explorers…</p>
+        }
+        <div>
+          <button class="button" type="button" [disabled]="leaving()" (click)="leave()">
+            Leave
+          </button>
+        </div>
+        @if (leaveError()) {
+          <p class="error">{{ leaveError() }}</p>
+        }
+      }
+      @case ('group-ready') {
+        @if (room.formedGroup; as group) {
+          <app-formed-group [group]="group" />
+        }
+      }
+      @case ('left-area') {
+        <p>You left the meeting area</p>
+        <p>
+          <a routerLink="/games/challenge-map" [queryParams]="{ select: id() }"
+            >Back to challenge map</a
+          >
+        </p>
+      }
+      @case ('not-in-room') {
+        <p>You are not in this waiting room</p>
+        <p><a routerLink="/games/challenge-map">Back to challenge map</a></p>
+      }
+    }
+  } @else {
+    <p>Loading the waiting room...</p>
+  }
+</div>

@@ -117,6 +117,21 @@ public sealed class GroupHunt : Challenge
         SwapWithStation(station, station.Number + 1);
     }
 
+    // Only a published hunt takes explorers into its waiting room; a retired one no longer counts its
+    // waiters (P1).
+    public bool AcceptsPlayers()
+    {
+        return Status == ChallengeStatus.Published;
+    }
+
+    public void EnsureAcceptsPlayers()
+    {
+        if (!AcceptsPlayers())
+        {
+            throw new DomainException("This group hunt no longer accepts players.");
+        }
+    }
+
     // The number of clues depends on MaxGroupSize, which may change after the stations are added,
     // so the clues are counted here and not when a station is added (P2, P3).
     protected override void EnsureReadyToPublish()
