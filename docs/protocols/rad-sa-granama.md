@@ -48,7 +48,8 @@ Prođite kroz sledeću listu:
 2. `dotnet build` prolazi iz direktorijuma `backend` (upozorenja su greške).
 3. `dotnet test` prolazi za sve module, ne samo vaš. Arhitekturalni testovi u `Host.Tests` proveravaju pravila zavisnosti i ako oni padnu, ispravlja se kod, a ne test.
 4. `npm run lint` i `npm run build` prolaze iz direktorijuma `frontend`. Linter čuva granicu modula na klijentu; ako prijavi uvoz iz drugog modula, ispravlja se kod, ne `eslint.config.js`.
-5. `git status` ne prikazuje izmene izvan direktorijuma vašeg modula (`backend/Modules/<Ime>/` i `frontend/src/app/modules/<ime>/`). Izmena tuđeg ili platformskog koda u vašem PR-u je znak da nešto nije u redu. Vidite protokol [Zahtevi platformskom timu](zahtevi-platformskom-timu.md).
+5. Ako radite u funkcionalnom modulu, `git status` ne prikazuje izmene izvan direktorijuma vašeg modula (`backend/Modules/<Ime>/` i `frontend/src/app/modules/<ime>/`). Izmena tuđeg ili platformskog koda u takvom PR-u je znak da nešto nije u redu. Vidite protokol [Zahtevi platformskom timu](zahtevi-platformskom-timu.md).
+6. Pozovite `/psw-bezbednosni-pregled` (Claude) ili `$psw-bezbednosni-pregled` (Codex) na aktivnoj grani. Pregled se vezuje za trenutni commit; posle ispravke i novog commita ponovite ga. Kada agentu zadate push, on proverava lokalni nalaz za taj commit i odbija slanje ako nalaz nedostaje ili sadrži kritičan propust.
 
 ### 2. Opis pull request-a
 
@@ -63,6 +64,7 @@ Pri otvaranju i svakoj izmeni PR-a pokreću se automatske provere, koje rezultat
 | `Build i testovi` | Rešenje se prevodi i svi testovi prolaze |
 | `Pokrivenost novog koda` | Koliki deo novih izvršivih linija je pokriven testovima (preporuka je bar 70%) |
 | `Lakoća održavanja` | Metrike lakoće održavanja na izmenjenom kodu; 🟡 označava sumnjivu, a 🔴 kritičnu vrednost |
+| `Bezbednosni pregled` | Samostalno pregleda aktuelni PR; samo potvrđen kritičan bezbednosni propust blokira spajanje |
 
 Ako `Build i testovi` ne prolaze, pratite odeljak [Kada CI padne](#kada-ci-padne).
 
@@ -108,7 +110,7 @@ Revizija ima dva cilja. Kratkoročno, da kod koji ulazi u `development` ispunjav
 1. Odgovorite na svaki komentar: šta ste izmenili ili zašto se ne slažete. Komentar razrešava recenzent, a ne autor.
 2. Ispravke šaljite kao nove commit-ove na istu granu, pa zatražite ponovni pregled (Re-request review).
 3. Neslaganje oko koda je u redu. Ako se ne dogovorite u dva kruga komentara, razgovarajte uživo, a zaključak zapišite u komentar.
-4. PR spaja autor, kada `Build i testovi` prolaze, postoji bar jedno odobrenje i nema nerazrešenih komentara.
+4. PR spaja autor, kada `Build i testovi` i bezbednosna provera prolaze, postoji bar jedno odobrenje i nema nerazrešenih komentara.
 
 ## Alati veštačke inteligencije
 
@@ -116,7 +118,7 @@ Opis PR-a, tekst revizije i komentare pišete sami. Veštinu `/psw-pitaj` možet
 
 ## Kada CI padne
 
-CI izvršava isto što i vi lokalno, u tri odvojena posla. Posao `build-and-test` prevodi i testira serversku aplikaciju (restore, build, testovi sa PostgreSQL servisom), posao `frontend` izvršava `npm ci`, `npm run lint` i `npm run build`, a posao `migrations`, samo za pull request, ponavlja proveru migracija iz dnevne higijene. Sva tri moraju da prođu. Uz njih se na PR-u izvršavaju i [automatske provere](#3-automatske-provere); od njih spajanje blokira samo `Build i testovi`, dok `Pokrivenost novog koda` i `Lakoća održavanja` u komentaru „Stanje PR-a” upozoravaju na mesta koja treba pogledati pri reviziji. Zato je prvi korak kod pada uvek reprodukcija lokalno:
+CI izvršava isto što i vi lokalno, u tri odvojena posla. Posao `build-and-test` prevodi i testira serversku aplikaciju (restore, build, testovi sa PostgreSQL servisom), posao `frontend` izvršava `npm ci`, `npm run lint` i `npm run build`, a posao `migrations`, samo za pull request, ponavlja proveru migracija iz dnevne higijene. Sva tri moraju da prođu. Uz njih se na PR-u izvršavaju i [automatske provere](#3-automatske-provere); spajanje blokiraju `Build i testovi` i bezbednosni pregled sa potvrđenim kritičnim propustom, dok `Pokrivenost novog koda` i `Lakoća održavanja` u komentaru „Stanje PR-a” upozoravaju na mesta koja treba pogledati pri reviziji. Zato je prvi korak kod pada uvek reprodukcija lokalno:
 
 1. Otvorite u GitHub Actions posao koji je pao, pa log palog koraka, i pročitajte prvu grešku.
 2. Pokrenite isti korak lokalno: iz `backend` (`dotnet build`, pa `dotnet test`) ili iz `frontend` (`npm run lint`, pa `npm run build`). Ako lokalno prolazi, a na CI pada, najčešći uzrok je datoteka koja nije commit-ovana ili push-ovana, što proveravate sa `git status`. Pad posla `migrations` se ne reprodukuje: poruka greške imenuje vašu migraciju i migraciju iz ciljne grane koja joj nedostaje, a ispravka je protokol [Migracije: rešavanje konflikata](migracije-resavanje-konflikata.md).

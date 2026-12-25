@@ -1,0 +1,67 @@
+name: security-review
+
+# pull_request_target izvršava ovu proveru iz ciljne grane. PR kod je samo podatak:
+# nijedna skripta iz PR checkout-a se ne izvršava, a skripte sa tajnom dolaze iz baze.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: security-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout trusted CI scripts
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: _ci
+          sparse-checkout: |
+            /.github/
+            /AGENTS.md
+            /backend/AGENTS.md
+            /frontend/AGENTS.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Checkout PR as read-only data
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: review
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Review security
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REVIEW_DIR: ${{ github.workspace }}/review
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+        run: python3 _ci/.github/scripts/security-review/review.py
+
+      - name: Publish review and status
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash _ci/.github/scripts/security-review/publish.sh

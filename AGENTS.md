@@ -124,6 +124,13 @@ names the lessons and tier instructions it reads, and that list overrides the tw
 loading rules above (no knowledge base for engineering tasks, no tier instructions for
 a discussion). The skills keep their working files in `.workspace/`.
 
+The platform security review is invoked separately as `psw-bezbednosni-pregled`. Before
+an agent pushes a branch at a student's request, it reads
+`.workspace/security-review/<HEAD SHA>.json` and refuses the push unless the report is
+for the current commit, has `status: completed`, and has no finding with
+`severity: critical`. A changed commit needs a new review. This local condition applies
+to agent-initiated pushes; the GitHub security check also reviews PRs independently.
+
 ## Working style
 
 - Prefer the smallest change that satisfies the request. This is teaching code, so
