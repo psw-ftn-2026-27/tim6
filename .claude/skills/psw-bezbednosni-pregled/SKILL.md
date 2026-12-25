@@ -39,7 +39,39 @@ ozbiljnost **kritično**, **visoko** ili **srednje**, putanju i red iz izmene, d
 zašto je problem i kako se ispravlja. Zatim odvojeno navedi pitanja. Kada nema
 primedbi, reci da u ovoj izmeni nisi dokazao bezbednosni propust.
 
-Sačuvaj isti nalaz kao UTF-8 JSON u `.workspace/security-review/<pun-HEAD-SHA>.json`:
+Sačuvaj čitljiv UTF-8 Markdown izveštaj u
+`.workspace/security-review/<pun-HEAD-SHA>.md`. Navedi granu, commit, bazni commit,
+vreme pregleda i ishod. Pod `Nalazi` za svaku primedbu navedi ozbiljnost na srpskom,
+putanju i red, dokaz, zašto je problem i kako se ispravlja. Pod `Pitanja` odvojeno
+navedi ono za šta nema dovoljno dokaza. Ako nema nalaza ili pitanja, to izričito
+napiši. U odgovoru studentu daj link do Markdown izveštaja.
+
+Koristi ovaj raspored, bez praznih ili tehničkih JSON polja u tekstu za studenta:
+
+```markdown
+# Bezbednosni pregled
+
+- Grana: ...
+- Commit: ...
+- Bazni commit: ...
+- Vreme pregleda (UTC): ...
+- Ishod: Kritični nalazi postoje / Nema kritičnih nalaza
+
+## Nalazi
+
+### 1. Kratak naziv — kritično / visoko / srednje
+- Mesto: `putanja: red`
+- Dokaz: ...
+- Zašto je problem: ...
+- Kako se ispravlja: ...
+
+## Pitanja
+
+- ...
+```
+
+Sačuvaj isti nalaz i kao UTF-8 JSON za proveru pre push-a u
+`.workspace/security-review/<pun-HEAD-SHA>.json`:
 
 ```json
 {
@@ -56,9 +88,11 @@ Sačuvaj isti nalaz kao UTF-8 JSON u `.workspace/security-review/<pun-HEAD-SHA>.
 }
 ```
 
-Napravi direktorijum ako nedostaje. `findings` i `questions` mogu biti prazni.
+Napravi direktorijum ako nedostaje. Markdown i JSON moraju opisivati iste nalaze i
+pitanja. Prvo završi Markdown, pa upiši JSON; ako Markdown ne možeš da sačuvaš, ne
+upisuj `status: completed`. `findings` i `questions` mogu biti prazni.
 `status` je `completed` samo kada si pregled završio; ako pregled nije moguć, ne
-upisuj `completed` i jasno reci zašto. Pre upisa proveri da `git rev-parse HEAD`
-još uvek daje isti SHA; ako se promenio, ponovi pregled. Ne commituj nalaz.
+upisuj `completed` i jasno reci zašto. Pre upisa oba fajla proveri da `git rev-parse HEAD`
+još uvek daje isti SHA; ako se promenio, ponovi pregled. Ne commituj izveštaje.
 Kritičan nalaz znači da agent odbija naknadni zahtev za push tog commita dok se
 propust ne ispravi i novi commit ne pregleda. Veština sama ne vrši push.

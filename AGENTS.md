@@ -126,10 +126,16 @@ a discussion). The skills keep their working files in `.workspace/`.
 
 The platform security review is invoked separately as `psw-bezbednosni-pregled`. Before
 an agent pushes a branch at a student's request, it reads
-`.workspace/security-review/<HEAD SHA>.json` and refuses the push unless the report is
-for the current commit, has `status: completed`, and has no finding with
+`.workspace/security-review/<HEAD SHA>.json` and refuses the push unless that file
+and the matching `.md` report exist, the JSON is for the current commit, has
+`status: completed`, and has no finding with
 `severity: critical`. A changed commit needs a new review. This local condition applies
 to agent-initiated pushes; the GitHub security check also reviews PRs independently.
+If the report is missing or incomplete, explain the refusal and give the student the
+exact chat command to run on the current branch: `$psw-bezbednosni-pregled` in Codex
+or `/psw-bezbednosni-pregled` in Claude. If the report has a critical finding, point
+to the Markdown report, ask the student to fix the finding and commit the fix, then
+give the same command for reviewing the new commit. Do not invoke the skill for them.
 
 ## Working style
 

@@ -49,7 +49,7 @@ Prođite kroz sledeću listu:
 3. `dotnet test` prolazi za sve module, ne samo vaš. Arhitekturalni testovi u `Host.Tests` proveravaju pravila zavisnosti i ako oni padnu, ispravlja se kod, a ne test.
 4. `npm run lint` i `npm run build` prolaze iz direktorijuma `frontend`. Linter čuva granicu modula na klijentu; ako prijavi uvoz iz drugog modula, ispravlja se kod, ne `eslint.config.js`.
 5. Ako radite u funkcionalnom modulu, `git status` ne prikazuje izmene izvan direktorijuma vašeg modula (`backend/Modules/<Ime>/` i `frontend/src/app/modules/<ime>/`). Izmena tuđeg ili platformskog koda u takvom PR-u je znak da nešto nije u redu. Vidite protokol [Zahtevi platformskom timu](zahtevi-platformskom-timu.md).
-6. Pozovite `/psw-bezbednosni-pregled` (Claude) ili `$psw-bezbednosni-pregled` (Codex) na aktivnoj grani. Pregled se vezuje za trenutni commit; posle ispravke i novog commita ponovite ga. Kada agentu zadate push, on proverava lokalni nalaz za taj commit i odbija slanje ako nalaz nedostaje ili sadrži kritičan propust.
+6. Pozovite `/psw-bezbednosni-pregled` (Claude) ili `$psw-bezbednosni-pregled` (Codex) na aktivnoj grani. Dobićete čitljiv Markdown izveštaj u `.workspace/security-review/`, uz JSON koji agent koristi za proveru pre push-a. Pregled se vezuje za trenutni commit; posle ispravke i novog commita ponovite ga. Kada agentu zadate push, on proverava lokalni nalaz za taj commit i odbija slanje ako nalaz nedostaje ili sadrži kritičan propust; u odgovoru treba da vam da tačnu komandu za pokretanje pregleda.
 
 ### 2. Opis pull request-a
 
