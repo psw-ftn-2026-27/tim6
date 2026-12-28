@@ -145,21 +145,10 @@ request, a merge of `development` into the branch, or an edit outside the module
 
 ## 6. Security Review after the commit
 
-After the commit, print these instructions in Serbian. The student performs the review;
-do not say it has already been done:
-
-1. Compare the committed change with the target branch using
-   `git diff origin/development...HEAD`. Read the relevant `AGENTS.md` files and follow
-   each suspected issue from a changed line through the existing code to its actual
-   consequence.
-2. Check what is relevant to the change: endpoint authorization and resource ownership,
-   input validation, secrets and personal data, payment amounts and duplicate execution,
-   token checks, CORS and request limits. Do not report unrelated old issues or
-   maintainability and test coverage findings as security issues.
-3. For each proven issue, record the changed file and line, the consequence, its
-   severity (`critical`, `high` or `medium`), and a proposed fix. Record uncertain
-   cases as questions. Fix confirmed issues before opening the pull request and review
-   the new commit again.
+After the commit, tell the student in Serbian to run `/psw-bezbednosni-pregled` on the
+current branch. It saves a report for this exact commit. A critical finding must be
+fixed and committed, then the new commit reviewed before a push. Do not invoke the
+security-review skill for the student or say the review is already done.
 
 ## 7. Basic information for the pull request
 

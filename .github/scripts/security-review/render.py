@@ -18,7 +18,7 @@ except Exception:
 
 findings = report.get("findings") or []
 critical = [item for item in findings if item.get("severity") == "critical"]
-verdict = "critical" if report["status"] == "completed" and critical else (
+verdict = "critical" if critical else (
     "unavailable" if report["status"] == "unavailable" else "ok"
 )
 Path("verdict.txt").write_text(verdict + "\n", encoding="utf-8")
@@ -30,10 +30,13 @@ if verdict == "unavailable":
     lines.append(text(report.get("detail", "Razlog nije dostupan.")))
 elif verdict == "critical":
     lines.append("**Kritičan bezbednosni propust je potvrđen u izmeni. Spajanje je blokirano.**")
+    if report["status"] == "unavailable":
+        lines.append("Pregled nije završen; ostale izmene zahtevaju ručnu proveru.")
+        lines.append(text(report.get("detail", "Razlog nije dostupan.")))
 else:
     lines.append("U izmeni nema potvrđenog kritičnog nalaza. Provera ne blokira spajanje.")
 
-if report["status"] == "completed":
+if report["status"] == "completed" or critical:
     labels = {"critical": "kritično", "high": "visoko", "medium": "srednje"}
     if not findings:
         lines.extend(["", "U ovoj izmeni nije dokazan bezbednosni propust."])

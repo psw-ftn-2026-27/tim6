@@ -19,6 +19,7 @@ KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 MODEL = os.environ.get("ANTHROPIC_MODEL") or "claude-opus-5-5"
 RULES = (Path(__file__).parent / "rules.md").read_text(encoding="utf-8")
 TRUSTED_ROOT = Path(__file__).resolve().parents[3]
+MAX_DIFF_CHARS = 100_000
 
 
 def save(status, findings=None, questions=None, detail=""):
@@ -75,6 +76,56 @@ def changed_lines(diff):
             old_number += 1
             new_number += 1
     return changed
+
+
+def diff_sections(diff):
+    return [section for section in re.split(r"(?=^diff --git )", diff, flags=re.M)
+            if section.startswith("diff --git ")]
+
+
+def diff_batches(sections):
+    fragments = []
+    for section in sections:
+        if len(section) <= MAX_DIFF_CHARS:
+            fragments.append(section)
+            continue
+        header, *lines = section.splitlines(keepends=True)
+        fragment = header
+        old_number = None
+        new_number = None
+        for line in lines:
+            if len(header) + len(line) > MAX_DIFF_CHARS - 100:
+                raise ValueError("jedan red diff-a je prevelik za pregled")
+            if len(fragment) + len(line) > MAX_DIFF_CHARS - 100:
+                fragments.append(fragment)
+                fragment = header
+                if old_number is not None:
+                    fragment += f"@@ -{old_number} +{new_number} @@ nastavak bloka\n"
+            fragment += line
+            if line.startswith("@@ "):
+                match = re.search(r"-(\d+)(?:,\d+)? \+(\d+)(?:,\d+)?", line)
+                if match:
+                    old_number, new_number = int(match.group(1)), int(match.group(2))
+            elif old_number is not None:
+                if line.startswith("+") and not line.startswith("+++"):
+                    new_number += 1
+                elif line.startswith("-") and not line.startswith("---"):
+                    old_number += 1
+                elif line.startswith(" "):
+                    old_number += 1
+                    new_number += 1
+        fragments.append(fragment)
+
+    batches = []
+    batch = ""
+    for fragment in fragments:
+        if batch and len(batch) + len(fragment) > MAX_DIFF_CHARS:
+            batches.append(batch)
+            batch = ""
+        batch += fragment
+    if batch:
+        batches.append(batch)
+    return batches
 
 
 def safe_file(name):
@@ -163,31 +214,80 @@ def ask(messages):
 
 
 def validate(answer, changed):
-    if not isinstance(answer, dict) or not isinstance(answer.get("findings"), list) or not isinstance(answer.get("questions"), list):
+    if not isinstance(answer, dict) or not isinstance(answer.get("findings"), list):
         raise ValueError("nepotpun odgovor modela")
-    if len(answer["findings"]) > 30 or len(answer["questions"]) > 30:
-        raise ValueError("predug odgovor modela")
     findings = []
     for finding in answer["findings"]:
         if not isinstance(finding, dict) or finding.get("severity") not in ("critical", "high", "medium"):
-            raise ValueError("neispravna ozbiljnost")
+            continue
         file = finding.get("file")
         line = finding.get("line")
         side = finding.get("side", "RIGHT")
-        if (not isinstance(line, int) or isinstance(line, bool) or side not in ("LEFT", "RIGHT")
+        if (not isinstance(file, str) or not isinstance(line, int) or isinstance(line, bool)
+                or side not in ("LEFT", "RIGHT")
                 or line not in changed.get(file, {}).get(side, set())):
-            raise ValueError("primedba nije vezana za izmenjeni red")
-        for field in ("evidence", "reason", "fix"):
-            if not isinstance(finding.get(field), str) or not finding[field].strip():
-                raise ValueError("primedbi nedostaje dokaz, razlog ili ispravka")
+            continue
+        if any(not isinstance(finding.get(field), str) or not finding[field].strip()
+               for field in ("evidence", "reason", "fix")):
+            continue
         findings.append({**{key: finding[key] for key in ("severity", "file", "line", "evidence", "reason", "fix")},
                          "side": side})
-    if any(not isinstance(question, str) or not question.strip() for question in answer["questions"]):
-        raise ValueError("neispravno pitanje")
-    return findings, answer["questions"]
+    questions = answer.get("questions", [])
+    if not isinstance(questions, list):
+        questions = []
+    return findings, [question for question in questions if isinstance(question, str) and question.strip()][:30]
+
+
+def parse_answer(raw):
+    decoder = json.JSONDecoder()
+    answer = None
+    for match in re.finditer(r"\{", raw):
+        try:
+            candidate, _ = decoder.raw_decode(raw, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(candidate, dict) and isinstance(candidate.get("findings"), list):
+            answer = candidate
+    if answer is None:
+        raise ValueError("odgovor ne sadrži JSON sa primedbama")
+    return answer
+
+
+def review_batch(diff, agents, index, total, changed):
+    messages = [{"role": "user", "content":
+                 f"Pregledaj PR #{PR}, revizija {HEAD}, osnova {BASE}. "
+                 f"Ovo je deo {index} od {total} diff-a. Pregledaj sve prikazane izmene. "
+                 "Deo može početi usred fajla ili bloka izmena; proveri redove alatom read_file. "
+                 "Prati relevantne tokove čitanjem postojećeg koda. "
+                 "Ovo su pravila projekta iz ciljne grane:\n\n" + agents + "\n\nDiff:\n\n" + diff}]
+    for _ in range(12):
+        response = ask(messages)
+        if response.get("stop_reason") == "max_tokens":
+            raise ValueError("odgovor je odsečen")
+        blocks = response.get("content", [])
+        calls = [block for block in blocks if block.get("type") == "tool_use"]
+        if calls:
+            messages.append({"role": "assistant", "content": blocks})
+            results = []
+            for call in calls:
+                data = call.get("input") or {}
+                if call.get("name") == "read_file":
+                    result = read_file(data.get("file"), data.get("start", 1), data.get("end", 200))
+                elif call.get("name") == "search":
+                    result = search(data.get("needle"))
+                else:
+                    result = "Nepoznat alat."
+                results.append({"type": "tool_result", "tool_use_id": call["id"], "content": result})
+            messages.append({"role": "user", "content": results})
+            continue
+        raw = "".join(block.get("text", "") for block in blocks if block.get("type") == "text")
+        return validate(parse_answer(raw), changed)
+    raise ValueError("pregled je premašio broj koraka")
 
 
 def main():
+    findings = []
+    questions = []
     if not KEY:
         save("unavailable", detail="ANTHROPIC_API_KEY nije podešen")
         return
@@ -203,16 +303,11 @@ def main():
         if not diff.startswith("diff --git "):
             save("unavailable", detail="GitHub nije vratio diff za PR")
             return
-        if len(diff) > 120_000:
-            save("unavailable", detail="Izmena je prevelika za potpun automatski pregled")
-            return
-        changed = changed_lines(diff)
-        if not changed:
-            save("unavailable", detail="Diff nema redove koji se mogu pouzdano povezati sa izmenom")
-            return
-        if len(changed) < pr.get("changed_files", 0):
+        sections = diff_sections(diff)
+        if len(sections) < pr.get("changed_files", 0):
             save("unavailable", detail="GitHub diff ne sadrži sve izmenjene fajlove")
             return
+        changed = changed_lines(diff)
         agent_paths = ["AGENTS.md"]
         if any(path.startswith("backend/") for path in changed):
             agent_paths.append("backend/AGENTS.md")
@@ -222,44 +317,18 @@ def main():
             f"### {path}\n{(TRUSTED_ROOT / path).read_text(encoding='utf-8')}"
             for path in agent_paths if (TRUSTED_ROOT / path).is_file()
         )
-        messages = [{"role": "user", "content":
-                     f"Pregledaj PR #{PR}, revizija {HEAD}, osnova {BASE}. "
-                     "Prati relevantne tokove čitanjem postojećeg koda. "
-                     "Ovo su pravila projekta iz ciljne grane:\n\n" + agents + "\n\nDiff:\n\n" + diff}]
-        for _ in range(12):
-            response = ask(messages)
-            if response.get("stop_reason") == "max_tokens":
-                raise ValueError("odgovor je odsečen")
-            blocks = response.get("content", [])
-            calls = [block for block in blocks if block.get("type") == "tool_use"]
-            if calls:
-                messages.append({"role": "assistant", "content": blocks})
-                results = []
-                for call in calls:
-                    data = call.get("input") or {}
-                    if call.get("name") == "read_file":
-                        result = read_file(data.get("file"), data.get("start", 1), data.get("end", 200))
-                    elif call.get("name") == "search":
-                        result = search(data.get("needle"))
-                    else:
-                        result = "Nepoznat alat."
-                    results.append({"type": "tool_result", "tool_use_id": call["id"], "content": result})
-                messages.append({"role": "user", "content": results})
-                continue
-            raw = "".join(block.get("text", "") for block in blocks if block.get("type") == "text")
-            match = re.search(r"\{.*\}", raw, re.S)
-            if not match:
-                raise ValueError("odgovor ne sadrži JSON")
-            findings, questions = validate(json.loads(match.group(0)), changed)
-            current = json.loads(github(f"pulls/{PR}"))
-            if current["head"]["sha"] != HEAD or current["base"]["sha"] != BASE:
-                save("unavailable", detail="PR ili ciljna grana su promenjeni tokom pregleda")
-            else:
-                save("completed", findings, questions)
-            return
-        raise ValueError("pregled je premašio broj koraka")
+        batches = diff_batches(sections)
+        for index, batch in enumerate(batches, 1):
+            batch_findings, batch_questions = review_batch(batch, agents, index, len(batches), changed)
+            findings.extend(batch_findings)
+            questions.extend(batch_questions)
+        current = json.loads(github(f"pulls/{PR}"))
+        if current["head"]["sha"] != HEAD or current["base"]["sha"] != BASE:
+            save("unavailable", detail="PR ili ciljna grana su promenjeni tokom pregleda")
+        else:
+            save("completed", findings, questions)
     except Exception as error:
-        save("unavailable", detail=f"Pregled nije završen: {type(error).__name__}")
+        save("unavailable", findings, questions, detail=f"Pregled nije završen: {type(error).__name__}")
 
 
 if __name__ == "__main__":
