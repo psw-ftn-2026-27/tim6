@@ -1,0 +1,20 @@
+<div class="stack">
+  <p><a routerLink="/social/trips">Back to trips</a></p>
+
+  @if (trip.isLoading()) {
+    <p>Loading trip...</p>
+  } @else if (trip.error()) {
+    <p class="error">Trip not found.</p>
+  } @else {
+    @if (trip.value(); as tripDto) {
+      <h1>{{ tripDto.name ?? tripDto.destination.name }}</h1>
+      @if (tripDto.name !== null) {
+        <p>Destination: {{ tripDto.destination.name }}</p>
+      }
+      <p>
+        {{ tripDto.startDate | date: 'dd.MM.yyyy.' }} – {{ tripDto.endDate | date: 'dd.MM.yyyy.' }}
+      </p>
+      <app-geographic-map [pins]="pins()" />
+    }
+  }
+</div>

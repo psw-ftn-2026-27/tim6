@@ -7,6 +7,7 @@ using Social.Domain.Experiences;
 using Social.Domain.Following;
 using Social.Domain.Stories;
 using Social.Domain.TravelCollections;
+using Social.Domain.Trips;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.DismissedRecommendations;
@@ -14,6 +15,7 @@ using Social.Infrastructure.Persistence.Experiences;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Stories;
 using Social.Infrastructure.Persistence.TravelCollections;
+using Social.Infrastructure.Persistence.Trips;
 using Social.Infrastructure.Persistence.Conversations;
 using Shared.Domain.Conversations;
 
@@ -32,6 +34,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<DismissedRecommendation> DismissedRecommendations => Set<DismissedRecommendation>();
     public DbSet<Story> Stories => Set<Story>();
     public DbSet<TravelCollection> TravelCollections => Set<TravelCollection>();
+    public DbSet<Trip> Trips => Set<Trip>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -44,5 +47,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureDismissedRecommendations();
         builder.ConfigureStories();
         builder.ConfigureTravelCollections();
+        builder.ConfigureTrips();
     }
 }
