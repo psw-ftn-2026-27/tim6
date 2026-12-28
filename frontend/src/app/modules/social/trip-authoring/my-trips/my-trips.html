@@ -1,0 +1,118 @@
+<div class="stack">
+  <div class="page-header">
+    <h1>Trip Planner</h1>
+    <a class="button button--primary" routerLink="/social/trips/create">Create trip</a>
+  </div>
+
+  @if (trips.isLoading()) {
+    <p>Loading your trips...</p>
+  } @else if (trips.error()) {
+    <p class="notice notice--danger" role="alert">
+      Could not load your trips. Log in and try again.
+    </p>
+  } @else {
+    @for (trip of trips.value() ?? []; track trip.id) {
+      <article class="card">
+        @if (editingTripId() === trip.id) {
+          <form class="stack" (submit)="save($event, trip)">
+            <div class="field">
+              <label for="name">Name (optional)</label>
+              <input id="name" type="text" [formField]="editForm.name" />
+            </div>
+
+            <div class="field">
+              <label for="start-date">Start date</label>
+              @if (started()) {
+                <input
+                  id="start-date"
+                  type="date"
+                  [value]="editForm.startDate().value()"
+                  disabled
+                />
+                <p>The trip has started, so its start date can no longer change.</p>
+              } @else {
+                <input id="start-date" type="date" [min]="today" [formField]="editForm.startDate" />
+                @if (editForm.startDate().touched() || editForm.startDate().value() !== '') {
+                  @for (message of editForm.startDate().errors(); track $index) {
+                    <p class="error">{{ message.message }}</p>
+                  }
+                }
+              }
+            </div>
+
+            <div class="field">
+              <label for="end-date">End date</label>
+              <input
+                id="end-date"
+                type="date"
+                [min]="earliestEndDate()"
+                [formField]="editForm.endDate"
+              />
+              @if (editForm.endDate().touched() || editForm.endDate().value() !== '') {
+                @for (message of editForm.endDate().errors(); track $index) {
+                  <p class="error">{{ message.message }}</p>
+                }
+              }
+            </div>
+
+            @if (editError()) {
+              <p class="notice notice--danger" role="alert">{{ editError() }}</p>
+            }
+
+            <div class="actions">
+              <button class="button button--primary" type="submit" [disabled]="pending()">
+                Save
+              </button>
+              <button class="button" type="button" (click)="cancelEdit()">Cancel</button>
+            </div>
+          </form>
+        } @else {
+          <div class="stack">
+            <h2>{{ trip.name ?? trip.destination.name }}</h2>
+            @if (trip.name !== null) {
+              <p>{{ trip.destination.name }}</p>
+            }
+            <p>
+              {{ trip.startDate | date: 'dd.MM.yyyy.' }} – {{ trip.endDate | date: 'dd.MM.yyyy.' }}
+            </p>
+            @if (trip.isCreator) {
+              <p><span class="badge">Created by you</span></p>
+            }
+
+            @if (confirmingTripId() === trip.id) {
+              <p>Are you sure?</p>
+              @if (deleteError()) {
+                <p class="notice notice--danger" role="alert">{{ deleteError() }}</p>
+              }
+              <div class="actions">
+                <button
+                  class="button button--danger"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="remove(trip)"
+                >
+                  Confirm
+                </button>
+                <button class="button" type="button" (click)="cancelDelete()">Cancel</button>
+              </div>
+            } @else {
+              <div class="actions">
+                <a class="button" [routerLink]="['/social/trips', trip.id]">View</a>
+                @if (trip.isCreator) {
+                  @if (trip.endDate >= today) {
+                    <button class="button" type="button" (click)="startEdit(trip)">Edit</button>
+                  }
+                  <button class="button" type="button" (click)="startDelete(trip.id)">
+                    Delete
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="empty"><p>You have no trips yet.</p></div>
+    }
+  }
+</div>

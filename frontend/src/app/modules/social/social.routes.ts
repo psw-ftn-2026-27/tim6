@@ -33,6 +33,9 @@ import { MyCollections } from './travel-collection-authoring/my-collections/my-c
 import { PublishCollection } from './travel-collection-authoring/publish-collection/publish-collection';
 import { CollectionList } from './travel-collection-reading/collection-list/collection-list';
 import { PublicCollectionStories } from './travel-collection-reading/public-collection-stories/public-collection-stories';
+import { CreateTrip } from './trip-authoring/create-trip/create-trip';
+import { MyTrips } from './trip-authoring/my-trips/my-trips';
+import { TripDetail } from './trip-reading/trip-detail/trip-detail';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -73,6 +76,10 @@ export const socialRoutes: Routes = [
     component: PublicCollectionStories,
     canActivate: [roleGuard('explorer')],
   },
+  { path: 'trips', component: MyTrips, canActivate: [roleGuard('explorer')] },
+  // create stays above :id, because the router picks the first path that matches.
+  { path: 'trips/create', component: CreateTrip, canActivate: [roleGuard('explorer')] },
+  { path: 'trips/:id', component: TripDetail, canActivate: [roleGuard('explorer')] },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   { path: ':id', component: BlogDetail },

@@ -30,6 +30,9 @@ using Social.Application.StoryViewing;
 using Social.Application.TravelCollectionAuthoring;
 using Social.Application.TravelCollectionReading;
 using Social.Application.TravelCollections;
+using Social.Application.TripAuthoring;
+using Social.Application.TripReading;
+using Social.Application.Trips;
 using Social.Contracts;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
@@ -41,6 +44,7 @@ using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Stories;
 using Social.Infrastructure.Persistence.TravelCollections;
+using Social.Infrastructure.Persistence.Trips;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.Experiences;
 using Social.Application.Conversations;
@@ -82,6 +86,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IStoryReadRepository, StoryReadRepository>();
         services.AddScoped<ITravelCollectionRepository, TravelCollectionRepository>();
         services.AddScoped<ITravelCollectionReadRepository, TravelCollectionReadRepository>();
+        services.AddScoped<ITripRepository, TripRepository>();
+        services.AddScoped<ITripReadRepository, TripReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -124,6 +130,8 @@ public static class SocialModuleExtensions
         services.AddScoped<TravelCollectionAuthoringService>();
         services.AddScoped<TravelCollectionAuthoringQueries>();
         services.AddScoped<TravelCollectionReadingQueries>();
+        services.AddScoped<TripAuthoringService>();
+        services.AddScoped<TripReadingQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 

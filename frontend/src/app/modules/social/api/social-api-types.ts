@@ -429,3 +429,40 @@ export interface PublicCollectionStoriesDto {
   followsAuthor: boolean;
   stories: PublicCollectionStoryDto[];
 }
+
+export interface DestinationDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface CreateTripDto {
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+}
+
+export interface UpdateTripDto {
+  name: string | null;
+  startDate: string;
+  endDate: string;
+}
+
+export interface MyTripDto {
+  id: string;
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+  isCreator: boolean;
+}
+
+export interface TripDto {
+  id: string;
+  ownerId: string;
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+}
