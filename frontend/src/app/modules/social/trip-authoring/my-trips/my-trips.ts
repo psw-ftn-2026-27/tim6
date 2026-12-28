@@ -27,13 +27,13 @@ export class MyTrips {
 
   protected readonly today = localDate(new Date());
 
-  // A trip in progress keeps a start that has already passed, but a new start cannot be in the
-  // past (P9). The calendar starts at whichever is earlier; the server still checks the rules.
+  // Once a trip has started, its start date can no longer change (P11), so the page shows it
+  // without letting it be edited. Before that, a new start cannot be in the past (P9). The end
+  // cannot be before the start or before today (P3, P10). The calendars start at those dates;
+  // the server still checks the rules.
   protected readonly originalStartDate = signal('');
-  protected readonly earliestStartDate = computed(() =>
-    this.originalStartDate() !== '' && this.originalStartDate() < this.today
-      ? this.originalStartDate()
-      : this.today,
+  protected readonly started = computed(
+    () => this.originalStartDate() !== '' && this.originalStartDate() <= this.today,
   );
 
   // The destination does not change after creation, so the edit form has no destination.
@@ -42,18 +42,29 @@ export class MyTrips {
     required(path.startDate, { message: 'Start date is required.' });
     required(path.endDate, { message: 'End date is required.' });
     validate(path.startDate, ({ value }) => {
-      if (value() === '' || value() >= this.today || value() === this.originalStartDate()) {
+      if (value() === '' || this.started() || value() >= this.today) {
         return null;
       }
       return { kind: 'startInPast', message: 'A new start date cannot be in the past.' };
     });
     validate(path.endDate, ({ value, valueOf }) => {
       const start = valueOf(path.startDate);
-      if (value() === '' || start === '' || value() >= start) {
+      if (value() === '') {
         return null;
       }
-      return { kind: 'endBeforeStart', message: 'End date cannot be before the start date.' };
+      if (value() < this.today) {
+        return { kind: 'endInPast', message: 'End date cannot be in the past.' };
+      }
+      if (start !== '' && value() < start) {
+        return { kind: 'endBeforeStart', message: 'End date cannot be before the start date.' };
+      }
+      return null;
     });
+  });
+
+  protected readonly earliestEndDate = computed(() => {
+    const start = this.editForm.startDate().value();
+    return start > this.today ? start : this.today;
   });
 
   protected startEdit(trip: MyTripDto): void {

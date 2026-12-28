@@ -61,6 +61,26 @@ public class TripTests
     }
 
     [Fact]
+    public void Start_of_a_trip_that_has_started_cannot_be_changed()
+    {
+        var trip = CreateTrip(Today, Today.AddDays(5));
+
+        var update = () => trip.Update(WellKnownUsers.Explorer, "Prolećni Prag", new TripPeriod(Today.AddDays(3), Today.AddDays(5)), Today);
+
+        update.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Trip_in_progress_cannot_be_moved_to_end_in_the_past()
+    {
+        var trip = CreateTrip(Today, Today.AddDays(5));
+
+        var update = () => trip.Update(WellKnownUsers.Explorer, "Prolećni Prag", new TripPeriod(Today, Today.AddDays(1)), Today.AddDays(2));
+
+        update.Should().Throw<DomainException>();
+    }
+
+    [Fact]
     public void Trip_that_has_ended_cannot_be_changed()
     {
         var trip = CreateTrip(Today, Today.AddDays(3));

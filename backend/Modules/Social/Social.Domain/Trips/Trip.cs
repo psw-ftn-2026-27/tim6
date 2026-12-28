@@ -34,7 +34,8 @@ public sealed class Trip : AggregateRoot
     }
 
     // The destination is not a parameter, so it cannot change after creation (P6).
-    // A trip in progress keeps its start that has already passed, but a new start cannot be in the past (P9).
+    // Once a trip has started, its start stays as it is (P11); before that, a new start cannot be in the past (P9).
+    // The end can still move, but not into the past (P10).
     public void Update(Guid userId, string? name, TripPeriod period, DateOnly today)
     {
         EnsureOwner(userId);
@@ -42,9 +43,20 @@ public sealed class Trip : AggregateRoot
         {
             throw new DomainException("A trip that has ended cannot be changed.");
         }
-        if (period.StartDate != Period.StartDate && period.StartDate < today)
+        if (period.StartDate != Period.StartDate)
         {
-            throw new DomainException("A trip cannot be moved to start in the past.");
+            if (Period.StartDate <= today)
+            {
+                throw new DomainException("The start of a trip that has started cannot be changed.");
+            }
+            if (period.StartDate < today)
+            {
+                throw new DomainException("A trip cannot be moved to start in the past.");
+            }
+        }
+        if (period.EndDate < today)
+        {
+            throw new DomainException("A trip cannot be moved to end in the past.");
         }
 
         Name = NormalizeName(name);

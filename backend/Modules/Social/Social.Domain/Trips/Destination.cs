@@ -23,17 +23,19 @@ public sealed record Destination
         {
             throw new DomainException("A destination requires a name.");
         }
-        if (latitude < -MaxLatitude || latitude > MaxLatitude)
-        {
-            throw new DomainException($"A latitude must be between -{MaxLatitude} and {MaxLatitude}.");
-        }
-        if (longitude < -MaxLongitude || longitude > MaxLongitude)
-        {
-            throw new DomainException($"A longitude must be between -{MaxLongitude} and {MaxLongitude}.");
-        }
+        EnsureWithinRange(latitude, MaxLatitude, "latitude");
+        EnsureWithinRange(longitude, MaxLongitude, "longitude");
 
         Name = name;
         Latitude = latitude;
         Longitude = longitude;
+    }
+
+    private static void EnsureWithinRange(double value, double max, string coordinateName)
+    {
+        if (value < -max || value > max)
+        {
+            throw new DomainException($"A {coordinateName} must be between -{max} and {max}.");
+        }
     }
 }
