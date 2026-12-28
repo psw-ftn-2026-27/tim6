@@ -234,6 +234,25 @@ public class CartCheckoutTests
         tokens.Should().ContainSingle().Which.PriceAfterCoupon.Should().Be(180);
     }
 
+    [Fact]
+    public void Purchase_of_a_product_on_sale_records_its_regular_price_instead_of_the_reduced_one()
+    {
+        var product = new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", WellKnownUsers.SecondExplorer, 300, OfferedOn);
+        var cart = new Cart(WellKnownUsers.Explorer);
+        cart.AddItem(product.EntityId, product.Name, 240);
+
+        var tokens = _cartCheckout.Purchase(
+            cart,
+            CreateBuyersWalletWith(1000),
+            [new Wallet(product.OwnerId)],
+            [product],
+            null,
+            null,
+            PurchasedAt);
+
+        tokens.Should().ContainSingle().Which.RegularPrice.Should().Be(300);
+    }
+
     private static Cart CreateCartWith(params Product[] products)
     {
         var cart = new Cart(WellKnownUsers.Explorer);

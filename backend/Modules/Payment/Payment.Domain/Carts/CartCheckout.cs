@@ -39,7 +39,8 @@ public sealed class CartCheckout
         wallet.Pay(cartPrice.Items, ownerIds, purchasedAt);
         PayAuthors(authorWallets, cartPrice.Items, ownerIds, purchasedAt);
 
-        var tokens = CreatePurchaseTokens(cart.UserId, cartPrice.Items, ownerIds, purchasedAt);
+        var regularPrices = productsInCart.ToDictionary(product => product.EntityId, product => product.Price);
+        var tokens = CreatePurchaseTokens(cart.UserId, cartPrice.Items, ownerIds, regularPrices, purchasedAt);
 
         coupon?.Redeem(cart.UserId, purchasedAt);
         giftCard?.Redeem(cart.UserId, purchasedAt);
@@ -162,6 +163,7 @@ public sealed class CartCheckout
         Guid userId,
         IReadOnlyList<CartItemPrice> itemPrices,
         IReadOnlyDictionary<Guid, Guid> ownerIds,
+        IReadOnlyDictionary<Guid, int> regularPrices,
         DateTime purchasedAt)
     {
         return itemPrices
@@ -173,7 +175,8 @@ public sealed class CartCheckout
                 ownerIds[item.EntityId],
                 item.PriceAfterCoupon,
                 item.CouponId,
-                item.CouponDiscount))
+                item.CouponDiscount,
+                regularPrices[item.EntityId]))
             .ToList();
     }
 
