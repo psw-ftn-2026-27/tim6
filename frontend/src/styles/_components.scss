@@ -44,6 +44,30 @@
   background: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
 }
 
+// A round button that shows only a symbol; it also needs an aria-label that names the action.
+.icon-button {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--space-1);
+  text-decoration: none;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-accent);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 // Status badges: the text always names the state; the tone only supports it.
 .badge {
   background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-surface));
@@ -196,6 +220,13 @@
   accent-color: var(--color-accent);
 }
 
+// A row of .field filters above a list; wraps on a narrow screen.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
 // Wrap a .table in it so a narrow screen scrolls the table, not the page.
 .table-wrap {
   overflow-x: auto;
@@ -217,6 +248,11 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 600;
+}
+
+// A short value, such as a date, that stays on one line.
+.table .table__cell--nowrap {
+  white-space: nowrap;
 }
 
 // A button in a table row is compact, so a row with actions stays about one line high.

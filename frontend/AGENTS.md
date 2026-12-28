@@ -31,7 +31,8 @@ frontend/src/
     _tokens.scss             colours, spacing, radius, type as CSS custom properties
     _base.scss               reset, body, headings, links
     _layout.scss             page container, stack, grid helpers
-    _components.scss         global classes: button, card, form field, table
+    _components.scss         global classes: button, icon button, card, form field,
+                             filters, table
   environments/              environment.ts (production) and
                              environment.development.ts (swapped in by
                              fileReplacements): the GA4 measurement ID       [platform]
@@ -41,6 +42,8 @@ frontend/src/
                              job-reading/: the administrator's jobs page at
                              /admin/jobs, guarded by auth/role-guard.ts       [platform]
     shared/
+      README.md              index of the shared components and global classes, in
+                             Serbian: when to use which                       [platform]
       util/
       api/                   shared types (PageResult, ProblemDetails,
                              ImageReferenceDto, CoordinatesDto), mirror the
@@ -56,6 +59,11 @@ frontend/src/
       analytics/             consent choice and GA4 events, see its README.md  [platform]
       copy-link/             "Copy link" button, see "Shared copy link and
                              return after sign-in" below                       [platform]
+      confirmation/          presentational parts of a list page, see "Shared
+      empty-state/           list page components" below                       [platform]
+      filter-bar/
+      list-state/
+      pagination/
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -207,9 +215,11 @@ Where a style goes, in order:
 3. Everything else: the component's own `.scss`, under default (emulated) encapsulation.
    Never `::ng-deep`.
 
-Do not hand-roll a design system, do not add utility-class frameworks, do not introduce
-`shared/ui` wrappers unprompted. Visual consistency across modules is an open problem
-assigned to the platform team, and misalignment is an accepted learning experience.
+Do not hand-roll a design system, do not add utility-class frameworks. Visual consistency
+comes from the shared list page components (below) and the global classes, both indexed in
+`shared/README.md`; new pages use them instead of local versions. Existing module pages move
+to them one by one, as their teams agree with the platform team. A new shared component or
+global class is a platform decision and needs at least two modules that repeat the element.
 
 ## Conventions
 
@@ -233,6 +243,37 @@ assigned to the platform team, and misalignment is an accepted learning experien
   `shared/analytics/README.md`. Page views need nothing, the service records every route.
 - Do not produce Vitest tests unless specifically instructed. Frontend testing is not
   taught; it is a platform-team assignment.
+
+## Shared list page components
+
+New pages use these five presentational components for what they cover. Each folder in
+`shared/` has a README in Serbian with the inputs and an example; `shared/README.md` shows how
+a page combines them and how to bring an existing page in line. `core/job-reading/job-list/`
+and `shared/notifications/notification-reading/notification-list/` are the working examples.
+
+- `<app-confirmation>` stands in place of an element's buttons, never as a dialog. It is
+  required before an irreversible action and allowed before a reversible one
+  (`[irreversible]="false"`).
+- `<app-filter-bar>` shows an optional search field, dropdowns and "Reset filters". The page
+  owns the Signal Form and passes its fields.
+- `<app-list-state>` shows "Loading...", or the error with "Try again", in place of the list.
+- `<app-empty-state>` shows an icon, a message and an optional link when the list has no items.
+- `<app-pagination>` shows the current page, the page count and the total of a `PageResult`.
+
+The page wires them:
+
+- At most one confirmation is open. While its command is pending, no other can open. A failure
+  stays inside the confirmation, except a 404, which closes it, reloads the list and shows the
+  message above the list. Cancelling after a failure reloads the list.
+- `httpResource` drops its value when the request address changes, so the page remembers the
+  shown list in a signal before it changes the page or the filter, and shows it until the new
+  one arrives. The requested filter is a signal of its own, set after that; the address never
+  reads the form. While the list loads, the filter bar, the pagination and the buttons in the
+  list are disabled.
+- A filter change or reset returns to page 1. When a command removes the only item of a page
+  greater than 1, the page lowers `page` before reading again.
+- The empty state shows only when `totalCount` is 0. An empty page with a total above zero
+  shows "Nothing on this page." and keeps the pagination.
 
 ## Shared image upload
 

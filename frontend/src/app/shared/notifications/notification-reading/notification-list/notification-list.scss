@@ -1,15 +1,3 @@
-.notification-heading,
-.notification-pagination {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-}
-
-.notification-heading { margin-bottom: var(--space-4); }
-.notification-heading__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
 .notification-list {
   display: grid;
   gap: var(--space-3);
@@ -33,6 +21,7 @@
   cursor: pointer;
   display: grid;
   gap: var(--space-2);
+  overflow-wrap: anywhere;
   padding: var(--space-4);
   text-align: left;
   width: 100%;
@@ -60,10 +49,3 @@
   gap: var(--space-2);
   padding: 0 var(--space-4) var(--space-4);
 }
-
-.notification-card__action {
-  align-items: center;
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
