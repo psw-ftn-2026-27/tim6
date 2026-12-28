@@ -1,5 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { Auth } from '../../../../core/auth/auth';
 import { ConversationChangedEvent } from '../../../../shared/api/conversation-changed-event';
@@ -26,7 +27,7 @@ interface MessageRequest {
 
 @Component({
   selector: 'app-direct-conversation',
-  imports: [ConversationChat],
+  imports: [ConversationChat, RouterLink],
   templateUrl: './direct-conversation.html',
   styleUrl: './direct-conversation.scss',
 })
@@ -57,10 +58,12 @@ export class DirectConversation {
   protected readonly hasMore = signal(false);
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  private readonly readError = signal<string | null>(null);
   private readonly liveError = signal<string | null>(null);
   protected readonly composerResetKey = signal(0);
 
   private processedPage: MessagePageDto | undefined;
+  private lastReadAttempt = 0;
   private connection: HubConnection | null = null;
   private destroyed = false;
 
@@ -76,7 +79,7 @@ export class DirectConversation {
     const otherParticipant = this.conversation.value()?.participants.find(
       (participant) => participant.userId !== this.currentUserId(),
     );
-    return `Chat with ${otherParticipant?.userEmail ?? 'user'}`;
+    return otherParticipant?.userEmail ?? 'User';
   });
   protected readonly chatMessages = computed<ConversationChatMessage[]>(() =>
     this.messages().map((message) => ({
@@ -93,8 +96,12 @@ export class DirectConversation {
       moderationTarget: null,
     })),
   );
+  protected readonly readMessageIds = computed(() =>
+    this.messages().filter((message) => message.isRead).map((message) => message.id),
+  );
   protected readonly displayError = computed(() => {
     if (this.error() !== null) return this.error();
+    if (this.readError() !== null) return this.readError();
     if (this.liveError() !== null) return this.liveError();
     if (this.conversation.error()) return serverMessage(this.conversation.error(), 'Could not load the conversation.');
     if (this.messagePage.error()) return serverMessage(this.messagePage.error(), 'Could not load messages.');
@@ -105,9 +112,15 @@ export class DirectConversation {
     effect(() => {
       const page = this.messagePage.value();
       if (page === undefined || page === this.processedPage) return;
+      const isFirstPage = this.processedPage === undefined;
       this.processedPage = page;
       const request = this.messageRequest();
-      untracked(() => this.applyPage(page, request));
+      untracked(() => {
+        this.applyPage(page, request);
+        if (isFirstPage || (request.kind !== 'older' && this.hasUnreadFromOther(page))) {
+          void this.markAsRead();
+        }
+      });
     });
 
     effect(() => {
@@ -116,6 +129,8 @@ export class DirectConversation {
         this.messages.set([]);
         this.hasMore.set(false);
         this.processedPage = undefined;
+        this.lastReadAttempt++;
+        this.readError.set(null);
         this.messageRequest.set({ cursor: null, kind: 'latest', nonce: this.messageRequest().nonce + 1 });
         void this.connect(conversationId);
       });
@@ -161,6 +176,25 @@ export class DirectConversation {
       this.error.set(serverMessage(failure, 'Could not delete the message.'));
     } finally {
       this.pending.set(false);
+    }
+  }
+
+  private hasUnreadFromOther(page: MessagePageDto): boolean {
+    return page.items.some(
+      (message) => message.authorId !== this.currentUserId() && !message.isRead && !message.isDeleted,
+    );
+  }
+
+  // Only the latest attempt reports its outcome; opening another conversation outdates it too.
+  private async markAsRead(): Promise<void> {
+    const attempt = ++this.lastReadAttempt;
+    try {
+      await this.messaging.markAsRead(this.conversationId());
+      if (attempt === this.lastReadAttempt) this.readError.set(null);
+    } catch {
+      if (attempt === this.lastReadAttempt) {
+        this.readError.set('Could not mark messages as read.');
+      }
     }
   }
 

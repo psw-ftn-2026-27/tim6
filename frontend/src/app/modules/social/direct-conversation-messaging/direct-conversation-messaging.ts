@@ -17,6 +17,10 @@ export class DirectConversationMessaging {
     return firstValueFrom(this.http.post<string>(`${BASE_URL}/${conversationId}/messages`, dto));
   }
 
+  async markAsRead(conversationId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${conversationId}/read`, {}));
+  }
+
   async delete(messageId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/messages/${messageId}`));
   }

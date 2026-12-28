@@ -38,6 +38,8 @@ export interface MuteParticipantRequest {
 export class ConversationChat {
   readonly messages = input.required<ConversationChatMessage[]>();
   readonly currentUserId = input.required<string>();
+  readonly readMessageIds = input<string[] | null>(null);
+  readonly showAuthors = input(true);
   readonly isMuted = input(false);
   readonly muteDescription = input<string | null>(null);
   readonly hasMore = input(false);
