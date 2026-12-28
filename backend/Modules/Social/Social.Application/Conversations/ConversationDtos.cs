@@ -11,11 +11,12 @@ public sealed record ConversationDto(
     DateTime CreatedAt);
 
 public sealed record ConversationSummaryDto(
-    Guid Id, DateTime CreatedAt, List<Guid> ParticipantIds, string? OtherParticipantEmail);
+    Guid Id, Guid OtherParticipantId, string? OtherParticipantEmail, string? LastMessageContent,
+    DateTime LastMessageAt, bool IsLastMessageDeleted, int UnreadCount);
 
 public sealed record ChatMessageDto(
     Guid Id, Guid ConversationId, Guid AuthorId, string? Content, DateTime CreatedAt,
-    bool IsDeleted, DateTime? DeletedAt);
+    bool IsDeleted, DateTime? DeletedAt, bool IsRead);
 
 public sealed record MessageCursorDto(DateTime CreatedAt, Guid Id);
 

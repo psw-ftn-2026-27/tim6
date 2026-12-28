@@ -154,9 +154,12 @@ export interface ConversationDto {
 
 export interface ConversationSummaryDto {
   id: string;
-  createdAt: string;
-  participantIds: string[];
+  otherParticipantId: string;
   otherParticipantEmail: string | null;
+  lastMessageContent: string | null;
+  lastMessageAt: string;
+  isLastMessageDeleted: boolean;
+  unreadCount: number;
 }
 
 export interface ChatMessageDto {
@@ -167,6 +170,7 @@ export interface ChatMessageDto {
   createdAt: string;
   isDeleted: boolean;
   deletedAt: string | null;
+  isRead: boolean;
 }
 
 export interface MessageCursorDto {

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Shared.Domain;
+using Shared.Domain.Conversations;
 using Shared.Tests;
 using Social.Application.Conversations;
 using Social.Tests.Integration.Seeds;
@@ -50,6 +52,46 @@ public class DirectConversationMessagingQueryTests : BaseIntegrationTest
 
         mine!.Items.Should().ContainSingle(value => value.Id == ConversationSeed.Direct.Id);
         outsiders!.Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task overview_lists_only_conversations_with_messages_from_the_latest_message()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var mine = await client.GetFromJsonAsync<PageResult<ConversationSummaryDto>>(
+            "/api/social/conversations/mine", JsonOptions);
+
+        Guid[] expected = [ConversationSeed.Direct.Id, ConversationSeed.WithDeletedLastMessage.Id];
+        mine!.Items.Select(conversation => conversation.Id).Should().Equal(expected);
+        mine.TotalCount.Should().Be(expected.Length);
+    }
+
+    [Fact]
+    public async Task overview_counts_only_unread_messages_of_the_other_participant_that_are_not_deleted()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        ChatMessage[] unread = [ConversationSeed.ThirdExplorersUnreadMessage];
+
+        var mine = await client.GetFromJsonAsync<PageResult<ConversationSummaryDto>>(
+            "/api/social/conversations/mine", JsonOptions);
+
+        mine!.Items.Single(conversation => conversation.Id == ConversationSeed.WithDeletedLastMessage.Id)
+            .UnreadCount.Should().Be(unread.Length);
+    }
+
+    [Fact]
+    public async Task overview_shows_a_deleted_last_message_as_deleted_without_its_content()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var mine = await client.GetFromJsonAsync<PageResult<ConversationSummaryDto>>(
+            "/api/social/conversations/mine", JsonOptions);
+
+        var summary = mine!.Items.Single(
+            conversation => conversation.Id == ConversationSeed.WithDeletedLastMessage.Id);
+        summary.IsLastMessageDeleted.Should().BeTrue();
+        summary.LastMessageContent.Should().BeNull();
     }
 
     [Fact]
