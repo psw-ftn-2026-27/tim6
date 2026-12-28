@@ -1,6 +1,6 @@
 ---
 name: psw-implementacija
-description: Implementira jednu specifikaciju sa odobrenim dizajnom na novoj grani od development-a. Dok se kod piše, student predviđa kako će izgledati, pa predviđanje poredi sa stvarnim kodom. Završava lokalnim commit-om i osnovnim informacijama za pull request. Pokreće se samo kada student pozove /psw-implementacija.
+description: Implementira jednu specifikaciju sa odobrenim dizajnom na novoj grani od development-a. Dok se kod piše, student predviđa kako će izgledati, pa predviđanje poredi sa stvarnim kodom. Završava lokalnim commit-om, uputstvom za Security Review i osnovnim informacijama za pull request. Pokreće se samo kada student pozove /psw-implementacija.
 argument-hint: <datoteka specifikacije iz .workspace/specs/>
 disable-model-invocation: true
 ---
@@ -143,7 +143,25 @@ Only then reveal.
 Invoking this skill authorises that one commit. It never authorises a push, a pull
 request, a merge of `development` into the branch, or an edit outside the module.
 
-## 6. Basic information for the pull request
+## 6. Security Review after the commit
+
+After the commit, print these instructions in Serbian. The student performs the review;
+do not say it has already been done:
+
+1. Compare the committed change with the target branch using
+   `git diff origin/development...HEAD`. Read the relevant `AGENTS.md` files and follow
+   each suspected issue from a changed line through the existing code to its actual
+   consequence.
+2. Check what is relevant to the change: endpoint authorization and resource ownership,
+   input validation, secrets and personal data, payment amounts and duplicate execution,
+   token checks, CORS and request limits. Do not report unrelated old issues or
+   maintainability and test coverage findings as security issues.
+3. For each proven issue, record the changed file and line, the consequence, its
+   severity (`critical`, `high` or `medium`), and a proposed fix. Record uncertain
+   cases as questions. Fix confirmed issues before opening the pull request and review
+   the new commit again.
+
+## 7. Basic information for the pull request
 
 The pull request description is the student's own writing: it is how they tell the
 reviewer what the change does and how to check it. Do not write it and do not fill in
