@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Neo4j.Driver;
+using Shared.Domain.Conversations;
 using Shared.Infrastructure;
 using Social.Application;
 using Social.Application.BlogAuthoring;
@@ -98,6 +99,7 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubMembershipQueries>();
         services.AddScoped<ClubModerationService>();
         services.AddScoped<ClubModerationQueries>();
+        services.AddScoped<ConversationReader>();
         services.AddScoped<DirectConversationMessagingService>();
         services.AddScoped<DirectConversationMessagingQueries>();
         services.AddScoped<ClubInvitationsService>();
