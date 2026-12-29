@@ -33,6 +33,11 @@ public sealed class TripReadingQueries
         return trip with { Members = await AddEmailsAsync(trip.Members) };
     }
 
+    public Task<List<Guid>> GetTripCompanionsAsync(Guid userId, DateOnly date)
+    {
+        return _tripReadRepository.GetCompanionIdsAsync(userId, date);
+    }
+
     private async Task<List<TripMemberDto>> AddEmailsAsync(List<TripMemberDto> members)
     {
         var users = await _identityApi.GetUsersByIdsAsync(members.Select(member => member.UserId));

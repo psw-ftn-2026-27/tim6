@@ -17,6 +17,7 @@ internal static class TripSeed
     public static readonly Trip SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation;
     public static readonly Trip SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember;
     public static readonly Trip SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation;
+    public static readonly Trip ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers;
 
     static TripSeed()
     {
@@ -29,6 +30,12 @@ internal static class TripSeed
 
         SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation = new(FollowSeed.SecondDemoExplorer, "Vikend u Sofiji", new Destination("Sofija", 42.6977, 23.3219), new TripPeriod(new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 6)), CreatedOn);
         SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.ThirdDemoExplorer, InvitedAt);
+
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers = new(FollowSeed.ThirdDemoExplorer, "Izlet u Lion", new Destination("Lion", 45.7640, 4.8357), new TripPeriod(new DateOnly(2031, 10, 5), new DateOnly(2031, 10, 6)), CreatedOn);
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers.Invite(FollowSeed.ThirdDemoExplorer, FollowSeed.SecondDemoExplorer, InvitedAt);
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers.AcceptInvitation(FollowSeed.SecondDemoExplorer, CreatedOn);
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers.Invite(FollowSeed.ThirdDemoExplorer, FollowSeed.DemoExplorer, InvitedAt);
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers.AcceptInvitation(FollowSeed.DemoExplorer, CreatedOn);
     }
 
     public static Trip[] All =>
@@ -39,6 +46,7 @@ internal static class TripSeed
         SecondDemoExplorersRomeTripWithoutInvitations,
         SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation,
         SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember,
-        SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation
+        SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation,
+        ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers
     ];
 }
