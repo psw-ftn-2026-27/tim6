@@ -19,6 +19,9 @@ internal static class WalletSeed
     public static readonly Guid SalesBuyer = Guid.Parse("40000000-0000-0000-0000-000000000009");
     public static readonly Guid SecondSalesBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000a");
     public static readonly Guid SavingBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000c");
+    public static readonly Guid GroupOrganizer = Guid.Parse("40000000-0000-0000-0000-00000000000d");
+    public static readonly Guid JoinedFriend = Guid.Parse("40000000-0000-0000-0000-00000000000e");
+    public static readonly Guid InvitedFriend = Guid.Parse("40000000-0000-0000-0000-00000000000f");
     public static readonly DateTime DemoExplorersPurchaseTime = DateTime.UtcNow.Date.AddDays(-1);
     public static readonly DateTime ReturningBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-2);
     public static readonly DateTime SellingAuthorsSaleTime = DateTime.UtcNow.Date.AddDays(-1);
@@ -39,6 +42,9 @@ internal static class WalletSeed
     public static readonly Wallet MultiAuthorBuyersFundedWallet;
     public static readonly Wallet SellingAuthorsWalletWithSaleIncome;
     public static readonly Wallet SavingBuyersWalletWithPaymentsAndSentGiftCard;
+    public static readonly Wallet GroupOrganizersFundedWallet;
+    public static readonly Wallet JoinedFriendsWallet;
+    public static readonly Wallet InvitedFriendsWallet;
 
     static WalletSeed()
     {
@@ -100,10 +106,19 @@ internal static class WalletSeed
             },
             SavingBuyersPurchaseTime);
         SavingBuyersWalletWithPaymentsAndSentGiftCard.Spend(70, DateTime.UtcNow.AddHours(-1));
+
+        GroupOrganizersFundedWallet = new(GroupOrganizer);
+        GroupOrganizersFundedWallet.Deposit(WellKnownUsers.Administrator, 1000, DateTime.UtcNow.AddDays(-4));
+
+        JoinedFriendsWallet = new(JoinedFriend);
+        JoinedFriendsWallet.Deposit(WellKnownUsers.Administrator, 100, DateTime.UtcNow.AddDays(-4));
+
+        InvitedFriendsWallet = new(InvitedFriend);
+        InvitedFriendsWallet.Deposit(WellKnownUsers.Administrator, 100, DateTime.UtcNow.AddDays(-4));
     }
 
     public static Wallet[] All =>
         [ExplorersNewWallet, DemoExplorersFundedWallet, DemoSecondExplorersWallet, ReturningBuyersWalletWithPayments, UnderfundedBuyersWallet,
             ToppingUpExplorersWalletWithDepositAndTopUp, MultiAuthorBuyersFundedWallet, SellingAuthorsWalletWithSaleIncome,
-            SavingBuyersWalletWithPaymentsAndSentGiftCard];
+            SavingBuyersWalletWithPaymentsAndSentGiftCard, GroupOrganizersFundedWallet, JoinedFriendsWallet, InvitedFriendsWallet];
 }

@@ -62,14 +62,19 @@
               </td>
               @if (isExplorer()) {
                 <td>
-                  <button
-                    class="button"
-                    type="button"
-                    [disabled]="pending()"
-                    (click)="addToCart(product)"
-                  >
-                    Dodaj u korpu
-                  </button>
+                  <div class="actions">
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="addToCart(product)"
+                    >
+                      Dodaj u korpu
+                    </button>
+                    <a class="button" [routerLink]="['/payment/group-purchases/new', product.id]">
+                      Zajednička kupovina
+                    </a>
+                  </div>
                   @if (addOutcome(); as outcome) {
                     @if (outcome.productId === product.id) {
                       <p [class.meta]="outcome.added" [class.error]="!outcome.added">
