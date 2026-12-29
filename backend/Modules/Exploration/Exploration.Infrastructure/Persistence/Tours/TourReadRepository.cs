@@ -67,6 +67,49 @@ internal sealed class TourReadRepository : ITourReadRepository
         return new PageResult<TourCardDto>(items, totalCount);
     }
 
+    public Task<List<TourStartDto>> GetPublishedStartingWithinAsync(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Status == TourStatus.Published && tour.KeyPoints.Any())
+            .Select(tour => new
+            {
+                Tour = tour,
+                Start = tour.KeyPoints.OrderBy(keyPoint => keyPoint.Order).First().Location
+            })
+            .Where(candidate => candidate.Start.Latitude >= minLatitude && candidate.Start.Latitude <= maxLatitude
+                && candidate.Start.Longitude >= minLongitude && candidate.Start.Longitude <= maxLongitude)
+            .Select(candidate => new TourStartDto(
+                candidate.Tour.Id,
+                candidate.Tour.Name,
+                candidate.Tour.Difficulty,
+                candidate.Tour.Length.Kilometers,
+                candidate.Start.Latitude,
+                candidate.Start.Longitude,
+                candidate.Tour.KeyPoints
+                    .Where(keyPoint => keyPoint.IsVisibleWithoutPurchase)
+                    .OrderBy(keyPoint => keyPoint.Order)
+                    .Select(keyPoint => new PublicKeyPointDto(keyPoint.Name, keyPoint.Location.Latitude, keyPoint.Location.Longitude))
+                    .ToList()))
+            .ToListAsync();
+    }
+
+    public Task<List<TourBasicsDto>> GetBasicsAsync(List<Guid> tourIds)
+    {
+        return _dbContext.Tours
+            .Where(tour => tourIds.Contains(tour.Id))
+            .Select(tour => new TourBasicsDto(
+                tour.Id,
+                tour.Name,
+                tour.Difficulty,
+                tour.Length.Kilometers,
+                tour.KeyPoints
+                    .Where(keyPoint => keyPoint.IsVisibleWithoutPurchase)
+                    .OrderBy(keyPoint => keyPoint.Order)
+                    .Select(keyPoint => new PublicKeyPointDto(keyPoint.Name, keyPoint.Location.Latitude, keyPoint.Location.Longitude))
+                    .FirstOrDefault()))
+            .ToListAsync();
+    }
+
     public Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId)
     {
         return _dbContext.Tours
