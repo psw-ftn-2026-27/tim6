@@ -742,6 +742,29 @@ namespace Social.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("TripId");
                         });
 
+                    b.OwnsMany("Social.Domain.Trips.TripInvitation", "Invitations", b1 =>
+                        {
+                            b1.Property<Guid>("TripId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("SentAt");
+
+                            b1.Property<Guid>("UserId");
+
+                            b1.HasKey("TripId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Trips", "social");
+
+                            b1
+                                .ToJson("Invitations")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TripId");
+                        });
+
                     b.OwnsOne("Social.Domain.Trips.TripPeriod", "Period", b1 =>
                         {
                             b1.Property<Guid>("TripId")
@@ -763,6 +786,8 @@ namespace Social.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Destination")
                         .IsRequired();
+
+                    b.Navigation("Invitations");
 
                     b.Navigation("Period")
                         .IsRequired();

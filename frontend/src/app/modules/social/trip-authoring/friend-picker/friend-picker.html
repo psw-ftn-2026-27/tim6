@@ -1,0 +1,25 @@
+<fieldset class="choices">
+  <legend>{{ legend() }}</legend>
+  @if (loading()) {
+    <p class="meta">Loading your friends...</p>
+  } @else if (failed()) {
+    <p class="error" role="alert">Could not load your friends.</p>
+  } @else if (friends().length === 0) {
+    <p class="meta">You have no friends to invite yet. Friends are people who follow each other.</p>
+  } @else if (availableFriends().length === 0) {
+    <p class="meta">All your friends are already members or have a pending invitation.</p>
+  } @else {
+    <div class="friends">
+      @for (friend of availableFriends(); track friend.userId) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="selectedIds().includes(friend.userId)"
+            (change)="toggle(friend.userId, $event)"
+          />
+          <span class="friend">{{ friend.email ?? friend.userId }}</span>
+        </label>
+      }
+    </div>
+  }
+</fieldset>
