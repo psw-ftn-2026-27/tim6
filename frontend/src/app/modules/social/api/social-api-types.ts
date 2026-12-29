@@ -518,8 +518,8 @@ export interface ProposedTourDto {
 
 export interface ProposedLocationDto {
   name: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface ActivityProposalDto {
@@ -538,6 +538,6 @@ export interface ProposeTourDto {
 
 export interface ProposeLocationDto {
   name: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 }

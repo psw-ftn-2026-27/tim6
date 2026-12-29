@@ -94,7 +94,7 @@
           <app-geographic-map
             [pins]="pins()"
             [selectionEnabled]="openPart() === 'location'"
-            [showSelectedLocation]="openPart() === 'location'"
+            [showSelectedLocation]="false"
             (locationSelected)="proposedPoint.set($event)"
           />
 
@@ -122,6 +122,7 @@
                     [pending]="pending()"
                     [error]="proposeError()"
                     (propose)="proposeLocation($event)"
+                    (pointRemoved)="proposedPoint.set(null)"
                     (closed)="closePart()"
                   />
                 }

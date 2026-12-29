@@ -11,9 +11,15 @@
     }
   </div>
 
-  <p>Click on the map above to choose the location.</p>
-  @if (pointMissing() && point() === null) {
-    <p class="error">Choose the location on the map.</p>
+  @if (point() === null) {
+    <p class="meta">Optional: click on the map to mark the location.</p>
+  } @else {
+    <div class="actions">
+      <span class="meta">The location is marked on the map.</span>
+      <button class="button" type="button" [disabled]="pending()" (click)="pointRemoved.emit()">
+        Remove point
+      </button>
+    </div>
   }
 
   @if (error()) {

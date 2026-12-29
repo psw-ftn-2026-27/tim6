@@ -137,6 +137,21 @@ public class ActivityPlanningCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Location_proposed_without_a_point_is_stored()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
+        var request = new ProposeLocationDto("Petrovaradinska tvrđava", null, null);
+
+        var response = await client.PostAsJsonAsync($"/api/social/trips/{NoviSadTripId}/proposals/location", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var proposalId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.ActivityProposals.Single(proposal => proposal.Id == proposalId);
+        stored.Location.Should().Be(new ProposedLocation("Petrovaradinska tvrđava", null, null));
+    }
+
+    [Fact]
     public async Task Location_is_not_stored_as_a_proposal_for_a_trip_that_has_ended()
     {
         var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");

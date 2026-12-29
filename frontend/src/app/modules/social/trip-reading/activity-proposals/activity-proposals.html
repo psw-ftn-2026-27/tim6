@@ -19,6 +19,9 @@
         }
         @if (proposal.location; as location) {
           <h3>{{ location.name }} <span class="badge">Location</span></h3>
+          @if (location.latitude === null) {
+            <p class="meta">No point on the map</p>
+          }
         }
         <p class="meta">Proposed by {{ proposal.proposerEmail ?? 'Unknown user' }}</p>
 

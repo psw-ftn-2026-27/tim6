@@ -39,6 +39,19 @@ public class ActivityPlanningQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Proposed_location_without_a_point_arrives_without_coordinates()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
+        var bakery = ActivityProposalSeed.BakeryInParisWithoutAPoint;
+
+        var proposals = await client.GetFromJsonAsync<List<ActivityProposalDto>>(
+            $"/api/social/trips/{bakery.TripId}/proposals", JsonOptions);
+
+        proposals.Should().ContainSingle(proposal => proposal.Id == bakery.Id)
+            .Which.Location.Should().Be(new ProposedLocationDto(bakery.Location!.Name, null, null));
+    }
+
+    [Fact]
     public async Task Available_tours_leave_out_distant_and_unpublished_ones_and_mark_those_already_proposed()
     {
         var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");

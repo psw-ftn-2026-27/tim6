@@ -69,14 +69,16 @@ export class TripDetail {
       : null,
   );
 
-  // The destination, and the public key points of the tour chosen in the tour picker.
+  // The destination, the public key points of the tour chosen in the tour picker, and the point
+  // chosen for a proposed location. The point is a pin of the page, so the page can remove it.
   protected readonly pins = computed<MapPin[]>(() => {
     if (!this.trip.hasValue()) {
       return [];
     }
     const { latitude, longitude } = this.trip.value().destination;
     const keyPoints = this.selectedTour()?.keyPoints ?? [];
-    return [{ latitude, longitude }, ...keyPoints];
+    const point = this.proposedPoint();
+    return [{ latitude, longitude }, ...keyPoints, ...(point === null ? [] : [point])];
   });
 
   protected readonly isCreator = computed(

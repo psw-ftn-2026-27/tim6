@@ -20,4 +20,24 @@ public class ProposedLocationTests
 
         creation.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Proposed_location_can_have_only_a_name()
+    {
+        var location = new ProposedLocation("Dunavski park", null, null);
+
+        location.Name.Should().Be("Dunavski park");
+        location.Latitude.Should().BeNull();
+        location.Longitude.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(45.2552, null)]
+    [InlineData(null, 19.8508)]
+    public void Proposed_location_cannot_have_only_one_coordinate(double? latitude, double? longitude)
+    {
+        var creation = () => new ProposedLocation("Dunavski park", latitude, longitude);
+
+        creation.Should().Throw<DomainException>();
+    }
 }

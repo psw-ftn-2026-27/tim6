@@ -6,6 +6,7 @@ internal static class ActivityProposalSeed
 {
     public static readonly ActivityProposal MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer;
     public static readonly ActivityProposal DanubeParkInNoviSadWithoutVotes = new(TripSeed.SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Dunavski park", 45.2552, 19.8508));
+    public static readonly ActivityProposal BakeryInParisWithoutAPoint = new(TripSeed.SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Pekara iz vodiča", null, null));
     public static readonly ActivityProposal StrandInNoviSadVotedForByBothMembers;
     public static readonly ActivityProposal VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer;
 
@@ -26,6 +27,7 @@ internal static class ActivityProposalSeed
     [
         MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer,
         DanubeParkInNoviSadWithoutVotes,
+        BakeryInParisWithoutAPoint,
         StrandInNoviSadVotedForByBothMembers,
         VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer
     ];
