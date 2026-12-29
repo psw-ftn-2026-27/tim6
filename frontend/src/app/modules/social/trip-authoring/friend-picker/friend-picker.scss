@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+// A fieldset does not shrink below its content by default; a long email must not widen the page.
+.choices {
+  min-width: 0;
+}
+
+// A long list scrolls inside itself, so the rest of the page stays within reach.
+.friends {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-3);
+}
+
+.friend {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

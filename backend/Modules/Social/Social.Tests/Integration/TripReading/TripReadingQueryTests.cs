@@ -45,6 +45,21 @@ public class TripReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Member_gets_the_members_of_the_trip_with_their_emails()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
+        var seeded = TripSeed.SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember;
+
+        var trip = await client.GetFromJsonAsync<TripDto>($"/api/social/trips/{seeded.Id}", JsonOptions);
+
+        trip!.Members.Should().BeEquivalentTo(
+        [
+            new TripMemberDto(FollowSeed.SecondDemoExplorer, FollowSeed.SecondDemoExplorerEmail),
+            new TripMemberDto(FollowSeed.ThirdDemoExplorer, FollowSeed.ThirdDemoExplorerEmail)
+        ]);
+    }
+
+    [Fact]
     public async Task User_who_is_not_a_member_does_not_get_the_trip()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

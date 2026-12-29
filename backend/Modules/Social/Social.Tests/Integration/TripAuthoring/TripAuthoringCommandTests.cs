@@ -41,6 +41,43 @@ public class TripAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Trip_is_stored_together_with_the_invitations_of_the_chosen_friends()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var request = LisbonTrip(new DateOnly(2031, 6, 1), new DateOnly(2031, 6, 7)) with
+        {
+            InviteeIds = [FollowSeed.ThirdDemoExplorer]
+        };
+
+        var response = await client.PostAsJsonAsync("/api/social/trips", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var tripId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Trips.Single(trip => trip.Id == tripId);
+        stored.Invitations.Should().ContainSingle().Which.UserId.Should().Be(FollowSeed.ThirdDemoExplorer);
+        stored.Members.Should().ContainSingle().Which.UserId.Should().Be(FollowSeed.SecondDemoExplorer);
+    }
+
+    [Fact]
+    public async Task Trip_is_not_stored_when_one_of_the_chosen_users_does_not_follow_the_creator_mutually()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var request = LisbonTrip(new DateOnly(2031, 6, 1), new DateOnly(2031, 6, 7)) with
+        {
+            InviteeIds = [FollowSeed.ThirdDemoExplorer, FollowSeed.DemoExplorer]
+        };
+        using var arrangeContext = Factory.CreateContext<SocialDbContext>();
+        var tripCountBefore = arrangeContext.Trips.Count();
+
+        var response = await client.PostAsJsonAsync("/api/social/trips", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Trips.Count().Should().Be(tripCountBefore);
+    }
+
+    [Fact]
     public async Task Trip_ending_before_it_starts_is_not_stored()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

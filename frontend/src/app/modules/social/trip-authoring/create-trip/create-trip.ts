@@ -1,12 +1,15 @@
+import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { GeographicMap, MapCoordinate } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
+import { FollowerDto } from '../../api/social-api-types';
+import { FriendPicker } from '../friend-picker/friend-picker';
 import { TripAuthoring } from '../trip-authoring';
 
 @Component({
-  imports: [FormField, GeographicMap, RouterLink],
+  imports: [FormField, FriendPicker, GeographicMap, RouterLink],
   selector: 'app-create-trip',
   styleUrl: './create-trip.scss',
   templateUrl: './create-trip.html',
@@ -46,6 +49,10 @@ export class CreateTrip {
   protected readonly location = signal<MapCoordinate | null>(null);
   protected readonly locationMissing = signal(false);
 
+  // Inviting friends is optional; the trip and its invitations are saved together.
+  protected readonly followers = httpResource<FollowerDto[]>(() => '/api/social/follows/followers');
+  protected readonly inviteeIds = signal<string[]>([]);
+
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -70,6 +77,7 @@ export class CreateTrip {
         },
         startDate: value.startDate,
         endDate: value.endDate,
+        inviteeIds: this.inviteeIds(),
       });
       await this.router.navigate(['/social/trips']);
     } catch (failure) {

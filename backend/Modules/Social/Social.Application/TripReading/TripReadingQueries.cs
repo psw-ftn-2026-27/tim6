@@ -1,3 +1,4 @@
+using Identity.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Trips;
 
@@ -6,10 +7,12 @@ namespace Social.Application.TripReading;
 public sealed class TripReadingQueries
 {
     private readonly ITripReadRepository _tripReadRepository;
+    private readonly IIdentityApi _identityApi;
 
-    public TripReadingQueries(ITripReadRepository tripReadRepository)
+    public TripReadingQueries(ITripReadRepository tripReadRepository, IIdentityApi identityApi)
     {
         _tripReadRepository = tripReadRepository;
+        _identityApi = identityApi;
     }
 
     public Task<List<MyTripDto>> GetMyTripsAsync(Guid userId)
@@ -27,6 +30,15 @@ public sealed class TripReadingQueries
             throw new NotFoundException($"Trip {id} does not exist.");
         }
 
-        return trip;
+        return trip with { Members = await AddEmailsAsync(trip.Members) };
+    }
+
+    private async Task<List<TripMemberDto>> AddEmailsAsync(List<TripMemberDto> members)
+    {
+        var users = await _identityApi.GetUsersByIdsAsync(members.Select(member => member.UserId));
+
+        return members
+            .Select(member => member with { Email = users.GetValueOrDefault(member.UserId)?.Email })
+            .ToList();
     }
 }

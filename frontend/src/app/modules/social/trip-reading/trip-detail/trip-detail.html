@@ -15,6 +15,70 @@
         {{ tripDto.startDate | date: 'dd.MM.yyyy.' }} – {{ tripDto.endDate | date: 'dd.MM.yyyy.' }}
       </p>
       <app-geographic-map [pins]="pins()" />
+
+      <app-trip-members [members]="tripDto.members" [ownerId]="tripDto.ownerId" />
+
+      @if (isCreator()) {
+        <app-pending-trip-invitations
+          [invitations]="invitations.hasValue() ? invitations.value() : []"
+          [loading]="invitations.isLoading()"
+          [failed]="invitations.error() !== undefined"
+        />
+      } @else {
+        <section class="card stack">
+          <h2>Leave trip</h2>
+          @if (confirmingLeave()) {
+            <p>Are you sure? You will no longer have access to this trip.</p>
+            @if (leaveError()) {
+              <p class="notice notice--danger" role="alert">{{ leaveError() }}</p>
+            }
+            <div class="actions">
+              <button
+                class="button button--danger"
+                type="button"
+                [disabled]="pending()"
+                (click)="leave()"
+              >
+                Confirm
+              </button>
+              <button class="button" type="button" [disabled]="pending()" (click)="cancelLeave()">
+                Cancel
+              </button>
+            </div>
+          } @else {
+            <button class="button" type="button" (click)="confirmingLeave.set(true)">
+              Leave trip
+            </button>
+          }
+        </section>
+      }
+
+      @if (canInvite()) {
+        <section class="card stack">
+          <h2>Invite friends</h2>
+          <form class="stack" (submit)="invite($event)">
+            <app-friend-picker
+              legend="Choose the friends to invite"
+              [followers]="followers.hasValue() ? followers.value() : []"
+              [excludedIds]="excludedIds()"
+              [loading]="followers.isLoading() || invitations.isLoading()"
+              [failed]="followers.error() !== undefined"
+              [selectedIds]="selectedIds()"
+              (selectionChanged)="selectedIds.set($event)"
+            />
+            @if (inviteError()) {
+              <p class="notice notice--danger" role="alert">{{ inviteError() }}</p>
+            }
+            <button
+              class="button button--primary"
+              type="submit"
+              [disabled]="selectedIds().length === 0 || pending()"
+            >
+              Send invitations
+            </button>
+          </form>
+        </section>
+      }
     }
   }
 </div>

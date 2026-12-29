@@ -4,6 +4,18 @@
     <a class="button button--primary" routerLink="/social/trips/create">Create trip</a>
   </div>
 
+  <app-received-trip-invitations
+    [invitations]="invitations.hasValue() ? invitations.value() : []"
+    [loading]="invitations.isLoading()"
+    [failed]="invitations.error() !== undefined"
+    [pending]="pending()"
+    [error]="invitationError()"
+    (accept)="acceptInvitation($event)"
+    (decline)="declineInvitation($event)"
+  />
+
+  <h2>My trips</h2>
+
   @if (trips.isLoading()) {
     <p>Loading your trips...</p>
   } @else if (trips.error()) {
@@ -68,7 +80,7 @@
           </form>
         } @else {
           <div class="stack">
-            <h2>{{ trip.name ?? trip.destination.name }}</h2>
+            <h3>{{ trip.name ?? trip.destination.name }}</h3>
             @if (trip.name !== null) {
               <p>{{ trip.destination.name }}</p>
             }
