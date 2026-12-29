@@ -51,9 +51,10 @@ public sealed class ActivityPlanningQueries
 
     public async Task<List<ActivityProposalDto>> GetProposalsAsync(Guid tripId, Guid userId)
     {
-        await GetTripForMemberAsync(tripId, userId);
+        var trip = await GetTripForMemberAsync(tripId, userId);
 
-        var proposals = await _proposalReadRepository.GetByTripAsync(tripId, userId);
+        var memberIds = trip.Members.Select(member => member.UserId).ToList();
+        var proposals = await _proposalReadRepository.GetByTripAsync(tripId, memberIds, userId);
         var tours = await _explorationApi.GetToursByIdsAsync(
             proposals.Where(proposal => proposal.Tour is not null).Select(proposal => proposal.Tour!.TourId));
         var proposers = await _identityApi.GetUsersByIdsAsync(proposals.Select(proposal => proposal.ProposerId).Distinct());

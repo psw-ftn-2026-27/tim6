@@ -31,6 +31,26 @@ public class ProposedLocationTests
         location.Longitude.Should().BeNull();
     }
 
+    [Fact]
+    public void Name_of_a_proposed_location_can_have_200_characters()
+    {
+        var name = new string('a', 200);
+
+        var location = new ProposedLocation(name, null, null);
+
+        location.Name.Should().Be(name);
+    }
+
+    [Fact]
+    public void Name_of_a_proposed_location_cannot_have_more_than_200_characters()
+    {
+        var name = new string('a', 201);
+
+        var creation = () => new ProposedLocation(name, null, null);
+
+        creation.Should().Throw<DomainException>();
+    }
+
     [Theory]
     [InlineData(45.2552, null)]
     [InlineData(null, 19.8508)]

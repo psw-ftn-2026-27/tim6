@@ -39,6 +39,20 @@ public class ActivityPlanningQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Votes_of_former_members_are_not_counted_and_do_not_move_a_proposal_up()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var tripId = TripSeed.SecondDemoExplorersLjubljanaTripThatTwoMembersLeft.Id;
+
+        var proposals = await client.GetFromJsonAsync<List<ActivityProposalDto>>(
+            $"/api/social/trips/{tripId}/proposals", JsonOptions);
+
+        proposals!.Select(proposal => (proposal.Id, proposal.VoteCount)).Should().Equal(
+            (ActivityProposalSeed.MarketInLjubljanaVotedForByTheOnlyMember.Id, 1),
+            (ActivityProposalSeed.CastleInLjubljanaVotedForByTwoFormerMembers.Id, 0));
+    }
+
+    [Fact]
     public async Task Proposed_location_without_a_point_arrives_without_coordinates()
     {
         var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");

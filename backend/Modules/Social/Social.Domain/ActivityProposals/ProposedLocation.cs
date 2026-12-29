@@ -5,6 +5,7 @@ namespace Social.Domain.ActivityProposals;
 // An additional place to visit that is not a tour: a name and, optionally, a point on the map (P2).
 public sealed record ProposedLocation
 {
+    private const int MaxNameLength = 200;
     private const double MaxLatitude = 90;
     private const double MaxLongitude = 180;
 
@@ -22,6 +23,10 @@ public sealed record ProposedLocation
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new DomainException("A proposed location requires a name.");
+        }
+        if (name.Length > MaxNameLength)
+        {
+            throw new DomainException($"The name of a proposed location can have at most {MaxNameLength} characters.");
         }
         if (latitude.HasValue != longitude.HasValue)
         {
