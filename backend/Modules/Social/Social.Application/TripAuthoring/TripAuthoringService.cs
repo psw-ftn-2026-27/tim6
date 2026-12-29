@@ -7,11 +7,16 @@ namespace Social.Application.TripAuthoring;
 public sealed class TripAuthoringService
 {
     private readonly ITripRepository _tripRepository;
+    private readonly TripFriendInviter _friendInviter;
     private readonly IUnitOfWork _unitOfWork;
 
-    public TripAuthoringService(ITripRepository tripRepository, IUnitOfWork unitOfWork)
+    public TripAuthoringService(
+        ITripRepository tripRepository,
+        TripFriendInviter friendInviter,
+        IUnitOfWork unitOfWork)
     {
         _tripRepository = tripRepository;
+        _friendInviter = friendInviter;
         _unitOfWork = unitOfWork;
     }
 
@@ -21,6 +26,10 @@ public sealed class TripAuthoringService
         var period = new TripPeriod(dto.StartDate, dto.EndDate);
         var trip = new Trip(userId, dto.Name, destination, period, Today());
 
+        foreach (var inviteeId in dto.InviteeIds ?? [])
+        {
+            await _friendInviter.InviteAsync(trip, userId, inviteeId);
+        }
         _tripRepository.Add(trip);
         await _unitOfWork.SaveChangesAsync();
 

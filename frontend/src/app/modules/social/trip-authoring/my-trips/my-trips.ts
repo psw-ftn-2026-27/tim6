@@ -4,11 +4,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { MyTripDto } from '../../api/social-api-types';
+import { MyTripDto, ReceivedTripInvitationDto } from '../../api/social-api-types';
+import { ReceivedTripInvitations } from '../received-trip-invitations/received-trip-invitations';
 import { TripAuthoring } from '../trip-authoring';
 
 @Component({
-  imports: [DatePipe, FormField, RouterLink],
+  imports: [DatePipe, FormField, ReceivedTripInvitations, RouterLink],
   selector: 'app-my-trips',
   styleUrl: './my-trips.scss',
   templateUrl: './my-trips.html',
@@ -17,10 +18,14 @@ export class MyTrips {
   private readonly tripAuthoring = inject(TripAuthoring);
 
   protected readonly trips = httpResource<MyTripDto[]>(() => '/api/social/trips/mine');
+  protected readonly invitations = httpResource<ReceivedTripInvitationDto[]>(
+    () => '/api/social/trips/invitations',
+  );
 
   protected readonly editingTripId = signal<string | null>(null);
   protected readonly confirmingTripId = signal<string | null>(null);
   protected readonly pending = signal(false);
+  protected readonly invitationError = signal<string | null>(null);
   // Errors are shown in the card of the trip they belong to.
   protected readonly editError = signal<string | null>(null);
   protected readonly deleteError = signal<string | null>(null);
@@ -66,6 +71,34 @@ export class MyTrips {
     const start = this.editForm.startDate().value();
     return start > this.today ? start : this.today;
   });
+
+  protected async acceptInvitation(tripId: string): Promise<void> {
+    this.pending.set(true);
+    this.invitationError.set(null);
+    try {
+      await this.tripAuthoring.acceptInvitation(tripId);
+      this.trips.reload();
+    } catch (failure) {
+      this.invitationError.set(serverMessage(failure, 'Could not accept the invitation.'));
+    } finally {
+      // After a failure the invitation may be gone (a deleted trip), so the list is re-read either way.
+      this.invitations.reload();
+      this.pending.set(false);
+    }
+  }
+
+  protected async declineInvitation(tripId: string): Promise<void> {
+    this.pending.set(true);
+    this.invitationError.set(null);
+    try {
+      await this.tripAuthoring.declineInvitation(tripId);
+    } catch (failure) {
+      this.invitationError.set(serverMessage(failure, 'Could not decline the invitation.'));
+    } finally {
+      this.invitations.reload();
+      this.pending.set(false);
+    }
+  }
 
   protected startEdit(trip: MyTripDto): void {
     this.cancelDelete();
