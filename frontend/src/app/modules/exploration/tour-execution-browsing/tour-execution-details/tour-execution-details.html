@@ -19,9 +19,25 @@
       <p>Path was not recorded</p>
     }
 
+    @if (segments().length > 1) {
+      <p class="segments">
+        @for (segment of segments(); track $index) {
+          <button
+            class="button"
+            type="button"
+            [class.button--primary]="$index === shownSegment()"
+            [attr.aria-pressed]="$index === shownSegment()"
+            (click)="pickedSegment.set($index)"
+          >
+            Part {{ $index + 1 }}
+          </button>
+        }
+      </p>
+    }
+
     <app-geographic-map
       [pins]="keyPointLocations()"
-      [path]="execution.value().recordedPositions"
+      [path]="path()"
       [route]="keyPointLocations()"
       (routeLengthKm)="routeFailed.set(false)"
       (routeFailed)="routeFailed.set(true)"

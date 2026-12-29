@@ -200,7 +200,7 @@ export interface ExecutionKeyPointDto {
 export interface TourExecutionDetailsDto {
   status: TourExecutionStatus;
   startedAt: string;
-  recordedPositions: LocationDto[];
+  pathSegments: LocationDto[][];
   distanceInMeters: number | null;
   keyPoints: ExecutionKeyPointDto[];
 }

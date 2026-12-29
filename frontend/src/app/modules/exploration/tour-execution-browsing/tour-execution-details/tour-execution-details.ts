@@ -37,6 +37,20 @@ export class TourExecutionDetails {
   );
   protected readonly routeFailed = signal(false);
 
+  // One segment for each time the tour was started or resumed. The map draws a single line, so
+  // it shows one segment at a time, and the gap between two of them never looks travelled.
+  protected readonly segments = computed(() =>
+    this.execution.hasValue() ? this.execution.value().pathSegments : [],
+  );
+  // Until the explorer picks a segment, the last one is shown.
+  protected readonly pickedSegment = signal<number | null>(null);
+  protected readonly shownSegment = computed(
+    () => this.pickedSegment() ?? this.segments().length - 1,
+  );
+  protected readonly path = computed<MapCoordinate[]>(
+    () => this.segments()[this.shownSegment()] ?? [],
+  );
+
   protected formatDate(value: string): string {
     return new Date(value).toLocaleDateString('en-GB');
   }

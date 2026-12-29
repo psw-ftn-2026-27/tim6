@@ -6,6 +6,6 @@ namespace Exploration.Application.TourExecutionBrowsing;
 public sealed record TourExecutionDetailsDto(
     TourExecutionStatus Status,
     DateTime StartedAt,
-    List<LocationDto> RecordedPositions,
+    List<List<LocationDto>> PathSegments,
     double? DistanceInMeters,
     List<ExecutionKeyPointDto> KeyPoints);

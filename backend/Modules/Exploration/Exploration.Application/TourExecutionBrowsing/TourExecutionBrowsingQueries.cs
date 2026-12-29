@@ -48,25 +48,37 @@ public sealed class TourExecutionBrowsingQueries
             throw new NotFoundException($"Tour {execution.TourId} does not exist.");
         }
         var positions = await _positionRepository.GetByExecutionIdAsync(executionId);
+        var latestId = await _executionReadRepository.GetLatestIdAsync(touristId, execution.TourId);
+        var isLatestForTour = execution.Id == latestId;
+        var now = DateTime.UtcNow;
 
         return new TourExecutionDetailsDto(
             execution.Status,
             execution.StartedAt,
-            positions.Select(position => ToLocationDto(position.Location)).ToList(),
+            ToPathSegments(positions),
             _distanceCalculator.Calculate(positions),
             tour.KeyPoints
                 .OrderBy(keyPoint => keyPoint.Order)
-                .Select(keyPoint => ToExecutionKeyPointDto(keyPoint, execution))
+                .Select(keyPoint => ToExecutionKeyPointDto(keyPoint, execution, now, isLatestForTour))
                 .ToList());
     }
 
-    private static ExecutionKeyPointDto ToExecutionKeyPointDto(KeyPoint keyPoint, TourExecution execution)
+    private static List<List<LocationDto>> ToPathSegments(List<RecordedPosition> positions)
+    {
+        return positions
+            .GroupBy(position => position.Segment)
+            .OrderBy(segment => segment.Key)
+            .Select(segment => segment.Select(position => ToLocationDto(position.Location)).ToList())
+            .ToList();
+    }
+
+    private static ExecutionKeyPointDto ToExecutionKeyPointDto(KeyPoint keyPoint, TourExecution execution, DateTime now, bool isLatestForTour)
     {
         var completed = execution.CompletedKeyPoints.FirstOrDefault(completed => completed.KeyPointId == keyPoint.Id);
         return new ExecutionKeyPointDto(
             keyPoint.Name,
             ToLocationDto(keyPoint.Location),
-            execution.GetKeyPointStatus(keyPoint.Id),
+            execution.GetKeyPointStatus(keyPoint.Id, now, isLatestForTour),
             completed?.ReachedAt);
     }
 
