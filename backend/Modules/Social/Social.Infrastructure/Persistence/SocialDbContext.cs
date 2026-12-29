@@ -39,6 +39,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<AudienceMembership> AudienceMemberships => Set<AudienceMembership>();
     public DbSet<DeclinedAudienceOffer> DeclinedAudienceOffers => Set<DeclinedAudienceOffer>();
+    public DbSet<AudienceAnnouncement> AudienceAnnouncements => Set<AudienceAnnouncement>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -54,5 +55,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureTrips();
         builder.ConfigureAudienceMemberships();
         builder.ConfigureDeclinedAudienceOffers();
+        builder.ConfigureAudienceAnnouncements();
     }
 }
