@@ -134,6 +134,7 @@ public static class SocialModuleExtensions
         services.AddScoped<TravelCollectionAuthoringQueries>();
         services.AddScoped<TravelCollectionReadingQueries>();
         services.AddScoped<TripInviter>();
+        services.AddScoped<TripFriendInviter>();
         services.AddScoped<TripAuthoringService>();
         services.AddScoped<TripReadingQueries>();
         services.AddScoped<TripInvitationsService>();

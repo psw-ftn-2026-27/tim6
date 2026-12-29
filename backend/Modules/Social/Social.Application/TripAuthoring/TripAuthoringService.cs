@@ -1,5 +1,4 @@
 using Shared.Domain.Exceptions;
-using Social.Application.Following;
 using Social.Application.Trips;
 using Social.Domain.Trips;
 
@@ -8,19 +7,16 @@ namespace Social.Application.TripAuthoring;
 public sealed class TripAuthoringService
 {
     private readonly ITripRepository _tripRepository;
-    private readonly IFollowRepository _followRepository;
-    private readonly TripInviter _tripInviter;
+    private readonly TripFriendInviter _friendInviter;
     private readonly IUnitOfWork _unitOfWork;
 
     public TripAuthoringService(
         ITripRepository tripRepository,
-        IFollowRepository followRepository,
-        TripInviter tripInviter,
+        TripFriendInviter friendInviter,
         IUnitOfWork unitOfWork)
     {
         _tripRepository = tripRepository;
-        _followRepository = followRepository;
-        _tripInviter = tripInviter;
+        _friendInviter = friendInviter;
         _unitOfWork = unitOfWork;
     }
 
@@ -32,7 +28,7 @@ public sealed class TripAuthoringService
 
         foreach (var inviteeId in dto.InviteeIds ?? [])
         {
-            await InviteFriendAsync(trip, userId, inviteeId);
+            await _friendInviter.InviteAsync(trip, userId, inviteeId);
         }
         _tripRepository.Add(trip);
         await _unitOfWork.SaveChangesAsync();
@@ -55,14 +51,6 @@ public sealed class TripAuthoringService
         trip.Delete(userId);
         _tripRepository.Remove(trip);
         await _unitOfWork.SaveChangesAsync();
-    }
-
-    private async Task InviteFriendAsync(Trip trip, Guid userId, Guid inviteeId)
-    {
-        var creatorFollowsInvitee = await _followRepository.GetAsync(userId, inviteeId);
-        var inviteeFollowsCreator = await _followRepository.GetAsync(inviteeId, userId);
-
-        _tripInviter.Invite(trip, userId, inviteeId, creatorFollowsInvitee, inviteeFollowsCreator, DateTime.UtcNow);
     }
 
     private async Task<Trip> GetTripAsync(Guid tripId)
