@@ -70,6 +70,12 @@ public sealed class DirectConversationMessagingService
     public async Task<Guid> SendAsync(Guid userId, Guid conversationId, SendMessageDto dto)
     {
         var conversation = await RequireConversation(conversationId);
+        if (!conversation.CanBeReadBy(userId))
+        {
+            // The same answer as for a missing conversation, so an outsider learns nothing about it.
+            throw new NotFoundException($"Conversation {conversationId} does not exist.");
+        }
+
         var connection = await LoadConnectionAsync(conversation, userId);
         var attachment = dto.Attachment is null ? null : await AttachAsync(dto.Attachment);
         var message = _messenger.Send(

@@ -68,15 +68,19 @@ public class DirectConversationMessagingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task outsider_cannot_send_to_a_direct_conversation()
+    public async Task conversation_the_user_does_not_participate_in_does_not_exist_for_them_when_sending()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "explorer");
+        using var beforeContext = Factory.CreateContext<SocialDbContext>();
+        var before = beforeContext.ChatMessages.Count();
 
         var response = await client.PostAsJsonAsync(
             $"/api/social/conversations/{ConversationSeed.Direct.Id}/messages",
             new SendMessageDto("Nedozvoljena poruka"));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var afterContext = Factory.CreateContext<SocialDbContext>();
+        afterContext.ChatMessages.Should().HaveCount(before);
     }
 
     [Fact]
