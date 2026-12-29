@@ -1,0 +1,54 @@
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+// The status region stays on the page while empty, but then takes no space.
+.joined-status:empty {
+  margin-top: 0;
+}
+
+.invitation {
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface));
+  overflow-wrap: anywhere;
+  padding: var(--space-5);
+}
+
+.invitation p {
+  margin: 0 0 var(--space-4);
+}
+
+// The minimum width allows two cards in a row of the page container, and one on a phone.
+.audiences {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.audience {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.audience__details {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.audience__author {
+  font-size: var(--font-size-md);
+  margin-bottom: var(--space-1);
+}
+
+// The buttons stay on the right, also when the confirmation wraps below the text.
+.audience__actions {
+  margin-left: auto;
+}
