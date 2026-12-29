@@ -16,6 +16,10 @@ internal static class TourSeed
     public static readonly Tour PublishedForestTrail;
     public static readonly Tour ArchivedFortressWalk;
     public static readonly Tour PublishedRumaNearTheEdgeOfTheNoviSadArea;
+    public static readonly Tour PublishedOldCrafts;
+    public static readonly Tour PublishedStreetArt;
+    public static readonly Tour PublishedRiverIslands;
+    public static readonly Tour PublishedNightSky;
 
     static TourSeed()
     {
@@ -62,7 +66,33 @@ internal static class TourSeed
         PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski trg", "Polazna tačka ture, u centru.", "/api/shared/images/ruma-trg.jpg", null, new Location(45.0280, 19.8500), false, new TourLength(0));
         PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski park", "Kraj ture, u parku.", "/api/shared/images/ruma-park.jpg", null, new Location(45.0250, 19.8450), true, new TourLength(0.6));
         PublishedRumaNearTheEdgeOfTheNoviSadArea.Publish(new TourPrice(false, 100));
+
+        PublishedOldCrafts = new(FollowSeed.DemoExplorer, "Stari zanati Novog Sada", "Tura obilazi preostale zanatske radionice u centru Novog Sada, od opančara do sajdžije, uz razgovor sa majstorima i kratku priču o esnafima.", TourDifficulty.Easy, ["zanati"], new RecommendedGroupSize(1, 8));
+        PublishedOldCrafts.AddTransportTime(TransportMode.Walking, 60);
+        PublishedOldCrafts.AddKeyPoint("Opančarska radnja", "Početak ture, kod poslednjeg opančara.", "/api/shared/images/opancar.jpg", null, new Location(45.2550, 19.8450), true, new TourLength(0));
+        PublishedOldCrafts.AddKeyPoint("Sajdžija", "Kraj ture, u sajdžijskoj radnji.", "/api/shared/images/sajdzija.jpg", null, new Location(45.2650, 19.8550), false, new TourLength(1.4));
+        PublishedOldCrafts.Publish(new TourPrice(false, 200));
+
+        PublishedStreetArt = new(FollowSeed.DemoExplorer, "Murali Novog Sada", "Tura vodi pored najpoznatijih murala u gradu, uz priču o umetnicima koji su ih naslikali i o zgradama koje su dobile novi izgled.", TourDifficulty.Easy, ["umetnost"], new RecommendedGroupSize(1, 8));
+        PublishedStreetArt.AddTransportTime(TransportMode.Walking, 60);
+        PublishedStreetArt.AddKeyPoint("Prvi mural", "Početak ture, kod prvog murala.", "/api/shared/images/prvi-mural.jpg", null, new Location(45.2500, 19.8300), true, new TourLength(0));
+        PublishedStreetArt.AddKeyPoint("Poslednji mural", "Kraj ture, kod poslednjeg murala.", "/api/shared/images/poslednji-mural.jpg", null, new Location(45.2600, 19.8400), false, new TourLength(1.4));
+        PublishedStreetArt.Publish(new TourPrice(false, 200));
+
+        PublishedRiverIslands = new(FollowSeed.SecondDemoExplorer, "Dunavske ade", "Tura prati obalu Dunava i obilazi rečne ade kod Novog Sada, uz posmatranje ptica i priču o ribarima koji su na njima živeli.", TourDifficulty.Easy, ["reka"], new RecommendedGroupSize(1, 8));
+        PublishedRiverIslands.AddTransportTime(TransportMode.Walking, 60);
+        PublishedRiverIslands.AddKeyPoint("Ribarsko ostrvo", "Početak ture, na obali.", "/api/shared/images/ribarsko-ostrvo.jpg", null, new Location(45.2300, 19.8400), true, new TourLength(0));
+        PublishedRiverIslands.AddKeyPoint("Vidikovac", "Kraj ture, sa pogledom na ade.", "/api/shared/images/vidikovac-ade.jpg", null, new Location(45.2400, 19.8500), false, new TourLength(1.4));
+        PublishedRiverIslands.Publish(new TourPrice(false, 200));
+
+        PublishedNightSky = new(FollowSeed.ThirdExplorer, "Noćno nebo iznad Fruške gore", "Tura vodi do dve čistine daleko od gradskih svetala, sa kojih se golim okom vide sazvežđa, uz uvod u posmatranje noćnog neba.", TourDifficulty.Easy, ["astronomija"], new RecommendedGroupSize(1, 8));
+        PublishedNightSky.AddTransportTime(TransportMode.Walking, 60);
+        PublishedNightSky.AddKeyPoint("Prva čistina", "Početak ture, na ivici šume.", "/api/shared/images/prva-cistina.jpg", null, new Location(45.1500, 19.8500), true, new TourLength(0));
+        PublishedNightSky.AddKeyPoint("Druga čistina", "Kraj ture, na najtamnijem mestu.", "/api/shared/images/druga-cistina.jpg", null, new Location(45.1600, 19.8600), false, new TourLength(1.4));
+        PublishedNightSky.Publish(new TourPrice(false, 200));
     }
 
-    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail, ArchivedFortressWalk, PublishedRumaNearTheEdgeOfTheNoviSadArea];
+    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail,
+        ArchivedFortressWalk, PublishedRumaNearTheEdgeOfTheNoviSadArea,
+        PublishedOldCrafts, PublishedStreetArt, PublishedRiverIslands, PublishedNightSky];
 }

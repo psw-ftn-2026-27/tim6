@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { MyAudiences } from './audience-membership/my-audiences/my-audiences';
 import { CreateBlog } from './blog-authoring/create-blog/create-blog';
 import { MyBlogs } from './blog-authoring/my-blogs/my-blogs';
 import { BlogDetail } from './blog-reading/blog-detail/blog-detail';
@@ -82,5 +83,7 @@ export const socialRoutes: Routes = [
   { path: 'trips/:id', component: TripDetail, canActivate: [roleGuard('explorer')] },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
+  // Linked from other modules (Exploration's tour completion screen); renaming it is a cross-team change.
+  { path: 'audiences', component: MyAudiences, canActivate: [roleGuard('explorer')] },
   { path: ':id', component: BlogDetail },
 ];

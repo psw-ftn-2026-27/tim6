@@ -7,6 +7,8 @@ using Shared.Infrastructure;
 using Social.Application;
 using Social.Application.ActivityPlanning;
 using Social.Application.ActivityProposals;
+using Social.Application.AudienceMembership;
+using Social.Application.Audiences;
 using Social.Application.BlogAuthoring;
 using Social.Application.BlogCommenting;
 using Social.Application.BlogReading;
@@ -39,6 +41,7 @@ using Social.Application.TripReading;
 using Social.Application.Trips;
 using Social.Contracts;
 using Social.Domain.ActivityProposals;
+using Social.Domain.Audiences;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
 using Social.Domain.Following;
@@ -47,6 +50,7 @@ using Social.Domain.TravelCollections;
 using Social.Domain.Trips;
 using Social.Infrastructure.Persistence;
 using Social.Infrastructure.Persistence.ActivityProposals;
+using Social.Infrastructure.Persistence.Audiences;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Stories;
@@ -97,6 +101,9 @@ public static class SocialModuleExtensions
         services.AddScoped<ITripReadRepository, TripReadRepository>();
         services.AddScoped<IActivityProposalRepository, ActivityProposalRepository>();
         services.AddScoped<IActivityProposalReadRepository, ActivityProposalReadRepository>();
+        services.AddScoped<IAudienceMembershipRepository, AudienceMembershipRepository>();
+        services.AddScoped<IAudienceMembershipReadRepository, AudienceMembershipReadRepository>();
+        services.AddScoped<IDeclinedAudienceOfferRepository, DeclinedAudienceOfferRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -150,6 +157,10 @@ public static class SocialModuleExtensions
         services.AddScoped<ActivityPlanner>();
         services.AddScoped<ActivityPlanningService>();
         services.AddScoped<ActivityPlanningQueries>();
+        services.AddScoped<AudienceOfferProcessor>();
+        services.AddScoped<AudienceHistoryLoader>();
+        services.AddScoped<AudienceMembershipService>();
+        services.AddScoped<AudienceMembershipQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 

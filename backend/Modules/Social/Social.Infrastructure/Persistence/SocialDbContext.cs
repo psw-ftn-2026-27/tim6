@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Social.Application;
 using Social.Domain.ActivityProposals;
+using Social.Domain.Audiences;
 using Social.Domain.Blogs;
 using Social.Domain.Clubs;
 using Social.Domain.DismissedRecommendations;
@@ -10,6 +11,7 @@ using Social.Domain.Stories;
 using Social.Domain.TravelCollections;
 using Social.Domain.Trips;
 using Social.Infrastructure.Persistence.ActivityProposals;
+using Social.Infrastructure.Persistence.Audiences;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.DismissedRecommendations;
@@ -38,6 +40,8 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<TravelCollection> TravelCollections => Set<TravelCollection>();
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<ActivityProposal> ActivityProposals => Set<ActivityProposal>();
+    public DbSet<AudienceMembership> AudienceMemberships => Set<AudienceMembership>();
+    public DbSet<DeclinedAudienceOffer> DeclinedAudienceOffers => Set<DeclinedAudienceOffer>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -52,5 +56,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureTravelCollections();
         builder.ConfigureTrips();
         builder.ConfigureActivityProposals();
+        builder.ConfigureAudienceMemberships();
+        builder.ConfigureDeclinedAudienceOffers();
     }
 }
