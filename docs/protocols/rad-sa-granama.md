@@ -116,6 +116,8 @@ Revizija ima dva cilja. Kratkoročno, da kod koji ulazi u `development` ispunjav
 
 Opis PR-a, tekst revizije i komentare pišete sami. Veštinu `/psw-pitaj` možete da koristite da biste razumeli kod koji pregledate, ali ne i da napiše opis, komentar ili popuni šablon revizije.
 
+Veštinu `/psw-odrzavanje` možete da koristite da u kodu koji pregledate uočite mesta koja otežavaju održavanje. Za svaku primedbu sami odlučujete da li stoji, a komentare i šablon revizije i dalje pišete sami.
+
 ## Kada CI padne
 
 CI izvršava isto što i vi lokalno, u tri odvojena posla. Posao `build-and-test` prevodi i testira serversku aplikaciju (restore, build, testovi sa PostgreSQL servisom), posao `frontend` izvršava `npm ci`, `npm run lint` i `npm run build`, a posao `migrations`, samo za pull request, ponavlja proveru migracija iz dnevne higijene. Sva tri moraju da prođu. Uz njih se na PR-u izvršavaju i [automatske provere](#3-automatske-provere); spajanje blokiraju `Build i testovi` i bezbednosni pregled sa potvrđenim kritičnim propustom, dok `Pokrivenost novog koda` i `Lakoća održavanja` u komentaru „Stanje PR-a” upozoravaju na mesta koja treba pogledati pri reviziji. Zato je prvi korak kod pada uvek reprodukcija lokalno:
