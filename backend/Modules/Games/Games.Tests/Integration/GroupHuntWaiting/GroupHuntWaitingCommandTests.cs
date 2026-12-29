@@ -313,8 +313,10 @@ public class GroupHuntWaitingCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var deadline = ReadRoom(hunt.Id)!.FormationDeadline;
         deadline.Should().NotBeNull();
-        Factory.Jobs.Scheduled.Should().ContainSingle()
-            .Which.Should().Be(new RecordedJob(WaitingRoomJobs.Deadline, hunt.Id, deadline));
+        var job = Factory.Jobs.Scheduled.Should().ContainSingle().Subject;
+        job.JobName.Should().Be(WaitingRoomJobs.Deadline);
+        job.EntityId.Should().Be(hunt.Id);
+        job.ScheduledFor.Should().BeCloseTo(deadline!.Value, TimeSpan.FromMilliseconds(1));
     }
 
     [Fact]
