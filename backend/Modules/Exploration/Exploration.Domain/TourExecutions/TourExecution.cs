@@ -70,6 +70,16 @@ public sealed class TourExecution : AggregateRoot
         EndedAt = DateTime.UtcNow;
     }
 
+    public KeyPointStatus GetKeyPointStatus(Guid keyPointId)
+    {
+        if (_completedKeyPoints.Any(completed => completed.KeyPointId == keyPointId))
+        {
+            return KeyPointStatus.Reached;
+        }
+
+        return Status == TourExecutionStatus.Active ? KeyPointStatus.Remaining : KeyPointStatus.Missed;
+    }
+
     private void EnsureActive()
     {
         if (Status != TourExecutionStatus.Active)
