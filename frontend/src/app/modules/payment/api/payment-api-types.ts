@@ -30,6 +30,10 @@ export interface WalletDto {
   transactions: TransactionDto[];
   payments: PaymentDto[];
   saleIncomes: SaleIncomeDto[];
+  totalSpent: number;
+  totalSavings: number;
+  purchasedTourCount: number;
+  hasPurchasesWithoutRegularPrice: boolean;
 }
 
 export interface WalletSummaryDto {

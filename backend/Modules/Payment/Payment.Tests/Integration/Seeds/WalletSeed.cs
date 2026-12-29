@@ -18,10 +18,12 @@ internal static class WalletSeed
     public static readonly Guid SellingAuthor = Guid.Parse("40000000-0000-0000-0000-000000000007");
     public static readonly Guid SalesBuyer = Guid.Parse("40000000-0000-0000-0000-000000000009");
     public static readonly Guid SecondSalesBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000a");
+    public static readonly Guid SavingBuyer = Guid.Parse("40000000-0000-0000-0000-00000000000c");
     public static readonly DateTime DemoExplorersPurchaseTime = DateTime.UtcNow.Date.AddDays(-1);
     public static readonly DateTime ReturningBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-2);
     public static readonly DateTime SellingAuthorsSaleTime = DateTime.UtcNow.Date.AddDays(-1);
     public static readonly DateTime SalesBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-3);
+    public static readonly DateTime SavingBuyersPurchaseTime = DateTime.UtcNow.Date.AddDays(-1);
 
     public static readonly Wallet ExplorersNewWallet = new(WellKnownUsers.Explorer);
     public static readonly Wallet DemoExplorersFundedWallet;
@@ -36,6 +38,7 @@ internal static class WalletSeed
     public static readonly Transaction TopUp;
     public static readonly Wallet MultiAuthorBuyersFundedWallet;
     public static readonly Wallet SellingAuthorsWalletWithSaleIncome;
+    public static readonly Wallet SavingBuyersWalletWithPaymentsAndSentGiftCard;
 
     static WalletSeed()
     {
@@ -80,9 +83,27 @@ internal static class WalletSeed
 
         SellingAuthorsWalletWithSaleIncome = new(SellingAuthor);
         SellingAuthorsWalletWithSaleIncome.ReceiveSaleIncome(250, ["Fruškogorski manastiri", "Bački salaši"], SellingAuthorsSaleTime);
+
+        SavingBuyersWalletWithPaymentsAndSentGiftCard = new(SavingBuyer);
+        SavingBuyersWalletWithPaymentsAndSentGiftCard.Deposit(WellKnownUsers.Administrator, 1000, DateTime.UtcNow.AddDays(-4));
+        SavingBuyersWalletWithPaymentsAndSentGiftCard.Pay(
+            [
+                new CartItemPrice(ProductSeed.PaidTourInOffer.EntityId, ProductSeed.PaidTourInOffer.Name, 360, 0, 360, 310, null),
+                new CartItemPrice(ProductSeed.SecondExplorersTourInOffer.EntityId, ProductSeed.SecondExplorersTourInOffer.Name, 200, 20, 180, 150, null),
+                new CartItemPrice(ProductSeed.FreeTourInOffer.EntityId, ProductSeed.FreeTourInOffer.Name, 0, 0, 0, 0, null)
+            ],
+            new Dictionary<Guid, Guid>
+            {
+                [ProductSeed.PaidTourInOffer.EntityId] = ProductSeed.PaidTourInOffer.OwnerId,
+                [ProductSeed.SecondExplorersTourInOffer.EntityId] = ProductSeed.SecondExplorersTourInOffer.OwnerId,
+                [ProductSeed.FreeTourInOffer.EntityId] = ProductSeed.FreeTourInOffer.OwnerId
+            },
+            SavingBuyersPurchaseTime);
+        SavingBuyersWalletWithPaymentsAndSentGiftCard.Spend(70, DateTime.UtcNow.AddHours(-1));
     }
 
     public static Wallet[] All =>
         [ExplorersNewWallet, DemoExplorersFundedWallet, DemoSecondExplorersWallet, ReturningBuyersWalletWithPayments, UnderfundedBuyersWallet,
-            ToppingUpExplorersWalletWithDepositAndTopUp, MultiAuthorBuyersFundedWallet, SellingAuthorsWalletWithSaleIncome];
+            ToppingUpExplorersWalletWithDepositAndTopUp, MultiAuthorBuyersFundedWallet, SellingAuthorsWalletWithSaleIncome,
+            SavingBuyersWalletWithPaymentsAndSentGiftCard];
 }

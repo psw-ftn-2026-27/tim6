@@ -13,6 +13,11 @@ internal sealed class PurchaseTokenRepository : IPurchaseTokenRepository
         _dbContext = dbContext;
     }
 
+    public Task<List<PurchaseToken>> GetByUserIdAsync(Guid userId)
+    {
+        return _dbContext.PurchaseTokens.Where(token => token.UserId == userId).ToListAsync();
+    }
+
     public Task<bool> ExistsAsync(Guid userId, Guid entityId)
     {
         return _dbContext.PurchaseTokens.AnyAsync(token => token.UserId == userId && token.EntityId == entityId);

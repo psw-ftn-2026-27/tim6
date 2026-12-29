@@ -25,6 +25,9 @@ internal static class PurchaseTokenSeed
     public static readonly PurchaseToken SecondSalesBuyersTiedTour = new(WalletSeed.SecondSalesBuyer, ProductSeed.SalesAuthorsTourSoldAsOftenAsTheCouponTour.EntityId, ProductSeed.SalesAuthorsTourSoldAsOftenAsTheCouponTour.Name, WalletSeed.SalesBuyersPurchaseTime, ProductSeed.SalesAuthor, 100);
     public static readonly PurchaseToken SalesBuyersFreeTour = new(WalletSeed.SalesBuyer, ProductSeed.SalesAuthorsFreeSoldTour.EntityId, ProductSeed.SalesAuthorsFreeSoldTour.Name, WalletSeed.SalesBuyersPurchaseTime, ProductSeed.SalesAuthor, 0);
     public static readonly PurchaseToken SecondSalesBuyersWithdrawnTour = new(WalletSeed.SecondSalesBuyer, ProductSeed.SalesAuthorsWithdrawnSoldTour.EntityId, ProductSeed.SalesAuthorsWithdrawnSoldTour.Name, WalletSeed.SalesBuyersPurchaseTime, ProductSeed.SalesAuthor, 150);
+    public static readonly PurchaseToken SavingBuyersTourBoughtAtHigherRegularPriceThanToday = new(WalletSeed.SavingBuyer, ProductSeed.PaidTourInOffer.EntityId, ProductSeed.PaidTourInOffer.Name, WalletSeed.SavingBuyersPurchaseTime, ProductSeed.PaidTourInOffer.OwnerId, 360, regularPrice: 400);
+    public static readonly PurchaseToken SavingBuyersTourWithoutRecordedRegularPrice = new(WalletSeed.SavingBuyer, ProductSeed.SecondExplorersTourInOffer.EntityId, ProductSeed.SecondExplorersTourInOffer.Name, WalletSeed.SavingBuyersPurchaseTime, ProductSeed.SecondExplorersTourInOffer.OwnerId, 180, couponDiscount: 20);
+    public static readonly PurchaseToken SavingBuyersFreeTour = new(WalletSeed.SavingBuyer, ProductSeed.FreeTourInOffer.EntityId, ProductSeed.FreeTourInOffer.Name, WalletSeed.SavingBuyersPurchaseTime, ProductSeed.FreeTourInOffer.OwnerId, 0, regularPrice: 0);
 
     public static PurchaseToken[] All =>
     [
@@ -45,6 +48,9 @@ internal static class PurchaseTokenSeed
         SalesBuyersTiedTour,
         SecondSalesBuyersTiedTour,
         SalesBuyersFreeTour,
-        SecondSalesBuyersWithdrawnTour
+        SecondSalesBuyersWithdrawnTour,
+        SavingBuyersTourBoughtAtHigherRegularPriceThanToday,
+        SavingBuyersTourWithoutRecordedRegularPrice,
+        SavingBuyersFreeTour
     ];
 }
