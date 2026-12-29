@@ -1,3 +1,4 @@
+using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.Tours;
@@ -34,6 +35,36 @@ internal sealed class TourReadRepository : ITourReadRepository
             .ToListAsync();
 
         return new PageResult<TourDto>(items, totalCount);
+    }
+
+    public Task<List<Guid>> GetPublishedIdsByAuthorAsync(Guid authorId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.AuthorId == authorId && tour.Status == TourStatus.Published)
+            .OrderByDescending(tour => tour.PublishedAt)
+            .Select(tour => tour.Id)
+            .ToListAsync();
+    }
+
+    public Task<List<TourCardDto>> GetCardsAsync(List<Guid> tourIds)
+    {
+        return ProjectToCards(_dbContext.Tours.Where(tour => tourIds.Contains(tour.Id))).ToListAsync();
+    }
+
+    public async Task<PageResult<TourCardDto>> SearchPublishedByNameAsync(string nameFragment, int page, int pageSize)
+    {
+        var lowerFragment = nameFragment.ToLower();
+        var found = _dbContext.Tours
+            .Where(tour => tour.Status == TourStatus.Published && tour.Name.ToLower().Contains(lowerFragment))
+            .OrderBy(tour => tour.Name);
+
+        var totalCount = await found.CountAsync();
+        var items = await ProjectToCards(found)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PageResult<TourCardDto>(items, totalCount);
     }
 
     public Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId)
@@ -109,5 +140,15 @@ internal sealed class TourReadRepository : ITourReadRepository
                     .Select(time => new TransportTimeDto(time.Transport, time.Minutes))
                     .ToList(),
                 new RecommendedGroupSizeDto(tour.RecommendedGroupSize.Min, tour.RecommendedGroupSize.Max)));
+    }
+
+    private static IQueryable<TourCardDto> ProjectToCards(IQueryable<Tour> tours)
+    {
+        return tours.Select(tour => new TourCardDto(
+            tour.Id,
+            tour.Name,
+            tour.Description,
+            tour.Status == TourStatus.Published,
+            tour.ArchivedAt));
     }
 }
