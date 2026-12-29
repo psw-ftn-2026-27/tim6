@@ -20,6 +20,13 @@ internal sealed class AudienceMembershipRepository : IAudienceMembershipReposito
             .ToListAsync();
     }
 
+    public Task<List<AudienceMembership>> GetActiveByAuthorAsync(Guid authorId)
+    {
+        return _dbContext.AudienceMemberships
+            .Where(membership => membership.AuthorId == authorId && membership.LeftAt == null)
+            .ToListAsync();
+    }
+
     public Task<AudienceMembership?> GetActiveAsync(Guid touristId, Guid authorId)
     {
         return _dbContext.AudienceMemberships.FirstOrDefaultAsync(membership =>

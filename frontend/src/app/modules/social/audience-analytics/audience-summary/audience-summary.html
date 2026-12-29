@@ -1,0 +1,41 @@
+<section>
+  <h2>Analytics</h2>
+
+  <dl class="summary">
+    <div class="tile tile--main">
+      <dt class="tile__label">Members</dt>
+      <dd class="tile__value">{{ overview().memberCount }}</dd>
+    </div>
+    <div class="tile">
+      <dt class="tile__label">Returning</dt>
+      <dd class="tile__value">{{ overview().returningCount }}</dd>
+    </div>
+    <div class="tile">
+      <dt class="tile__label">One tour</dt>
+      <dd class="tile__value">{{ overview().oneTourCount }}</dd>
+    </div>
+    <div class="tile">
+      <dt class="tile__label">New in the last 30 days</dt>
+      <dd class="tile__value">{{ overview().newInLast30DaysCount }}</dd>
+    </div>
+    <div class="tile tile--wide">
+      <dt class="tile__label">Average rating</dt>
+      @if (overview().averageRating === null) {
+        <dd class="tile__text tile__text--none">No ratings yet</dd>
+      } @else {
+        <dd class="tile__value tile__rating">
+          {{ overview().averageRating | number: '1.1-1' }}
+          <span class="material-symbols-outlined" aria-hidden="true">star</span>
+        </dd>
+      }
+    </div>
+    <div class="tile tile--wide">
+      <dt class="tile__label">Most members joined after</dt>
+      @for (tour of overview().topOriginTours; track tour.tourId) {
+        <dd class="tile__text">{{ tour.tourName ?? 'An unknown tour' }}</dd>
+      } @empty {
+        <dd class="tile__text tile__text--none">No members yet</dd>
+      }
+    </div>
+  </dl>
+</section>

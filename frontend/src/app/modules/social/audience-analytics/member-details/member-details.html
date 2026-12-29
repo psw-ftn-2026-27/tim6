@@ -1,0 +1,17 @@
+<section class="details">
+  <h3 class="meta">Member details</h3>
+  <p class="details__email">{{ member().email ?? member().touristId }}</p>
+  <p class="meta">Joined {{ member().joinedAt | date: 'mediumDate' }}</p>
+
+  <h4 class="details__subtitle">Completed tours</h4>
+  <ul class="details__tours">
+    @for (tour of member().completedTours; track tour.tourId) {
+      <li class="details__tour">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        {{ tour.tourName ?? 'An unknown tour' }}
+      </li>
+    }
+  </ul>
+
+  <button class="button" type="button" (click)="closed.emit()">Close</button>
+</section>

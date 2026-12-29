@@ -16,6 +16,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution ThirdDemoExplorersCompletedOldCrafts;
     public static readonly TourExecution ThirdDemoExplorersCompletedStreetArt;
     public static readonly TourExecution ThirdDemoExplorersCompletedNightSky;
+    public static readonly TourExecution SecondDemoExplorersCompletedForestTrail;
 
     static TourExecutionSeed()
     {
@@ -71,8 +72,14 @@ internal static class TourExecutionSeed
         ThirdDemoExplorersCompletedNightSky.CompleteKeyPoint(TourSeed.PublishedNightSky.KeyPoints[0].Id, TourSeed.PublishedNightSky.KeyPoints.Count);
         ThirdDemoExplorersCompletedNightSky.CompleteKeyPoint(TourSeed.PublishedNightSky.KeyPoints[1].Id, TourSeed.PublishedNightSky.KeyPoints.Count);
         ThirdDemoExplorersCompletedNightSky.Complete();
+
+        SecondDemoExplorersCompletedForestTrail = new(FollowSeed.SecondDemoExplorer, TourSeed.PublishedForestTrail.Id, new Location(45.1660, 19.9030));
+        SecondDemoExplorersCompletedForestTrail.CompleteKeyPoint(TourSeed.PublishedForestTrail.KeyPoints[0].Id, TourSeed.PublishedForestTrail.KeyPoints.Count);
+        SecondDemoExplorersCompletedForestTrail.CompleteKeyPoint(TourSeed.PublishedForestTrail.KeyPoints[1].Id, TourSeed.PublishedForestTrail.KeyPoints.Count);
+        SecondDemoExplorersCompletedForestTrail.Complete();
     }
 
     public static TourExecution[] All => [ExplorersCompletedMonasteries, ExplorersCompletedVineyards, ExplorersCompletedSalashes, ExplorersCompletedPalic, SecondExplorersCompletedVineyards,
-        ThirdDemoExplorersCompletedForestTrail, ThirdDemoExplorersCompletedRiverIslands, ThirdDemoExplorersCompletedOldCrafts, ThirdDemoExplorersCompletedStreetArt, ThirdDemoExplorersCompletedNightSky];
+        ThirdDemoExplorersCompletedForestTrail, ThirdDemoExplorersCompletedRiverIslands, ThirdDemoExplorersCompletedOldCrafts, ThirdDemoExplorersCompletedStreetArt, ThirdDemoExplorersCompletedNightSky,
+        SecondDemoExplorersCompletedForestTrail];
 }
