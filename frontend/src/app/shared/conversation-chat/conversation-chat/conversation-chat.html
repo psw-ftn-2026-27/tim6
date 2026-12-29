@@ -1,4 +1,4 @@
-<section class="conversation stack" aria-label="Conversation">
+<section class="conversation card stack" aria-label="Conversation">
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
@@ -16,33 +16,69 @@
 
   <ol class="messages">
     @for (message of messages(); track message.id) {
-      <li class="message" [class.message--mine]="message.authorId === currentUserId()">
-        <div class="message__heading">
-          <strong>{{ message.authorLabel }}</strong>
-          <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'short' }}</time>
-        </div>
-        @if (message.isDeleted) {
-          <p class="deleted">Message was deleted</p>
-        } @else {
-          <p>{{ message.content }}</p>
-          @if (message.canDelete) {
-            @if (confirmingMessageId() === message.id) {
-              <p>Are you sure you want to delete this message?</p>
-              <div class="actions">
-                <button class="button" type="button" [disabled]="pending()" (click)="confirmingMessageId.set(null)">Cancel</button>
-                <button class="button button--primary" type="button" [disabled]="pending()" (click)="confirmDelete()">Confirm deletion</button>
-              </div>
-            } @else {
+      @if (
+        $index === 0 ||
+        (message.createdAt | date: 'mediumDate') !==
+          (messages()[$index - 1].createdAt | date: 'mediumDate')
+      ) {
+        <li class="day">
+          <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'mediumDate' }}</time>
+        </li>
+      }
+      <li
+        class="message"
+        [class.message--mine]="message.authorId === currentUserId()"
+        [class.message--continued]="message.authorId === messages()[$index - 1]?.authorId"
+      >
+        @if (showAuthors() && message.authorId !== currentUserId()) {
+          <strong class="message__author">{{ message.authorLabel }}</strong>
+        }
+        <div class="message__row">
+          @if (message.isDeleted) {
+            <p class="bubble bubble--deleted">Message was deleted</p>
+          } @else {
+            <p class="bubble">{{ message.content }}</p>
+            @if (message.canDelete && confirmingMessageId() !== message.id) {
               <button
-                class="button"
+                class="icon-button"
                 type="button"
+                title="Delete message"
+                aria-label="Delete message"
                 [disabled]="pending()"
                 (click)="requestDelete(message.id)"
               >
-                Delete message
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
               </button>
             }
           }
+        </div>
+        <!-- One line for a run of messages by the same author, in the same minute and with the same status. -->
+        @if (
+          $last ||
+          messages()[$index + 1].authorId !== message.authorId ||
+          (messages()[$index + 1].createdAt | date: 'yyyyMMddHHmm') !==
+            (message.createdAt | date: 'yyyyMMddHHmm') ||
+          (readMessageIds() !== null &&
+            message.authorId === currentUserId() &&
+            (messages()[$index + 1].isDeleted !== message.isDeleted ||
+              readMessageIds()?.includes(messages()[$index + 1].id) !==
+                readMessageIds()?.includes(message.id)))
+        ) {
+          <div class="message__info meta">
+            <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'shortTime' }}</time>
+            @if (readMessageIds(); as readIds) {
+              @if (!message.isDeleted && message.authorId === currentUserId()) {
+                <span>{{ readIds.includes(message.id) ? 'Read' : 'Sent' }}</span>
+              }
+            }
+          </div>
+        }
+        @if (!message.isDeleted && message.canDelete && confirmingMessageId() === message.id) {
+          <p class="message__question">Are you sure you want to delete this message?</p>
+          <div class="actions">
+            <button class="button" type="button" [disabled]="pending()" (click)="confirmingMessageId.set(null)">Cancel</button>
+            <button class="button button--danger" type="button" [disabled]="pending()" (click)="confirmDelete()">Confirm deletion</button>
+          </div>
         }
         @if (message.moderationTarget; as participant) {
           <div class="message__moderation">
@@ -75,9 +111,9 @@
   }
 
   <form class="composer" (submit)="submit($event)">
-    <div class="field">
-      <label for="conversation-message">Message</label>
-      <textarea id="conversation-message" rows="3" [formField]="messageForm.content"></textarea>
+    <div class="field composer__field">
+      <label class="visually-hidden" for="conversation-message">Message</label>
+      <textarea id="conversation-message" rows="1" [formField]="messageForm.content"></textarea>
       @if (messageForm.content().touched()) {
         @for (validationError of messageForm.content().errors(); track $index) {
           <p class="error">{{ validationError.message }}</p>

@@ -154,9 +154,12 @@ export interface ConversationDto {
 
 export interface ConversationSummaryDto {
   id: string;
-  createdAt: string;
-  participantIds: string[];
+  otherParticipantId: string;
   otherParticipantEmail: string | null;
+  lastMessageContent: string | null;
+  lastMessageAt: string;
+  isLastMessageDeleted: boolean;
+  unreadCount: number;
 }
 
 export interface ChatMessageDto {
@@ -167,6 +170,7 @@ export interface ChatMessageDto {
   createdAt: string;
   isDeleted: boolean;
   deletedAt: string | null;
+  isRead: boolean;
 }
 
 export interface MessageCursorDto {
@@ -424,4 +428,68 @@ export interface PublicCollectionStoriesDto {
   tourName: string;
   followsAuthor: boolean;
   stories: PublicCollectionStoryDto[];
+}
+
+export interface DestinationDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface CreateTripDto {
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+  inviteeIds: string[] | null;
+}
+
+export interface UpdateTripDto {
+  name: string | null;
+  startDate: string;
+  endDate: string;
+}
+
+export interface MyTripDto {
+  id: string;
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+  isCreator: boolean;
+}
+
+export interface TripMemberDto {
+  userId: string;
+  email: string | null;
+}
+
+export interface TripDto {
+  id: string;
+  ownerId: string;
+  name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+  members: TripMemberDto[];
+}
+
+export interface InviteFriendsDto {
+  inviteeIds: string[];
+}
+
+export interface TripInvitationDto {
+  userId: string;
+  userEmail: string | null;
+  sentAt: string;
+}
+
+export interface ReceivedTripInvitationDto {
+  tripId: string;
+  ownerId: string;
+  ownerEmail: string | null;
+  tripName: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
 }

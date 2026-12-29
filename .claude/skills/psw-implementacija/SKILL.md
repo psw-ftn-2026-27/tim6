@@ -1,6 +1,6 @@
 ---
 name: psw-implementacija
-description: Implementira jednu specifikaciju sa odobrenim dizajnom na novoj grani od development-a. Dok se kod piše, student predviđa kako će izgledati, pa predviđanje poredi sa stvarnim kodom. Završava lokalnim commit-om i osnovnim informacijama za pull request. Pokreće se samo kada student pozove /psw-implementacija.
+description: Implementira jednu specifikaciju sa odobrenim dizajnom na novoj grani od development-a. Dok se kod piše, student predviđa kako će izgledati, pa predviđanje poredi sa stvarnim kodom. Završava lokalnim commit-om, uputstvom za Security Review i osnovnim informacijama za pull request. Pokreće se samo kada student pozove /psw-implementacija.
 argument-hint: <datoteka specifikacije iz .workspace/specs/>
 disable-model-invocation: true
 ---
@@ -143,7 +143,14 @@ Only then reveal.
 Invoking this skill authorises that one commit. It never authorises a push, a pull
 request, a merge of `development` into the branch, or an edit outside the module.
 
-## 6. Basic information for the pull request
+## 6. Security Review after the commit
+
+After the commit, tell the student in Serbian to run `/psw-bezbednosni-pregled` on the
+current branch. It saves a report for this exact commit. A critical finding must be
+fixed and committed, then the new commit reviewed before a push. Do not invoke the
+security-review skill for the student or say the review is already done.
+
+## 7. Basic information for the pull request
 
 The pull request description is the student's own writing: it is how they tell the
 reviewer what the change does and how to check it. Do not write it and do not fill in

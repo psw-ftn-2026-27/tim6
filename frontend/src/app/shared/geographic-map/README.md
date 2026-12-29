@@ -299,6 +299,61 @@ protected readonly selected = computed(() =>
 
 Adresa, tipovi i imena polja u primeru su ilustracija; svaki tim koristi svoje.
 
+## Pravougaone zone i granice kadra
+
+Stranica prosleđuje `zones` (`MapZone[]`). Svaka zona ima geografske granice
+`south`, `west`, `north`, `east`, `intensity` od 0 do 1, opcioni `id` i opcioni
+`appearance`: `fill`, `outline` ili `both` (podrazumevano `both`). Mapa koristi
+zajednički token `--color-accent`. Intenzitet određuje jačinu popune; `outline`
+nema vidljivu popunu, ali ostaje moguće kliknuti unutar pravougaonika. Nova lista
+zamenjuje prethodne zone i ne pomera niti zumira kadar.
+
+Klik na zonu sa `id` emituje samo taj `id` kroz `zoneSelected`; mapa ne bira
+lokaciju, ne pomera simulator i ne prikazuje detalje. Klik na zonu bez `id` ponaša
+se kao običan klik na mapu. Ako se zona preklapa sa pinom sa `id`, klik na pin
+emituje `pinSelected`. Stranica čuva podatke o zonama i prikazuje detalje
+izabrane zone u svojoj sekciji.
+
+`boundsChanged` emituje `MapBounds` (`south`, `west`, `north`, `east`) posle prvog
+prikaza i posle završene promene kadra, bilo da je korisnik pomerio mapu ili ju je
+mapa sama pomerila. Iste granice se ne emituju ponovo. Stranica odlučuje da li će na
+osnovu njih učitati nove zone; mapa sama ne šalje zahtev serveru.
+
+`center` prima `MapCoordinate | null`. Kada dobije tačku, mapa se centrira na nju
+uz zum od najmanje 14; ako je već bliže, zadržava trenutni zum. Početni kadar se prvo
+uklapa prema pinovima, putanji, ruti i krugu,
+pa se zatim centrira na prosleđenu tačku. Ako se ti podaci promene, kadar se ponovo
+uklapa i centrira. Zona sama nikada ne utiče na kadar.
+
+```ts
+import { MapBounds, MapCoordinate, MapZone } from '../../../shared/geographic-map/geographic-map';
+
+protected readonly zones: MapZone[] = [
+  {
+    id: 'zona-1', south: 45.25, west: 19.82, north: 45.28, east: 19.86,
+    intensity: 0.7, appearance: 'both',
+  },
+];
+protected readonly mapCenter: MapCoordinate = { latitude: 45.2671, longitude: 19.8335 };
+
+protected onBoundsChanged(bounds: MapBounds): void {
+  // Stranica odlučuje kada će učitati podatke za ove granice.
+}
+
+protected onZoneSelected(id: string): void {
+  // Stranica nalazi zonu po id-u i prikazuje njene detalje.
+}
+```
+
+```html
+<app-geographic-map
+  [zones]="zones"
+  [center]="mapCenter"
+  (boundsChanged)="onBoundsChanged($event)"
+  (zoneSelected)="onZoneSelected($event)"
+/>
+```
+
 ## Provera na svakih 10 sekundi
 
 Kad kartica traži da se nešto proverava u ponavljanju (E22, G22, a u Games-u čekaonica i igra

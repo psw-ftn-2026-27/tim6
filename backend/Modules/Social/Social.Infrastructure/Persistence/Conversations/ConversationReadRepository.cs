@@ -13,13 +13,34 @@ internal sealed class ConversationReadRepository : IConversationReadRepository
     public async Task<PageResult<ConversationSummaryDto>> GetMineAsync(Guid userId, int page, int pageSize)
     {
         var query = _dbContext.Conversations.Where(conversation =>
-            conversation.Participants.Any(participant => participant.UserId == userId));
+            conversation.Participants.Any(participant => participant.UserId == userId) &&
+            _dbContext.ChatMessages.Any(message => message.ConversationId == conversation.Id));
         var total = await query.CountAsync();
-        var rows = await query.OrderByDescending(conversation => conversation.CreatedAt)
+        var rows = await query
+            .Select(conversation => new
+            {
+                conversation.Id,
+                OtherParticipantId = conversation.Participants
+                    .Where(participant => participant.UserId != userId)
+                    .Select(participant => participant.UserId).First(),
+                LastMessage = _dbContext.ChatMessages
+                    .Where(message => message.ConversationId == conversation.Id)
+                    .OrderByDescending(message => message.CreatedAt).ThenByDescending(message => message.Id)
+                    .Select(message => new
+                    {
+                        Content = message.DeletedAt == null ? message.Content!.Value : null,
+                        message.CreatedAt,
+                        IsDeleted = message.DeletedAt != null
+                    }).First(),
+                UnreadCount = _dbContext.ChatMessages.Count(message =>
+                    message.ConversationId == conversation.Id && message.AuthorId != userId &&
+                    message.ReadAt == null && message.DeletedAt == null)
+            })
+            .OrderByDescending(row => row.LastMessage.CreatedAt).ThenByDescending(row => row.Id)
             .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
-        return new PageResult<ConversationSummaryDto>(rows.Select(conversation =>
-            new ConversationSummaryDto(conversation.Id, conversation.CreatedAt,
-                conversation.Participants.Select(participant => participant.UserId).ToList(), null)).ToList(), total);
+        return new PageResult<ConversationSummaryDto>(rows.Select(row => new ConversationSummaryDto(
+            row.Id, row.OtherParticipantId, null, row.LastMessage.Content, row.LastMessage.CreatedAt,
+            row.LastMessage.IsDeleted, row.UnreadCount)).ToList(), total);
     }
 
     public async Task<ConversationDto?> GetAsync(Guid conversationId)
@@ -86,5 +107,6 @@ internal sealed class ConversationReadRepository : IConversationReadRepository
             participant.Mute?.IsPermanent ?? false)).ToList(), value.CreatedAt);
 
     private static ChatMessageDto Map(ChatMessage value) => new(value.Id, value.ConversationId,
-        value.AuthorId, value.Content?.Value, value.CreatedAt, value.IsDeleted, value.DeletedAt);
+        value.AuthorId, value.Content?.Value, value.CreatedAt, value.IsDeleted, value.DeletedAt,
+        value.ReadAt is not null);
 }

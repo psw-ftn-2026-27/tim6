@@ -75,6 +75,15 @@ export class TourPreview {
     () => this.auth.user()?.roles.includes('explorer') ?? false,
   );
 
+  // The signed-in explorer's latest execution of this tour. Anyone else sends no request. The
+  // server answers 204 with no body when there is none; the value is then null.
+  private readonly latestExecution = httpResource<string | null>(() =>
+    this.isExplorer() ? `/api/exploration/tour-executions/latest/${this.id()}` : undefined,
+  );
+  protected readonly latestExecutionId = computed(() =>
+    this.latestExecution.hasValue() ? this.latestExecution.value() : null,
+  );
+
   // The signed-in explorer's own review of this tour. Anyone else sends no request.
   protected readonly reviewState = httpResource<MyReviewStateDto>(() =>
     this.isExplorer() ? `/api/exploration/tour-reviews/mine/${this.id()}` : undefined,

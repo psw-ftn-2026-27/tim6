@@ -36,6 +36,11 @@ public sealed class PaymentApi : IPaymentApi
         return _catalogQueries.GetPriceAsync(entityId);
     }
 
+    public Task<Dictionary<Guid, int>> GetCurrentProductPricesAsync(IEnumerable<Guid> entityIds)
+    {
+        return _catalogQueries.GetCurrentPricesAsync(entityIds);
+    }
+
     public Task<bool> HasPurchasedAsync(Guid userId, Guid entityId)
     {
         return _purchaseQueries.HasPurchasedAsync(userId, entityId);

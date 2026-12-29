@@ -1,0 +1,44 @@
+using Shared.Tests;
+using Social.Domain.Trips;
+
+namespace Social.Tests.Integration.Seeds;
+
+internal static class TripSeed
+{
+    private static readonly DateOnly CreatedOn = new(2026, 12, 1);
+    private static readonly DateTime InvitedAt = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+    public static readonly Trip NamedViennaTrip = new(WellKnownUsers.Explorer, "Advent u Beču", new Destination("Beč", 48.2082, 16.3738), new TripPeriod(new DateOnly(2031, 12, 10), new DateOnly(2031, 12, 14)), CreatedOn);
+    public static readonly Trip UnnamedPragueTrip = new(WellKnownUsers.Explorer, null, new Destination("Prag", 50.0755, 14.4378), new TripPeriod(new DateOnly(2031, 5, 1), new DateOnly(2031, 5, 4)), CreatedOn);
+    public static readonly Trip SecondExplorersBudapestTrip = new(WellKnownUsers.SecondExplorer, "Vikend u Budimpešti", new Destination("Budimpešta", 47.4979, 19.0402), new TripPeriod(new DateOnly(2031, 9, 5), new DateOnly(2031, 9, 7)), CreatedOn);
+
+    public static readonly Trip SecondDemoExplorersRomeTripWithoutInvitations = new(FollowSeed.SecondDemoExplorer, "Rim na proleće", new Destination("Rim", 41.9028, 12.4964), new TripPeriod(new DateOnly(2031, 4, 10), new DateOnly(2031, 4, 14)), CreatedOn);
+
+    public static readonly Trip SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation;
+    public static readonly Trip SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember;
+    public static readonly Trip SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation;
+
+    static TripSeed()
+    {
+        SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation = new(FollowSeed.SecondDemoExplorer, "Atina i ostrva", new Destination("Atina", 37.9838, 23.7275), new TripPeriod(new DateOnly(2031, 7, 1), new DateOnly(2031, 7, 10)), CreatedOn);
+        SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.ThirdDemoExplorer, InvitedAt);
+
+        SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember = new(FollowSeed.SecondDemoExplorer, "Pariz u oktobru", new Destination("Pariz", 48.8566, 2.3522), new TripPeriod(new DateOnly(2031, 10, 3), new DateOnly(2031, 10, 8)), CreatedOn);
+        SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.ThirdDemoExplorer, InvitedAt);
+        SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember.AcceptInvitation(FollowSeed.ThirdDemoExplorer, CreatedOn);
+
+        SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation = new(FollowSeed.SecondDemoExplorer, "Vikend u Sofiji", new Destination("Sofija", 42.6977, 23.3219), new TripPeriod(new DateOnly(2026, 12, 4), new DateOnly(2026, 12, 6)), CreatedOn);
+        SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.ThirdDemoExplorer, InvitedAt);
+    }
+
+    public static Trip[] All =>
+    [
+        NamedViennaTrip,
+        UnnamedPragueTrip,
+        SecondExplorersBudapestTrip,
+        SecondDemoExplorersRomeTripWithoutInvitations,
+        SecondDemoExplorersAthensTripWithThirdDemoExplorersInvitation,
+        SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember,
+        SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation
+    ];
+}

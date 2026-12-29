@@ -63,4 +63,24 @@ public class TourExecutionTests
 
         execution.CompletionPercentage.Should().Be(expectedPercentage);
     }
+
+    [Theory]
+    [InlineData(true, false, KeyPointStatus.Reached)]
+    [InlineData(true, true, KeyPointStatus.Reached)]
+    [InlineData(false, false, KeyPointStatus.Remaining)]
+    [InlineData(false, true, KeyPointStatus.Missed)]
+    public void Key_point_is_reached_once_completed_and_otherwise_remaining_until_the_session_is_abandoned(bool isCompleted, bool isAbandoned, KeyPointStatus expectedStatus)
+    {
+        var execution = CreateActiveExecution();
+        var keyPointId = Guid.NewGuid();
+        execution.CompleteKeyPoint(isCompleted ? keyPointId : Guid.NewGuid(), TourKeyPointCount);
+        if (isAbandoned)
+        {
+            execution.Abandon();
+        }
+
+        var status = execution.GetKeyPointStatus(keyPointId);
+
+        status.Should().Be(expectedStatus);
+    }
 }

@@ -26,6 +26,7 @@ namespace Social.Tests.Integration.Seeds;
 /// <item>DemoExplorer has a request to ThirdDemoExplorer awaiting an answer.</item>
 /// <item>ThirdExplorer follows DemoExplorer and SecondDemoExplorer, neither of whom follows back; with
 /// ThirdExplorer's follow of SecondExplorer they give the story viewing tests a follower of three users.</item>
+/// <item>SecondDemoExplorer and ThirdDemoExplorer follow each other, so they can invite each other to a trip.</item>
 /// </list>
 /// </summary>
 internal static class FollowSeed
@@ -74,6 +75,12 @@ internal static class FollowSeed
     public static readonly Follow DemoExplorerFollowsSecondDemoExplorer =
         new(DemoExplorer, SecondDemoExplorer);
 
+    public static readonly Follow SecondDemoExplorerFollowsThirdDemoExplorer =
+        new(SecondDemoExplorer, ThirdDemoExplorer);
+
+    public static readonly Follow ThirdDemoExplorerFollowsSecondDemoExplorer =
+        new(ThirdDemoExplorer, SecondDemoExplorer);
+
     public static readonly Follow FourthExplorerFollowsThirdExplorerWithRequestStillPending =
         new(FourthExplorer, ThirdExplorer);
 
@@ -86,6 +93,8 @@ internal static class FollowSeed
         DemoExplorerFollowsSecondDemoExplorer,
         FourthExplorerFollowsThirdExplorerWithRequestStillPending,
         ThirdExplorerFollowsDemoExplorer,
-        ThirdExplorerFollowsSecondDemoExplorer
+        ThirdExplorerFollowsSecondDemoExplorer,
+        SecondDemoExplorerFollowsThirdDemoExplorer,
+        ThirdDemoExplorerFollowsSecondDemoExplorer
     ];
 }

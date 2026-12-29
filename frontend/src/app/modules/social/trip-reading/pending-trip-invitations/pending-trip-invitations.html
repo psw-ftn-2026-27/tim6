@@ -1,0 +1,20 @@
+<section class="card stack">
+  <h2>Pending invitations</h2>
+
+  @if (loading()) {
+    <p>Loading invitations...</p>
+  } @else if (failed()) {
+    <p class="notice notice--danger" role="alert">Could not load the invitations.</p>
+  } @else if (invitations().length === 0) {
+    <p class="meta">No pending invitations.</p>
+  } @else {
+    <ul class="people">
+      @for (invitation of invitations(); track invitation.userId) {
+        <li>
+          {{ invitation.userEmail ?? invitation.userId }}
+          <span class="meta">Sent {{ invitation.sentAt | date: 'dd.MM.yyyy.' }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>
