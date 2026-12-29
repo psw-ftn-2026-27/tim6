@@ -43,7 +43,20 @@
       @for (conversation of conversations.value()?.items ?? []; track conversation.id) {
         <a class="card conversation-link" [routerLink]="['/social/messages', conversation.id]">
           <strong>{{ conversation.otherParticipantEmail ?? 'Unknown user' }}</strong>
-          <span class="meta">{{ conversation.createdAt | date: 'short' }}</span>
+          <span class="meta">{{ conversation.lastMessageAt | date: 'short' }}</span>
+          <span class="last-message" [class.last-message--unread]="conversation.unreadCount > 0">
+            {{ conversation.isLastMessageDeleted ? 'Message was deleted' : conversation.lastMessageContent }}
+          </span>
+          @if (conversation.unreadCount > 0) {
+            <span
+              class="badge unread-count"
+              role="img"
+              [attr.aria-label]="
+                conversation.unreadCount + (conversation.unreadCount === 1 ? ' unread message' : ' unread messages')
+              "
+              >{{ conversation.unreadCount }}</span
+            >
+          }
         </a>
       } @empty {
         <p>You have no direct conversations yet.</p>

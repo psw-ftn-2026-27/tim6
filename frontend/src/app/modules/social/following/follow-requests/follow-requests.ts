@@ -78,11 +78,12 @@ export class FollowRequests {
     this.error.set(null);
     try {
       await action();
-      this.sent.reload();
-      this.received.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, errorMessage));
     } finally {
+      // A failed command may still have changed the server state, so the lists are re-read either way.
+      this.sent.reload();
+      this.received.reload();
       this.pending.set(false);
     }
   }

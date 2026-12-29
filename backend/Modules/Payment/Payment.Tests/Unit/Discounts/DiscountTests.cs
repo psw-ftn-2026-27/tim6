@@ -163,6 +163,21 @@ public class DiscountTests
         reporting.Should().NotThrow();
     }
 
+    [Fact]
+    public void Discounted_price_is_the_regular_price_reduced_by_the_percentage_and_rounded_down()
+    {
+        var discount = new Discount(
+            WellKnownUsers.Explorer,
+            [Guid.NewGuid()],
+            30,
+            new DiscountPeriod(Today, Today.AddDays(3)),
+            Today);
+
+        var price = discount.PriceFor(199);
+
+        price.Should().Be(139);
+    }
+
     private static Discount CreateDiscountStartingInTwoDays()
     {
         return new Discount(

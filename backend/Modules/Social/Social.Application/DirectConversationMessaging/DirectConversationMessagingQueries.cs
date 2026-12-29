@@ -35,18 +35,14 @@ public sealed class DirectConversationMessagingQueries
     {
         var conversations = await _readRepository.GetMineAsync(
             userId, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
-        var otherUserIds = conversations.Items.SelectMany(conversation =>
-            conversation.ParticipantIds.Where(participantId => participantId != userId));
-        var users = await _identityApi.GetUsersByIdsAsync(otherUserIds);
+        var users = await _identityApi.GetUsersByIdsAsync(
+            conversations.Items.Select(conversation => conversation.OtherParticipantId));
         return new PageResult<ConversationSummaryDto>(conversations.Items.Select(conversation =>
-        {
-            var otherUserId = conversation.ParticipantIds.Single(id => id != userId);
-            return conversation with
+            conversation with
             {
-                OtherParticipantEmail = users.TryGetValue(otherUserId, out var user)
+                OtherParticipantEmail = users.TryGetValue(conversation.OtherParticipantId, out var user)
                     ? user.Email : null
-            };
-        }).ToList(), conversations.TotalCount);
+            }).ToList(), conversations.TotalCount);
     }
 
     public async Task<ConversationDto> GetConversationAsync(Guid userId, Guid conversationId)

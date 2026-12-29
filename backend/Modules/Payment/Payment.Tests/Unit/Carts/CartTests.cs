@@ -44,6 +44,23 @@ public class CartTests
         removal.Should().Throw<NotFoundException>();
     }
 
+    [Theory]
+    [InlineData(255)]
+    [InlineData(345)]
+    public void Item_whose_price_fell_or_rose_after_adding_is_marked_and_carries_both_prices(int currentPrice)
+    {
+        var cart = new Cart(WellKnownUsers.Explorer);
+        var entityId = Guid.NewGuid();
+        cart.AddItem(entityId, "Vinogradi Sremskih Karlovaca", 300);
+
+        cart.ChangeItemPrice(entityId, currentPrice);
+
+        var item = cart.Items.Should().ContainSingle().Subject;
+        item.IsPriceChanged.Should().BeTrue();
+        item.PriceWhenAdded.Should().Be(300);
+        item.Price.Should().Be(currentPrice);
+    }
+
     [Fact]
     public void Empty_cart_cannot_be_purchased()
     {

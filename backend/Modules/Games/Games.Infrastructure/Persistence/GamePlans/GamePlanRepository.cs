@@ -13,10 +13,23 @@ internal sealed class GamePlanRepository : IGamePlanRepository
         _dbContext = dbContext;
     }
 
+    public Task<GamePlan?> GetByIdAsync(Guid planId)
+    {
+        return _dbContext.GamePlans.FirstOrDefaultAsync(plan => plan.Id == planId);
+    }
+
     public Task<GamePlan?> GetActiveByExplorerAsync(Guid explorerId)
     {
         return _dbContext.GamePlans
             .FirstOrDefaultAsync(plan => plan.ExplorerId == explorerId && plan.Status == GamePlanStatus.Active);
+    }
+
+    public Task<List<GamePlan>> GetActiveWithChallengeAsync(Guid challengeId)
+    {
+        return _dbContext.GamePlans
+            .Where(plan => plan.Status == GamePlanStatus.Active
+                && plan.Steps.Any(step => step.ChallengeId == challengeId))
+            .ToListAsync();
     }
 
     public void Add(GamePlan plan)

@@ -176,6 +176,7 @@ public class LocationChallengeSolvingQueryTests : BaseIntegrationTest
                 .ToList(),
             null,
             null,
+            null,
             null);
         attempt.Should().BeEquivalentTo(expected, options => options.ComparingRecordsByMembers());
         attempt!.HiddenPoints.Should().Contain(point => point.Location == null);

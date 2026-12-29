@@ -1,5 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Neo4j.Driver;
+using Shared.Domain.Conversations;
 using Shared.Infrastructure;
 using Social.Application;
 using Social.Application.BlogAuthoring;
@@ -27,6 +30,9 @@ using Social.Application.StoryViewing;
 using Social.Application.TravelCollectionAuthoring;
 using Social.Application.TravelCollectionReading;
 using Social.Application.TravelCollections;
+using Social.Application.TripAuthoring;
+using Social.Application.TripReading;
+using Social.Application.Trips;
 using Social.Contracts;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
@@ -38,6 +44,7 @@ using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Stories;
 using Social.Infrastructure.Persistence.TravelCollections;
+using Social.Infrastructure.Persistence.Trips;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.Experiences;
 using Social.Application.Conversations;
@@ -52,6 +59,11 @@ public static class SocialModuleExtensions
     public static IServiceCollection AddSocialModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddModuleDbContext<SocialDbContext>(configuration, "social");
+        services.AddSingleton(_ => CreateGraphDriver(configuration));
+        services.AddScoped<GraphOperations>();
+        services.AddScoped<GraphOperationsInterceptor>();
+        services.ConfigureDbContext<SocialDbContext>((provider, options) =>
+            options.AddInterceptors(provider.GetRequiredService<GraphOperationsInterceptor>()));
         services.AddHostedService<SocialModuleInitializer>();
         services.AddAutoMapper(mapper => mapper.AddProfile<SocialMapperProfile>());
 
@@ -74,6 +86,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IStoryReadRepository, StoryReadRepository>();
         services.AddScoped<ITravelCollectionRepository, TravelCollectionRepository>();
         services.AddScoped<ITravelCollectionReadRepository, TravelCollectionReadRepository>();
+        services.AddScoped<ITripRepository, TripRepository>();
+        services.AddScoped<ITripReadRepository, TripReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -91,6 +105,7 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubMembershipQueries>();
         services.AddScoped<ClubModerationService>();
         services.AddScoped<ClubModerationQueries>();
+        services.AddScoped<ConversationReader>();
         services.AddScoped<DirectConversationMessagingService>();
         services.AddScoped<DirectConversationMessagingQueries>();
         services.AddScoped<ClubInvitationsService>();
@@ -115,9 +130,17 @@ public static class SocialModuleExtensions
         services.AddScoped<TravelCollectionAuthoringService>();
         services.AddScoped<TravelCollectionAuthoringQueries>();
         services.AddScoped<TravelCollectionReadingQueries>();
+        services.AddScoped<TripAuthoringService>();
+        services.AddScoped<TripReadingQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 
         return services;
+    }
+
+    private static IDriver CreateGraphDriver(IConfiguration configuration)
+    {
+        var neo4j = configuration.GetSection("Neo4j");
+        return GraphDatabase.Driver(neo4j["Uri"], AuthTokens.Basic(neo4j["Username"], neo4j["Password"]));
     }
 }

@@ -5,5 +5,6 @@ namespace Social.Application.Conversations;
 public interface IChatMessageRepository
 {
     Task<ChatMessage?> GetByIdAsync(Guid id);
+    Task<List<ChatMessage>> GetUnreadFromOthersAsync(Guid conversationId, Guid readerId);
     void Add(ChatMessage message);
 }

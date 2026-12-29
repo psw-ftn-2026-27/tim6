@@ -23,5 +23,6 @@ internal static class GamePlanConfiguration
         builder.OwnsOne(plan => plan.End);
 
         builder.OwnsMany(plan => plan.Steps, steps => steps.ToJson());
+        builder.OwnsOne(plan => plan.BonusAward);
     }
 }

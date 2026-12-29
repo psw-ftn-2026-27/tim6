@@ -15,7 +15,7 @@ public class MyWalletQueryTests : BaseIntegrationTest
     public MyWalletQueryTests(PaymentApiFactory factory) : base(factory) { }
 
     [Fact]
-    public async Task Explorer_with_a_newly_opened_wallet_sees_a_zero_balance_and_no_transactions()
+    public async Task Explorer_with_a_newly_opened_wallet_sees_a_zero_balance_no_transactions_and_zero_spending_totals()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
@@ -23,6 +23,25 @@ public class MyWalletQueryTests : BaseIntegrationTest
 
         wallet!.Balance.Should().Be(0);
         wallet.Transactions.Should().BeEmpty();
+        wallet.TotalSpent.Should().Be(0);
+        wallet.TotalSavings.Should().Be(0);
+        wallet.PurchasedTourCount.Should().Be(0);
+        wallet.HasPurchasesWithoutRegularPrice.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Buyer_sees_their_spending_without_sent_gift_cards_their_savings_and_all_their_tours_without_others_purchases()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.SavingBuyer, "explorer");
+        var expectedSpent = WalletSeed.SavingBuyersWalletWithPaymentsAndSentGiftCard.Payments.Sum(payment => payment.Price);
+        var expectedTourCount = PurchaseTokenSeed.All.Count(token => token.UserId == WalletSeed.SavingBuyer);
+
+        var wallet = await client.GetFromJsonAsync<WalletDto>("/api/payment/wallets/mine", JsonOptions);
+
+        wallet!.TotalSpent.Should().Be(expectedSpent);
+        wallet.TotalSavings.Should().Be(140);
+        wallet.PurchasedTourCount.Should().Be(expectedTourCount);
+        wallet.HasPurchasesWithoutRegularPrice.Should().BeTrue();
     }
 
     [Fact]

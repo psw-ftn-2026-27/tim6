@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.ExplorerExperiences;
+using Games.Application.GamePlanning;
 using Games.Application.QuizAttempts;
 using Games.Application.Quizzes;
 using Games.Domain.ChallengeProgresses;
@@ -18,6 +19,7 @@ public sealed class QuizSolvingService
     private readonly IQuizAttemptRepository _attemptRepository;
     private readonly ExplorerExperienceLoader _experienceLoader;
     private readonly ExperienceAwarding _experienceAwarding;
+    private readonly ActivePlanSettlement _planSettlement;
     private readonly IUnitOfWork _unitOfWork;
 
     public QuizSolvingService(
@@ -26,6 +28,7 @@ public sealed class QuizSolvingService
         IQuizAttemptRepository attemptRepository,
         ExplorerExperienceLoader experienceLoader,
         ExperienceAwarding experienceAwarding,
+        ActivePlanSettlement planSettlement,
         IUnitOfWork unitOfWork)
     {
         _quizRepository = quizRepository;
@@ -33,6 +36,7 @@ public sealed class QuizSolvingService
         _attemptRepository = attemptRepository;
         _experienceLoader = experienceLoader;
         _experienceAwarding = experienceAwarding;
+        _planSettlement = planSettlement;
         _unitOfWork = unitOfWork;
     }
 
@@ -62,7 +66,10 @@ public sealed class QuizSolvingService
 
         var attempt = new QuizAttempt(quiz.Id, touristId, answers, score, xpAward, finishedAt);
         _attemptRepository.Add(attempt);
+        var endedPlanIds = await _planSettlement.SettleAfterSolvingAsync(progress, experience);
         await _unitOfWork.SaveChangesAsync();
+
+        await _planSettlement.CancelDeadlinesAsync(endedPlanIds);
 
         return attempt.Id;
     }

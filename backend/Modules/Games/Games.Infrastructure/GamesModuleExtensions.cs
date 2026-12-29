@@ -85,6 +85,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ISpotBankEntryRepository, SpotBankEntryRepository>();
         services.AddScoped<ISpotBankEntryReadRepository, SpotBankEntryReadRepository>();
         services.AddScoped<IGamePlanRepository, GamePlanRepository>();
+        services.AddScoped<IGamePlanReadRepository, GamePlanReadRepository>();
         services.AddScoped<IGroupHuntRepository, GroupHuntRepository>();
         services.AddScoped<IGroupHuntReadRepository, GroupHuntReadRepository>();
         services.AddScoped<IHuntWaitingRoomRepository, HuntWaitingRoomRepository>();
@@ -120,6 +121,9 @@ public static class GamesModuleExtensions
         services.AddScoped<GamePlanningQueries>();
         services.AddScoped<PlanStarter>();
         services.AddScoped<GamePlanningService>();
+        services.AddScoped<PlanSettler>();
+        services.AddScoped<ActivePlanSettlement>();
+        services.AddJobHandler<PlanDeadlineJobHandler>();
         services.AddScoped<SuggestionReviewer>();
         services.AddScoped<SpotSuggestionReviewingService>();
         services.AddScoped<SpotSuggestionReviewingQueries>();

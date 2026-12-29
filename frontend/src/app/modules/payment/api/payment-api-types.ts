@@ -30,6 +30,10 @@ export interface WalletDto {
   transactions: TransactionDto[];
   payments: PaymentDto[];
   saleIncomes: SaleIncomeDto[];
+  totalSpent: number;
+  totalSavings: number;
+  purchasedTourCount: number;
+  hasPurchasesWithoutRegularPrice: boolean;
 }
 
 export interface WalletSummaryDto {
@@ -114,7 +118,9 @@ export interface CouponDto {
 export interface CartItemDto {
   entityId: string;
   name: string;
+  priceWhenAdded: number;
   price: number;
+  isPriceChanged: boolean;
   isAvailable: boolean;
   couponDiscount: number;
   priceAfterCoupon: number;
