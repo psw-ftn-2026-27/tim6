@@ -33,6 +33,8 @@ public sealed class AudienceAnalyzer
             members);
     }
 
+    // A tourist can join only after completing one of the author's tours, and a completion is never undone,
+    // so every member has at least one tour here.
     private static AudienceMember ToMember(AudienceMembership membership, List<CompletedTour> authorsTours)
     {
         var differentTours = authorsTours
@@ -61,10 +63,12 @@ public sealed class AudienceAnalyzer
     // so it is about this author's tour exactly when that tour is among the ones its writer completed.
     private static double? AverageRating(List<AudienceMember> members, List<Experience> experiences)
     {
+        var completedTours = members
+            .SelectMany(member => member.CompletedTours)
+            .Select(tour => (tour.TouristId, tour.TourId))
+            .ToHashSet();
         var ratings = experiences
-            .Where(experience => members.Any(member =>
-                member.TouristId == experience.AuthorId
-                && member.CompletedTours.Any(tour => tour.TourId == experience.TourId)))
+            .Where(experience => completedTours.Contains((experience.AuthorId, experience.TourId)))
             .Select(experience => experience.Rating.Value)
             .ToList();
 
