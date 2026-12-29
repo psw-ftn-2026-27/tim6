@@ -1,0 +1,19 @@
+// The people on the left, the map and the proposals on the right. When both do not fit side by
+// side, the right column moves below the left one.
+.columns {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+// Without min-width a long email or the map could widen the page.
+.people-column {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.activity-column {
+  flex: 2 1 32rem;
+  min-width: 0;
+}

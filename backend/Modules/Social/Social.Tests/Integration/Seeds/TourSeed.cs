@@ -14,6 +14,8 @@ internal static class TourSeed
     public static readonly Tour PublishedSalashes;
     public static readonly Tour PublishedPalic;
     public static readonly Tour PublishedForestTrail;
+    public static readonly Tour ArchivedFortressWalk;
+    public static readonly Tour PublishedRumaNearTheEdgeOfTheNoviSadArea;
     public static readonly Tour PublishedOldCrafts;
     public static readonly Tour PublishedStreetArt;
     public static readonly Tour PublishedRiverIslands;
@@ -52,6 +54,20 @@ internal static class TourSeed
         PublishedForestTrail.AddKeyPoint("Brankov grob", "Kraj staze, na vrhu brda.", "/api/shared/images/brankov-grob.jpg", null, new Location(45.1600, 19.9100), false, new TourLength(1.9));
         PublishedForestTrail.Publish(new TourPrice(false, 250));
 
+        ArchivedFortressWalk = new(WellKnownUsers.SecondExplorer, "Šetnja Petrovaradinskom tvrđavom", "Tura vodi kroz Donju tvrđavu do sata na Gornjoj tvrđavi, uz priču o podzemnim hodnicima i pogled na Dunav i Novi Sad.", TourDifficulty.Easy, ["istorija"], new RecommendedGroupSize(1, 8));
+        ArchivedFortressWalk.AddTransportTime(TransportMode.Walking, 50);
+        ArchivedFortressWalk.AddKeyPoint("Donja tvrđava", "Polazna tačka ture, u podgrađu.", "/api/shared/images/donja-tvrdjava.jpg", null, new Location(45.2540, 19.8640), true, new TourLength(0));
+        ArchivedFortressWalk.AddKeyPoint("Sahat kula", "Kraj ture, kod sata na Gornjoj tvrđavi.", "/api/shared/images/sahat-kula.jpg", null, new Location(45.2523, 19.8617), true, new TourLength(0.9));
+        ArchivedFortressWalk.Publish(new TourPrice(false, 100));
+        ArchivedFortressWalk.Archive();
+
+        // Starts about 27 km from Novi Sad, but about 30.5 km from the rounded point the search uses.
+        PublishedRumaNearTheEdgeOfTheNoviSadArea = new(WellKnownUsers.SecondExplorer, "Šetnja kroz Rumu", "Tura vodi kroz centar Rume, od gradskog trga do parka, uz priču o nastanku grada i njegovim zanatlijama.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(1, 8));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddTransportTime(TransportMode.Walking, 40);
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski trg", "Polazna tačka ture, u centru.", "/api/shared/images/ruma-trg.jpg", null, new Location(45.0280, 19.8500), false, new TourLength(0));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski park", "Kraj ture, u parku.", "/api/shared/images/ruma-park.jpg", null, new Location(45.0250, 19.8450), true, new TourLength(0.6));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.Publish(new TourPrice(false, 100));
+
         PublishedOldCrafts = new(FollowSeed.DemoExplorer, "Stari zanati Novog Sada", "Tura obilazi preostale zanatske radionice u centru Novog Sada, od opančara do sajdžije, uz razgovor sa majstorima i kratku priču o esnafima.", TourDifficulty.Easy, ["zanati"], new RecommendedGroupSize(1, 8));
         PublishedOldCrafts.AddTransportTime(TransportMode.Walking, 60);
         PublishedOldCrafts.AddKeyPoint("Opančarska radnja", "Početak ture, kod poslednjeg opančara.", "/api/shared/images/opancar.jpg", null, new Location(45.2550, 19.8450), true, new TourLength(0));
@@ -85,5 +101,6 @@ internal static class TourSeed
     }
 
     public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail,
+        ArchivedFortressWalk, PublishedRumaNearTheEdgeOfTheNoviSadArea,
         PublishedOldCrafts, PublishedStreetArt, PublishedRiverIslands, PublishedNightSky, ArchivedOldRailway];
 }

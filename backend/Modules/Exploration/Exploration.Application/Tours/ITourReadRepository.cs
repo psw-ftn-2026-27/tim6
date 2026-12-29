@@ -1,6 +1,7 @@
 using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.TourBrowsing;
+using Exploration.Domain.Tours;
 using Shared.Domain;
 
 namespace Exploration.Application.Tours;
@@ -17,4 +18,7 @@ public interface ITourReadRepository
     Task<PageResult<TourCardDto>> SearchPublishedByNameAsync(string nameFragment, int page, int pageSize);
     Task<List<TourStartDto>> GetPublishedStartingWithinAsync(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude);
     Task<List<TourBasicsDto>> GetBasicsAsync(List<Guid> tourIds);
+    Task<List<PublishedTourLocationsDto>> GetPublishedLocationsAsync(
+        double minLatitude, double maxLatitude, double minLongitude, double maxLongitude,
+        List<TourDifficulty> difficulties, List<string> tags);
 }
