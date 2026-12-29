@@ -359,3 +359,28 @@ export interface QuestionnaireResultsDto {
   tourSuggestion: TourSuggestionDto | null;
   answers: SubmittedAnswerDto[];
 }
+
+export interface LocationSearchDto {
+  latitude: number;
+  longitude: number;
+  radiusKilometers: number;
+  difficulties: TourDifficulty[];
+  tags: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+}
+
+export interface RecordLocationSearchDto {
+  search: LocationSearchDto;
+  resultCount: number;
+}
+
+export interface TourNearLocationDto {
+  id: string;
+  name: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  price: number | null;
+  distanceInMeters: number;
+  nearestKeyPoint: LocationDto;
+}

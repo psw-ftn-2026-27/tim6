@@ -203,6 +203,23 @@ public class TripAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Deleted_trip_disappears_together_with_its_activity_proposals()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var tripId = TripSeed.SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember.Id;
+        var remainingProposalIds = ActivityProposalSeed.All
+            .Where(proposal => proposal.TripId != tripId)
+            .Select(proposal => proposal.Id);
+
+        var response = await client.DeleteAsync($"/api/social/trips/{tripId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Trips.Any(trip => trip.Id == tripId).Should().BeFalse();
+        assertContext.ActivityProposals.Select(proposal => proposal.Id).Should().BeEquivalentTo(remainingProposalIds);
+    }
+
+    [Fact]
     public async Task Another_users_trip_is_not_deleted()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

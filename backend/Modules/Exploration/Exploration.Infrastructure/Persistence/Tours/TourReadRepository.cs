@@ -110,6 +110,36 @@ internal sealed class TourReadRepository : ITourReadRepository
             .ToListAsync();
     }
 
+    public Task<List<PublishedTourLocationsDto>> GetPublishedLocationsAsync(
+        double minLatitude, double maxLatitude, double minLongitude, double maxLongitude,
+        List<TourDifficulty> difficulties, List<string> tags)
+    {
+        var published = _dbContext.Tours.Where(tour => tour.Status == TourStatus.Published
+            && tour.KeyPoints.Any(keyPoint =>
+                keyPoint.Location.Latitude >= minLatitude && keyPoint.Location.Latitude <= maxLatitude
+                && keyPoint.Location.Longitude >= minLongitude && keyPoint.Location.Longitude <= maxLongitude));
+        if (difficulties.Count > 0)
+        {
+            published = published.Where(tour => difficulties.Contains(tour.Difficulty));
+        }
+        if (tags.Count > 0)
+        {
+            var requestedTags = tags.Select(tag => tag.Trim().ToLower()).ToList();
+            published = published.Where(tour => tour.Tags.Any(tourTag => requestedTags.Contains(tourTag.Trim().ToLower())));
+        }
+
+        return published
+            .Select(tour => new PublishedTourLocationsDto(
+                tour.Id,
+                tour.Name,
+                tour.Difficulty,
+                tour.Tags,
+                tour.KeyPoints
+                    .Select(keyPoint => new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude))
+                    .ToList()))
+            .ToListAsync();
+    }
+
     public Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId)
     {
         return _dbContext.Tours

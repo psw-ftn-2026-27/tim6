@@ -219,4 +219,34 @@ public class TripTests
 
         acceptance.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void User_who_is_not_a_member_cannot_plan_activities()
+    {
+        var trip = CreateTrip(Today, Today.AddDays(3));
+
+        var planning = () => trip.EnsureCanPlan(WellKnownUsers.SecondExplorer, Today);
+
+        planning.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Activities_can_be_planned_on_the_last_day_of_the_trip()
+    {
+        var trip = CreateTripWithMember();
+
+        var planning = () => trip.EnsureCanPlan(MemberId, trip.Period.EndDate);
+
+        planning.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Activities_cannot_be_planned_after_the_last_day_of_the_trip()
+    {
+        var trip = CreateTripWithMember();
+
+        var planning = () => trip.EnsureCanPlan(MemberId, trip.Period.EndDate.AddDays(1));
+
+        planning.Should().Throw<DomainException>();
+    }
 }

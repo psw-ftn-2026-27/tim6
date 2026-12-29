@@ -3,6 +3,10 @@ using Shared.Tests;
 
 namespace Social.Tests.Integration.Seeds;
 
+/// <summary>
+/// Explorer and SecondExplorer share a club, so they can message each other in <see cref="Direct"/>.
+/// Explorer and ThirdExplorer have no connection, so <see cref="WithDeletedLastMessage"/> can only be read.
+/// </summary>
 internal static class ConversationSeed
 {
     public static readonly Conversation Direct = Conversation.CreateDirect(
@@ -17,6 +21,10 @@ internal static class ConversationSeed
     public static readonly ChatMessage ExplorersUnreadMessageToThirdExplorer;
     public static readonly ChatMessage ThirdExplorersUnreadMessage;
     public static readonly ChatMessage ThirdExplorersDeletedLastMessage;
+    public static readonly ChatMessage ExplorersMessageWithPublishedTour;
+    public static readonly ChatMessage ExplorersMessageWithPublishedBlog;
+    public static readonly ChatMessage ExplorersMessageWithArchivedTour;
+    public static readonly ChatMessage ExplorersMessageWithArchivedBlog;
     public static readonly Conversation WithoutMessages = Conversation.CreateDirect(
         WellKnownUsers.Explorer, FollowSeed.DemoExplorer);
 
@@ -32,9 +40,24 @@ internal static class ConversationSeed
         ThirdExplorersDeletedLastMessage = WithDeletedLastMessage.CreateMessage(
             FollowSeed.ThirdExplorer, "Pogrešna poruka.", DateTime.UtcNow.AddMinutes(-16));
         ThirdExplorersDeletedLastMessage.Delete(DateTime.UtcNow.AddMinutes(-15));
+
+        ExplorersMessageWithPublishedTour = WithDeletedLastMessage.CreateMessage(
+            WellKnownUsers.Explorer, "Pogledaj ovu turu.", DateTime.UtcNow.AddMinutes(-30),
+            new MessageAttachment(MessageAttachmentType.Tour, TourSeed.PublishedNightSky.Id));
+        ExplorersMessageWithPublishedBlog = WithDeletedLastMessage.CreateMessage(
+            WellKnownUsers.Explorer, "Pogledaj ovaj blog.", DateTime.UtcNow.AddMinutes(-29),
+            new MessageAttachment(MessageAttachmentType.Blog, BlogSeed.PublishedRiverbank.Id));
+        ExplorersMessageWithArchivedTour = WithDeletedLastMessage.CreateMessage(
+            WellKnownUsers.Explorer, "Ova tura je bila odlična.", DateTime.UtcNow.AddMinutes(-28),
+            new MessageAttachment(MessageAttachmentType.Tour, TourSeed.ArchivedOldRailway.Id));
+        ExplorersMessageWithArchivedBlog = WithDeletedLastMessage.CreateMessage(
+            WellKnownUsers.Explorer, "Ovaj blog je bio odličan.", DateTime.UtcNow.AddMinutes(-27),
+            new MessageAttachment(MessageAttachmentType.Blog, BlogSeed.ArchivedLakeTrip.Id));
     }
 
     public static object[] All => [Direct, ExplorersMessage, SecondExplorersMessage,
         WithDeletedLastMessage, ThirdExplorersReadMessage, ExplorersUnreadMessageToThirdExplorer,
-        ThirdExplorersUnreadMessage, ThirdExplorersDeletedLastMessage, WithoutMessages];
+        ThirdExplorersUnreadMessage, ThirdExplorersDeletedLastMessage, WithoutMessages,
+        ExplorersMessageWithPublishedTour, ExplorersMessageWithPublishedBlog,
+        ExplorersMessageWithArchivedTour, ExplorersMessageWithArchivedBlog];
 }

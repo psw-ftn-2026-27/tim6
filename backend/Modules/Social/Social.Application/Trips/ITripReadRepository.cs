@@ -10,4 +10,5 @@ public interface ITripReadRepository
     Task<TripDto?> GetByIdForMemberAsync(Guid id, Guid userId);
     Task<List<TripInvitationDto>> GetInvitationsAsync(Guid tripId);
     Task<List<ReceivedTripInvitationDto>> GetInvitationsForUserAsync(Guid userId);
+    Task<List<Guid>> GetCompanionIdsAsync(Guid userId, DateOnly date);
 }

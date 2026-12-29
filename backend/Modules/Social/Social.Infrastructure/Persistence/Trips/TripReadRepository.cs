@@ -69,4 +69,16 @@ internal sealed class TripReadRepository : ITripReadRepository
                 trip.Period.EndDate))
             .ToListAsync();
     }
+
+    public Task<List<Guid>> GetCompanionIdsAsync(Guid userId, DateOnly date)
+    {
+        return _dbContext.Trips
+            .Where(trip => trip.Period.StartDate <= date && trip.Period.EndDate >= date)
+            .Where(trip => trip.Members.Any(member => member.UserId == userId))
+            .SelectMany(trip => trip.Members)
+            .Where(member => member.UserId != userId)
+            .Select(member => member.UserId)
+            .Distinct()
+            .ToListAsync();
+    }
 }

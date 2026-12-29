@@ -13,36 +13,128 @@
     </p>
   }
 
-  <div class="filters">
-    <div class="field">
-      <label for="name-filter">Search by name</label>
-      <input id="name-filter" type="search" [formField]="form.name" />
-    </div>
+  @if (searchOpen()) {
+    <section class="card stack">
+      <div class="search-header">
+        <h2>Location search</h2>
+        <button class="button" type="button" (click)="closeSearch()">Close search</button>
+      </div>
 
-    <div class="field">
-      <label for="difficulty-filter">Difficulty</label>
-      <select id="difficulty-filter" [formField]="form.difficulty">
-        <option value="">All</option>
-        <option value="Easy">Easy</option>
-        <option value="Moderate">Moderate</option>
-        <option value="Hard">Hard</option>
-      </select>
-    </div>
-  </div>
+      <p class="meta">Click the map to choose a place. The circle shows the search area.</p>
 
-  @if (tours.isLoading()) {
-    <p>Loading tours...</p>
-  } @else if (tours.error()) {
-    <p class="notice notice--danger" role="alert">Could not load tours. Log in and try again.</p>
-  } @else if (visibleTours().length === 0) {
-    <div class="empty">
-      <p>No tours match the filter.</p>
-    </div>
-  } @else {
-    <div class="grid">
-      @for (tour of visibleTours(); track tour.id) {
-        <app-tour-card [tour]="tour" [canStart]="isExplorer()" />
+      <app-geographic-map
+        [pins]="resultPins()"
+        [circle]="circle()"
+        [selectionEnabled]="true"
+        (locationSelected)="pin.set($event)"
+      />
+
+      <form class="stack" (submit)="search($event)">
+        <div class="filters">
+          <div class="field">
+            <label for="search-radius">Radius</label>
+            <select id="search-radius" [formField]="searchForm.radius">
+              <option value="1">1 km</option>
+              <option value="5">5 km</option>
+              <option value="10">10 km</option>
+            </select>
+          </div>
+
+          <fieldset class="choices">
+            <legend>Difficulty</legend>
+            <label><input type="checkbox" [formField]="searchForm.easy" /> Easy</label>
+            <label><input type="checkbox" [formField]="searchForm.moderate" /> Moderate</label>
+            <label><input type="checkbox" [formField]="searchForm.hard" /> Hard</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="search-tags">Tags, separated by commas</label>
+            <input id="search-tags" type="text" [formField]="searchForm.tags" />
+          </div>
+
+          <div class="field">
+            <label for="search-min-price">Price from</label>
+            <input id="search-min-price" type="number" step="1" [formField]="searchForm.minPrice" />
+          </div>
+
+          <div class="field">
+            <label for="search-max-price">Price to</label>
+            <input id="search-max-price" type="number" step="1" [formField]="searchForm.maxPrice" />
+          </div>
+        </div>
+
+        @if (searchError()) {
+          <p class="notice notice--danger" role="alert">{{ searchError() }}</p>
+        }
+
+        <p class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="pin() === null || searchResults.isLoading()"
+          >
+            Search
+          </button>
+          @if (searchResults.isLoading()) {
+            <span class="meta">Searching...</span>
+          }
+        </p>
+      </form>
+    </section>
+
+    @if (shownResults(); as results) {
+      @if (results.totalCount === 0) {
+        <div class="empty">
+          <p>There are no tours in this area. Try a wider circle or remove some filters.</p>
+        </div>
+      } @else {
+        <p>{{ results.totalCount }} {{ results.totalCount === 1 ? 'tour' : 'tours' }} found</p>
+        @if (results.totalCount > results.items.length) {
+          <p class="meta">Showing the nearest {{ results.items.length }}.</p>
+        }
+        <ul class="results stack">
+          @for (tour of results.items; track tour.id) {
+            <li><app-tour-near-location-card [tour]="tour" /></li>
+          }
+        </ul>
       }
+    }
+  } @else {
+    <p>
+      <button class="button" type="button" (click)="openSearch()">Location search</button>
+    </p>
+
+    <div class="filters">
+      <div class="field">
+        <label for="name-filter">Search by name</label>
+        <input id="name-filter" type="search" [formField]="form.name" />
+      </div>
+
+      <div class="field">
+        <label for="difficulty-filter">Difficulty</label>
+        <select id="difficulty-filter" [formField]="form.difficulty">
+          <option value="">All</option>
+          <option value="Easy">Easy</option>
+          <option value="Moderate">Moderate</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
     </div>
+
+    @if (tours.isLoading()) {
+      <p>Loading tours...</p>
+    } @else if (tours.error()) {
+      <p class="notice notice--danger" role="alert">Could not load tours. Log in and try again.</p>
+    } @else if (visibleTours().length === 0) {
+      <div class="empty">
+        <p>No tours match the filter.</p>
+      </div>
+    } @else {
+      <div class="grid">
+        @for (tour of visibleTours(); track tour.id) {
+          <app-tour-card [tour]="tour" [canStart]="isExplorer()" />
+        }
+      </div>
+    }
   }
 </div>
