@@ -89,57 +89,6 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("ConversationParticipants", "social");
                 });
 
-            modelBuilder.Entity("Social.Domain.Audiences.AudienceMembership", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("JoinedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("LeftAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("OriginTourId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TouristId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TouristId", "AuthorId")
-                        .IsUnique()
-                        .HasFilter("\"LeftAt\" IS NULL");
-
-                    b.ToTable("AudienceMemberships", "social");
-                });
-
-            modelBuilder.Entity("Social.Domain.Audiences.DeclinedAudienceOffer", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("TourCompletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("TouristId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TouristId", "AuthorId", "TourCompletedAt")
-                        .IsUnique();
-
-                    b.ToTable("DeclinedAudienceOffers", "social");
-                });
-
             modelBuilder.Entity("Social.Domain.Blogs.Blog", b =>
                 {
                     b.Property<Guid>("Id")
