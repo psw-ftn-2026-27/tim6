@@ -150,6 +150,7 @@ export interface ConversationDto {
   contextId: string | null;
   participants: ConversationParticipantDto[];
   createdAt: string;
+  canMessage: boolean;
 }
 
 export interface ConversationSummaryDto {
@@ -162,6 +163,16 @@ export interface ConversationSummaryDto {
   unreadCount: number;
 }
 
+export type MessageAttachmentType = 'Tour' | 'Blog';
+
+export interface MessageAttachmentDto {
+  type: MessageAttachmentType;
+  referenceId: string;
+  isAvailable: boolean;
+  name: string | null;
+  description: string | null;
+}
+
 export interface ChatMessageDto {
   id: string;
   conversationId: string;
@@ -171,6 +182,8 @@ export interface ChatMessageDto {
   isDeleted: boolean;
   deletedAt: string | null;
   isRead: boolean;
+  isEdited: boolean;
+  attachment: MessageAttachmentDto | null;
 }
 
 export interface MessageCursorDto {
@@ -187,6 +200,7 @@ export interface MessagePageDto {
 export interface ConversationUserDto {
   userId: string;
   email: string | null;
+  canMessage: boolean;
 }
 
 export interface UserSearchPageDto {
@@ -194,8 +208,23 @@ export interface UserSearchPageDto {
   totalCount: number;
 }
 
+export interface SendAttachmentDto {
+  type: MessageAttachmentType;
+  referenceId: string;
+}
+
 export interface SendMessageDto {
   content: string;
+  attachment: SendAttachmentDto | null;
+}
+
+export interface EditMessageDto {
+  content: string;
+}
+
+export interface AttachmentOptionDto {
+  id: string;
+  name: string;
 }
 
 export interface ClubInvitationDto {
