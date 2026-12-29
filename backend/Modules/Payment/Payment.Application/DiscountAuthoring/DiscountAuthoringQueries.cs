@@ -67,6 +67,7 @@ public sealed class DiscountAuthoringQueries
 
         return new DiscountReportDto(
             discount.Percentage,
+            DiscountTiersDto.From(discount.Tiers),
             period.Start,
             period.End,
             precedingPeriod.Start,

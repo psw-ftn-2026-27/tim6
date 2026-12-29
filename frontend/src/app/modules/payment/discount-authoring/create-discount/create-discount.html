@@ -31,15 +31,7 @@
       }
     </fieldset>
 
-    <div class="field">
-      <label for="percentage">Procenat (%)</label>
-      <input id="percentage" type="number" step="1" [formField]="form.percentage" />
-      @if (form.percentage().touched()) {
-        @for (message of form.percentage().errors(); track $index) {
-          <p class="error">{{ message.message }}</p>
-        }
-      }
-    </div>
+    <app-discount-value-fields [fields]="form.discountValue" />
 
     <div class="field">
       <label for="start">Početak</label>

@@ -36,6 +36,19 @@ public sealed class DiscountAuthoringController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("tiered")]
+    public async Task<ActionResult<Guid>> CreateTiered(SaveTieredDiscountDto dto)
+    {
+        return await _discountAuthoringService.CreateTieredDiscountAsync(User.GetUserId(), dto);
+    }
+
+    [HttpPut("{id:guid}/tiered")]
+    public async Task<ActionResult> ChangeTiered(Guid id, SaveTieredDiscountDto dto)
+    {
+        await _discountAuthoringService.ChangeTieredDiscountAsync(User.GetUserId(), id, dto);
+        return NoContent();
+    }
+
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id)
     {
