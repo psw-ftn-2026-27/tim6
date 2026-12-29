@@ -1,9 +1,7 @@
-using Exploration.Contracts;
 using Identity.Contracts;
 using Shared.Domain;
 using Shared.Domain.Conversations;
 using Shared.Domain.Exceptions;
-using Social.Application.Blogs;
 using Social.Application.Conversations;
 
 namespace Social.Application.DirectConversationMessaging;
@@ -12,25 +10,22 @@ public sealed class DirectConversationMessagingQueries
 {
     private readonly IConversationRepository _conversationRepository;
     private readonly IConversationReadRepository _readRepository;
-    private readonly IBlogReadRepository _blogReadRepository;
     private readonly UserConnectionLoader _connectionLoader;
+    private readonly AttachmentContentLoader _attachmentContentLoader;
     private readonly IIdentityApi _identityApi;
-    private readonly IExplorationApi _explorationApi;
 
     public DirectConversationMessagingQueries(
         IConversationRepository conversationRepository,
         IConversationReadRepository readRepository,
-        IBlogReadRepository blogReadRepository,
         UserConnectionLoader connectionLoader,
-        IIdentityApi identityApi,
-        IExplorationApi explorationApi)
+        AttachmentContentLoader attachmentContentLoader,
+        IIdentityApi identityApi)
     {
         _conversationRepository = conversationRepository;
         _readRepository = readRepository;
-        _blogReadRepository = blogReadRepository;
         _connectionLoader = connectionLoader;
+        _attachmentContentLoader = attachmentContentLoader;
         _identityApi = identityApi;
-        _explorationApi = explorationApi;
     }
 
     public async Task<Social.Application.Conversations.UserSearchPageDto> SearchUsersAsync(
@@ -85,24 +80,13 @@ public sealed class DirectConversationMessagingQueries
         await EnsureAccessAsync(userId, conversationId);
         var messages = await _readRepository.GetMessagesAsync(
             conversationId, cursor, afterCursor, Math.Clamp(pageSize, 1, 100));
-        return messages with { Items = await WithAttachmentCardsAsync(messages.Items) };
+        return messages with { Items = await _attachmentContentLoader.WithCardsAsync(messages.Items) };
     }
 
-    public async Task<PageResult<AttachmentOptionDto>> GetAttachmentOptionsAsync(
-        MessageAttachmentType type, string? nameFragment, int page, int pageSize)
-    {
-        var fragment = (nameFragment ?? "").Trim();
-        page = Math.Max(page, 1);
-        pageSize = Math.Clamp(pageSize, 1, 100);
-
-        return type switch
-        {
-            MessageAttachmentType.Tour => await SearchPublishedToursAsync(fragment, page, pageSize),
-            MessageAttachmentType.Blog =>
-                await _blogReadRepository.SearchPublishedByTitleAsync(fragment, page, pageSize),
-            _ => throw new ArgumentOutOfRangeException(nameof(type))
-        };
-    }
+    public Task<PageResult<AttachmentOptionDto>> GetAttachmentOptionsAsync(
+        MessageAttachmentType type, string? nameFragment, int page, int pageSize) =>
+        _attachmentContentLoader.SearchPublishedAsync(
+            type, (nameFragment ?? "").Trim(), Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
 
     public async Task EnsureAccessAsync(Guid userId, Guid conversationId)
     {
@@ -112,61 +96,4 @@ public sealed class DirectConversationMessagingQueries
             throw new NotFoundException($"Conversation {conversationId} does not exist.");
         }
     }
-
-    private async Task<PageResult<AttachmentOptionDto>> SearchPublishedToursAsync(
-        string nameFragment, int page, int pageSize)
-    {
-        var found = await _explorationApi.SearchPublishedToursByNameAsync(nameFragment, page, pageSize);
-        return new PageResult<AttachmentOptionDto>(
-            found.Items.Select(tour => new AttachmentOptionDto(tour.TourId, tour.Name)).ToList(),
-            found.TotalCount);
-    }
-
-    private async Task<List<ChatMessageDto>> WithAttachmentCardsAsync(List<ChatMessageDto> messages)
-    {
-        var attachments = messages.Select(message => message.Attachment).OfType<MessageAttachmentDto>().ToList();
-        var tours = await GetPublishedTourCardsAsync(ReferenceIdsOf(attachments, MessageAttachmentType.Tour));
-        var blogs = await GetPublishedBlogCardsAsync(ReferenceIdsOf(attachments, MessageAttachmentType.Blog));
-
-        return messages.Select(message => message.Attachment is null
-            ? message
-            : message with
-            {
-                Attachment = (message.Attachment.Type == MessageAttachmentType.Tour ? tours : blogs)
-                    .GetValueOrDefault(message.Attachment.ReferenceId, message.Attachment)
-            }).ToList();
-    }
-
-    private async Task<Dictionary<Guid, MessageAttachmentDto>> GetPublishedTourCardsAsync(List<Guid> tourIds)
-    {
-        if (tourIds.Count == 0)
-        {
-            return [];
-        }
-
-        var cards = await _explorationApi.GetTourCardsAsync(tourIds);
-        return cards.Values.Where(card => card.IsPublished).ToDictionary(
-            card => card.TourId,
-            card => new MessageAttachmentDto(
-                MessageAttachmentType.Tour, card.TourId, true, card.Name, card.Description));
-    }
-
-    private async Task<Dictionary<Guid, MessageAttachmentDto>> GetPublishedBlogCardsAsync(List<Guid> blogIds)
-    {
-        if (blogIds.Count == 0)
-        {
-            return [];
-        }
-
-        var cards = await _blogReadRepository.GetPublishedCardsAsync(blogIds);
-        return cards.ToDictionary(
-            card => card.BlogId,
-            card => new MessageAttachmentDto(
-                MessageAttachmentType.Blog, card.BlogId, true, card.Title, card.Description));
-    }
-
-    private static List<Guid> ReferenceIdsOf(
-        List<MessageAttachmentDto> attachments, MessageAttachmentType type) =>
-        attachments.Where(attachment => attachment.Type == type)
-            .Select(attachment => attachment.ReferenceId).Distinct().ToList();
 }

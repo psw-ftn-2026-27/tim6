@@ -1,8 +1,6 @@
-using Exploration.Contracts;
 using Identity.Contracts;
 using Shared.Domain.Conversations;
 using Shared.Domain.Exceptions;
-using Social.Application.Blogs;
 using Social.Application.Conversations;
 using Social.Domain.Conversations;
 
@@ -12,38 +10,32 @@ public sealed class DirectConversationMessagingService
 {
     private readonly IConversationRepository _conversationRepository;
     private readonly IChatMessageRepository _messageRepository;
-    private readonly IBlogRepository _blogRepository;
     private readonly IIdentityApi _identityApi;
-    private readonly IExplorationApi _explorationApi;
     private readonly IConversationNotifier _notifier;
     private readonly ConversationReader _conversationReader;
     private readonly UserConnectionLoader _connectionLoader;
-    private readonly MessageAttachmentVerifier _attachmentVerifier;
+    private readonly MessageAttachmentLoader _attachmentLoader;
     private readonly DirectMessenger _messenger;
     private readonly IUnitOfWork _unitOfWork;
 
     public DirectConversationMessagingService(
         IConversationRepository conversationRepository,
         IChatMessageRepository messageRepository,
-        IBlogRepository blogRepository,
         IIdentityApi identityApi,
-        IExplorationApi explorationApi,
         IConversationNotifier notifier,
         ConversationReader conversationReader,
         UserConnectionLoader connectionLoader,
-        MessageAttachmentVerifier attachmentVerifier,
+        MessageAttachmentLoader attachmentLoader,
         DirectMessenger messenger,
         IUnitOfWork unitOfWork)
     {
         _conversationRepository = conversationRepository;
         _messageRepository = messageRepository;
-        _blogRepository = blogRepository;
         _identityApi = identityApi;
-        _explorationApi = explorationApi;
         _notifier = notifier;
         _conversationReader = conversationReader;
         _connectionLoader = connectionLoader;
-        _attachmentVerifier = attachmentVerifier;
+        _attachmentLoader = attachmentLoader;
         _messenger = messenger;
         _unitOfWork = unitOfWork;
     }
@@ -77,7 +69,7 @@ public sealed class DirectConversationMessagingService
         }
 
         var connection = await LoadConnectionAsync(conversation, userId);
-        var attachment = dto.Attachment is null ? null : await AttachAsync(dto.Attachment);
+        var attachment = dto.Attachment is null ? null : await _attachmentLoader.LoadAsync(dto.Attachment);
         var message = _messenger.Send(
             conversation, userId, dto.Content, attachment, connection, DateTime.UtcNow);
         _messageRepository.Add(message);
@@ -125,35 +117,6 @@ public sealed class DirectConversationMessagingService
     {
         var otherParticipant = conversation.Participants.First(participant => participant.UserId != userId);
         return _connectionLoader.LoadAsync(userId, otherParticipant.UserId);
-    }
-
-    private Task<MessageAttachment> AttachAsync(SendAttachmentDto dto)
-    {
-        _attachmentVerifier.EnsureSupportedType(dto.Type);
-
-        return dto.Type switch
-        {
-            MessageAttachmentType.Tour => AttachTourAsync(dto.ReferenceId),
-            MessageAttachmentType.Blog => AttachBlogAsync(dto.ReferenceId),
-            _ => throw new ArgumentOutOfRangeException(nameof(dto))
-        };
-    }
-
-    private async Task<MessageAttachment> AttachTourAsync(Guid tourId)
-    {
-        var cards = await _explorationApi.GetTourCardsAsync([tourId]);
-        var card = cards.GetValueOrDefault(tourId)
-            ?? throw new NotFoundException($"Tour {tourId} does not exist.");
-
-        return _attachmentVerifier.AttachTour(tourId, card.IsPublished);
-    }
-
-    private async Task<MessageAttachment> AttachBlogAsync(Guid blogId)
-    {
-        var blog = await _blogRepository.GetByIdAsync(blogId)
-            ?? throw new NotFoundException($"Blog {blogId} does not exist.");
-
-        return _attachmentVerifier.AttachBlog(blog);
     }
 
     private async Task<Conversation> RequireConversation(Guid id) =>

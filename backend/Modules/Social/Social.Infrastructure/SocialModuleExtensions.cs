@@ -120,6 +120,8 @@ public static class SocialModuleExtensions
         services.AddScoped<ConversationReader>();
         services.AddScoped<UserConnectionLoader>();
         services.AddScoped<MessageAttachmentVerifier>();
+        services.AddScoped<MessageAttachmentLoader>();
+        services.AddScoped<AttachmentContentLoader>();
         services.AddScoped<DirectMessenger>();
         services.AddScoped<DirectConversationMessagingService>();
         services.AddScoped<DirectConversationMessagingQueries>();
