@@ -12,6 +12,8 @@ namespace Social.Tests.Integration.Seeds;
 /// that the tourist declined.</item>
 /// </list>
 /// Explorer is an active member of DemoExplorer's audience, so another tourist's membership exists too.
+/// FourthExplorer has no other connection with SecondDemoExplorer, whose audience FourthExplorer is in, nor
+/// with DemoExplorer, who is in FourthExplorer's audience, so only the audience lets them message each other.
 /// The aggregate is written as <c>Domain.Audiences.AudienceMembership</c> because inside
 /// <c>Social.Tests.Integration</c> its simple name means the test folder's namespace.
 /// </summary>
@@ -20,6 +22,8 @@ internal static class AudienceMembershipSeed
     public static readonly Domain.Audiences.AudienceMembership ThirdDemoExplorerInSecondDemoExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership ThirdDemoExplorerLeftSecondExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership ExplorerInDemoExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership FourthExplorerInSecondDemoExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership DemoExplorerInFourthExplorersAudience;
 
     static AudienceMembershipSeed()
     {
@@ -29,7 +33,12 @@ internal static class AudienceMembershipSeed
         ThirdDemoExplorerLeftSecondExplorersAudience.Leave();
 
         ExplorerInDemoExplorersAudience = new(WellKnownUsers.Explorer, FollowSeed.DemoExplorer, TourSeed.PublishedOldCrafts.Id);
+
+        FourthExplorerInSecondDemoExplorersAudience = new(FollowSeed.FourthExplorer, FollowSeed.SecondDemoExplorer, TourSeed.PublishedRiverIslands.Id);
+
+        DemoExplorerInFourthExplorersAudience = new(FollowSeed.DemoExplorer, FollowSeed.FourthExplorer, TourSeed.PublishedNightSky.Id);
     }
 
-    public static Domain.Audiences.AudienceMembership[] All => [ThirdDemoExplorerInSecondDemoExplorersAudience, ThirdDemoExplorerLeftSecondExplorersAudience, ExplorerInDemoExplorersAudience];
+    public static Domain.Audiences.AudienceMembership[] All => [ThirdDemoExplorerInSecondDemoExplorersAudience, ThirdDemoExplorerLeftSecondExplorersAudience, ExplorerInDemoExplorersAudience,
+        FourthExplorerInSecondDemoExplorersAudience, DemoExplorerInFourthExplorersAudience];
 }

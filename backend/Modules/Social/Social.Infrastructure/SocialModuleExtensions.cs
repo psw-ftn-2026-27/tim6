@@ -39,6 +39,7 @@ using Social.Application.TripReading;
 using Social.Application.Trips;
 using Social.Contracts;
 using Social.Domain.Audiences;
+using Social.Domain.Conversations;
 using Social.Domain.DismissedRecommendations;
 using Social.Domain.Experiences;
 using Social.Domain.Following;
@@ -116,6 +117,9 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubModerationService>();
         services.AddScoped<ClubModerationQueries>();
         services.AddScoped<ConversationReader>();
+        services.AddScoped<UserConnectionLoader>();
+        services.AddScoped<MessageAttachmentVerifier>();
+        services.AddScoped<DirectMessenger>();
         services.AddScoped<DirectConversationMessagingService>();
         services.AddScoped<DirectConversationMessagingQueries>();
         services.AddScoped<ClubInvitationsService>();

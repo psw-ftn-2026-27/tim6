@@ -44,6 +44,12 @@ internal static class ConversationConfiguration
         builder.Ignore(message => message.IsDeleted);
         builder.OwnsOne(message => message.Content, content =>
             content.Property(value => value.Value).HasColumnName("Content"));
+        builder.OwnsOne(message => message.Attachment, attachment =>
+        {
+            attachment.Property(value => value.Type).HasColumnName("AttachmentType")
+                .HasConversion<string>().HasMaxLength(20);
+            attachment.Property(value => value.ReferenceId).HasColumnName("AttachmentReferenceId");
+        });
         builder.HasOne<Conversation>().WithMany().HasForeignKey(message => message.ConversationId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(message => new { message.ConversationId, message.CreatedAt, message.Id });

@@ -22,4 +22,15 @@ internal sealed class AudienceMembershipReadRepository : IAudienceMembershipRead
                 membership.AuthorId, null, membership.OriginTourId, null, membership.JoinedAt))
             .ToListAsync();
     }
+
+    public Task<List<Guid>> GetUserIdsInSharedAudienceAsync(Guid userId, List<Guid> otherUserIds)
+    {
+        return _dbContext.AudienceMemberships
+            .Where(membership => membership.LeftAt == null &&
+                ((membership.TouristId == userId && otherUserIds.Contains(membership.AuthorId)) ||
+                 (membership.AuthorId == userId && otherUserIds.Contains(membership.TouristId))))
+            .Select(membership => membership.TouristId == userId ? membership.AuthorId : membership.TouristId)
+            .Distinct()
+            .ToListAsync();
+    }
 }

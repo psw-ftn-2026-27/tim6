@@ -104,9 +104,14 @@ internal sealed class ConversationReadRepository : IConversationReadRepository
     private static ConversationDto Map(Conversation value) => new(value.Id, value.Context.Type,
         value.Context.ContextId, value.Participants.Select(participant => new ConversationParticipantDto(
             participant.UserId, null, participant.Role, participant.Mute?.EndsAt,
-            participant.Mute?.IsPermanent ?? false)).ToList(), value.CreatedAt);
+            participant.Mute?.IsPermanent ?? false)).ToList(), value.CreatedAt, false);
 
     private static ChatMessageDto Map(ChatMessage value) => new(value.Id, value.ConversationId,
-        value.AuthorId, value.Content?.Value, value.CreatedAt, value.IsDeleted, value.DeletedAt,
-        value.ReadAt is not null);
+        value.AuthorId, value.IsDeleted ? null : value.Content?.Value, value.CreatedAt, value.IsDeleted,
+        value.DeletedAt, value.ReadAt is not null, value.EditedAt is not null,
+        value.IsDeleted || value.Attachment is null ? null : Map(value.Attachment));
+
+    // The content stays unavailable until the queries class finds it among the published ones.
+    private static MessageAttachmentDto Map(MessageAttachment value) =>
+        new(value.Type, value.ReferenceId, false, null, null);
 }

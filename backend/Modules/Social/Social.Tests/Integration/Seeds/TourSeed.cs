@@ -18,6 +18,7 @@ internal static class TourSeed
     public static readonly Tour PublishedStreetArt;
     public static readonly Tour PublishedRiverIslands;
     public static readonly Tour PublishedNightSky;
+    public static readonly Tour ArchivedOldRailway;
 
     static TourSeed()
     {
@@ -74,8 +75,15 @@ internal static class TourSeed
         PublishedNightSky.AddKeyPoint("Prva čistina", "Početak ture, na ivici šume.", "/api/shared/images/prva-cistina.jpg", null, new Location(45.1500, 19.8500), true, new TourLength(0));
         PublishedNightSky.AddKeyPoint("Druga čistina", "Kraj ture, na najtamnijem mestu.", "/api/shared/images/druga-cistina.jpg", null, new Location(45.1600, 19.8600), false, new TourLength(1.4));
         PublishedNightSky.Publish(new TourPrice(false, 200));
+
+        ArchivedOldRailway = new(WellKnownUsers.SecondExplorer, "Stara pruga kod Novog Sada", "Tura prati trasu nekadašnje pruge kod Novog Sada, od stare stanice do ostataka mosta, uz priču o železničarima koji su na njoj radili.", TourDifficulty.Easy, ["istorija"], new RecommendedGroupSize(1, 8));
+        ArchivedOldRailway.AddTransportTime(TransportMode.Walking, 60);
+        ArchivedOldRailway.AddKeyPoint("Stara stanica", "Početak ture, kod stare stanice.", "/api/shared/images/stara-stanica.jpg", null, new Location(45.2700, 19.8200), true, new TourLength(0));
+        ArchivedOldRailway.AddKeyPoint("Ostaci mosta", "Kraj ture, kod ostataka mosta.", "/api/shared/images/ostaci-mosta.jpg", null, new Location(45.2800, 19.8300), false, new TourLength(1.4));
+        ArchivedOldRailway.Publish(new TourPrice(false, 200));
+        ArchivedOldRailway.Archive();
     }
 
     public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail,
-        PublishedOldCrafts, PublishedStreetArt, PublishedRiverIslands, PublishedNightSky];
+        PublishedOldCrafts, PublishedStreetArt, PublishedRiverIslands, PublishedNightSky, ArchivedOldRailway];
 }

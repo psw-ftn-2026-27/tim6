@@ -15,6 +15,11 @@
   list-style: none;
 }
 
+// Only in a chat with attachments, so the tour chat keeps its spacing.
+.messages--spaced {
+  margin-bottom: var(--space-5);
+}
+
 .day {
   align-self: center;
   color: var(--color-text-muted);
@@ -75,6 +80,46 @@
   border-color: var(--color-border);
   color: var(--color-text-muted);
   font-style: italic;
+}
+
+// The edit field takes the place of the bubble.
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 70%;
+  width: 100%;
+}
+
+.edit-form textarea {
+  min-height: var(--control-height);
+  resize: vertical;
+  width: 100%;
+}
+
+.message--mine .edit-form .actions {
+  justify-content: flex-end;
+}
+
+.attachment {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 70%;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+}
+
+// The server sends the whole description; the card shows its first lines.
+.attachment__description {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  margin: 0;
+  overflow: hidden;
 }
 
 .message__info {
@@ -148,6 +193,28 @@
   min-height: var(--control-height);
   resize: vertical;
   width: 100%;
+}
+
+// With a third control in the row, the buttons move below the field on a narrow screen.
+.composer--attachable {
+  flex-wrap: wrap;
+}
+
+.composer--attachable .composer__field {
+  flex-basis: 14rem;
+}
+
+// A row of its own above the field.
+.chosen-attachment {
+  align-items: center;
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+
+.chosen-attachment__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 // Hidden from the eye, still read by screen readers.

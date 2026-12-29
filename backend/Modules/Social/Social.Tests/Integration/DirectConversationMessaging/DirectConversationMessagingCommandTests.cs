@@ -214,4 +214,139 @@ public class DirectConversationMessagingCommandTests : BaseIntegrationTest
         (await client.DeleteAsync(url)).StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await client.DeleteAsync(url)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task connected_user_sends_a_message_that_is_stored_with_its_text_time_and_attachment()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var sentAfter = DateTime.UtcNow;
+
+        var response = await client.PostAsJsonAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/messages",
+            new SendMessageDto("Pogledaj ovu turu", new SendAttachmentDto(
+                MessageAttachmentType.Tour, TourSeed.PublishedNightSky.Id)),
+            JsonOptions);
+
+        response.EnsureSuccessStatusCode();
+        var id = await response.Content.ReadFromJsonAsync<Guid>();
+        using var context = Factory.CreateContext<SocialDbContext>();
+        var stored = context.ChatMessages.Single(message => message.Id == id);
+        stored.Content!.Value.Should().Be("Pogledaj ovu turu");
+        stored.CreatedAt.Should().BeOnOrAfter(sentAfter.AddMilliseconds(-1));
+        stored.Attachment.Should().Be(
+            new MessageAttachment(MessageAttachmentType.Tour, TourSeed.PublishedNightSky.Id));
+    }
+
+    [Fact]
+    public async Task message_between_users_who_are_not_connected_is_not_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var beforeContext = Factory.CreateContext<SocialDbContext>();
+        var before = beforeContext.ChatMessages.Count();
+
+        var response = await client.PostAsJsonAsync(
+            $"/api/social/conversations/{ConversationSeed.WithDeletedLastMessage.Id}/messages",
+            new SendMessageDto("Da li ideš na turu?"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var afterContext = Factory.CreateContext<SocialDbContext>();
+        afterContext.ChatMessages.Should().HaveCount(before);
+    }
+
+    [Theory]
+    [InlineData(MessageAttachmentType.Tour)]
+    [InlineData(MessageAttachmentType.Blog)]
+    public async Task message_with_an_attachment_that_does_not_exist_is_not_stored(MessageAttachmentType type)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var beforeContext = Factory.CreateContext<SocialDbContext>();
+        var before = beforeContext.ChatMessages.Count();
+
+        var response = await client.PostAsJsonAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/messages",
+            new SendMessageDto("Pogledaj ovo", new SendAttachmentDto(type, Guid.NewGuid())),
+            JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var afterContext = Factory.CreateContext<SocialDbContext>();
+        afterContext.ChatMessages.Should().HaveCount(before);
+    }
+
+    [Fact]
+    public async Task message_with_an_archived_tour_is_not_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var beforeContext = Factory.CreateContext<SocialDbContext>();
+        var before = beforeContext.ChatMessages.Count();
+
+        var response = await client.PostAsJsonAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/messages",
+            new SendMessageDto("Pogledaj ovo", new SendAttachmentDto(
+                MessageAttachmentType.Tour, TourSeed.ArchivedOldRailway.Id)),
+            JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var afterContext = Factory.CreateContext<SocialDbContext>();
+        afterContext.ChatMessages.Should().HaveCount(before);
+    }
+
+    [Fact]
+    public async Task author_edits_their_message_and_the_new_text_and_time_of_editing_are_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/social/conversations/messages/{ConversationSeed.ExplorersMessage.Id}",
+            new EditMessageDto("Izmenjen pozdrav"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<SocialDbContext>();
+        var stored = context.ChatMessages.Single(message => message.Id == ConversationSeed.ExplorersMessage.Id);
+        stored.Content!.Value.Should().Be("Izmenjen pozdrav");
+        stored.EditedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task editing_another_participants_message_changes_nothing()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/social/conversations/messages/{ConversationSeed.ExplorersMessage.Id}",
+            new EditMessageDto("Tuđa izmena"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        AssertExplorersMessageIsUnchanged();
+    }
+
+    [Fact]
+    public async Task message_of_a_conversation_the_user_does_not_participate_in_does_not_exist_for_them()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "explorer");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/social/conversations/messages/{ConversationSeed.ExplorersMessage.Id}",
+            new EditMessageDto("Tuđa izmena"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        AssertExplorersMessageIsUnchanged();
+    }
+
+    [Fact]
+    public async Task unauthenticated_user_cannot_edit_a_message()
+    {
+        var response = await Factory.CreateClient().PutAsJsonAsync(
+            $"/api/social/conversations/messages/{ConversationSeed.ExplorersMessage.Id}",
+            new EditMessageDto("Nedozvoljena izmena"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private void AssertExplorersMessageIsUnchanged()
+    {
+        using var context = Factory.CreateContext<SocialDbContext>();
+        var stored = context.ChatMessages.Single(message => message.Id == ConversationSeed.ExplorersMessage.Id);
+        stored.Content.Should().Be(ConversationSeed.ExplorersMessage.Content);
+        stored.EditedAt.Should().BeNull();
+    }
 }
