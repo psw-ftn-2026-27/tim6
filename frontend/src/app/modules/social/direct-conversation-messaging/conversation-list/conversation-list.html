@@ -25,9 +25,13 @@
       @for (user of availableUsers(); track user.userId) {
         <div class="user-result">
           <span>{{ user.email ?? user.userId }}</span>
-          <button class="button" type="button" [disabled]="pending()" (click)="open(user.userId)">
-            Message
-          </button>
+          @if (user.canMessage) {
+            <button class="button" type="button" [disabled]="pending()" (click)="open(user.userId)">
+              Message
+            </button>
+          } @else {
+            <span class="meta">Not connected</span>
+          }
         </div>
       }
     }

@@ -322,6 +322,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("ReadAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -630,6 +633,29 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("Shared.Domain.Conversations.MessageAttachment", "Attachment", b1 =>
+                        {
+                            b1.Property<Guid>("ChatMessageId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ReferenceId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("AttachmentReferenceId");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("AttachmentType");
+
+                            b1.HasKey("ChatMessageId");
+
+                            b1.ToTable("ChatMessages", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ChatMessageId");
+                        });
+
                     b.OwnsOne("Shared.Domain.Conversations.MessageContent", "Content", b1 =>
                         {
                             b1.Property<Guid>("ChatMessageId")
@@ -647,6 +673,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ChatMessageId");
                         });
+
+                    b.Navigation("Attachment");
 
                     b.Navigation("Content");
                 });

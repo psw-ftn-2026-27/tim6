@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
 using Shared.Domain;
+using Shared.Domain.Conversations;
 using Social.Application.Conversations;
 using Social.Application.DirectConversationMessaging;
 
@@ -29,7 +30,13 @@ public sealed class DirectConversationMessagingController : ControllerBase
     [HttpGet("users")]
     public async Task<ActionResult<UserSearchPageDto>> SearchUsers(
         [FromQuery] string searchTerm, [FromQuery] int page = 1, [FromQuery] int pageSize = 20) =>
-        await _queries.SearchUsersAsync(searchTerm, page, pageSize);
+        await _queries.SearchUsersAsync(User.GetUserId(), searchTerm, page, pageSize);
+
+    [HttpGet("attachment-options")]
+    public async Task<ActionResult<PageResult<AttachmentOptionDto>>> GetAttachmentOptions(
+        [FromQuery] MessageAttachmentType type, [FromQuery] string? nameFragment = null,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20) =>
+        await _queries.GetAttachmentOptionsAsync(type, nameFragment, page, pageSize);
 
     [HttpGet("mine")]
     public async Task<ActionResult<PageResult<ConversationSummaryDto>>> GetMine(
@@ -53,12 +60,19 @@ public sealed class DirectConversationMessagingController : ControllerBase
 
     [HttpPost("{conversationId:guid}/messages")]
     public async Task<ActionResult<Guid>> Send(Guid conversationId, SendMessageDto dto) =>
-        await _service.SendAsync(User.GetUserId(), conversationId, dto.Content);
+        await _service.SendAsync(User.GetUserId(), conversationId, dto);
 
     [HttpPost("{conversationId:guid}/read")]
     public async Task<ActionResult> MarkAsRead(Guid conversationId)
     {
         await _service.MarkAsReadAsync(User.GetUserId(), conversationId);
+        return NoContent();
+    }
+
+    [HttpPut("messages/{messageId:guid}")]
+    public async Task<ActionResult> Edit(Guid messageId, EditMessageDto dto)
+    {
+        await _service.EditAsync(User.GetUserId(), messageId, dto);
         return NoContent();
     }
 
