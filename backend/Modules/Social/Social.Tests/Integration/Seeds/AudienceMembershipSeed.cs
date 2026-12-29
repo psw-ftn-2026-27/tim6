@@ -12,8 +12,9 @@ namespace Social.Tests.Integration.Seeds;
 /// that the tourist declined.</item>
 /// </list>
 /// Explorer is an active member of DemoExplorer's audience, so another tourist's membership exists too.
-/// FourthExplorer has no other connection with SecondDemoExplorer, whose audience FourthExplorer is in, nor
-/// with DemoExplorer, who is in FourthExplorer's audience, so only the audience lets them message each other.
+/// FourthExplorer has no other connection with DemoExplorer, whose audience FourthExplorer is in, nor
+/// with SecondDemoExplorer, who is in FourthExplorer's audience, so only the audience lets them message each other.
+/// SecondDemoExplorer's own audience has only ThirdDemoExplorer, which the audience analytics tests rely on.
 /// SecondExplorer is the author of the audience analytics tests. Besides ThirdDemoExplorer, who left, the audience has
 /// two active members: Explorer, who completed four of the author's tours, and SecondDemoExplorer, who completed one.
 /// The aggregate is written as <c>Domain.Audiences.AudienceMembership</c> because inside
@@ -24,8 +25,8 @@ internal static class AudienceMembershipSeed
     public static readonly Domain.Audiences.AudienceMembership ThirdDemoExplorerInSecondDemoExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership ThirdDemoExplorerLeftSecondExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership ExplorerInDemoExplorersAudience;
-    public static readonly Domain.Audiences.AudienceMembership FourthExplorerInSecondDemoExplorersAudience;
-    public static readonly Domain.Audiences.AudienceMembership DemoExplorerInFourthExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership FourthExplorerInDemoExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership SecondDemoExplorerInFourthExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership ExplorerInSecondExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership SecondDemoExplorerInSecondExplorersAudience;
 
@@ -38,9 +39,9 @@ internal static class AudienceMembershipSeed
 
         ExplorerInDemoExplorersAudience = new(WellKnownUsers.Explorer, FollowSeed.DemoExplorer, TourSeed.PublishedOldCrafts.Id);
 
-        FourthExplorerInSecondDemoExplorersAudience = new(FollowSeed.FourthExplorer, FollowSeed.SecondDemoExplorer, TourSeed.PublishedRiverIslands.Id);
+        FourthExplorerInDemoExplorersAudience = new(FollowSeed.FourthExplorer, FollowSeed.DemoExplorer, TourSeed.PublishedOldCrafts.Id);
 
-        DemoExplorerInFourthExplorersAudience = new(FollowSeed.DemoExplorer, FollowSeed.FourthExplorer, TourSeed.PublishedNightSky.Id);
+        SecondDemoExplorerInFourthExplorersAudience = new(FollowSeed.SecondDemoExplorer, FollowSeed.FourthExplorer, TourSeed.PublishedNightSky.Id);
 
         ExplorerInSecondExplorersAudience = new(WellKnownUsers.Explorer, WellKnownUsers.SecondExplorer, TourSeed.PublishedMonasteries.Id);
 
@@ -48,6 +49,6 @@ internal static class AudienceMembershipSeed
     }
 
     public static Domain.Audiences.AudienceMembership[] All => [ThirdDemoExplorerInSecondDemoExplorersAudience, ThirdDemoExplorerLeftSecondExplorersAudience, ExplorerInDemoExplorersAudience,
-        FourthExplorerInSecondDemoExplorersAudience, DemoExplorerInFourthExplorersAudience,
+        FourthExplorerInDemoExplorersAudience, SecondDemoExplorerInFourthExplorersAudience,
         ExplorerInSecondExplorersAudience, SecondDemoExplorerInSecondExplorersAudience];
 }

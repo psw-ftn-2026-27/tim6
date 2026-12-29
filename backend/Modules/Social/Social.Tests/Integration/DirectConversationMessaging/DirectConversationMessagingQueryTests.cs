@@ -130,8 +130,8 @@ public class DirectConversationMessagingQueryTests : BaseIntegrationTest
         // They share only a closed club.
         { FollowSeed.ThirdExplorer, FollowSeed.SecondDemoExplorer, false },
         // The searching user is in the found user's audience, and the other way round.
-        { FollowSeed.FourthExplorer, FollowSeed.SecondDemoExplorer, true },
         { FollowSeed.FourthExplorer, FollowSeed.DemoExplorer, true },
+        { FollowSeed.FourthExplorer, FollowSeed.SecondDemoExplorer, true },
         // The found user has left the searching user's audience.
         { WellKnownUsers.SecondExplorer, FollowSeed.ThirdDemoExplorer, false },
         // Users find themselves, but cannot message themselves.
