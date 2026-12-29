@@ -32,6 +32,22 @@ export interface MapCircle {
   radiusMeters: number;
 }
 
+export interface MapZone {
+  id: string;
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+  intensity: number;
+}
+
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
 @Component({
   selector: 'app-geographic-map',
   templateUrl: './geographic-map.html',
@@ -44,6 +60,7 @@ export interface MapCircle {
 })
 export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   readonly pins = input<readonly MapPin[]>([]);
+  readonly zones = input<readonly MapZone[]>([]);
   readonly path = input<readonly MapCoordinate[] | null>(null);
   readonly selectionEnabled = input(false);
   // With false, a selection click is still reported, but the map draws no marker of its own;
@@ -65,10 +82,13 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   readonly locationSelected = output<MapCoordinate>();
   readonly explorerMoved = output<MapCoordinate>();
   readonly pinSelected = output<string>();
+  readonly zoneSelected = output<string>();
+  readonly boundsChanged = output<MapBounds>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private map: L.Map | null = null;
   private pinLayer: L.LayerGroup | null = null;
+  private zoneLayer: L.LayerGroup | null = null;
   private pathLayer: L.LayerGroup | null = null;
   private selectedMarker: L.Marker | null = null;
   private explorerMarker: L.Marker | null = null;
@@ -82,6 +102,7 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   } as L.Routing.OSRMOptions);
   // Counts route requests, so an outcome of an older request can be recognised and ignored.
   private routeRequest = 0;
+  private lastBounds: MapBounds | null = null;
 
   ngAfterViewInit(): void {
     // One world, not repeated copies side by side: panning stops at the world's edges.
@@ -100,11 +121,14 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     }).addTo(this.map);
 
     this.pinLayer = L.layerGroup().addTo(this.map);
+    this.zoneLayer = L.layerGroup().addTo(this.map);
     this.pathLayer = L.layerGroup().addTo(this.map);
     this.routeLayer = L.layerGroup().addTo(this.map);
     this.map.on('click', this.handleClick, this);
+    this.map.on('moveend', this.reportBounds, this);
 
     this.renderPins();
+    this.renderZones();
     this.renderPath(this.path() !== null);
     if (this.route() !== null) {
       this.renderRoute();
@@ -112,6 +136,7 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     this.renderExplorerPosition();
     this.renderCircle();
     this.fitContent();
+    this.reportBounds();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -121,6 +146,10 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
 
     if (changes['pins']) {
       this.renderPins();
+    }
+
+    if (changes['zones']) {
+      this.renderZones();
     }
 
     if (changes['path']) {
@@ -172,6 +201,51 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
       }
     }
   }
+
+  private renderZones(): void {
+    this.zoneLayer?.clearLayers();
+    for (const zone of this.zones()) {
+      const rectangle = L.rectangle(
+        [
+          [zone.south, zone.west],
+          [zone.north, zone.east],
+        ],
+        {
+          className: 'geographic-map__zone',
+          fillOpacity: 0.12 + 0.68 * zone.intensity,
+          bubblingMouseEvents: false,
+        },
+      ).addTo(this.zoneLayer!);
+      rectangle.on('click', () => this.zoneSelected.emit(zone.id));
+    }
+  }
+
+  private readonly reportBounds = (): void => {
+    if (!this.map) {
+      return;
+    }
+
+    const visible = this.map.getBounds();
+    // At a small zoom the viewport can extend past the one world's edges.
+    const bounds: MapBounds = {
+      south: Math.max(-90, visible.getSouth()),
+      west: Math.max(-180, visible.getWest()),
+      north: Math.min(90, visible.getNorth()),
+      east: Math.min(180, visible.getEast()),
+    };
+    const previous = this.lastBounds;
+    if (
+      previous?.south === bounds.south &&
+      previous.west === bounds.west &&
+      previous.north === bounds.north &&
+      previous.east === bounds.east
+    ) {
+      return;
+    }
+
+    this.lastBounds = bounds;
+    this.boundsChanged.emit(bounds);
+  };
 
   private renderPath(emitLength: boolean): void {
     this.pathLayer?.clearLayers();

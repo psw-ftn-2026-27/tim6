@@ -299,6 +299,47 @@ protected readonly selected = computed(() =>
 
 Adresa, tipovi i imena polja u primeru su ilustracija; svaki tim koristi svoje.
 
+## Pravougaone zone i granice kadra
+
+Stranica prosleđuje `zones` (`MapZone[]`). Svaka zona ima `id`, geografske granice
+`south`, `west`, `north`, `east` i `intensity` od 0 do 1. Mapa crta pravougaonike
+bojom iz zajedničkog tokena `--color-accent`, sa jačinom ispune prema intenzitetu.
+Nova lista zamenjuje prethodne zone i ne pomera kadar.
+
+Klik na zonu emituje samo njen `id` kroz `zoneSelected`; mapa ne bira lokaciju, ne
+pomera simulator i ne prikazuje detalje. Ako se zona preklapa sa pinom sa `id`, klik
+na pin emituje `pinSelected`. Stranica čuva podatke o zonama i prikazuje detalje
+izabrane zone u svojoj sekciji.
+
+`boundsChanged` emituje `MapBounds` (`south`, `west`, `north`, `east`) posle prvog
+prikaza i posle završene promene kadra, bilo da je korisnik pomerio mapu ili ju je
+mapa sama pomerila. Iste granice se ne emituju ponovo. Stranica odlučuje da li će na
+osnovu njih učitati nove zone; mapa sama ne šalje zahtev serveru.
+
+```ts
+import { MapBounds, MapZone } from '../../../shared/geographic-map/geographic-map';
+
+protected readonly zones: MapZone[] = [
+  { id: 'zona-1', south: 45.25, west: 19.82, north: 45.28, east: 19.86, intensity: 0.7 },
+];
+
+protected onBoundsChanged(bounds: MapBounds): void {
+  // Stranica odlučuje kada će učitati podatke za ove granice.
+}
+
+protected onZoneSelected(id: string): void {
+  // Stranica nalazi zonu po id-u i prikazuje njene detalje.
+}
+```
+
+```html
+<app-geographic-map
+  [zones]="zones"
+  (boundsChanged)="onBoundsChanged($event)"
+  (zoneSelected)="onZoneSelected($event)"
+/>
+```
+
 ## Provera na svakih 10 sekundi
 
 Kad kartica traži da se nešto proverava u ponavljanju (E22, G22, a u Games-u čekaonica i igra
