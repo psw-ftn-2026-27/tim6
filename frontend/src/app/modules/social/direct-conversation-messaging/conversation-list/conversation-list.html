@@ -6,11 +6,16 @@
   }
 
   <section class="card stack">
-    <h2>Start a direct conversation</h2>
+    <h2>New conversation</h2>
     <form class="search" (submit)="search($event)">
       <div class="field">
         <label for="user-search">User email</label>
-        <input id="user-search" type="search" [formField]="searchForm.searchTerm" />
+        <input
+          id="user-search"
+          type="search"
+          placeholder="Search by email"
+          [formField]="searchForm.searchTerm"
+        />
       </div>
       <button class="button button--primary" type="submit" [disabled]="!searchForm().valid()">
         Search
