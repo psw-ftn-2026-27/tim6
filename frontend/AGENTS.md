@@ -295,8 +295,8 @@ component has the full usage, in Serbian.
   its colour. Zones never fit or move the view. Clicking a zone with `id` emits only
   `zoneSelected`; without `id` it behaves like a map click. A pin with `id` wins where they
   overlap. `boundsChanged` reports the first visible bounds and each changed view after
-  movement ends. `center` recentres the view on its point at the current zoom, after any
-  fitting for pins, path, route or circle.
+  movement ends. `center` recentres the view on its point at zoom 14 or the current zoom if
+  higher, after any fitting for pins, path, route or circle.
 - `circle` is `{ center, radiusMeters }`: at most one circle, drawn exactly as given (the
   map computes nothing), redrawn when it changes, removed on `null`. While it is set, the
   view fits the whole circle together with the pins, the path and the route points. The

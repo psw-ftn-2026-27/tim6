@@ -405,7 +405,7 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   private centerOnPoint(): void {
     const center = this.center();
     if (center !== null && this.map) {
-      this.map.setView([center.latitude, center.longitude], this.map.getZoom());
+      this.map.setView([center.latitude, center.longitude], Math.max(this.map.getZoom(), 14));
     }
   }
 

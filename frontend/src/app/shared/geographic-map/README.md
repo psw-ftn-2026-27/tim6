@@ -320,7 +320,8 @@ mapa sama pomerila. Iste granice se ne emituju ponovo. Stranica odlučuje da li 
 osnovu njih učitati nove zone; mapa sama ne šalje zahtev serveru.
 
 `center` prima `MapCoordinate | null`. Kada dobije tačku, mapa se centrira na nju
-uz trenutni zum. Početni kadar se prvo uklapa prema pinovima, putanji, ruti i krugu,
+uz zum od najmanje 14; ako je već bliže, zadržava trenutni zum. Početni kadar se prvo
+uklapa prema pinovima, putanji, ruti i krugu,
 pa se zatim centrira na prosleđenu tačku. Ako se ti podaci promene, kadar se ponovo
 uklapa i centrira. Zona sama nikada ne utiče na kadar.
 
