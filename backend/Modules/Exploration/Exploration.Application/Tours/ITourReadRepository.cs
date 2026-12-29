@@ -1,3 +1,4 @@
+using Exploration.Application.CompletedTourSharing;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Shared.Domain;
@@ -11,4 +12,7 @@ public interface ITourReadRepository
     Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId);
     Task<TourPreviewDto?> GetPublishedPreviewAsync(Guid tourId);
     Task<bool> IsPublishedAsync(Guid tourId);
+    Task<List<Guid>> GetPublishedIdsByAuthorAsync(Guid authorId);
+    Task<List<TourCardDto>> GetCardsAsync(List<Guid> tourIds);
+    Task<PageResult<TourCardDto>> SearchPublishedByNameAsync(string nameFragment, int page, int pageSize);
 }

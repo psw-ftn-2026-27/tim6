@@ -9,4 +9,5 @@ public interface ITourExecutionReadRepository
     Task<List<UnlockedKeyPointDto>> GetUnlockedSecretsAsync(Guid touristId, Guid tourId);
     Task<List<CompletedTourDto>> GetCompletedToursByUsersAsync(List<Guid> userIds);
     Task<List<Guid>> GetUserIdsWithCompletedTourTaggedAsync(List<string> tags);
+    Task<List<TourActivityDto>> GetActivityByUsersAsync(Guid tourId, List<Guid> userIds);
 }
