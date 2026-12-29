@@ -24,6 +24,23 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SearchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LocationSearches", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +380,96 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ConversationParticipants", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Center", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchFilters", "Filters", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.PrimitiveCollection<string[]>("Difficulties")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.PrimitiveCollection<List<string>>("Tags")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+
+                            b1.OwnsOne("Exploration.Domain.LocationSearches.PriceRange", "PriceRange", b2 =>
+                                {
+                                    b2.Property<Guid>("SearchFiltersLocationSearchId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int?>("Maximum")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<int?>("Minimum")
+                                        .HasColumnType("integer");
+
+                                    b2.HasKey("SearchFiltersLocationSearchId");
+
+                                    b2.ToTable("LocationSearches", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SearchFiltersLocationSearchId");
+                                });
+
+                            b1.Navigation("PriceRange")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchRadius", "Radius", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Kilometers")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.Navigation("Center")
+                        .IsRequired();
+
+                    b.Navigation("Filters")
+                        .IsRequired();
+
+                    b.Navigation("Radius")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>

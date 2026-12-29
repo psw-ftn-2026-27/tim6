@@ -1,0 +1,20 @@
+<article class="card stack">
+  <h3>{{ tour().name }}</h3>
+  <p class="meta">Distance: {{ (tour().distanceInMeters / 1000).toFixed(1) }} km</p>
+  <p class="meta">Difficulty: {{ tour().difficulty }}</p>
+  @if (tour().price === null) {
+    <p class="meta">Price not available</p>
+  } @else {
+    <p class="meta">Price: {{ tour().price }} EC</p>
+  }
+  @if (tour().tags.length > 0) {
+    <ul class="tags">
+      @for (tag of tour().tags; track tag) {
+        <li>{{ tag }}</li>
+      }
+    </ul>
+  }
+  <p>
+    <a class="button" [routerLink]="['/exploration/tours', tour().id]">Details</a>
+  </p>
+</article>
