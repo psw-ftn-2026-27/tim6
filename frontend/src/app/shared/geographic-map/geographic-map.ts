@@ -33,12 +33,13 @@ export interface MapCircle {
 }
 
 export interface MapZone {
-  id: string;
+  id?: string;
   south: number;
   west: number;
   north: number;
   east: number;
   intensity: number;
+  appearance?: 'fill' | 'outline' | 'both';
 }
 
 export interface MapBounds {
@@ -61,6 +62,7 @@ export interface MapBounds {
 export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   readonly pins = input<readonly MapPin[]>([]);
   readonly zones = input<readonly MapZone[]>([]);
+  readonly center = input<MapCoordinate | null>(null);
   readonly path = input<readonly MapCoordinate[] | null>(null);
   readonly selectionEnabled = input(false);
   // With false, a selection click is still reported, but the map draws no marker of its own;
@@ -125,7 +127,6 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     this.pathLayer = L.layerGroup().addTo(this.map);
     this.routeLayer = L.layerGroup().addTo(this.map);
     this.map.on('click', this.handleClick, this);
-    this.map.on('moveend', this.reportBounds, this);
 
     this.renderPins();
     this.renderZones();
@@ -136,6 +137,8 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     this.renderExplorerPosition();
     this.renderCircle();
     this.fitContent();
+    this.centerOnPoint();
+    this.map.on('moveend', this.reportBounds, this);
     this.reportBounds();
   }
 
@@ -174,8 +177,12 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
       this.selectedMarker = null;
     }
 
-    if (changes['pins'] || changes['path'] || changes['route'] || changes['circle']) {
+    const contentChanged = changes['pins'] || changes['path'] || changes['route'] || changes['circle'];
+    if (contentChanged) {
       this.fitContent();
+    }
+    if (changes['center'] || (contentChanged && this.center() !== null)) {
+      this.centerOnPoint();
     }
   }
 
@@ -205,18 +212,22 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   private renderZones(): void {
     this.zoneLayer?.clearLayers();
     for (const zone of this.zones()) {
+      const appearance = zone.appearance ?? 'both';
       const rectangle = L.rectangle(
         [
           [zone.south, zone.west],
           [zone.north, zone.east],
         ],
         {
-          className: 'geographic-map__zone',
-          fillOpacity: 0.12 + 0.68 * zone.intensity,
-          bubblingMouseEvents: false,
+          className: `geographic-map__zone geographic-map__zone--${appearance}`,
+          fillOpacity: appearance === 'outline' ? 0 : 0.12 + 0.68 * zone.intensity,
+          bubblingMouseEvents: zone.id === undefined,
         },
       ).addTo(this.zoneLayer!);
-      rectangle.on('click', () => this.zoneSelected.emit(zone.id));
+      const id = zone.id;
+      if (id !== undefined) {
+        rectangle.on('click', () => this.zoneSelected.emit(id));
+      }
     }
   }
 
@@ -388,6 +399,13 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
       this.map?.setView(coordinates[0], 13);
     } else if (coordinates.length > 1) {
       this.map?.fitBounds(L.latLngBounds(coordinates), { padding: [24, 24] });
+    }
+  }
+
+  private centerOnPoint(): void {
+    const center = this.center();
+    if (center !== null && this.map) {
+      this.map.setView([center.latitude, center.longitude], this.map.getZoom());
     }
   }
 
