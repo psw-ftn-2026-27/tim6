@@ -15,6 +15,9 @@ internal static class RecordedPositionConfiguration
     {
         builder.HasIndex(position => position.ExecutionId);
 
+        // Positions recorded before segments existed belong to the first one.
+        builder.Property(position => position.Segment).HasDefaultValue(1);
+
         builder.OwnsOne(position => position.Location);
     }
 }

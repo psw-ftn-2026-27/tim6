@@ -6,7 +6,10 @@ namespace Exploration.Domain.TourExecutions;
 
 public sealed class TourExecution : AggregateRoot
 {
+    private static readonly TimeSpan ResumeWindow = TimeSpan.FromDays(7);
+
     private readonly List<CompletedKeyPoint> _completedKeyPoints = [];
+    private readonly List<ActivePeriod> _activePeriods = [];
 
     public Guid TouristId { get; private set; }
     public Guid TourId { get; private set; }
@@ -17,6 +20,9 @@ public sealed class TourExecution : AggregateRoot
     public DateTime? EndedAt { get; private set; }
     public double CompletionPercentage { get; private set; }
     public IReadOnlyList<CompletedKeyPoint> CompletedKeyPoints => _completedKeyPoints;
+    public IReadOnlyList<ActivePeriod> ActivePeriods => _activePeriods;
+    // An execution stored before periods were recorded has none and is in its first segment.
+    public int CurrentSegment => Math.Max(1, _activePeriods.Count);
 
     private TourExecution()
     {
@@ -33,6 +39,7 @@ public sealed class TourExecution : AggregateRoot
         Status = TourExecutionStatus.Active;
         StartedAt = now;
         LastActivityAt = now;
+        _activePeriods.Add(new ActivePeriod(now, null));
     }
 
     public void RecordActivity()
@@ -59,7 +66,7 @@ public sealed class TourExecution : AggregateRoot
         EnsureActive();
 
         Status = TourExecutionStatus.Completed;
-        EndedAt = DateTime.UtcNow;
+        End(DateTime.UtcNow);
     }
 
     public void Abandon()
@@ -67,17 +74,52 @@ public sealed class TourExecution : AggregateRoot
         EnsureActive();
 
         Status = TourExecutionStatus.Abandoned;
-        EndedAt = DateTime.UtcNow;
+        End(DateTime.UtcNow);
     }
 
-    public KeyPointStatus GetKeyPointStatus(Guid keyPointId)
+    public bool CanBeResumed(DateTime now, bool isLatestForTour)
+    {
+        return Status == TourExecutionStatus.Abandoned
+            && isLatestForTour
+            && now - LastActivityAt <= ResumeWindow;
+    }
+
+    public void Resume(DateTime now, bool isLatestForTour)
+    {
+        if (!CanBeResumed(now, isLatestForTour))
+        {
+            throw new DomainException("This tour can no longer be resumed.");
+        }
+
+        if (_activePeriods.Count == 0)
+        {
+            _activePeriods.Add(new ActivePeriod(StartedAt, EndedAt));
+        }
+        _activePeriods.Add(new ActivePeriod(now, null));
+        Status = TourExecutionStatus.Active;
+        EndedAt = null;
+        LastActivityAt = now;
+    }
+
+    public KeyPointStatus GetKeyPointStatus(Guid keyPointId, DateTime now, bool isLatestForTour)
     {
         if (_completedKeyPoints.Any(completed => completed.KeyPointId == keyPointId))
         {
             return KeyPointStatus.Reached;
         }
 
-        return Status == TourExecutionStatus.Active ? KeyPointStatus.Remaining : KeyPointStatus.Missed;
+        return Status == TourExecutionStatus.Active || CanBeResumed(now, isLatestForTour)
+            ? KeyPointStatus.Remaining
+            : KeyPointStatus.Missed;
+    }
+
+    private void End(DateTime now)
+    {
+        EndedAt = now;
+        if (_activePeriods.Count > 0)
+        {
+            _activePeriods[^1] = new ActivePeriod(_activePeriods[^1].Start, now);
+        }
     }
 
     private void EnsureActive()

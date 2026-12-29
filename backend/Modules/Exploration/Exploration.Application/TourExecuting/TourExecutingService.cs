@@ -16,6 +16,7 @@ public sealed class TourExecutingService
     private readonly IRecordedPositionRepository _positionRepository;
     private readonly IPaymentApi _paymentApi;
     private readonly TourStarter _tourStarter;
+    private readonly TourResumer _tourResumer;
     private readonly TourProgressTracker _progressTracker;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -25,6 +26,7 @@ public sealed class TourExecutingService
         IRecordedPositionRepository positionRepository,
         IPaymentApi paymentApi,
         TourStarter tourStarter,
+        TourResumer tourResumer,
         TourProgressTracker progressTracker,
         IUnitOfWork unitOfWork)
     {
@@ -33,6 +35,7 @@ public sealed class TourExecutingService
         _positionRepository = positionRepository;
         _paymentApi = paymentApi;
         _tourStarter = tourStarter;
+        _tourResumer = tourResumer;
         _progressTracker = progressTracker;
         _unitOfWork = unitOfWork;
     }
@@ -53,8 +56,24 @@ public sealed class TourExecutingService
         {
             _executionRepository.Add(execution);
             // A copy, because EF tracks one owned object under one owner only.
-            _positionRepository.Add(new RecordedPosition(execution.Id, execution.StartPosition with { }, DateTime.UtcNow));
+            _positionRepository.Add(new RecordedPosition(execution.Id, execution.StartPosition with { }, DateTime.UtcNow, execution.CurrentSegment));
         }
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task ResumeAsync(Guid touristId, Guid tourId, LocationDto position)
+    {
+        var latestExecution = await _executionRepository.GetLatestAsync(touristId, tourId);
+        if (latestExecution is null)
+        {
+            throw new NotFoundException($"Tour {tourId} has no execution to resume.");
+        }
+        var activeExecution = await _executionRepository.GetActiveByTouristIdAsync(touristId);
+        var location = new Location(position.Latitude, position.Longitude);
+        var now = DateTime.UtcNow;
+
+        _tourResumer.Resume(latestExecution, activeExecution, now);
+        _positionRepository.Add(new RecordedPosition(latestExecution.Id, location, now, latestExecution.CurrentSegment));
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -85,7 +104,7 @@ public sealed class TourExecutingService
 
         var location = new Location(position.Latitude, position.Longitude);
         _progressTracker.ReportPosition(execution, tour, location);
-        _positionRepository.Add(new RecordedPosition(execution.Id, location, DateTime.UtcNow));
+        _positionRepository.Add(new RecordedPosition(execution.Id, location, DateTime.UtcNow, execution.CurrentSegment));
         await _unitOfWork.SaveChangesAsync();
     }
 }
