@@ -53,6 +53,33 @@ public class ActivityPlanningCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_is_not_stored_as_a_proposal_when_only_the_exact_destination_is_close_enough_to_its_start()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var tourId = TourSeed.PublishedRumaNearTheEdgeOfTheNoviSadArea.Id;
+        var request = new ProposeTourDto(tourId);
+
+        var response = await client.PostAsJsonAsync($"/api/social/trips/{NoviSadTripId}/proposals/tour", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.ActivityProposals.Any(proposal => proposal.TourId == tourId).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task User_who_is_not_a_member_is_refused_before_the_tour_is_looked_up()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new ProposeTourDto(TourSeed.PublishedPalic.Id);
+
+        var response = await client.PostAsJsonAsync($"/api/social/trips/{NoviSadTripId}/proposals/tour", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.ActivityProposals.Any(proposal => proposal.TourId == TourSeed.PublishedPalic.Id).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Tour_already_proposed_for_the_trip_is_not_stored_again()
     {
         var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");

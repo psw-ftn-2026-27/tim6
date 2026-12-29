@@ -32,6 +32,8 @@ public sealed class ActivityPlanningService
     public async Task<Guid> ProposeTourAsync(Guid tripId, Guid userId, ProposeTourDto dto)
     {
         var trip = await GetTripAsync(tripId);
+        // Checked before the tour, so the answer tells a user who is not a member nothing about the destination.
+        trip.EnsureCanPlan(userId, Today());
         await EnsureTourAvailableAsync(trip.Destination, dto.TourId);
         var existingProposal = await _proposalRepository.GetByTourAsync(tripId, dto.TourId);
 
@@ -94,8 +96,9 @@ public sealed class ActivityPlanningService
 
     private async Task EnsureTourAvailableAsync(Destination destination, Guid tourId)
     {
+        var searchArea = new TourSearchArea(destination.Latitude, destination.Longitude);
         var availableTours = await _explorationApi.GetPublishedToursNearAsync(
-            destination.Latitude, destination.Longitude, ActivityPlanner.TourSearchRadiusInKilometers);
+            searchArea.Latitude, searchArea.Longitude, TourSearchArea.RadiusInKilometers);
         if (availableTours.All(tour => tour.TourId != tourId))
         {
             throw new NotFoundException($"Tour {tourId} is not available at the destination of the trip.");

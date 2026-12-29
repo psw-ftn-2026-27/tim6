@@ -7,9 +7,6 @@ namespace Social.Domain.ActivityProposals;
 // trip and its proposals, so it does not fit into either aggregate alone.
 public sealed class ActivityPlanner
 {
-    // A tour is available at the destination when it starts at most this far from it (P3).
-    public const double TourSearchRadiusInKilometers = 30;
-
     public ActivityProposal ProposeTour(
         Trip trip,
         Guid userId,

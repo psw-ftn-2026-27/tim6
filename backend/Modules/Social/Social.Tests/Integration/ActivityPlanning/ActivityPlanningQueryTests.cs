@@ -56,6 +56,17 @@ public class ActivityPlanningQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_is_not_available_when_only_the_exact_destination_is_close_enough_to_its_start()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+
+        var tours = await client.GetFromJsonAsync<List<AvailableTourDto>>(
+            $"/api/social/trips/{NoviSadTripId}/available-tours", JsonOptions);
+
+        tours!.Select(tour => tour.TourId).Should().NotContain(TourSeed.PublishedRumaNearTheEdgeOfTheNoviSadArea.Id);
+    }
+
+    [Fact]
     public async Task User_who_is_not_a_member_does_not_get_the_proposals()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

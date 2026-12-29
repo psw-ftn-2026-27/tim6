@@ -15,6 +15,7 @@ internal static class TourSeed
     public static readonly Tour PublishedPalic;
     public static readonly Tour PublishedForestTrail;
     public static readonly Tour ArchivedFortressWalk;
+    public static readonly Tour PublishedRumaNearTheEdgeOfTheNoviSadArea;
 
     static TourSeed()
     {
@@ -54,7 +55,14 @@ internal static class TourSeed
         ArchivedFortressWalk.AddKeyPoint("Sahat kula", "Kraj ture, kod sata na Gornjoj tvrđavi.", "/api/shared/images/sahat-kula.jpg", null, new Location(45.2523, 19.8617), true, new TourLength(0.9));
         ArchivedFortressWalk.Publish(new TourPrice(false, 100));
         ArchivedFortressWalk.Archive();
+
+        // Starts about 27 km from Novi Sad, but about 30.5 km from the rounded point the search uses.
+        PublishedRumaNearTheEdgeOfTheNoviSadArea = new(WellKnownUsers.SecondExplorer, "Šetnja kroz Rumu", "Tura vodi kroz centar Rume, od gradskog trga do parka, uz priču o nastanku grada i njegovim zanatlijama.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(1, 8));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddTransportTime(TransportMode.Walking, 40);
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski trg", "Polazna tačka ture, u centru.", "/api/shared/images/ruma-trg.jpg", null, new Location(45.0280, 19.8500), false, new TourLength(0));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.AddKeyPoint("Gradski park", "Kraj ture, u parku.", "/api/shared/images/ruma-park.jpg", null, new Location(45.0250, 19.8450), true, new TourLength(0.6));
+        PublishedRumaNearTheEdgeOfTheNoviSadArea.Publish(new TourPrice(false, 100));
     }
 
-    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail, ArchivedFortressWalk];
+    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail, ArchivedFortressWalk, PublishedRumaNearTheEdgeOfTheNoviSadArea];
 }

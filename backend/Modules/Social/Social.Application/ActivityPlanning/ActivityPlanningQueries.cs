@@ -31,8 +31,9 @@ public sealed class ActivityPlanningQueries
     {
         var trip = await GetTripForMemberAsync(tripId, userId);
 
+        var searchArea = new TourSearchArea(trip.Destination.Latitude, trip.Destination.Longitude);
         var tours = await _explorationApi.GetPublishedToursNearAsync(
-            trip.Destination.Latitude, trip.Destination.Longitude, ActivityPlanner.TourSearchRadiusInKilometers);
+            searchArea.Latitude, searchArea.Longitude, TourSearchArea.RadiusInKilometers);
         var proposedTourIds = await _proposalReadRepository.GetProposedTourIdsAsync(tripId);
 
         return tours
