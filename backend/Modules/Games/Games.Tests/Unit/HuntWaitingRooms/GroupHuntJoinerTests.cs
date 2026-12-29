@@ -16,7 +16,8 @@ public class GroupHuntJoinerTests
 
     private readonly GroupHuntJoiner _joiner = new();
 
-    // Whether the hunt accepts players is a rule of GroupHunt, tested in GroupHuntTests.
+    // Which hunts accept players is a rule of GroupHunt, tested in GroupHuntTests; the joiner test only
+    // checks that joining asks it.
     private static GroupHunt CreatePublishedHunt()
     {
         var hunt = new GroupHunt("Centar u grupi", "Potraga po trgovima.", "Ispred katedrale", 2, 2, 100);
@@ -40,7 +41,7 @@ public class GroupHuntJoinerTests
         var hunt = CreatePublishedHunt();
         var room = new HuntWaitingRoom(hunt);
 
-        _joiner.Join(hunt, room, [], null, Tourist, PointAt(99), Start);
+        _joiner.Join(hunt, room, [], null, new JoinRequest(Tourist, PointAt(99), Start));
 
         room.IsCounted(Tourist, Start).Should().BeTrue();
     }
@@ -51,7 +52,7 @@ public class GroupHuntJoinerTests
         var hunt = CreatePublishedHunt();
         var room = new HuntWaitingRoom(hunt);
 
-        var join = () => _joiner.Join(hunt, room, [], null, Tourist, PointAt(101), Start);
+        var join = () => _joiner.Join(hunt, room, [], null, new JoinRequest(Tourist, PointAt(101), Start));
 
         join.Should().Throw<DomainException>();
     }
@@ -64,7 +65,7 @@ public class GroupHuntJoinerTests
         var otherRoom = new HuntWaitingRoom(CreatePublishedHunt());
         otherRoom.Join(Tourist, Start);
 
-        var join = () => _joiner.Join(hunt, room, [otherRoom], null, Tourist, MeetingPoint, Start.AddMinutes(1));
+        var join = () => _joiner.Join(hunt, room, [otherRoom], null, new JoinRequest(Tourist, MeetingPoint, Start.AddMinutes(1)));
 
         join.Should().Throw<DomainException>();
     }
@@ -77,9 +78,22 @@ public class GroupHuntJoinerTests
         var otherRoom = new HuntWaitingRoom(CreatePublishedHunt());
         otherRoom.Join(Tourist, Start);
 
-        _joiner.Join(hunt, room, [otherRoom], null, Tourist, MeetingPoint, Start.AddMinutes(3));
+        _joiner.Join(hunt, room, [otherRoom], null, new JoinRequest(Tourist, MeetingPoint, Start.AddMinutes(3)));
 
         room.IsCounted(Tourist, Start.AddMinutes(3)).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Explorer_joining_a_retired_hunt_is_rejected_and_does_not_enter_the_room()
+    {
+        var hunt = CreatePublishedHunt();
+        var room = new HuntWaitingRoom(hunt);
+        hunt.Retire();
+
+        var join = () => _joiner.Join(hunt, room, [], null, new JoinRequest(Tourist, MeetingPoint, Start));
+
+        join.Should().Throw<DomainException>();
+        room.Waiters.Should().BeEmpty();
     }
 
     [Fact]
@@ -90,7 +104,7 @@ public class GroupHuntJoinerTests
         var progress = new ChallengeProgress(hunt.Id, Tourist);
         progress.RecordResult(hunt.Xp, true, Start.AddDays(-1));
 
-        var join = () => _joiner.Join(hunt, room, [], progress, Tourist, MeetingPoint, Start);
+        var join = () => _joiner.Join(hunt, room, [], progress, new JoinRequest(Tourist, MeetingPoint, Start));
 
         join.Should().Throw<DomainException>();
     }

@@ -285,4 +285,79 @@ public class GroupHuntWaitingCommandTests : BaseIntegrationTest
         assertContext.Set<GroupHuntRun>().Where(run => run.HuntId == room.HuntId).Should().BeEmpty();
         ReadRoom(room.HuntId)!.Waiters.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Expired_deadline_of_a_group_hunt_nobody_joined_changes_nothing()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var handler = scope.ServiceProvider.GetServices<IJobHandler>()
+            .Single(candidate => candidate.JobName == WaitingRoomJobs.Deadline);
+        var hunt = GroupHuntSeed.PublishedDanubeParkWithoutWaitingRoom;
+
+        await handler.HandleAsync(hunt.Id, DateTime.UtcNow);
+
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Set<GroupHuntRun>().Where(run => run.HuntId == hunt.Id).Should().BeEmpty();
+        ReadRoom(hunt.Id).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Joining_that_counts_the_smallest_group_schedules_the_deadline_job_for_the_deadline_of_the_room()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var hunt = GroupHuntSeed.PublishedFortressGateForUpToFour;
+
+        var response = await client.PostAsJsonAsync($"/api/games/group-hunts/{hunt.Id}/waiting-room/join",
+            ToLocationDto(hunt), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var deadline = ReadRoom(hunt.Id)!.FormationDeadline;
+        deadline.Should().NotBeNull();
+        Factory.Jobs.Scheduled.Should().ContainSingle()
+            .Which.Should().Be(new RecordedJob(WaitingRoomJobs.Deadline, hunt.Id, deadline));
+    }
+
+    [Fact]
+    public async Task Joining_that_fills_the_group_cancels_the_deadline_job()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var room = HuntWaitingRoomSeed.BridgeWithTwoWaitersPastDeadline;
+
+        var response = await client.PostAsJsonAsync($"/api/games/group-hunts/{room.HuntId}/waiting-room/join",
+            ToLocationDto(GroupHuntSeed.PublishedBridgeForUpToThree), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        Factory.Jobs.Cancelled.Should().ContainSingle()
+            .Which.Should().Be(new RecordedJob(WaitingRoomJobs.Deadline, room.HuntId, null));
+    }
+
+    [Fact]
+    public async Task Leaving_below_the_smallest_group_cancels_the_deadline_and_its_job()
+    {
+        var client = Factory.CreateClientFor(HuntWaitingRoomSeed.FirstWaiterPastDeadline, "explorer");
+        var room = HuntWaitingRoomSeed.BridgeWithTwoWaitersPastDeadline;
+
+        var response = await client.PostAsync($"/api/games/group-hunts/{room.HuntId}/waiting-room/leave", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        ReadRoom(room.HuntId)!.FormationDeadline.Should().BeNull();
+        Factory.Jobs.Cancelled.Should().ContainSingle()
+            .Which.Should().Be(new RecordedJob(WaitingRoomJobs.Deadline, room.HuntId, null));
+    }
+
+    [Fact]
+    public async Task Every_member_of_a_group_formed_by_joining_is_notified()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var hunt = GroupHuntSeed.PublishedCityCenter;
+
+        var response = await client.PostAsJsonAsync($"/api/games/group-hunts/{hunt.Id}/waiting-room/join",
+            AtCityCenter, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        Factory.Notifications.Sent.Should().OnlyContain(notification =>
+            notification.Type == GroupFormationRecorder.GroupFormedNotificationType && notification.EntityId == hunt.Id);
+        Factory.Notifications.Sent.Select(notification => notification.RecipientId)
+            .Should().BeEquivalentTo([WellKnownUsers.Explorer, WellKnownUsers.SecondExplorer]);
+    }
 }

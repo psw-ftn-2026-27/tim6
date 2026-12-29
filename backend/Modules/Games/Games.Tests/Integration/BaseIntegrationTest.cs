@@ -7,16 +7,19 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Shared.Contracts.Jobs;
+using Shared.Contracts.Notifications;
 using Shared.Tests;
 using Xunit;
 
 namespace Games.Tests.Integration;
 
-// Replaces the job scheduler with one that remembers the calls, so tests can check the deadline jobs
-// of game plans (see RecordingJobScheduler).
+// Replaces the job scheduler and the notifications with ones that remember the calls, so tests can
+// check the deadline jobs of game plans and waiting rooms and the notifications of formed groups (see
+// RecordingJobScheduler and RecordingNotificationApi).
 public sealed class GamesApiFactory : ExplorerApiFactory
 {
     public RecordingJobScheduler Jobs { get; } = new();
+    public RecordingNotificationApi Notifications { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -25,6 +28,8 @@ public sealed class GamesApiFactory : ExplorerApiFactory
         {
             services.RemoveAll<IJobScheduler>();
             services.AddSingleton<IJobScheduler>(Jobs);
+            services.RemoveAll<INotificationApi>();
+            services.AddSingleton<INotificationApi>(Notifications);
         });
     }
 }
@@ -47,5 +52,6 @@ public abstract class BaseIntegrationTest
         Factory = factory;
         Factory.Reseed<GamesDbContext>(GamesSeed.All);
         Factory.Jobs.Clear();
+        Factory.Notifications.Clear();
     }
 }

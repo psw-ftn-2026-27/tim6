@@ -65,10 +65,12 @@ public sealed class HuntWaitingRoom : AggregateRoot
         return CheckFormation(now);
     }
 
-    // An explorer who is not in the room is already out, so nothing changes.
-    public void Leave(Guid touristId)
+    // An explorer who is not in the room is already out, so nothing changes. A waiter who leaves may
+    // take the room below the smallest group, which cancels the deadline (P6).
+    public WaitingRoomOutcome Leave(Guid touristId, DateTime now)
     {
         _waiters.RemoveAll(waiter => waiter.TouristId == touristId);
+        return CheckFormation(now);
     }
 
     // P9
@@ -114,13 +116,19 @@ public sealed class HuntWaitingRoom : AggregateRoot
         return FormGroup(counted);
     }
 
-    // P5, P6
+    // P5, P6: a deadline runs only while the smallest group is counted, so one that started for
+    // waiters who are gone cannot form a group of those who came just before it expires.
     private WaitingRoomOutcome CheckFormation(DateTime now)
     {
         var counted = CountedInJoinOrder(now);
         if (counted.Count >= MaxGroupSize)
         {
             return FormGroup(counted);
+        }
+        if (counted.Count < MinGroupSize && FormationDeadline is not null)
+        {
+            FormationDeadline = null;
+            return WaitingRoomOutcome.DeadlineCancelled;
         }
         if (counted.Count >= MinGroupSize && FormationDeadline is null)
         {
