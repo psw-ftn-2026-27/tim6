@@ -32,6 +32,11 @@ internal static class TripConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(trip => trip.Members).AutoInclude();
+
+        builder.OwnsMany(trip => trip.Invitations, invitations =>
+        {
+            invitations.ToJson();
+        });
     }
 
     private static void ConfigureTripMember(EntityTypeBuilder<TripMember> builder)

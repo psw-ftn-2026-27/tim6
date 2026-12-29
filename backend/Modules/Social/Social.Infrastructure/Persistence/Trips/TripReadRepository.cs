@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Social.Application.TripInvitations;
+using Social.Application.TripMembership;
 using Social.Application.TripReading;
 using Social.Application.Trips;
 
@@ -38,7 +40,33 @@ internal sealed class TripReadRepository : ITripReadRepository
                 trip.Name,
                 new DestinationDto(trip.Destination.Name, trip.Destination.Latitude, trip.Destination.Longitude),
                 trip.Period.StartDate,
-                trip.Period.EndDate))
+                trip.Period.EndDate,
+                trip.Members.Select(member => new TripMemberDto(member.UserId, null)).ToList()))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<List<TripInvitationDto>> GetInvitationsAsync(Guid tripId)
+    {
+        return _dbContext.Trips
+            .Where(trip => trip.Id == tripId)
+            .SelectMany(trip => trip.Invitations)
+            .Select(invitation => new TripInvitationDto(invitation.UserId, null, invitation.SentAt))
+            .ToListAsync();
+    }
+
+    public Task<List<ReceivedTripInvitationDto>> GetInvitationsForUserAsync(Guid userId)
+    {
+        return _dbContext.Trips
+            .Where(trip => trip.Invitations.Any(invitation => invitation.UserId == userId))
+            .OrderBy(trip => trip.Period.StartDate)
+            .Select(trip => new ReceivedTripInvitationDto(
+                trip.Id,
+                trip.OwnerId,
+                null,
+                trip.Name,
+                new DestinationDto(trip.Destination.Name, trip.Destination.Latitude, trip.Destination.Longitude),
+                trip.Period.StartDate,
+                trip.Period.EndDate))
+            .ToListAsync();
     }
 }

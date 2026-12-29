@@ -20,4 +20,12 @@ export class TripAuthoring {
   async delete(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${id}`));
   }
+
+  async acceptInvitation(tripId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${tripId}/invitation/accept`, {}));
+  }
+
+  async declineInvitation(tripId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${tripId}/invitation/decline`, {}));
+  }
 }
