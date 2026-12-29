@@ -25,6 +25,15 @@ internal static class TourExecutionSeed
 
     public static readonly Guid ExplorerWhoAbandonedATourAfterCompletingIt = Guid.Parse("00000000-0000-0000-0000-000000000009");
 
+    /// <summary>
+    /// Module-local users for resuming an abandoned tour. Each one holds a single situation, and none of them
+    /// has another active tour that would stop them from resuming.
+    /// </summary>
+    public static readonly Guid ExplorerWhoCanResumeATour = Guid.Parse("00000000-0000-0000-0000-000000000010");
+    public static readonly Guid ExplorerWhoIsTooLateToResumeATour = Guid.Parse("00000000-0000-0000-0000-000000000011");
+    public static readonly Guid ExplorerWhoResumedATour = Guid.Parse("00000000-0000-0000-0000-000000000012");
+    public static readonly Guid ExplorerWhoStartedATourOver = Guid.Parse("00000000-0000-0000-0000-000000000013");
+
     public static readonly TourExecution ExplorersActiveVineyards = new(WellKnownUsers.Explorer, TourSeed.PublishedVineyards.Id, new Location(45.2050, 19.9350));
     public static readonly TourExecution SecondExplorersAbandonedVineyards;
     public static readonly TourExecution ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint;
@@ -40,9 +49,18 @@ internal static class TourExecutionSeed
     public static readonly TourExecution ForestExplorersCompletedPalic;
     public static readonly TourExecution ReturningExplorersCompletedMonasteries;
     public static readonly TourExecution ReturningExplorersLaterAbandonedMonasteries;
+    public static readonly TourExecution ResumableFortressUndergroundAfterTheFirstKeyPoint;
+    public static readonly TourExecution ExpiredFortressUndergroundAfterTheFirstKeyPoint;
+    public static readonly TourExecution ResumedFortressUnderground;
+    public static readonly TourExecution StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint;
+    public static readonly TourExecution StartedOverExplorersActiveFortressUnderground;
 
     static TourExecutionSeed()
     {
+        StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint = new(ExplorerWhoStartedATourOver, TourSeed.PublishedFortressUndergroundWithPreview.Id, new Location(45.2530, 19.8620));
+        StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint.CompleteKeyPoint(TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints[0].Id, TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints.Count);
+        StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint.Abandon();
+
         ReturningExplorersCompletedMonasteries = new(ExplorerWhoAbandonedATourAfterCompletingIt, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
         ReturningExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id, TourSeed.PublishedMonasteries.KeyPoints.Count);
         ReturningExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id, TourSeed.PublishedMonasteries.KeyPoints.Count);
@@ -102,7 +120,24 @@ internal static class TourExecutionSeed
 
         ReturningExplorersLaterAbandonedMonasteries = new(ExplorerWhoAbandonedATourAfterCompletingIt, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
         ReturningExplorersLaterAbandonedMonasteries.Abandon();
+
+        ResumableFortressUndergroundAfterTheFirstKeyPoint = new(ExplorerWhoCanResumeATour, TourSeed.PublishedFortressUndergroundWithPreview.Id, new Location(45.2530, 19.8620));
+        ResumableFortressUndergroundAfterTheFirstKeyPoint.CompleteKeyPoint(TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints[0].Id, TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints.Count);
+        ResumableFortressUndergroundAfterTheFirstKeyPoint.Abandon();
+
+        // Resuming at a past moment is the only way to move the last activity outside the seven days.
+        ExpiredFortressUndergroundAfterTheFirstKeyPoint = new(ExplorerWhoIsTooLateToResumeATour, TourSeed.PublishedFortressUndergroundWithPreview.Id, new Location(45.2530, 19.8620));
+        ExpiredFortressUndergroundAfterTheFirstKeyPoint.CompleteKeyPoint(TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints[0].Id, TourSeed.PublishedFortressUndergroundWithPreview.KeyPoints.Count);
+        ExpiredFortressUndergroundAfterTheFirstKeyPoint.Abandon();
+        ExpiredFortressUndergroundAfterTheFirstKeyPoint.Resume(DateTime.UtcNow.AddDays(-8), true);
+        ExpiredFortressUndergroundAfterTheFirstKeyPoint.Abandon();
+
+        ResumedFortressUnderground = new(ExplorerWhoResumedATour, TourSeed.PublishedFortressUndergroundWithPreview.Id, new Location(45.2530, 19.8620));
+        ResumedFortressUnderground.Abandon();
+        ResumedFortressUnderground.Resume(DateTime.UtcNow, true);
+
+        StartedOverExplorersActiveFortressUnderground = new(ExplorerWhoStartedATourOver, TourSeed.PublishedFortressUndergroundWithPreview.Id, new Location(45.2530, 19.8620));
     }
 
-    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries, MixedExplorersCompletedMonasteries, MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint, MixedExplorersActivePalic, RepeatingExplorersFirstCompletedMonasteries, RepeatingExplorersSecondCompletedMonasteries, ArchivedTourExplorersCompletedSalashes, ForestExplorersCompletedForestTrail, ForestExplorersCompletedPalic, ReturningExplorersCompletedMonasteries, ReturningExplorersLaterAbandonedMonasteries];
+    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries, MixedExplorersCompletedMonasteries, MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint, MixedExplorersActivePalic, RepeatingExplorersFirstCompletedMonasteries, RepeatingExplorersSecondCompletedMonasteries, ArchivedTourExplorersCompletedSalashes, ForestExplorersCompletedForestTrail, ForestExplorersCompletedPalic, ReturningExplorersCompletedMonasteries, ReturningExplorersLaterAbandonedMonasteries, ResumableFortressUndergroundAfterTheFirstKeyPoint, ExpiredFortressUndergroundAfterTheFirstKeyPoint, ResumedFortressUnderground, StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, StartedOverExplorersActiveFortressUnderground];
 }

@@ -1,3 +1,4 @@
+using Games.Application.GroupHuntWaiting;
 using Games.Application.SpotSuggestionReviewing;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -16,6 +17,10 @@ internal static class GamesNotificationTypesExtensions
             SpotSuggestionReviewingService.RejectedNotificationType,
             "Spot suggestion rejected",
             "Get notified when an administrator rejects your hidden spot suggestion.");
+        services.AddNotificationType(
+            GroupFormationRecorder.GroupFormedNotificationType,
+            "Group hunt group formed",
+            "Get notified when a group forms in the waiting room of a group hunt you are waiting for.");
         return services;
     }
 }

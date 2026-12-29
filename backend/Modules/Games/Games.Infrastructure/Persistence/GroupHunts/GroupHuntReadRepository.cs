@@ -2,6 +2,7 @@ using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
 using Games.Application.GroupHuntAuthoring;
 using Games.Application.GroupHunts;
+using Games.Application.GroupHuntWaiting;
 using Games.Domain.Challenges;
 using Games.Domain.GroupHunts;
 using Microsoft.EntityFrameworkCore;
@@ -73,9 +74,29 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
             .Select(hunt => new GroupHuntOnMapDto(
                 hunt.Id,
                 hunt.Name,
+                hunt.Description,
+                hunt.MeetingPointDescription,
+                hunt.MinGroupSize,
+                hunt.MaxGroupSize,
                 hunt.Xp,
                 new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude)))
             .ToListAsync();
+    }
+
+    public Task<WaitingRoomHuntDto?> GetForWaitingRoomAsync(Guid id)
+    {
+        return _dbContext.GroupHunts
+            .AsNoTracking()
+            .Where(hunt => hunt.Id == id && hunt.Status != ChallengeStatus.Draft)
+            .Select(hunt => new WaitingRoomHuntDto(
+                hunt.Id,
+                hunt.Name,
+                new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude),
+                GroupHunt.ActivationRadius,
+                hunt.MeetingPointDescription,
+                hunt.MinGroupSize,
+                hunt.MaxGroupSize))
+            .FirstOrDefaultAsync();
     }
 
     private static StationDto ToStationDto(Station station)

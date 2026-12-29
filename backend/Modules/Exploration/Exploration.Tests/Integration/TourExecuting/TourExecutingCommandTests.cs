@@ -119,6 +119,87 @@ public class TourExecutingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tourist_resumes_an_abandoned_tour_and_continues_with_the_same_progress_in_a_new_segment()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoCanResumeATour, "explorer");
+        var seeded = TourExecutionSeed.ResumableFortressUndergroundAfterTheFirstKeyPoint;
+        var position = new LocationDto(45.2520, 19.8640);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/latest/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/resume", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == seeded.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Active);
+        stored.EndedAt.Should().BeNull();
+        stored.CompletedKeyPoints.Select(completed => completed.KeyPointId)
+            .Should().Equal(seeded.CompletedKeyPoints.Select(completed => completed.KeyPointId));
+        stored.ActivePeriods.Should().HaveCount(2);
+        stored.ActivePeriods[0].End.Should().NotBeNull();
+        stored.ActivePeriods[1].Start.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        stored.ActivePeriods[1].End.Should().BeNull();
+        var recorded = assertContext.RecordedPositions.Where(recorded => recorded.ExecutionId == seeded.Id).ToList()
+            .Should().ContainSingle().Subject;
+        recorded.Location.Should().Be(new Location(position.Latitude, position.Longitude));
+        recorded.Segment.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Tourist_cannot_resume_a_tour_while_another_one_is_active()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var position = new LocationDto(45.2520, 19.8640);
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var positionCountBefore = arrangeContext.RecordedPositions.Count();
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/latest/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/resume", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.TourExecutions
+            .Single(execution => execution.Id == TourExecutionSeed.ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint.Id)
+            .Status.Should().Be(TourExecutionStatus.Abandoned);
+        assertContext.RecordedPositions.Count().Should().Be(positionCountBefore);
+    }
+
+    [Fact]
+    public async Task Tourist_without_a_session_of_the_tour_cannot_resume_another_tourists_abandoned_session()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var position = new LocationDto(45.2520, 19.8640);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/latest/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/resume", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.TourExecutions
+            .Single(execution => execution.Id == TourExecutionSeed.ResumableFortressUndergroundAfterTheFirstKeyPoint.Id)
+            .Status.Should().Be(TourExecutionStatus.Abandoned);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_resume_a_tour()
+    {
+        var client = Factory.CreateClient();
+        var position = new LocationDto(45.2520, 19.8640);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/latest/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/resume", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_resume_a_tour()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var position = new LocationDto(45.2520, 19.8640);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/latest/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/resume", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Tourist_abandons_their_active_session()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -190,6 +271,22 @@ public class TourExecutingCommandTests : BaseIntegrationTest
         var recorded = assertContext.RecordedPositions.Single(position => position.ExecutionId == stored.Id);
         recorded.Location.Should().Be(firstKeyPoint.Location);
         recorded.RecordedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public async Task Position_reported_after_resuming_a_tour_is_recorded_in_the_new_segment()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoResumedATour, "explorer");
+        var position = new LocationDto(45.2700, 19.8800);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tour-executions/active/{TourSeed.PublishedFortressUndergroundWithPreview.Id}/position", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var recorded = assertContext.RecordedPositions.Single(recorded =>
+            recorded.ExecutionId == TourExecutionSeed.ResumedFortressUnderground.Id
+            && recorded.Location.Latitude == position.Latitude);
+        recorded.Segment.Should().Be(2);
     }
 
     [Fact]

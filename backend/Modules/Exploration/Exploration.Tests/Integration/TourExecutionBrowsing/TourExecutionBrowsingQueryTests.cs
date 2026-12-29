@@ -71,7 +71,7 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
 
         details!.Status.Should().Be(TourExecutionStatus.Active);
         details.StartedAt.Should().BeCloseTo(execution.StartedAt, TimeSpan.FromMilliseconds(1));
-        details.RecordedPositions.Should().Equal(path.Select(location => new LocationDto(location.Latitude, location.Longitude)));
+        details.PathSegments.Should().ContainSingle().Which.Should().Equal(path.Select(location => new LocationDto(location.Latitude, location.Longitude)));
         details.DistanceInMeters.Should().BeApproximately(expectedDistance, 0.001);
         details.KeyPoints.Select(keyPoint => keyPoint.Name).Should().Equal(keyPoints.Select(keyPoint => keyPoint.Name));
         details.KeyPoints.Select(keyPoint => keyPoint.Location).Should().Equal(
@@ -81,6 +81,35 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
         details.KeyPoints[0].ReachedAt.Should().BeCloseTo(execution.CompletedKeyPoints[0].ReachedAt, TimeSpan.FromMilliseconds(1));
         details.KeyPoints[1].ReachedAt.Should().BeCloseTo(execution.CompletedKeyPoints[1].ReachedAt, TimeSpan.FromMilliseconds(1));
         details.KeyPoints[2].ReachedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Tourist_sees_the_path_of_a_resumed_session_split_where_it_was_abandoned()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoResumedATour, "explorer");
+        var first = RecordedPositionSeed.ResumedFortressUndergroundStart.Location;
+        var second = RecordedPositionSeed.ResumedFortressUndergroundBeforeAbandoning.Location;
+        var third = RecordedPositionSeed.ResumedFortressUndergroundAtTheResumption.Location;
+        var fourth = RecordedPositionSeed.ResumedFortressUndergroundAfterTheResumption.Location;
+
+        var details = await client.GetFromJsonAsync<TourExecutionDetailsDto>($"/api/exploration/tour-executions/{TourExecutionSeed.ResumedFortressUnderground.Id}", JsonOptions);
+
+        details!.PathSegments.Should().HaveCount(2);
+        details.PathSegments[0].Should().Equal(new LocationDto(first.Latitude, first.Longitude), new LocationDto(second.Latitude, second.Longitude));
+        details.PathSegments[1].Should().Equal(new LocationDto(third.Latitude, third.Longitude), new LocationDto(fourth.Latitude, fourth.Longitude));
+        details.DistanceInMeters.Should().BeApproximately(first.DistanceTo(second) + third.DistanceTo(fourth), 0.001);
+    }
+
+    [Fact]
+    public async Task Tourist_sees_unreached_key_points_as_missed_in_a_recently_abandoned_session_after_starting_the_tour_over()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoStartedATourOver, "explorer");
+        var execution = TourExecutionSeed.StartedOverExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint;
+
+        var details = await client.GetFromJsonAsync<TourExecutionDetailsDto>($"/api/exploration/tour-executions/{execution.Id}", JsonOptions);
+
+        details!.KeyPoints.Select(keyPoint => keyPoint.Status).Should().Equal(
+            KeyPointStatus.Reached, KeyPointStatus.Missed, KeyPointStatus.Missed);
     }
 
     [Fact]

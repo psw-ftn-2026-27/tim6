@@ -9,11 +9,17 @@ public sealed class PathDistanceCalculator
             return null;
         }
 
-        var path = positions.OrderBy(position => position.RecordedAt).ToList();
+        var path = positions
+            .OrderBy(position => position.Segment)
+            .ThenBy(position => position.RecordedAt)
+            .ToList();
         var distance = 0.0;
         for (var i = 1; i < path.Count; i++)
         {
-            distance += path[i - 1].Location.DistanceTo(path[i].Location);
+            if (path[i - 1].Segment == path[i].Segment)
+            {
+                distance += path[i - 1].Location.DistanceTo(path[i].Location);
+            }
         }
         return distance;
     }
