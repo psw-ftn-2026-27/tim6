@@ -493,3 +493,19 @@ export interface ReceivedTripInvitationDto {
   startDate: string;
   endDate: string;
 }
+
+export interface AudienceOfferDto {
+  authorId: string;
+  authorEmail: string | null;
+  tourId: string;
+  tourName: string;
+  tourCompletedAt: string;
+}
+
+export interface MyAudienceDto {
+  authorId: string;
+  authorEmail: string | null;
+  originTourId: string;
+  originTourName: string | null;
+  joinedAt: string;
+}
