@@ -441,6 +441,7 @@ export interface CreateTripDto {
   destination: DestinationDto;
   startDate: string;
   endDate: string;
+  inviteeIds: string[] | null;
 }
 
 export interface UpdateTripDto {
@@ -458,10 +459,36 @@ export interface MyTripDto {
   isCreator: boolean;
 }
 
+export interface TripMemberDto {
+  userId: string;
+  email: string | null;
+}
+
 export interface TripDto {
   id: string;
   ownerId: string;
   name: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+  members: TripMemberDto[];
+}
+
+export interface InviteFriendsDto {
+  inviteeIds: string[];
+}
+
+export interface TripInvitationDto {
+  userId: string;
+  userEmail: string | null;
+  sentAt: string;
+}
+
+export interface ReceivedTripInvitationDto {
+  tripId: string;
+  ownerId: string;
+  ownerEmail: string | null;
+  tripName: string | null;
   destination: DestinationDto;
   startDate: string;
   endDate: string;
