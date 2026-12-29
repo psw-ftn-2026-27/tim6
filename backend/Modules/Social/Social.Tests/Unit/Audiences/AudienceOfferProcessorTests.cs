@@ -18,7 +18,7 @@ public class AudienceOfferProcessorTests
         var membership = new AudienceMembership(_touristId, _authorId, Guid.NewGuid());
         var newCompletion = Completion(_authorId, membership.JoinedAt.AddDays(1));
 
-        var offers = _processor.OpenOffers(_touristId, [newCompletion], [membership], []);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [newCompletion], [membership], []));
 
         offers.Should().BeEmpty();
     }
@@ -28,7 +28,7 @@ public class AudienceOfferProcessorTests
     {
         var ownTour = Completion(_touristId, _completedAt);
 
-        var offers = _processor.OpenOffers(_touristId, [ownTour], [], []);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [ownTour], [], []));
 
         offers.Should().BeEmpty();
     }
@@ -39,7 +39,7 @@ public class AudienceOfferProcessorTests
         var completion = Completion(_authorId, _completedAt);
         var declined = new DeclinedAudienceOffer(_touristId, _authorId, _completedAt);
 
-        var offers = _processor.OpenOffers(_touristId, [completion], [], [declined]);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [completion], [], [declined]));
 
         offers.Should().BeEmpty();
     }
@@ -50,7 +50,7 @@ public class AudienceOfferProcessorTests
         var newCompletion = Completion(_authorId, _completedAt.AddDays(1));
         var declined = new DeclinedAudienceOffer(_touristId, _authorId, _completedAt);
 
-        var offers = _processor.OpenOffers(_touristId, [newCompletion], [], [declined]);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [newCompletion], [], [declined]));
 
         offers.Should().Equal(OfferFrom(newCompletion));
     }
@@ -61,7 +61,7 @@ public class AudienceOfferProcessorTests
         var leftMembership = LeftMembership();
         var earlierCompletion = Completion(_authorId, leftMembership.LeftAt!.Value.AddMinutes(-1));
 
-        var offers = _processor.OpenOffers(_touristId, [earlierCompletion], [leftMembership], []);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [earlierCompletion], [leftMembership], []));
 
         offers.Should().BeEmpty();
     }
@@ -72,7 +72,7 @@ public class AudienceOfferProcessorTests
         var leftMembership = LeftMembership();
         var newCompletion = Completion(_authorId, leftMembership.LeftAt!.Value.AddMinutes(1));
 
-        var offers = _processor.OpenOffers(_touristId, [newCompletion], [leftMembership], []);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [newCompletion], [leftMembership], []));
 
         offers.Should().Equal(OfferFrom(newCompletion));
     }
@@ -84,7 +84,7 @@ public class AudienceOfferProcessorTests
         var latest = Completion(_authorId, _completedAt.AddDays(2));
         var second = Completion(_authorId, _completedAt.AddDays(1));
 
-        var offers = _processor.OpenOffers(_touristId, [first, latest, second], [], []);
+        var offers = _processor.OpenOffers(new AudienceHistory(_touristId, [first, latest, second], [], []));
 
         offers.Should().Equal(OfferFrom(latest));
     }
@@ -94,7 +94,7 @@ public class AudienceOfferProcessorTests
     {
         var completion = Completion(_authorId, _completedAt);
 
-        var membership = _processor.Join(_touristId, _authorId, [completion], [], []);
+        var membership = _processor.Join(new AudienceHistory(_touristId, [completion], [], []), _authorId);
 
         membership.TouristId.Should().Be(_touristId);
         membership.AuthorId.Should().Be(_authorId);
@@ -107,7 +107,7 @@ public class AudienceOfferProcessorTests
     {
         var otherAuthorsTour = Completion(Guid.NewGuid(), _completedAt);
 
-        var act = () => _processor.Join(_touristId, _authorId, [otherAuthorsTour], [], []);
+        var act = () => _processor.Join(new AudienceHistory(_touristId, [otherAuthorsTour], [], []), _authorId);
 
         act.Should().Throw<DomainException>();
     }

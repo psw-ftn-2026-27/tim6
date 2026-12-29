@@ -149,6 +149,7 @@ public static class SocialModuleExtensions
         services.AddScoped<TripMembershipService>();
         services.AddScoped<TripMembershipQueries>();
         services.AddScoped<AudienceOfferProcessor>();
+        services.AddScoped<AudienceHistoryLoader>();
         services.AddScoped<AudienceMembershipService>();
         services.AddScoped<AudienceMembershipQueries>();
         services.AddScoped<FollowStatusSharingQueries>();

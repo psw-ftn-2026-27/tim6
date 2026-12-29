@@ -7,24 +7,21 @@ namespace Social.Application.AudienceMembership;
 
 public sealed class AudienceMembershipQueries
 {
-    private readonly IAudienceMembershipRepository _membershipRepository;
-    private readonly IDeclinedAudienceOfferRepository _declinedOfferRepository;
     private readonly IAudienceMembershipReadRepository _membershipReadRepository;
+    private readonly AudienceHistoryLoader _historyLoader;
     private readonly AudienceOfferProcessor _offerProcessor;
     private readonly IExplorationApi _explorationApi;
     private readonly IIdentityApi _identityApi;
 
     public AudienceMembershipQueries(
-        IAudienceMembershipRepository membershipRepository,
-        IDeclinedAudienceOfferRepository declinedOfferRepository,
         IAudienceMembershipReadRepository membershipReadRepository,
+        AudienceHistoryLoader historyLoader,
         AudienceOfferProcessor offerProcessor,
         IExplorationApi explorationApi,
         IIdentityApi identityApi)
     {
-        _membershipRepository = membershipRepository;
-        _declinedOfferRepository = declinedOfferRepository;
         _membershipReadRepository = membershipReadRepository;
+        _historyLoader = historyLoader;
         _offerProcessor = offerProcessor;
         _explorationApi = explorationApi;
         _identityApi = identityApi;
@@ -32,17 +29,12 @@ public sealed class AudienceMembershipQueries
 
     public async Task<List<AudienceOfferDto>> GetMyOffersAsync(Guid touristId)
     {
-        var completedToursByUser = await _explorationApi.GetCompletedToursByUsersAsync([touristId]);
-        var completedTours = completedToursByUser.GetValueOrDefault(touristId, [])
-            .Select(tour => new CompletedTour(touristId, tour.TourId, tour.Name, tour.AuthorId, tour.CompletedAt))
-            .ToList();
-        var memberships = await _membershipRepository.GetByTouristAsync(touristId);
-        var declinedOffers = await _declinedOfferRepository.GetByTouristAsync(touristId);
+        var history = await _historyLoader.LoadAsync(touristId);
 
-        var offers = _offerProcessor.OpenOffers(touristId, completedTours, memberships, declinedOffers);
+        var offers = _offerProcessor.OpenOffers(history);
 
         var authors = await _identityApi.GetUsersByIdsAsync(offers.Select(offer => offer.AuthorId));
-        var tourNames = completedTours.ToDictionary(tour => tour.TourId, tour => tour.TourName);
+        var tourNames = history.CompletedTours.ToDictionary(tour => tour.TourId, tour => tour.TourName);
         return offers
             .OrderByDescending(offer => offer.TourCompletedAt)
             .Select(offer => new AudienceOfferDto(

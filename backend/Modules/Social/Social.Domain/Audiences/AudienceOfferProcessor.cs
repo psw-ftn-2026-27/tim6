@@ -3,58 +3,38 @@ using Shared.Domain.Exceptions;
 namespace Social.Domain.Audiences;
 
 /// <summary>
-/// Derives the offers a tourist can still answer. The completed tours, memberships and declined offers
-/// passed to each method are all those of the given tourist.
+/// Derives the offers a tourist can still answer.
 /// </summary>
 public sealed class AudienceOfferProcessor
 {
-    public List<AudienceOffer> OpenOffers(
-        Guid touristId,
-        List<CompletedTour> completedTours,
-        List<AudienceMembership> memberships,
-        List<DeclinedAudienceOffer> declinedOffers)
+    public List<AudienceOffer> OpenOffers(AudienceHistory history)
     {
-        return completedTours
-            .Where(tour => tour.AuthorId != touristId)
+        return history.CompletedTours
+            .Where(tour => tour.AuthorId != history.TouristId)
             .GroupBy(tour => tour.AuthorId)
             .Select(authorTours => authorTours.MaxBy(tour => tour.CompletedAt)!)
-            .Where(tour => !IsActiveMember(tour.AuthorId, memberships)
-                && !IsDeclined(tour, declinedOffers)
-                && !IsClosedByLeaving(tour, memberships))
-            .Select(tour => new AudienceOffer(touristId, tour.AuthorId, tour.TourId, tour.CompletedAt))
+            .Where(tour => !IsActiveMember(tour.AuthorId, history.Memberships)
+                && !IsDeclined(tour, history.DeclinedOffers)
+                && !IsClosedByLeaving(tour, history.Memberships))
+            .Select(tour => new AudienceOffer(history.TouristId, tour.AuthorId, tour.TourId, tour.CompletedAt))
             .ToList();
     }
 
-    public AudienceMembership Join(
-        Guid touristId,
-        Guid authorId,
-        List<CompletedTour> completedTours,
-        List<AudienceMembership> memberships,
-        List<DeclinedAudienceOffer> declinedOffers)
+    public AudienceMembership Join(AudienceHistory history, Guid authorId)
     {
-        var offer = GetOpenOffer(touristId, authorId, completedTours, memberships, declinedOffers);
+        var offer = GetOpenOffer(history, authorId);
         return new AudienceMembership(offer.TouristId, offer.AuthorId, offer.TourId);
     }
 
-    public DeclinedAudienceOffer Decline(
-        Guid touristId,
-        Guid authorId,
-        List<CompletedTour> completedTours,
-        List<AudienceMembership> memberships,
-        List<DeclinedAudienceOffer> declinedOffers)
+    public DeclinedAudienceOffer Decline(AudienceHistory history, Guid authorId)
     {
-        var offer = GetOpenOffer(touristId, authorId, completedTours, memberships, declinedOffers);
+        var offer = GetOpenOffer(history, authorId);
         return new DeclinedAudienceOffer(offer.TouristId, offer.AuthorId, offer.TourCompletedAt);
     }
 
-    private AudienceOffer GetOpenOffer(
-        Guid touristId,
-        Guid authorId,
-        List<CompletedTour> completedTours,
-        List<AudienceMembership> memberships,
-        List<DeclinedAudienceOffer> declinedOffers)
+    private AudienceOffer GetOpenOffer(AudienceHistory history, Guid authorId)
     {
-        return OpenOffers(touristId, completedTours, memberships, declinedOffers)
+        return OpenOffers(history)
             .FirstOrDefault(offer => offer.AuthorId == authorId)
             ?? throw new DomainException("This offer is no longer available.");
     }
