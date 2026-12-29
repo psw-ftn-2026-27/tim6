@@ -23,6 +23,8 @@ internal static class TourExecutionSeed
     public static readonly Guid ExplorerWhoCompletedAnArchivedTour = Guid.Parse("00000000-0000-0000-0000-000000000007");
     public static readonly Guid ExplorerWhoCompletedTheForestTrail = Guid.Parse("00000000-0000-0000-0000-000000000008");
 
+    public static readonly Guid ExplorerWhoAbandonedATourAfterCompletingIt = Guid.Parse("00000000-0000-0000-0000-000000000009");
+
     public static readonly TourExecution ExplorersActiveVineyards = new(WellKnownUsers.Explorer, TourSeed.PublishedVineyards.Id, new Location(45.2050, 19.9350));
     public static readonly TourExecution SecondExplorersAbandonedVineyards;
     public static readonly TourExecution ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint;
@@ -36,9 +38,16 @@ internal static class TourExecutionSeed
     public static readonly TourExecution ArchivedTourExplorersCompletedSalashes;
     public static readonly TourExecution ForestExplorersCompletedForestTrail;
     public static readonly TourExecution ForestExplorersCompletedPalic;
+    public static readonly TourExecution ReturningExplorersCompletedMonasteries;
+    public static readonly TourExecution ReturningExplorersLaterAbandonedMonasteries;
 
     static TourExecutionSeed()
     {
+        ReturningExplorersCompletedMonasteries = new(ExplorerWhoAbandonedATourAfterCompletingIt, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
+        ReturningExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[0].Id, TourSeed.PublishedMonasteries.KeyPoints.Count);
+        ReturningExplorersCompletedMonasteries.CompleteKeyPoint(TourSeed.PublishedMonasteries.KeyPoints[1].Id, TourSeed.PublishedMonasteries.KeyPoints.Count);
+        ReturningExplorersCompletedMonasteries.Complete();
+
         SecondExplorersAbandonedVineyards = new(WellKnownUsers.SecondExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2040, 19.9340));
         SecondExplorersAbandonedVineyards.Abandon();
 
@@ -90,7 +99,10 @@ internal static class TourExecutionSeed
         ForestExplorersCompletedPalic.CompleteKeyPoint(TourSeed.PublishedPalicWithoutPreview.KeyPoints[0].Id, TourSeed.PublishedPalicWithoutPreview.KeyPoints.Count);
         ForestExplorersCompletedPalic.CompleteKeyPoint(TourSeed.PublishedPalicWithoutPreview.KeyPoints[1].Id, TourSeed.PublishedPalicWithoutPreview.KeyPoints.Count);
         ForestExplorersCompletedPalic.Complete();
+
+        ReturningExplorersLaterAbandonedMonasteries = new(ExplorerWhoAbandonedATourAfterCompletingIt, TourSeed.PublishedMonasteries.Id, new Location(45.1200, 19.9400));
+        ReturningExplorersLaterAbandonedMonasteries.Abandon();
     }
 
-    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries, MixedExplorersCompletedMonasteries, MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint, MixedExplorersActivePalic, RepeatingExplorersFirstCompletedMonasteries, RepeatingExplorersSecondCompletedMonasteries, ArchivedTourExplorersCompletedSalashes, ForestExplorersCompletedForestTrail, ForestExplorersCompletedPalic];
+    public static TourExecution[] All => [ExplorersActiveVineyards, SecondExplorersAbandonedVineyards, ExplorersAbandonedFortressUndergroundAfterTheFirstKeyPoint, ThirdExplorersActiveFortressUndergroundAfterTwoKeyPoints, SecondExplorersCompletedMonasteries, MixedExplorersCompletedMonasteries, MixedExplorersAbandonedForestTrailAfterTheFirstKeyPoint, MixedExplorersActivePalic, RepeatingExplorersFirstCompletedMonasteries, RepeatingExplorersSecondCompletedMonasteries, ArchivedTourExplorersCompletedSalashes, ForestExplorersCompletedForestTrail, ForestExplorersCompletedPalic, ReturningExplorersCompletedMonasteries, ReturningExplorersLaterAbandonedMonasteries];
 }

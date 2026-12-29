@@ -9,6 +9,7 @@ import { TourKeyPoints } from './tour-authoring/tour-key-points/tour-key-points'
 import { TourList } from './tour-browsing/tour-list/tour-list';
 import { TourPreview } from './tour-browsing/tour-preview/tour-preview';
 import { TourExecution } from './tour-executing/tour-execution/tour-execution';
+import { TourExecutionDetails } from './tour-execution-browsing/tour-execution-details/tour-execution-details';
 import { MyPreferences } from './tour-preference-editing/my-preferences/my-preferences';
 import { TourConversation } from './tour-conversation-messaging/tour-conversation/tour-conversation';
 import { roleGuard } from '../../core/auth/role-guard';
@@ -27,4 +28,9 @@ export const explorationRoutes: Routes = [
   { path: 'tours/:id/chat', component: TourConversation },
   { path: 'tours/:id', component: TourPreview },
   { path: 'execution/:tourId', component: TourExecution, canActivate: [roleGuard('explorer')] },
+  {
+    path: 'executions/:executionId',
+    component: TourExecutionDetails,
+    canActivate: [roleGuard('explorer')],
+  },
 ];
