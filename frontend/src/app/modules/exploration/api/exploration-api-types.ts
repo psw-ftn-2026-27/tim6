@@ -205,6 +205,24 @@ export interface TourExecutionDetailsDto {
   keyPoints: ExecutionKeyPointDto[];
 }
 
+export interface MyExecutionDto {
+  id: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startedAt: string;
+  durationInSeconds: number;
+  completionPercentage: number;
+}
+
+export interface ExecutionStatisticsDto {
+  completedTourCount: number;
+  abandonedTourCount: number;
+  completionPercentage: number | null;
+  totalKilometers: number;
+  averageCompletedDurationInSeconds: number | null;
+  favoriteTags: string[];
+}
+
 export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
 
 export interface QuestionnaireDto {

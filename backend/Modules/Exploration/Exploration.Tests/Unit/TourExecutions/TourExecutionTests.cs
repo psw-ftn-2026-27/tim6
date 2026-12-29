@@ -181,6 +181,21 @@ public class TourExecutionTests
     }
 
     [Fact]
+    public void Duration_covers_only_the_active_periods_and_the_open_one_lasts_until_now()
+    {
+        var execution = CreateActiveExecution();
+        execution.Abandon();
+        execution.Resume(DateTime.UtcNow.AddHours(-2), true);
+        execution.Abandon();
+        var resumedAt = execution.EndedAt!.Value.AddDays(1);
+        execution.Resume(resumedAt, true);
+
+        var duration = execution.GetDuration(resumedAt.AddMinutes(30));
+
+        duration.Should().BeCloseTo(TimeSpan.FromMinutes(150), TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public void Newly_started_session_is_in_the_first_segment()
     {
         var execution = CreateActiveExecution();

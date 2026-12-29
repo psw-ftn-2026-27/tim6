@@ -47,6 +47,30 @@ internal static class RecordedPositionSeed
         TourExecutionSeed.ResumedFortressUnderground.StartedAt.AddSeconds(70),
         2);
 
+    public static readonly RecordedPosition OverviewExplorersMonasteriesStart = new(
+        TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours.Id,
+        new Location(45.1200, 19.9400),
+        TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours.StartedAt.AddSeconds(0),
+        1);
+
+    public static readonly RecordedPosition OverviewExplorersMonasteriesEnd = new(
+        TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours.Id,
+        new Location(45.1390, 19.8780),
+        TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours.StartedAt.AddSeconds(10),
+        1);
+
+    public static readonly RecordedPosition OverviewExplorersForestTrailStart = new(
+        TourExecutionSeed.OverviewExplorersAbandonedForestTrailAfterTheFirstKeyPoint.Id,
+        new Location(45.1660, 19.9030),
+        TourExecutionSeed.OverviewExplorersAbandonedForestTrailAfterTheFirstKeyPoint.StartedAt.AddSeconds(0),
+        1);
+
+    public static readonly RecordedPosition OverviewExplorersForestTrailBeforeAbandoning = new(
+        TourExecutionSeed.OverviewExplorersAbandonedForestTrailAfterTheFirstKeyPoint.Id,
+        new Location(45.1640, 19.9050),
+        TourExecutionSeed.OverviewExplorersAbandonedForestTrailAfterTheFirstKeyPoint.StartedAt.AddSeconds(10),
+        1);
+
     public static RecordedPosition[] All =>
     [
         ThirdExplorersFortressUndergroundAtTheSecondKeyPoint,
@@ -55,6 +79,10 @@ internal static class RecordedPositionSeed
         ResumedFortressUndergroundStart,
         ResumedFortressUndergroundBeforeAbandoning,
         ResumedFortressUndergroundAtTheResumption,
-        ResumedFortressUndergroundAfterTheResumption
+        ResumedFortressUndergroundAfterTheResumption,
+        OverviewExplorersMonasteriesStart,
+        OverviewExplorersMonasteriesEnd,
+        OverviewExplorersForestTrailStart,
+        OverviewExplorersForestTrailBeforeAbandoning
     ];
 }

@@ -4,6 +4,9 @@
   @if (auth.isLoggedIn()) {
     <p class="links">
       <a routerLink="/exploration/mine">My tours</a>
+      @if (isExplorer()) {
+        <a routerLink="/exploration/executions">My executions</a>
+      }
       <a routerLink="/exploration/create">Create tour</a>
       <a routerLink="/exploration/preferences">Moje preference</a>
       <a routerLink="/exploration/open-questionnaires">Tour surveys</a>

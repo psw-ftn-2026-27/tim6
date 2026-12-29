@@ -18,6 +18,13 @@ internal sealed class TourRepository : ITourRepository
         return _dbContext.Tours.FirstOrDefaultAsync(tour => tour.Id == id);
     }
 
+    public Task<List<Tour>> GetByIdsAsync(List<Guid> ids)
+    {
+        return _dbContext.Tours
+            .Where(tour => ids.Contains(tour.Id))
+            .ToListAsync();
+    }
+
     public Task<bool> ExistsForQuestionnaireAsync(Guid questionnaireId)
     {
         return _dbContext.Tours.AnyAsync(tour => tour.QuestionnaireId == questionnaireId);
