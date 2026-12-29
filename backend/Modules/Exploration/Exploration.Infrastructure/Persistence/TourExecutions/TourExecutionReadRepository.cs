@@ -16,6 +16,15 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
         _dbContext = dbContext;
     }
 
+    public Task<Guid?> GetLatestIdAsync(Guid touristId, Guid tourId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TouristId == touristId && execution.TourId == tourId)
+            .OrderByDescending(execution => execution.StartedAt)
+            .Select(execution => (Guid?)execution.Id)
+            .FirstOrDefaultAsync();
+    }
+
     public Task<List<UnlockedKeyPointDto>> GetUnlockedSecretsAsync(Guid touristId, Guid tourId)
     {
         var touristsExecutions = _dbContext.TourExecutions
