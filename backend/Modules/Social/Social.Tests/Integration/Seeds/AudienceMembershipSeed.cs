@@ -14,6 +14,8 @@ namespace Social.Tests.Integration.Seeds;
 /// Explorer is an active member of DemoExplorer's audience, so another tourist's membership exists too.
 /// FourthExplorer has no other connection with SecondDemoExplorer, whose audience FourthExplorer is in, nor
 /// with DemoExplorer, who is in FourthExplorer's audience, so only the audience lets them message each other.
+/// SecondExplorer is the author of the audience analytics tests. Besides ThirdDemoExplorer, who left, the audience has
+/// two active members: Explorer, who completed four of the author's tours, and SecondDemoExplorer, who completed one.
 /// The aggregate is written as <c>Domain.Audiences.AudienceMembership</c> because inside
 /// <c>Social.Tests.Integration</c> its simple name means the test folder's namespace.
 /// </summary>
@@ -24,6 +26,8 @@ internal static class AudienceMembershipSeed
     public static readonly Domain.Audiences.AudienceMembership ExplorerInDemoExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership FourthExplorerInSecondDemoExplorersAudience;
     public static readonly Domain.Audiences.AudienceMembership DemoExplorerInFourthExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership ExplorerInSecondExplorersAudience;
+    public static readonly Domain.Audiences.AudienceMembership SecondDemoExplorerInSecondExplorersAudience;
 
     static AudienceMembershipSeed()
     {
@@ -37,8 +41,13 @@ internal static class AudienceMembershipSeed
         FourthExplorerInSecondDemoExplorersAudience = new(FollowSeed.FourthExplorer, FollowSeed.SecondDemoExplorer, TourSeed.PublishedRiverIslands.Id);
 
         DemoExplorerInFourthExplorersAudience = new(FollowSeed.DemoExplorer, FollowSeed.FourthExplorer, TourSeed.PublishedNightSky.Id);
+
+        ExplorerInSecondExplorersAudience = new(WellKnownUsers.Explorer, WellKnownUsers.SecondExplorer, TourSeed.PublishedMonasteries.Id);
+
+        SecondDemoExplorerInSecondExplorersAudience = new(FollowSeed.SecondDemoExplorer, WellKnownUsers.SecondExplorer, TourSeed.PublishedForestTrail.Id);
     }
 
     public static Domain.Audiences.AudienceMembership[] All => [ThirdDemoExplorerInSecondDemoExplorersAudience, ThirdDemoExplorerLeftSecondExplorersAudience, ExplorerInDemoExplorersAudience,
-        FourthExplorerInSecondDemoExplorersAudience, DemoExplorerInFourthExplorersAudience];
+        FourthExplorerInSecondDemoExplorersAudience, DemoExplorerInFourthExplorersAudience,
+        ExplorerInSecondExplorersAudience, SecondDemoExplorerInSecondExplorersAudience];
 }

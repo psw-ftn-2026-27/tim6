@@ -1,0 +1,45 @@
+<div class="stack">
+  <h1>My audience</h1>
+  <p class="meta">The people who follow your tours, and those who keep coming back.</p>
+
+  @if (overview.isLoading()) {
+    <p>Loading your audience...</p>
+  } @else if (overview.error()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (overview.value(); as audience) {
+    <app-audience-summary [overview]="audience" />
+
+    <section class="members">
+      <h2>Audience circles</h2>
+
+      @if (audience.members.length === 0) {
+        <div class="empty">
+          <p>You have no audience yet. Members appear here when they join after your tours.</p>
+        </div>
+      } @else {
+        <p class="meta">
+          The inner circle completed two or more of your tours, the outer circle one.
+        </p>
+
+        <div class="members__content">
+          <app-audience-circles
+            [members]="audience.members"
+            [returningCount]="audience.returningCount"
+            [oneTourCount]="audience.oneTourCount"
+            [selectedId]="selectedMemberId()"
+            (memberSelected)="selectedMemberId.set($event)"
+          />
+
+          <!-- Always on the page, so a screen reader announces the member when one is selected. -->
+          <div aria-live="polite">
+            @if (selectedMember(); as member) {
+              <app-member-details [member]="member" (closed)="selectedMemberId.set(null)" />
+            } @else {
+              <p class="members__hint">Select a member to see their details.</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

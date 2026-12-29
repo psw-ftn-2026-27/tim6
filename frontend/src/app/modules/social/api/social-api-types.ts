@@ -538,3 +538,28 @@ export interface MyAudienceDto {
   originTourName: string | null;
   joinedAt: string;
 }
+
+export type AudienceCircle = 'Returning' | 'OneTour';
+
+export interface AudienceTourDto {
+  tourId: string;
+  tourName: string | null;
+}
+
+export interface AudienceMemberDto {
+  touristId: string;
+  email: string | null;
+  joinedAt: string;
+  circle: AudienceCircle;
+  completedTours: AudienceTourDto[];
+}
+
+export interface AudienceOverviewDto {
+  memberCount: number;
+  returningCount: number;
+  oneTourCount: number;
+  newInLast30DaysCount: number;
+  topOriginTours: AudienceTourDto[];
+  averageRating: number | null;
+  members: AudienceMemberDto[];
+}

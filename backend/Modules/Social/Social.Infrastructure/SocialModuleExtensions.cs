@@ -5,6 +5,7 @@ using Neo4j.Driver;
 using Shared.Domain.Conversations;
 using Shared.Infrastructure;
 using Social.Application;
+using Social.Application.AudienceAnalytics;
 using Social.Application.AudienceMembership;
 using Social.Application.Audiences;
 using Social.Application.BlogAuthoring;
@@ -156,6 +157,8 @@ public static class SocialModuleExtensions
         services.AddScoped<AudienceHistoryLoader>();
         services.AddScoped<AudienceMembershipService>();
         services.AddScoped<AudienceMembershipQueries>();
+        services.AddScoped<AudienceAnalyzer>();
+        services.AddScoped<AudienceAnalyticsQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 
