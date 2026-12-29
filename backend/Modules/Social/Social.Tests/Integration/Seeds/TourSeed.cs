@@ -14,6 +14,7 @@ internal static class TourSeed
     public static readonly Tour PublishedSalashes;
     public static readonly Tour PublishedPalic;
     public static readonly Tour PublishedForestTrail;
+    public static readonly Tour ArchivedFortressWalk;
 
     static TourSeed()
     {
@@ -46,7 +47,14 @@ internal static class TourSeed
         PublishedForestTrail.AddKeyPoint("Izletište Stražilovo", "Polazna tačka staze, kod planinarskog doma.", "/api/shared/images/strazilovo.jpg", null, new Location(45.1660, 19.9030), true, new TourLength(0));
         PublishedForestTrail.AddKeyPoint("Brankov grob", "Kraj staze, na vrhu brda.", "/api/shared/images/brankov-grob.jpg", null, new Location(45.1600, 19.9100), false, new TourLength(1.9));
         PublishedForestTrail.Publish(new TourPrice(false, 250));
+
+        ArchivedFortressWalk = new(WellKnownUsers.SecondExplorer, "Šetnja Petrovaradinskom tvrđavom", "Tura vodi kroz Donju tvrđavu do sata na Gornjoj tvrđavi, uz priču o podzemnim hodnicima i pogled na Dunav i Novi Sad.", TourDifficulty.Easy, ["istorija"], new RecommendedGroupSize(1, 8));
+        ArchivedFortressWalk.AddTransportTime(TransportMode.Walking, 50);
+        ArchivedFortressWalk.AddKeyPoint("Donja tvrđava", "Polazna tačka ture, u podgrađu.", "/api/shared/images/donja-tvrdjava.jpg", null, new Location(45.2540, 19.8640), true, new TourLength(0));
+        ArchivedFortressWalk.AddKeyPoint("Sahat kula", "Kraj ture, kod sata na Gornjoj tvrđavi.", "/api/shared/images/sahat-kula.jpg", null, new Location(45.2523, 19.8617), true, new TourLength(0.9));
+        ArchivedFortressWalk.Publish(new TourPrice(false, 100));
+        ArchivedFortressWalk.Archive();
     }
 
-    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail];
+    public static Tour[] All => [PublishedMonasteries, PublishedVineyards, PublishedSalashes, PublishedPalic, PublishedForestTrail, ArchivedFortressWalk];
 }

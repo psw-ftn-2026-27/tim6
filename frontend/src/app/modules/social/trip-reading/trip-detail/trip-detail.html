@@ -14,7 +14,64 @@
       <p>
         {{ tripDto.startDate | date: 'dd.MM.yyyy.' }} – {{ tripDto.endDate | date: 'dd.MM.yyyy.' }}
       </p>
-      <app-geographic-map [pins]="pins()" />
+      <app-geographic-map
+        [pins]="pins()"
+        [selectionEnabled]="openPart() === 'location'"
+        [showSelectedLocation]="openPart() === 'location'"
+        (locationSelected)="proposedPoint.set($event)"
+      />
+
+      <section class="card stack">
+        <h2>Activity proposals</h2>
+
+        @if (canPlan()) {
+          @switch (openPart()) {
+            @case ('tour') {
+              <app-tour-picker
+                [tours]="availableTours.hasValue() ? availableTours.value() : []"
+                [loading]="availableTours.isLoading()"
+                [failed]="availableTours.error() !== undefined"
+                [selectedTour]="selectedTour()"
+                [pending]="pending()"
+                [error]="proposeError()"
+                (tourSelected)="selectTour($event)"
+                (propose)="proposeTour($event)"
+                (closed)="closePart()"
+              />
+            }
+            @case ('location') {
+              <app-location-form
+                [point]="proposedPoint()"
+                [pending]="pending()"
+                [error]="proposeError()"
+                (propose)="proposeLocation($event)"
+                (closed)="closePart()"
+              />
+            }
+            @default {
+              <div class="actions">
+                <button class="button" type="button" (click)="openPart.set('tour')">
+                  Propose a tour
+                </button>
+                <button class="button" type="button" (click)="openPart.set('location')">
+                  Propose a location
+                </button>
+              </div>
+            }
+          }
+        }
+
+        <app-activity-proposals
+          [proposals]="proposals.hasValue() ? proposals.value() : []"
+          [loading]="proposals.isLoading() && !proposals.hasValue()"
+          [failed]="proposals.error() !== undefined"
+          [canVote]="canPlan()"
+          [pending]="pending()"
+          [voteError]="voteError()"
+          (vote)="vote($event)"
+          (withdrawVote)="withdrawVote($event)"
+        />
+      </section>
 
       <app-trip-members [members]="tripDto.members" [ownerId]="tripDto.ownerId" />
 

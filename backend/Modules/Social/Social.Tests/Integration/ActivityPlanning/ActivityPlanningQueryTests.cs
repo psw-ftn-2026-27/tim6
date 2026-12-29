@@ -1,0 +1,67 @@
+using System.Net;
+using System.Net.Http.Json;
+using FluentAssertions;
+using Shared.Tests;
+using Social.Application.ActivityPlanning;
+using Social.Tests.Integration.Seeds;
+using Xunit;
+
+namespace Social.Tests.Integration.ActivityPlanning;
+
+public class ActivityPlanningQueryTests : BaseIntegrationTest
+{
+    private static readonly Guid NoviSadTripId = TripSeed.SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember.Id;
+
+    public ActivityPlanningQueryTests(SocialApiFactory factory) : base(factory) { }
+
+    [Fact]
+    public async Task Member_gets_the_proposals_with_the_most_votes_first_and_their_own_votes_marked()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var strand = ActivityProposalSeed.StrandInNoviSadVotedForByBothMembers;
+        var monasteries = ActivityProposalSeed.MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer;
+        var danubePark = ActivityProposalSeed.DanubeParkInNoviSadWithoutVotes;
+        var tour = TourSeed.PublishedMonasteries;
+
+        var proposals = await client.GetFromJsonAsync<List<ActivityProposalDto>>(
+            $"/api/social/trips/{NoviSadTripId}/proposals", JsonOptions);
+
+        proposals.Should().Equal(
+            new ActivityProposalDto(
+                strand.Id, FollowSeed.ThirdDemoExplorer, FollowSeed.ThirdDemoExplorerEmail, null,
+                new ProposedLocationDto(strand.Location!.Name, strand.Location.Latitude, strand.Location.Longitude), 2, true),
+            new ActivityProposalDto(
+                monasteries.Id, FollowSeed.ThirdDemoExplorer, FollowSeed.ThirdDemoExplorerEmail,
+                new ProposedTourDto(tour.Id, tour.Name, tour.Difficulty.ToString(), tour.Length.Kilometers), null, 1, false),
+            new ActivityProposalDto(
+                danubePark.Id, FollowSeed.SecondDemoExplorer, FollowSeed.SecondDemoExplorerEmail, null,
+                new ProposedLocationDto(danubePark.Location!.Name, danubePark.Location.Latitude, danubePark.Location.Longitude), 0, false));
+    }
+
+    [Fact]
+    public async Task Available_tours_leave_out_distant_and_unpublished_ones_and_mark_those_already_proposed()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+
+        var tours = await client.GetFromJsonAsync<List<AvailableTourDto>>(
+            $"/api/social/trips/{NoviSadTripId}/available-tours", JsonOptions);
+
+        var tourIds = tours!.Select(tour => tour.TourId).ToList();
+        tourIds.Should().NotContain(TourSeed.PublishedPalic.Id);
+        tourIds.Should().NotContain(TourSeed.ArchivedFortressWalk.Id);
+        tours.Should().ContainSingle(tour => tour.TourId == TourSeed.PublishedMonasteries.Id)
+            .Which.IsProposed.Should().BeTrue();
+        tours.Should().ContainSingle(tour => tour.TourId == TourSeed.PublishedVineyards.Id)
+            .Which.IsProposed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task User_who_is_not_a_member_does_not_get_the_proposals()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync($"/api/social/trips/{NoviSadTripId}/proposals");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+}

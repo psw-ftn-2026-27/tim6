@@ -1,0 +1,31 @@
+<form class="stack" (submit)="submit($event)">
+  <h3>Propose a location</h3>
+
+  <div class="field">
+    <label for="location-name">Name</label>
+    <input id="location-name" type="text" [formField]="form.name" />
+    @if (form.name().touched()) {
+      @for (message of form.name().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+
+  <p>Click on the map above to choose the location.</p>
+  @if (pointMissing() && point() === null) {
+    <p class="error">Choose the location on the map.</p>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  <div class="actions">
+    <button class="button button--primary" type="submit" [disabled]="pending()">
+      Propose this location
+    </button>
+    <button class="button" type="button" [disabled]="pending()" (click)="closed.emit()">
+      Cancel
+    </button>
+  </div>
+</form>

@@ -1,0 +1,61 @@
+@if (loading()) {
+  <p>Loading proposals...</p>
+} @else if (failed()) {
+  <p class="notice notice--danger" role="alert">Could not load the proposals.</p>
+} @else if (proposals().length === 0) {
+  <p class="meta">No proposals yet.</p>
+} @else {
+  <ul class="proposals">
+    @for (proposal of proposals(); track proposal.id) {
+      <li class="stack">
+        @if (proposal.tour; as tour) {
+          <h3>{{ tour.name ?? 'Unknown tour' }} <span class="badge">Tour</span></h3>
+          @if (tour.difficulty !== null && tour.lengthInKilometers !== null) {
+            <p class="meta">
+              Difficulty: {{ tour.difficulty }} · Length:
+              {{ tour.lengthInKilometers.toFixed(1) }} km
+            </p>
+          }
+        }
+        @if (proposal.location; as location) {
+          <h3>{{ location.name }} <span class="badge">Location</span></h3>
+        }
+        <p class="meta">Proposed by {{ proposal.proposerEmail ?? 'Unknown user' }}</p>
+
+        <div class="actions">
+          <span>Votes: {{ proposal.voteCount }}</span>
+          @if (proposal.hasMyVote) {
+            <span class="badge badge--accent">Your choice</span>
+          }
+          @if (canVote()) {
+            @if (proposal.hasMyVote) {
+              <button
+                class="button"
+                type="button"
+                [disabled]="pending()"
+                (click)="withdrawVote.emit(proposal.id)"
+              >
+                Withdraw vote
+              </button>
+            } @else {
+              <button
+                class="button"
+                type="button"
+                [disabled]="pending()"
+                (click)="vote.emit(proposal.id)"
+              >
+                Vote
+              </button>
+            }
+          }
+        </div>
+
+        @if (voteError(); as error) {
+          @if (error.proposalId === proposal.id) {
+            <p class="notice notice--danger" role="alert">{{ error.message }}</p>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

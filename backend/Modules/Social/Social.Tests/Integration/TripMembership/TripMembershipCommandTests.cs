@@ -128,6 +128,24 @@ public class TripMembershipCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Proposals_and_votes_of_a_member_who_leaves_the_trip_stay_stored()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.ThirdDemoExplorer, "explorer");
+        var tripId = TripSeed.SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember.Id;
+        var seeded = ActivityProposalSeed.MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer;
+
+        var response = await client.DeleteAsync($"/api/social/trips/{tripId}/membership");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Trips.Single(trip => trip.Id == tripId).Members
+            .Should().NotContain(member => member.UserId == FollowSeed.ThirdDemoExplorer);
+        var stored = assertContext.ActivityProposals.Single(proposal => proposal.Id == seeded.Id);
+        stored.ProposerId.Should().Be(FollowSeed.ThirdDemoExplorer);
+        stored.Votes.Should().ContainSingle().Which.UserId.Should().Be(FollowSeed.ThirdDemoExplorer);
+    }
+
+    [Fact]
     public async Task Creator_who_tries_to_leave_their_trip_stays_a_member()
     {
         var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");

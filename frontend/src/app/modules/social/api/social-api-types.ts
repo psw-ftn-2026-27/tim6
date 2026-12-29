@@ -493,3 +493,51 @@ export interface ReceivedTripInvitationDto {
   startDate: string;
   endDate: string;
 }
+
+export interface AvailableTourKeyPointDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface AvailableTourDto {
+  tourId: string;
+  name: string;
+  difficulty: string;
+  lengthInKilometers: number;
+  keyPoints: AvailableTourKeyPointDto[];
+  isProposed: boolean;
+}
+
+export interface ProposedTourDto {
+  tourId: string;
+  name: string | null;
+  difficulty: string | null;
+  lengthInKilometers: number | null;
+}
+
+export interface ProposedLocationDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ActivityProposalDto {
+  id: string;
+  proposerId: string;
+  proposerEmail: string | null;
+  tour: ProposedTourDto | null;
+  location: ProposedLocationDto | null;
+  voteCount: number;
+  hasMyVote: boolean;
+}
+
+export interface ProposeTourDto {
+  tourId: string;
+}
+
+export interface ProposeLocationDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}

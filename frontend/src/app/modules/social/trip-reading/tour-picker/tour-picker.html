@@ -1,0 +1,53 @@
+<div class="stack">
+  <h3>Propose a tour</h3>
+
+  @if (loading()) {
+    <p>Loading tours...</p>
+  } @else if (failed()) {
+    <p class="notice notice--danger" role="alert">Could not load the tours.</p>
+  } @else if (tours().length === 0) {
+    <p class="meta">No published tours are available at this destination.</p>
+  } @else {
+    <p class="meta">Choose a tour to see its key points on the map.</p>
+    <ul class="tours">
+      @for (tour of tours(); track tour.tourId) {
+        <li>
+          <button
+            class="button tour"
+            type="button"
+            [class.tour--selected]="tour.tourId === selectedTour()?.tourId"
+            [attr.aria-pressed]="tour.tourId === selectedTour()?.tourId"
+            (click)="tourSelected.emit(tour.tourId)"
+          >
+            <span>{{ tour.name }}</span>
+            <span class="meta">
+              Difficulty: {{ tour.difficulty }} · Length:
+              {{ tour.lengthInKilometers.toFixed(1) }} km
+            </span>
+            @if (tour.isProposed) {
+              <span class="badge">Already proposed</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  <div class="actions">
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="!canPropose()"
+      (click)="proposeSelected()"
+    >
+      Propose this tour
+    </button>
+    <button class="button" type="button" [disabled]="pending()" (click)="closed.emit()">
+      Cancel
+    </button>
+  </div>
+</div>

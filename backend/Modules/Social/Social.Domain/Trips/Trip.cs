@@ -108,6 +108,17 @@ public sealed class Trip : AggregateRoot
         }
     }
 
+    // Proposing activities and voting for them does not change the trip, but only its members can do it,
+    // and only until the trip ends.
+    public void EnsureCanPlan(Guid userId, DateOnly today)
+    {
+        if (_members.All(member => member.UserId != userId))
+        {
+            throw new DomainException("Only a member of the trip can plan its activities.");
+        }
+        EnsureNotEnded(today);
+    }
+
     private void RemovePendingInvitation(Guid userId)
     {
         if (_invitations.RemoveAll(invitation => invitation.UserId == userId) == 0)
