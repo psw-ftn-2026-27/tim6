@@ -105,6 +105,7 @@ export class TripDetail {
     return [...members, ...invitations].map((person) => person.userId);
   });
 
+  protected readonly inviteOpen = signal(false);
   protected readonly selectedIds = signal<string[]>([]);
   protected readonly confirmingLeave = signal(false);
   protected readonly pending = signal(false);
@@ -181,6 +182,11 @@ export class TripDetail {
     }
   }
 
+  protected toggleInvite(): void {
+    this.inviteOpen.update((open) => !open);
+    this.inviteError.set(null);
+  }
+
   protected async invite(event: Event): Promise<void> {
     event.preventDefault();
     this.pending.set(true);
@@ -188,6 +194,7 @@ export class TripDetail {
     try {
       await this.tripReading.invite(this.id(), { inviteeIds: this.selectedIds() });
       this.selectedIds.set([]);
+      this.inviteOpen.set(false);
       this.invitations.reload();
     } catch (failure) {
       // The selection stays, so the creator can correct it and try again.

@@ -14,128 +14,143 @@
       <p>
         {{ tripDto.startDate | date: 'dd.MM.yyyy.' }} – {{ tripDto.endDate | date: 'dd.MM.yyyy.' }}
       </p>
-      <app-geographic-map
-        [pins]="pins()"
-        [selectionEnabled]="openPart() === 'location'"
-        [showSelectedLocation]="openPart() === 'location'"
-        (locationSelected)="proposedPoint.set($event)"
-      />
+      <div class="columns">
+        <div class="people-column stack">
+          <app-trip-members [members]="tripDto.members" [ownerId]="tripDto.ownerId" />
 
-      <section class="card stack">
-        <h2>Activity proposals</h2>
-
-        @if (canPlan()) {
-          @switch (openPart()) {
-            @case ('tour') {
-              <app-tour-picker
-                [tours]="availableTours.hasValue() ? availableTours.value() : []"
-                [loading]="availableTours.isLoading()"
-                [failed]="availableTours.error() !== undefined"
-                [selectedTour]="selectedTour()"
-                [pending]="pending()"
-                [error]="proposeError()"
-                (tourSelected)="selectTour($event)"
-                (propose)="proposeTour($event)"
-                (closed)="closePart()"
-              />
-            }
-            @case ('location') {
-              <app-location-form
-                [point]="proposedPoint()"
-                [pending]="pending()"
-                [error]="proposeError()"
-                (propose)="proposeLocation($event)"
-                (closed)="closePart()"
-              />
-            }
-            @default {
-              <div class="actions">
-                <button class="button" type="button" (click)="openPart.set('tour')">
-                  Propose a tour
-                </button>
-                <button class="button" type="button" (click)="openPart.set('location')">
-                  Propose a location
-                </button>
-              </div>
-            }
-          }
-        }
-
-        <app-activity-proposals
-          [proposals]="proposals.hasValue() ? proposals.value() : []"
-          [loading]="proposals.isLoading() && !proposals.hasValue()"
-          [failed]="proposals.error() !== undefined"
-          [canVote]="canPlan()"
-          [pending]="pending()"
-          [voteError]="voteError()"
-          (vote)="vote($event)"
-          (withdrawVote)="withdrawVote($event)"
-        />
-      </section>
-
-      <app-trip-members [members]="tripDto.members" [ownerId]="tripDto.ownerId" />
-
-      @if (isCreator()) {
-        <app-pending-trip-invitations
-          [invitations]="invitations.hasValue() ? invitations.value() : []"
-          [loading]="invitations.isLoading()"
-          [failed]="invitations.error() !== undefined"
-        />
-      } @else {
-        <section class="card stack">
-          <h2>Leave trip</h2>
-          @if (confirmingLeave()) {
-            <p>Are you sure? You will no longer have access to this trip.</p>
-            @if (leaveError()) {
-              <p class="notice notice--danger" role="alert">{{ leaveError() }}</p>
-            }
-            <div class="actions">
+          @if (canInvite()) {
+            <section class="card stack">
               <button
-                class="button button--danger"
+                class="button"
                 type="button"
-                [disabled]="pending()"
-                (click)="leave()"
+                [attr.aria-expanded]="inviteOpen()"
+                (click)="toggleInvite()"
               >
-                Confirm
+                Invite friends
               </button>
-              <button class="button" type="button" [disabled]="pending()" (click)="cancelLeave()">
-                Cancel
-              </button>
-            </div>
-          } @else {
-            <button class="button" type="button" (click)="confirmingLeave.set(true)">
-              Leave trip
-            </button>
+              @if (inviteOpen()) {
+                <form class="stack" (submit)="invite($event)">
+                  <app-friend-picker
+                    legend="Choose the friends to invite"
+                    [followers]="followers.hasValue() ? followers.value() : []"
+                    [excludedIds]="excludedIds()"
+                    [loading]="followers.isLoading() || invitations.isLoading()"
+                    [failed]="followers.error() !== undefined"
+                    [selectedIds]="selectedIds()"
+                    (selectionChanged)="selectedIds.set($event)"
+                  />
+                  @if (inviteError()) {
+                    <p class="notice notice--danger" role="alert">{{ inviteError() }}</p>
+                  }
+                  <button
+                    class="button button--primary"
+                    type="submit"
+                    [disabled]="selectedIds().length === 0 || pending()"
+                  >
+                    Send invitations
+                  </button>
+                </form>
+              }
+            </section>
           }
-        </section>
-      }
 
-      @if (canInvite()) {
-        <section class="card stack">
-          <h2>Invite friends</h2>
-          <form class="stack" (submit)="invite($event)">
-            <app-friend-picker
-              legend="Choose the friends to invite"
-              [followers]="followers.hasValue() ? followers.value() : []"
-              [excludedIds]="excludedIds()"
-              [loading]="followers.isLoading() || invitations.isLoading()"
-              [failed]="followers.error() !== undefined"
-              [selectedIds]="selectedIds()"
-              (selectionChanged)="selectedIds.set($event)"
+          @if (isCreator()) {
+            <app-pending-trip-invitations
+              [invitations]="invitations.hasValue() ? invitations.value() : []"
+              [loading]="invitations.isLoading()"
+              [failed]="invitations.error() !== undefined"
             />
-            @if (inviteError()) {
-              <p class="notice notice--danger" role="alert">{{ inviteError() }}</p>
+          } @else {
+            <section class="card stack">
+              <h2>Leave trip</h2>
+              @if (confirmingLeave()) {
+                <p>Are you sure? You will no longer have access to this trip.</p>
+                @if (leaveError()) {
+                  <p class="notice notice--danger" role="alert">{{ leaveError() }}</p>
+                }
+                <div class="actions">
+                  <button
+                    class="button button--danger"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="leave()"
+                  >
+                    Confirm
+                  </button>
+                  <button class="button" type="button" [disabled]="pending()" (click)="cancelLeave()">
+                    Cancel
+                  </button>
+                </div>
+              } @else {
+                <button class="button" type="button" (click)="confirmingLeave.set(true)">
+                  Leave trip
+                </button>
+              }
+            </section>
+          }
+        </div>
+
+        <div class="activity-column stack">
+          <app-geographic-map
+            [pins]="pins()"
+            [selectionEnabled]="openPart() === 'location'"
+            [showSelectedLocation]="openPart() === 'location'"
+            (locationSelected)="proposedPoint.set($event)"
+          />
+
+          <section class="card stack">
+            <h2>Activity proposals</h2>
+
+            @if (canPlan()) {
+              @switch (openPart()) {
+                @case ('tour') {
+                  <app-tour-picker
+                    [tours]="availableTours.hasValue() ? availableTours.value() : []"
+                    [loading]="availableTours.isLoading()"
+                    [failed]="availableTours.error() !== undefined"
+                    [selectedTour]="selectedTour()"
+                    [pending]="pending()"
+                    [error]="proposeError()"
+                    (tourSelected)="selectTour($event)"
+                    (propose)="proposeTour($event)"
+                    (closed)="closePart()"
+                  />
+                }
+                @case ('location') {
+                  <app-location-form
+                    [point]="proposedPoint()"
+                    [pending]="pending()"
+                    [error]="proposeError()"
+                    (propose)="proposeLocation($event)"
+                    (closed)="closePart()"
+                  />
+                }
+                @default {
+                  <div class="actions">
+                    <button class="button" type="button" (click)="openPart.set('tour')">
+                      Propose a tour
+                    </button>
+                    <button class="button" type="button" (click)="openPart.set('location')">
+                      Propose a location
+                    </button>
+                  </div>
+                }
+              }
             }
-            <button
-              class="button button--primary"
-              type="submit"
-              [disabled]="selectedIds().length === 0 || pending()"
-            >
-              Send invitations
-            </button>
-          </form>
-        </section>
-      }
+
+            <app-activity-proposals
+              [proposals]="proposals.hasValue() ? proposals.value() : []"
+              [loading]="proposals.isLoading() && !proposals.hasValue()"
+              [failed]="proposals.error() !== undefined"
+              [canVote]="canPlan()"
+              [pending]="pending()"
+              [voteError]="voteError()"
+              (vote)="vote($event)"
+              (withdrawVote)="withdrawVote($event)"
+            />
+          </section>
+        </div>
+      </div>
     }
   }
 </div>
