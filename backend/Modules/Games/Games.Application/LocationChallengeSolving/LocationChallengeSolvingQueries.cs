@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.ExplorerExperiences;
+using Games.Application.GamePlans;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallenges;
 using Shared.Domain;
@@ -11,15 +12,18 @@ public sealed class LocationChallengeSolvingQueries
     private readonly ILocationChallengeReadRepository _challengeReadRepository;
     private readonly ILocationChallengeAttemptReadRepository _attemptReadRepository;
     private readonly IChallengeProgressReadRepository _progressReadRepository;
+    private readonly IGamePlanReadRepository _planReadRepository;
 
     public LocationChallengeSolvingQueries(
         ILocationChallengeReadRepository challengeReadRepository,
         ILocationChallengeAttemptReadRepository attemptReadRepository,
-        IChallengeProgressReadRepository progressReadRepository)
+        IChallengeProgressReadRepository progressReadRepository,
+        IGamePlanReadRepository planReadRepository)
     {
         _challengeReadRepository = challengeReadRepository;
         _attemptReadRepository = attemptReadRepository;
         _progressReadRepository = progressReadRepository;
+        _planReadRepository = planReadRepository;
     }
 
     public Task<PageResult<AvailableLocationChallengeDto>> GetAvailableAsync(Guid explorerId,
@@ -45,9 +49,11 @@ public sealed class LocationChallengeSolvingQueries
         }
 
         var award = await _progressReadRepository.GetLastXpAwardAsync(challengeId, explorerId);
+        var bonus = await _planReadRepository.GetBonusCompletedByAsync(explorerId, challengeId);
         return attempt with
         {
-            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter)
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter),
+            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter)
         };
     }
 }

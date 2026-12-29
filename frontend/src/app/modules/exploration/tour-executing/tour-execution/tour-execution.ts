@@ -45,8 +45,8 @@ export class TourExecution {
   // The tour id from the route /exploration/execution/:tourId.
   readonly tourId = input.required<string>();
 
-  // The latest session that is active or completed. The server answers 204 with no body when
-  // there is no session or the latest one was abandoned; the value is then null.
+  // The latest session. An abandoned one is returned only while it can be resumed. The server
+  // answers 204 with no body when there is no session to show; the value is then null.
   protected readonly session = httpResource<TourExecutionDto | null>(
     () => `/api/exploration/tour-executions/current/${this.tourId()}`,
   );
@@ -60,6 +60,10 @@ export class TourExecution {
   );
   protected readonly isCompleted = computed(
     () => this.session.hasValue() && this.session.value()?.status === 'Completed',
+  );
+  // The server returns an abandoned session only while the explorer can resume it.
+  protected readonly canResume = computed(
+    () => this.session.hasValue() && this.session.value()?.status === 'Abandoned',
   );
   // The key point reached last in the active session, with its secret.
   protected readonly reachedKeyPoint = computed(() =>
@@ -96,9 +100,10 @@ export class TourExecution {
   protected readonly moving = signal(false);
   protected readonly moveError = signal<string | null>(null);
 
-  // The next key point's location, while a session has one.
+  // The next key point's location, while the active session has one. An abandoned session
+  // has one too, but the map shows it only after the explorer resumes the tour.
   private readonly nextLocationKey = computed(() => {
-    const location = this.session.hasValue() ? this.session.value()?.nextKeyPoint?.location : null;
+    const location = this.isActive() ? this.session.value()?.nextKeyPoint?.location : null;
     return location ? toKey(location) : null;
   });
   private readonly nextLocation = computed<MapCoordinate | null>(() => {
@@ -150,7 +155,18 @@ export class TourExecution {
   });
 
   protected readonly starting = signal(false);
-  protected readonly startError = signal<string | null>(null);
+  protected readonly resuming = signal(false);
+  // Start and resume share one error, so trying one command clears the error of the other.
+  protected readonly commandError = signal<string | null>(null);
+  // Start and resume need a position, and wait for a pending command and for the session to be
+  // read again after it.
+  protected readonly commandsDisabled = computed(
+    () =>
+      this.explorerPosition() === null ||
+      this.starting() ||
+      this.resuming() ||
+      this.session.isLoading(),
+  );
 
   protected readonly confirmingAbandon = signal(false);
   protected readonly abandoning = signal(false);
@@ -168,11 +184,14 @@ export class TourExecution {
     inject(DestroyRef).onDestroy(() => this.stopChecking());
 
     // The check is a timer outside the component tree, driven by the session's status: it
-    // starts when the page shows an active session (after Start or on opening the page) and
+    // starts when the page shows an active session (after Start, after Resume or on opening the page) and
     // stops when the session is completed, abandoned or can no longer be read.
     effect(() => {
       if (this.isActive()) {
         this.sawActiveSession = true;
+        // Messages and the abandon question from before this session became active are outdated.
+        this.commandError.set(null);
+        this.cancelAbandon();
         this.startChecking();
       } else {
         this.stopChecking();
@@ -210,15 +229,34 @@ export class TourExecution {
     }
 
     this.starting.set(true);
-    this.startError.set(null);
+    this.commandError.set(null);
     try {
       await this.tourExecuting.start(this.tourId(), position);
       this.analytics.tourStarted(this.tourId());
       this.session.reload();
     } catch (failure) {
-      this.startError.set(serverMessage(failure, 'The tour could not be started.'));
+      this.commandError.set(serverMessage(failure, 'The tour could not be started.'));
     } finally {
       this.starting.set(false);
+    }
+  }
+
+  protected async resume(): Promise<void> {
+    const position = this.explorerPosition();
+    if (position === null) {
+      return;
+    }
+
+    this.resuming.set(true);
+    this.commandError.set(null);
+    try {
+      await this.tourExecuting.resume(this.tourId(), position);
+    } catch (failure) {
+      this.commandError.set(serverMessage(failure, 'The tour could not be resumed.'));
+    } finally {
+      this.resuming.set(false);
+      // Also after a refusal: the session may no longer be resumable.
+      this.session.reload();
     }
   }
 

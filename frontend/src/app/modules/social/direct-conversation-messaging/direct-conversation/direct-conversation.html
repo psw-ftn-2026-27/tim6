@@ -1,8 +1,13 @@
 <div class="stack">
+  <p><a routerLink="/social/messages">Back to messages</a></p>
+
   <h1>{{ conversationTitle() }}</h1>
+
   <app-conversation-chat
     [messages]="chatMessages()"
     [currentUserId]="currentUserId()"
+    [readMessageIds]="readMessageIds()"
+    [showAuthors]="false"
     [hasMore]="hasMore()"
     [loading]="messagePage.isLoading() || conversation.isLoading()"
     [pending]="pending()"

@@ -18,6 +18,8 @@ public class DirectConversationMessagingCommandTests : BaseIntegrationTest
     public async Task opening_the_same_direct_conversation_returns_the_existing_conversation()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var beforeContext = Factory.CreateContext<SocialDbContext>();
+        var before = beforeContext.Conversations.Count();
 
         var response = await client.PostAsync(
             $"/api/social/conversations/direct/{WellKnownUsers.SecondExplorer}", null);
@@ -25,7 +27,7 @@ public class DirectConversationMessagingCommandTests : BaseIntegrationTest
         response.EnsureSuccessStatusCode();
         (await response.Content.ReadFromJsonAsync<Guid>()).Should().Be(ConversationSeed.Direct.Id);
         using var context = Factory.CreateContext<SocialDbContext>();
-        context.Conversations.Should().ContainSingle();
+        context.Conversations.Should().HaveCount(before);
     }
 
     [Fact]
@@ -99,6 +101,55 @@ public class DirectConversationMessagingCommandTests : BaseIntegrationTest
         var response = await Factory.CreateClient().PostAsJsonAsync(
             $"/api/social/conversations/{ConversationSeed.Direct.Id}/messages",
             new SendMessageDto("Nedozvoljena poruka"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task opening_a_conversation_marks_only_its_messages_from_the_other_participant_as_read()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/read", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<SocialDbContext>();
+        context.ChatMessages.Single(message => message.Id == ConversationSeed.SecondExplorersMessage.Id)
+            .ReadAt.Should().NotBeNull();
+        context.ChatMessages.Single(message => message.Id == ConversationSeed.ThirdExplorersUnreadMessage.Id)
+            .ReadAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task outsider_cannot_mark_the_messages_of_a_conversation_as_read()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "explorer");
+
+        var response = await client.PostAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/read", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<SocialDbContext>();
+        context.ChatMessages.Where(message => message.ConversationId == ConversationSeed.Direct.Id).ToList()
+            .Should().OnlyContain(message => message.ReadAt == null);
+    }
+
+    [Fact]
+    public async Task messages_of_a_missing_conversation_cannot_be_marked_as_read()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/social/conversations/{Guid.NewGuid()}/read", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task unauthenticated_user_cannot_mark_messages_as_read()
+    {
+        var response = await Factory.CreateClient().PostAsync(
+            $"/api/social/conversations/{ConversationSeed.Direct.Id}/read", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }

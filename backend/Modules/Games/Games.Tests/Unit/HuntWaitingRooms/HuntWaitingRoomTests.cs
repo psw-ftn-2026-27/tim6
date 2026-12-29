@@ -14,6 +14,7 @@ public class HuntWaitingRoomTests
     private static readonly Guid First = Guid.NewGuid();
     private static readonly Guid Second = Guid.NewGuid();
     private static readonly Guid Third = Guid.NewGuid();
+    private static readonly Guid Fourth = Guid.NewGuid();
     private static readonly Guid Stale = Guid.NewGuid();
 
     private static HuntWaitingRoom CreateRoom(int minGroupSize = 2, int maxGroupSize = 4)
@@ -30,6 +31,7 @@ public class HuntWaitingRoomTests
 
     [Theory]
     [InlineData(119, true)]
+    [InlineData(120, false)]
     [InlineData(121, false)]
     public void Waiter_is_counted_only_while_their_last_signal_is_younger_than_two_minutes(int secondsLater,
         bool counted)
@@ -151,13 +153,14 @@ public class HuntWaitingRoomTests
         room.FormationDeadline.Should().Be(Start.AddMinutes(11));
     }
 
+    // The first waiter joins ten minutes ahead, so both are counted when the second starts the
+    // deadline at minute 1; the second comes back at minute 10, so both are counted when it expires.
     [Fact]
     public void Expired_deadline_with_the_smallest_group_counted_forms_the_group_in_joining_order()
     {
         var room = CreateRoom(minGroupSize: 2, maxGroupSize: 4);
-        room.Join(First, Start);
-        room.Join(Second, Start.AddMinutes(1));
         room.Join(First, Start.AddMinutes(10));
+        room.Join(Second, Start.AddMinutes(1));
         room.Join(Second, Start.AddMinutes(10).AddSeconds(1));
 
         var outcome = room.FormGroupAtDeadline(true, Start.AddMinutes(11));
@@ -173,13 +176,12 @@ public class HuntWaitingRoomTests
         var room = CreateRoom(minGroupSize: 2, maxGroupSize: 4);
         room.Join(First, Start);
         room.Join(Second, Start.AddMinutes(1));
-        room.Join(First, Start.AddMinutes(10));
 
         var outcome = room.FormGroupAtDeadline(true, Start.AddMinutes(11));
 
         outcome.GroupFormed.Should().BeFalse();
         room.FormationDeadline.Should().BeNull();
-        room.Waiters.Select(waiter => waiter.TouristId).Should().Contain(First);
+        room.Waiters.Select(waiter => waiter.TouristId).Should().Contain([First, Second]);
     }
 
     [Fact]
@@ -207,6 +209,36 @@ public class HuntWaitingRoomTests
 
         room.Waiters.Should().BeEmpty();
         room.FormationDeadline.Should().BeNull();
+    }
+
+    [Fact]
+    public void Waiter_who_leaves_below_the_smallest_group_cancels_the_running_deadline_and_the_room_reports_it()
+    {
+        var room = CreateRoom(minGroupSize: 2, maxGroupSize: 4);
+        room.Join(First, Start);
+        room.Join(Second, Start.AddMinutes(1));
+
+        var outcome = room.Leave(First, Start.AddMinutes(2));
+
+        outcome.CancelledDeadline.Should().BeTrue();
+        room.FormationDeadline.Should().BeNull();
+    }
+
+    [Fact]
+    public void Deadline_of_waiters_who_left_does_not_form_a_group_of_those_who_came_just_before_it_would_expire()
+    {
+        var room = CreateRoom(minGroupSize: 2, maxGroupSize: 4);
+        room.Join(First, Start);
+        room.Join(Second, Start);
+        room.Leave(First, Start.AddMinutes(1));
+        room.Leave(Second, Start.AddMinutes(1));
+        room.Join(Third, Start.AddMinutes(9).AddSeconds(30));
+        room.Join(Fourth, Start.AddMinutes(9).AddSeconds(30));
+
+        var outcome = room.FormGroupAtDeadline(true, Start.AddMinutes(10));
+
+        outcome.GroupFormed.Should().BeFalse();
+        room.FormationDeadline.Should().Be(Start.AddMinutes(19).AddSeconds(30));
     }
 
     [Fact]

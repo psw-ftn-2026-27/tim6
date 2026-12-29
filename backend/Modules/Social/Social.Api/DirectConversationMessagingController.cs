@@ -55,6 +55,13 @@ public sealed class DirectConversationMessagingController : ControllerBase
     public async Task<ActionResult<Guid>> Send(Guid conversationId, SendMessageDto dto) =>
         await _service.SendAsync(User.GetUserId(), conversationId, dto.Content);
 
+    [HttpPost("{conversationId:guid}/read")]
+    public async Task<ActionResult> MarkAsRead(Guid conversationId)
+    {
+        await _service.MarkAsReadAsync(User.GetUserId(), conversationId);
+        return NoContent();
+    }
+
     [HttpDelete("messages/{messageId:guid}")]
     public async Task<ActionResult> Delete(Guid messageId)
     {

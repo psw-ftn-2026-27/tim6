@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Domain.ExplorerExperiences;
+using Games.Domain.GamePlanning;
+using Games.Domain.GamePlans;
 using Games.Domain.LocationChallenges;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
@@ -246,5 +248,23 @@ public class LocationChallengeSolvingCommandTests : BaseIntegrationTest
         var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", FarAway);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Completing_the_last_location_challenge_left_in_a_plan_before_its_deadline_ends_the_plan_as_succeeded_with_the_bonus()
+    {
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(GamePlanSeed.ExplorerOneLocationChallengeFromFinishingAPlan, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOneLocationChallengeFromFinishing.Id);
+        plan.Status.Should().Be(GamePlanStatus.Succeeded);
+        plan.BonusAward!.Amount.Should().Be(PlanSettler.BonusXp);
+        plan.CompletedByChallengeId.Should().Be(challenge.Id);
     }
 }

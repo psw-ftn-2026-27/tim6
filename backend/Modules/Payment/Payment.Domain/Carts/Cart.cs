@@ -42,6 +42,17 @@ public sealed class Cart : AggregateRoot
         _items.Remove(item);
     }
 
+    public void ChangeItemPrice(Guid entityId, int price)
+    {
+        var index = _items.FindIndex(item => item.EntityId == entityId);
+        if (index < 0)
+        {
+            throw new NotFoundException($"Entity {entityId} is not in cart {Id}.");
+        }
+
+        _items[index] = _items[index].WithPrice(price);
+    }
+
     public void Checkout()
     {
         if (_items.Count == 0)

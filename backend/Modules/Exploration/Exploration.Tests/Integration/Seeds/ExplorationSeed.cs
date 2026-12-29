@@ -11,6 +11,7 @@ internal static class ExplorationSeed
         .. QuestionnaireSeed.All,
         .. QuestionnaireAnswerSeed.All,
         .. TourExecutionSeed.All,
+        .. RecordedPositionSeed.All,
         .. TourReviewSeed.All
     ];
 }

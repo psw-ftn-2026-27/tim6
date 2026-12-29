@@ -18,6 +18,14 @@ internal sealed class CartRepository : ICartRepository
         return _dbContext.Carts.FirstOrDefaultAsync(cart => cart.UserId == userId);
     }
 
+    public Task<List<Cart>> GetWithAnyEntityAsync(IReadOnlyCollection<Guid> entityIds)
+    {
+        var ids = entityIds.ToList();
+        return _dbContext.Carts
+            .Where(cart => cart.Items.Any(item => ids.Contains(item.EntityId)))
+            .ToListAsync();
+    }
+
     public void Add(Cart cart)
     {
         _dbContext.Carts.Add(cart);

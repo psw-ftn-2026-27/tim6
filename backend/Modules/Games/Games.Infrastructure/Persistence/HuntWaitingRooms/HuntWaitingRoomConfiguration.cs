@@ -33,5 +33,7 @@ internal static class HuntWaitingRoomConfiguration
         builder.ToTable("HuntWaiters");
         builder.Property(waiter => waiter.Id).ValueGeneratedNever();
         builder.HasIndex(waiter => waiter.TouristId);
+        // An explorer waits in a room at most once, even when two tabs join at the same moment.
+        builder.HasIndex("HuntWaitingRoomId", nameof(Waiter.TouristId)).IsUnique();
     }
 }

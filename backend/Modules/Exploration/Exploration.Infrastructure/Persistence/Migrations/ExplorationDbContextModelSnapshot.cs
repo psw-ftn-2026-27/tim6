@@ -19,7 +19,7 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("exploration")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -85,6 +85,30 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Questionnaires", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.RecordedPositions.RecordedPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Segment")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutionId");
+
+                    b.ToTable("RecordedPositions", "exploration");
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
@@ -298,6 +322,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ConversationId", "CreatedAt", "Id");
@@ -368,8 +395,56 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Exploration.Domain.RecordedPositions.RecordedPosition", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("RecordedPositionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("RecordedPositionId");
+
+                            b1.ToTable("RecordedPositions", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecordedPositionId");
+                        });
+
+                    b.Navigation("Location")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
+                    b.OwnsMany("Exploration.Domain.TourExecutions.ActivePeriod", "ActivePeriods", b1 =>
+                        {
+                            b1.Property<Guid>("TourExecutionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime?>("End");
+
+                            b1.Property<DateTime>("Start");
+
+                            b1.HasKey("TourExecutionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourExecutions", "exploration");
+
+                            b1
+                                .ToJson("ActivePeriods")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+                        });
+
                     b.OwnsMany("Exploration.Domain.TourExecutions.CompletedKeyPoint", "CompletedKeyPoints", b1 =>
                         {
                             b1.Property<Guid>("TourExecutionId");
@@ -411,6 +486,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("TourExecutionId");
                         });
+
+                    b.Navigation("ActivePeriods");
 
                     b.Navigation("CompletedKeyPoints");
 

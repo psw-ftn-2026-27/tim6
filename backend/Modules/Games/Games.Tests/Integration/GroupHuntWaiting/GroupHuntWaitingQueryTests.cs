@@ -41,6 +41,44 @@ public class GroupHuntWaitingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Waiter_sees_how_many_are_counted_and_that_they_are_waiting()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var room = HuntWaitingRoomSeed.CityCenterWithWaitingSecondExplorerAndStaleWaiter;
+
+        var waitingRoom = await client.GetFromJsonAsync<WaitingRoomDto>(
+            $"/api/games/group-hunts/{room.HuntId}/waiting-room", JsonOptions);
+
+        waitingRoom!.WaitingCount.Should().Be(room.CountWaiting(DateTime.UtcNow));
+        waitingRoom.IsWaiting.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Waiting_room_of_a_group_hunt_nobody_joined_counts_nobody()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var hunt = GroupHuntSeed.PublishedDanubeParkWithoutWaitingRoom;
+
+        var waitingRoom = await client.GetFromJsonAsync<WaitingRoomDto>(
+            $"/api/games/group-hunts/{hunt.Id}/waiting-room", JsonOptions);
+
+        waitingRoom!.WaitingCount.Should().Be(0);
+        waitingRoom.IsWaiting.Should().BeFalse();
+        waitingRoom.FormationDeadline.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Waiting_room_of_a_draft_is_not_found()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync(
+            $"/api/games/group-hunts/{GroupHuntSeed.CompleteDraftFortress.Id}/waiting-room");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_open_a_waiting_room()
     {
         var client = Factory.CreateClient();

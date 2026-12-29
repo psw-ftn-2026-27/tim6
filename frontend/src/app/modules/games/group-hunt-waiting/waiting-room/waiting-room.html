@@ -20,10 +20,6 @@
     <p class="error">{{ loadError() }}</p>
   }
 
-  @if (checkError()) {
-    <p class="error">{{ checkError() }}</p>
-  }
-
   @if (roomError()) {
     <p class="error">{{ roomError() }}</p>
   } @else if (room(); as room) {
@@ -34,10 +30,13 @@
             room.hunt.maxGroupSize
           }}
         </p>
-        @if (room.waitingCount >= room.hunt.minGroupSize) {
-          <p>Group forms when full or in 10 minutes</p>
+        @if (deadlineTimeLeft(); as timeLeft) {
+          <p>Group forms when full or in {{ timeLeft }}</p>
         } @else {
           <p>Waiting for more explorers…</p>
+        }
+        @if (checkError()) {
+          <p class="error">{{ checkError() }}</p>
         }
         <div>
           <button class="button" type="button" [disabled]="leaving()" (click)="leave()">

@@ -58,6 +58,12 @@
 
       @if (active.completedAt !== null) {
         <app-solved-panel [award]="active.xpAward" [earnedXp]="active.earnedXp ?? 0" />
+        @if (active.planBonus; as bonus) {
+          <div class="stack" role="status">
+            <p><strong>Plan completed</strong></p>
+            <app-xp-award-line [award]="bonus" />
+          </div>
+        }
       } @else {
         <p class="meta">
           Find the places where these photos were taken. They are all inside the circle.

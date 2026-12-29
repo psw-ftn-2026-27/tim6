@@ -21,8 +21,8 @@ public class CartQueryTests : BaseIntegrationTest
 
         var cart = await client.GetFromJsonAsync<CartDto>("/api/payment/carts/mine", JsonOptions);
 
-        cart!.Items.Should().ContainEquivalentOf(new CartItemDto(paidTour.EntityId, paidTour.Name, paidTour.Price, true, 0, paidTour.Price));
-        cart.Items.Should().ContainEquivalentOf(new CartItemDto(withdrawnTour.EntityId, withdrawnTour.Name, withdrawnTour.Price, false, 0, withdrawnTour.Price));
+        cart!.Items.Should().ContainEquivalentOf(new CartItemDto(paidTour.EntityId, paidTour.Name, paidTour.Price, paidTour.Price, false, true, 0, paidTour.Price));
+        cart.Items.Should().ContainEquivalentOf(new CartItemDto(withdrawnTour.EntityId, withdrawnTour.Name, withdrawnTour.Price, withdrawnTour.Price, false, false, 0, withdrawnTour.Price));
         cart.Items.Should().NotContain(item => item.EntityId == ProductSeed.FreeTourInOffer.EntityId);
         cart.TotalPrice.Should().Be(CartSeed.ExplorersCartWithPaidAndWithdrawnTour.TotalPrice());
     }
@@ -71,7 +71,7 @@ public class CartQueryTests : BaseIntegrationTest
             JsonOptions);
 
         cart!.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(
-            new CartItemDto(product.EntityId, product.Name, product.Price, true, 30, 270));
+            new CartItemDto(product.EntityId, product.Name, product.Price, product.Price, false, true, 30, 270));
         cart.TotalAfterCoupon.Should().Be(270);
         cart.GiftCardCoverage.Should().Be(250);
         cart.WalletCharge.Should().Be(20);

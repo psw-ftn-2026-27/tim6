@@ -74,10 +74,11 @@ namespace Games.Infrastructure.Persistence.Migrations
                 column: "HuntId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_HuntWaiters_HuntWaitingRoomId",
+                name: "IX_HuntWaiters_HuntWaitingRoomId_TouristId",
                 schema: "games",
                 table: "HuntWaiters",
-                column: "HuntWaitingRoomId");
+                columns: new[] { "HuntWaitingRoomId", "TouristId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_HuntWaiters_TouristId",

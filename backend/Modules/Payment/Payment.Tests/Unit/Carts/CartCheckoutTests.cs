@@ -212,6 +212,47 @@ public class CartCheckoutTests
         otherToken.PriceAfterCoupon.Should().Be(100);
     }
 
+    [Fact]
+    public void Purchase_of_an_item_whose_price_changed_after_adding_charges_its_current_price_less_the_coupon_and_records_it_as_paid()
+    {
+        var product = new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", WellKnownUsers.SecondExplorer, 300, OfferedOn);
+        var cart = CreateCartWith(product);
+        cart.ChangeItemPrice(product.EntityId, 200);
+        var coupon = new Coupon(product.OwnerId, product.Id, 10, PurchasedAt.AddDays(1), PurchasedAt.AddDays(-1));
+        var buyersWallet = CreateBuyersWalletWith(1000);
+
+        var tokens = _cartCheckout.Purchase(
+            cart,
+            buyersWallet,
+            [new Wallet(product.OwnerId)],
+            [product],
+            coupon,
+            null,
+            PurchasedAt);
+
+        buyersWallet.Payments.Should().ContainSingle().Which.Price.Should().Be(180);
+        tokens.Should().ContainSingle().Which.PriceAfterCoupon.Should().Be(180);
+    }
+
+    [Fact]
+    public void Purchase_of_a_product_on_sale_records_its_regular_price_instead_of_the_reduced_one()
+    {
+        var product = new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", WellKnownUsers.SecondExplorer, 300, OfferedOn);
+        var cart = new Cart(WellKnownUsers.Explorer);
+        cart.AddItem(product.EntityId, product.Name, 240);
+
+        var tokens = _cartCheckout.Purchase(
+            cart,
+            CreateBuyersWalletWith(1000),
+            [new Wallet(product.OwnerId)],
+            [product],
+            null,
+            null,
+            PurchasedAt);
+
+        tokens.Should().ContainSingle().Which.RegularPrice.Should().Be(300);
+    }
+
     private static Cart CreateCartWith(params Product[] products)
     {
         var cart = new Cart(WellKnownUsers.Explorer);

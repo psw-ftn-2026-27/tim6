@@ -40,3 +40,14 @@
   stroke-opacity: 0.8;
   fill: none;
 }
+
+// Zones use the shared accent; their fill opacity comes from the supplied intensity.
+.geographic-map__zone {
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  fill: var(--color-accent);
+}
+
+.geographic-map__zone--fill {
+  stroke: none;
+}

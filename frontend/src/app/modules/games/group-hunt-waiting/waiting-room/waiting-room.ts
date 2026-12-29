@@ -64,6 +64,9 @@ export class WaitingRoom {
   // True once the explorer was counted during this visit, so that no longer being counted
   // means they left the meeting area rather than that they were never in this waiting room.
   private readonly wasWaiting = signal(false);
+  // When the explorer's previous group formed, remembered while they wait, so that group is not
+  // shown as ready after they leave the circle; null when they had no group.
+  private readonly previousGroupFormedAt = signal<string | null>(null);
   protected readonly view = computed<WaitingRoomView | null>(() => {
     const room = this.room();
     if (room === null) {
@@ -72,10 +75,21 @@ export class WaitingRoom {
     if (room.isWaiting) {
       return 'waiting';
     }
-    if (room.formedGroup !== null) {
+    if (room.formedGroup !== null && room.formedGroup.formedAt !== this.previousGroupFormedAt()) {
       return 'group-ready';
     }
     return this.wasWaiting() ? 'left-area' : 'not-in-room';
+  });
+
+  // The time left until the deadline the server set, read again with every check.
+  private readonly now = signal(Date.now());
+  protected readonly deadlineTimeLeft = computed(() => {
+    const deadline = this.room()?.formationDeadline ?? null;
+    if (deadline === null) {
+      return null;
+    }
+    const seconds = Math.max(0, Math.ceil((Date.parse(deadline) - this.now()) / 1000));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   });
 
   // The meeting point as a pin, with the meeting area the server checks around it.
@@ -154,6 +168,7 @@ export class WaitingRoom {
   }
 
   private async check(): Promise<void> {
+    this.now.set(Date.now());
     const room = this.room();
     // The check serves waiting only: it stops once the group formed or the explorer is no longer counted.
     if (room !== null && !room.isWaiting) {
@@ -162,11 +177,16 @@ export class WaitingRoom {
     }
 
     const position = this.explorerPosition();
-    // While the previous check is pending, or while there is no waiting room or position, this one is skipped.
-    if (this.checking() || room === null || position === null) {
+    // While the previous check is pending or there is no position, this one is skipped. So is the first
+    // read of the waiting room; once the explorer waited, a failed read does not stop the signals, or
+    // the server would stop counting them after two minutes.
+    if (this.checking() || position === null || (room === null && !this.wasWaiting())) {
       return;
     }
 
+    if (room !== null) {
+      this.previousGroupFormedAt.set(room.formedGroup?.formedAt ?? null);
+    }
     this.wasWaiting.set(true);
     this.checking.set(true);
     this.checkError.set(null);

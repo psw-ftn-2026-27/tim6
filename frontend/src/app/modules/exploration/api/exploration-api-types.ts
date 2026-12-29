@@ -188,6 +188,23 @@ export interface TourExecutionDto {
   lastReachedKeyPoint: UnlockedKeyPointDto | null;
 }
 
+export type KeyPointStatus = 'Reached' | 'Remaining' | 'Missed';
+
+export interface ExecutionKeyPointDto {
+  name: string;
+  location: LocationDto;
+  status: KeyPointStatus;
+  reachedAt: string | null;
+}
+
+export interface TourExecutionDetailsDto {
+  status: TourExecutionStatus;
+  startedAt: string;
+  pathSegments: LocationDto[][];
+  distanceInMeters: number | null;
+  keyPoints: ExecutionKeyPointDto[];
+}
+
 export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
 
 export interface QuestionnaireDto {

@@ -41,10 +41,11 @@ export class CompanionRecommendations {
     this.error.set(null);
     try {
       await action();
-      this.recommendations.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, errorMessage));
     } finally {
+      // A failed command may still have changed the server state, so the list is re-read either way.
+      this.recommendations.reload();
       this.pending.set(false);
     }
   }

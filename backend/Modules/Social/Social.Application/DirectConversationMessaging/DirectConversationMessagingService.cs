@@ -11,6 +11,7 @@ public sealed class DirectConversationMessagingService
     private readonly IChatMessageRepository _messageRepository;
     private readonly IIdentityApi _identityApi;
     private readonly IConversationNotifier _notifier;
+    private readonly ConversationReader _conversationReader;
     private readonly IUnitOfWork _unitOfWork;
 
     public DirectConversationMessagingService(
@@ -18,12 +19,14 @@ public sealed class DirectConversationMessagingService
         IChatMessageRepository messageRepository,
         IIdentityApi identityApi,
         IConversationNotifier notifier,
+        ConversationReader conversationReader,
         IUnitOfWork unitOfWork)
     {
         _conversationRepository = conversationRepository;
         _messageRepository = messageRepository;
         _identityApi = identityApi;
         _notifier = notifier;
+        _conversationReader = conversationReader;
         _unitOfWork = unitOfWork;
     }
 
@@ -65,6 +68,14 @@ public sealed class DirectConversationMessagingService
         message.Delete(DateTime.UtcNow);
         await _unitOfWork.SaveChangesAsync();
         await _notifier.MessageDeletedAsync(conversation.Id);
+    }
+
+    public async Task MarkAsReadAsync(Guid userId, Guid conversationId)
+    {
+        var conversation = await RequireConversation(conversationId);
+        var messages = await _messageRepository.GetUnreadFromOthersAsync(conversationId, userId);
+        _conversationReader.MarkAsRead(conversation, userId, messages, DateTime.UtcNow);
+        await _unitOfWork.SaveChangesAsync();
     }
 
     private async Task<Conversation> RequireConversation(Guid id) =>

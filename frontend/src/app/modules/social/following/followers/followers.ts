@@ -34,10 +34,11 @@ export class Followers {
     this.error.set(null);
     try {
       await this.following.removeFollower(followerId);
-      this.followers.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not remove the follower.'));
     } finally {
+      // A failed command may still have changed the server state, so the list is re-read either way.
+      this.followers.reload();
       this.pending.set(false);
     }
   }
@@ -47,10 +48,11 @@ export class Followers {
     this.error.set(null);
     try {
       await this.following.sendFollowRequest(userId);
-      this.followers.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not follow back.'));
     } finally {
+      // A failed command may still have changed the server state, so the list is re-read either way.
+      this.followers.reload();
       this.pending.set(false);
     }
   }

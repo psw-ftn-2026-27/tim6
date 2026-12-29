@@ -7,13 +7,14 @@ import {
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ActivePlanDto } from '../../api/games-api-types';
+import { ActivePlanDto, EndedPlanDto } from '../../api/games-api-types';
 import { GamePlanning } from '../game-planning';
+import { LastPlan } from '../last-plan/last-plan';
 
 // The plan the explorer is playing: where to go next, how much is solved and how much time is
-// left.
+// left. Without an active plan, how the last plan ended.
 @Component({
-  imports: [GeographicMap, RouterLink],
+  imports: [GeographicMap, LastPlan, RouterLink],
   selector: 'app-active-plan',
   styleUrl: './active-plan.scss',
   templateUrl: './active-plan.html',
@@ -29,6 +30,17 @@ export class ActivePlan {
   protected readonly loadError = computed(() =>
     this.activePlan.error()
       ? serverMessage(this.activePlan.error(), 'The plan could not be loaded.')
+      : null,
+  );
+
+  // Shown when there is no active plan. The server answers 204 with no body when the explorer
+  // has not ended a plan yet; the value is then null.
+  protected readonly lastOutcome = httpResource<EndedPlanDto | null>(
+    () => '/api/games/game-plan/last-outcome',
+  );
+  protected readonly lastOutcomeError = computed(() =>
+    this.lastOutcome.error()
+      ? serverMessage(this.lastOutcome.error(), 'The last plan could not be loaded.')
       : null,
   );
 
@@ -60,6 +72,8 @@ export class ActivePlan {
       ? null
       : Math.max(0, Math.ceil((Date.parse(plan.deadline) - this.now()) / 1000));
   });
+  // The server ends the plan at the deadline; the page shows that without asking it again.
+  protected readonly timeIsUp = computed(() => this.secondsLeft() === 0);
   // Hours, minutes and seconds, for example 1:05:09.
   protected readonly timeLeft = computed(() => {
     const seconds = this.secondsLeft() ?? 0;

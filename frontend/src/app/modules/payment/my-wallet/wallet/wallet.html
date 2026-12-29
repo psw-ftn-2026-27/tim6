@@ -65,6 +65,19 @@
         <a class="button" routerLink="/payment/gift-cards">Gift cards</a>
       </p>
 
+      <section class="card stack">
+        <h2>Potrošnja i uštede</h2>
+        <p>Ukupna potrošnja: {{ current.totalSpent }} EC</p>
+        <p>Ukupna ušteda: {{ current.totalSavings }} EC</p>
+        @if (current.hasPurchasesWithoutRegularPrice) {
+          <p class="meta">
+            Za kupovine obavljene pre uvođenja ovog pregleda uračunata je samo ušteda od kupona i
+            poklon kartica.
+          </p>
+        }
+        <p>Broj kupljenih tura: {{ current.purchasedTourCount }}</p>
+      </section>
+
       <h2>Transakcije</h2>
 
       @if ((

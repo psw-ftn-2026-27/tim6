@@ -7,8 +7,7 @@ public sealed class Follow : AggregateRoot
 {
     public Guid FollowerId { get; private set; }
     public Guid FollowedUserId { get; private set; }
-
-    private Follow() { }
+    public DateTime CreatedAt { get; private set; }
 
     public Follow(Guid followerId, Guid followedUserId) : base(Guid.NewGuid())
     {
@@ -19,5 +18,6 @@ public sealed class Follow : AggregateRoot
 
         FollowerId = followerId;
         FollowedUserId = followedUserId;
+        CreatedAt = DateTime.UtcNow;
     }
 }

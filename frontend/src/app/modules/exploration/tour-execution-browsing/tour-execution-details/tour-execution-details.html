@@ -1,0 +1,70 @@
+<div class="stack">
+  <p><a routerLink="/exploration">Back to tours</a></p>
+
+  <h1>Execution overview</h1>
+
+  @if (execution.isLoading()) {
+    <p>Loading the execution...</p>
+  } @else if (loadError()) {
+    <p class="error">{{ loadError() }}</p>
+  } @else if (execution.hasValue()) {
+    <p class="meta">Status: {{ execution.value().status }}</p>
+    <p class="meta">Started: {{ formatDate(execution.value().startedAt) }}</p>
+
+    @if (execution.value().distanceInMeters !== null) {
+      <p class="meta">
+        Distance: {{ ((execution.value().distanceInMeters ?? 0) / 1000).toFixed(2) }} km
+      </p>
+    } @else {
+      <p>Path was not recorded</p>
+    }
+
+    @if (segments().length > 1) {
+      <p class="segments">
+        @for (segment of segments(); track $index) {
+          <button
+            class="button"
+            type="button"
+            [class.button--primary]="$index === shownSegment()"
+            [attr.aria-pressed]="$index === shownSegment()"
+            (click)="pickedSegment.set($index)"
+          >
+            Part {{ $index + 1 }}
+          </button>
+        }
+      </p>
+    }
+
+    <app-geographic-map
+      [pins]="keyPointLocations()"
+      [path]="path()"
+      [route]="keyPointLocations()"
+      (routeLengthKm)="routeFailed.set(false)"
+      (routeFailed)="routeFailed.set(true)"
+    />
+
+    @if (routeFailed()) {
+      <p class="error">The planned route could not be calculated.</p>
+    }
+
+    <ol class="key-points">
+      @for (keyPoint of execution.value().keyPoints; track $index) {
+        <li class="card stack">
+          <h2>{{ keyPoint.name }}</h2>
+          <p>
+            <span
+              class="badge"
+              [class.badge--success]="keyPoint.status === 'Reached'"
+              [class.badge--danger]="keyPoint.status === 'Missed'"
+            >
+              {{ keyPoint.status }}
+            </span>
+          </p>
+          @if (keyPoint.reachedAt; as reachedAt) {
+            <p class="meta">{{ formatTime(reachedAt) }}</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+</div>

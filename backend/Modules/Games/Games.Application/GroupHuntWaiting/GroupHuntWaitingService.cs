@@ -44,10 +44,10 @@ public sealed class GroupHuntWaitingService
         var room = await GetOrOpenRoomAsync(hunt);
         var otherRooms = await _roomRepository.GetWithWaiterAsync(touristId);
         var progress = await _progressRepository.GetAsync(hunt.Id, touristId);
-        var now = DateTime.UtcNow;
+        var request = new JoinRequest(touristId, ToLocation(position), DateTime.UtcNow);
 
-        var outcome = _joiner.Join(hunt, room, otherRooms, progress, touristId, ToLocation(position), now);
-        await CompleteAsync(hunt, room, outcome, now);
+        var outcome = _joiner.Join(hunt, room, otherRooms, progress, request);
+        await CompleteAsync(hunt, room, outcome, request.Moment);
     }
 
     // A retired hunt no longer counts its waiters, so their signals are rejected.
@@ -64,10 +64,12 @@ public sealed class GroupHuntWaitingService
 
     public async Task LeaveAsync(Guid huntId, Guid touristId)
     {
+        var hunt = await GetHuntAsync(huntId);
         var room = await GetRoomAsync(huntId);
+        var now = DateTime.UtcNow;
 
-        room.Leave(touristId);
-        await _unitOfWork.SaveChangesAsync();
+        var outcome = room.Leave(touristId, now);
+        await CompleteAsync(hunt, room, outcome, now);
     }
 
     // Save, then schedule or cancel the deadline job, then notify: the job and the notifications are
@@ -88,7 +90,7 @@ public sealed class GroupHuntWaitingService
         {
             await _jobs.ScheduleAsync(WaitingRoomJobs.Deadline, room.HuntId, deadline);
         }
-        else if (outcome.GroupFormed)
+        else if (outcome.GroupFormed || outcome.CancelledDeadline)
         {
             await _jobs.CancelAsync(WaitingRoomJobs.Deadline, room.HuntId);
         }

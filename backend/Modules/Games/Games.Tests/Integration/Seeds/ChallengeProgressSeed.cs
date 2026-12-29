@@ -22,6 +22,7 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress ExplorerHalfwayThroughArchivedWinterFair;
     public static readonly ChallengeProgress SecondExplorerHalfwayThroughSynagogueYard;
     public static readonly ChallengeProgress ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge;
+    public static readonly ChallengeProgress ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet;
 
     static ChallengeProgressSeed()
     {
@@ -77,6 +78,10 @@ internal static class ChallengeProgressSeed
         // The challenge was deleted after the explorer solved it; its XP alone reaches level 10.
         ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge = new(Guid.NewGuid(), ExplorerAtLevelTenWithoutRecordedTotalXp);
         ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge.RecordResult(3200, true, new DateTime(2026, 10, 5, 10, 0, 0, DateTimeKind.Utc));
+
+        // Solved within GamePlanSeed.ActivePlanOneQuizFromFinishing, which started ten minutes ago.
+        ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet = new(QuizSeed.PublishedMuseumStreet.Id, GamePlanSeed.ExplorerOneQuizFromFinishingAPlan);
+        ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet.RecordResult(QuizSeed.PublishedMuseumStreet.Xp, true, DateTime.UtcNow.AddMinutes(-5));
     }
 
     public static ChallengeProgress[] All =>
@@ -84,5 +89,5 @@ internal static class ChallengeProgressSeed
         SecondExplorerSolvedArchivedFortressLegends, SecondExplorerSolvedDeletedChallenge, ExplorerWithRecordedTotalXpHalfwayThroughFortressGates,
         ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic, ExplorerScoredNothingOnCathedralSquare,
         ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard,
-        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge];
+        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge, ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet];
 }

@@ -45,10 +45,11 @@ export class FindPeople {
     this.error.set(null);
     try {
       await this.following.sendFollowRequest(userId);
-      this.users.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not send the follow request.'));
     } finally {
+      // A failed command may still have changed the server state, so the results are re-read either way.
+      this.users.reload();
       this.pending.set(false);
     }
   }

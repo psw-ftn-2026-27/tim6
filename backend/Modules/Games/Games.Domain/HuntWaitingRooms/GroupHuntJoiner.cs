@@ -9,16 +9,16 @@ namespace Games.Domain.HuntWaitingRooms;
 // the hunt, so the rules that guard it live here and not in one of those aggregates (P1, P2, P3).
 public sealed class GroupHuntJoiner
 {
-    // The parameters are the aggregates the rules span, as named by the design.
+    // The aggregates the rules span, as named by the design, and the request they decide on.
     public WaitingRoomOutcome Join(GroupHunt hunt, HuntWaitingRoom room, IEnumerable<HuntWaitingRoom> otherRoomsOfTourist,
-        ChallengeProgress? progress, Guid touristId, Location position, DateTime now)
+        ChallengeProgress? progress, JoinRequest request)
     {
         hunt.EnsureAcceptsPlayers();
-        EnsureWithinMeetingArea(room, position);
-        EnsureNotWaitingElsewhere(room, otherRoomsOfTourist, touristId, now);
+        EnsureWithinMeetingArea(room, request.Position);
+        EnsureNotWaitingElsewhere(room, otherRoomsOfTourist, request.TouristId, request.Moment);
         progress?.EnsureNotSolved();
 
-        return room.Join(touristId, now);
+        return room.Join(request.TouristId, request.Moment);
     }
 
     // P1

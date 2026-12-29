@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Games.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(GamesDbContext))]
-    [Migration("20261211083323_DodataCekaonicaGrupnePotrage")]
+    [Migration("20261229143204_DodataCekaonicaGrupnePotrage")]
     partial class DodataCekaonicaGrupnePotrage
     {
         /// <inheritdoc />
@@ -78,11 +78,20 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CompletedByChallengeId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("Deadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EndedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ExplorerId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("SolvedCount")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("timestamp with time zone");
@@ -91,6 +100,9 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -234,9 +246,10 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HuntWaitingRoomId");
-
                     b.HasIndex("TouristId");
+
+                    b.HasIndex("HuntWaitingRoomId", "TouristId")
+                        .IsUnique();
 
                     b.ToTable("HuntWaiters", "games");
                 });
@@ -573,6 +586,28 @@ namespace Games.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Games.Domain.GamePlans.GamePlan", b =>
                 {
+                    b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "BonusAward", b1 =>
+                        {
+                            b1.Property<Guid>("GamePlanId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalAfter")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalBefore")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("GamePlanId");
+
+                            b1.ToTable("GamePlans", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GamePlanId");
+                        });
+
                     b.OwnsOne("Games.Domain.Challenges.Location", "End", b1 =>
                         {
                             b1.Property<Guid>("GamePlanId")
@@ -633,6 +668,8 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("GamePlanId");
                         });
+
+                    b.Navigation("BonusAward");
 
                     b.Navigation("End")
                         .IsRequired();

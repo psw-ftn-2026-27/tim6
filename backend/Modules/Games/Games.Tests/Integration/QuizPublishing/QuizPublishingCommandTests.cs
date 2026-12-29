@@ -1,6 +1,8 @@
 using System.Net;
 using FluentAssertions;
+using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
+using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -190,5 +192,20 @@ public class QuizPublishingCommandTests : BaseIntegrationTest
         var response = await client.PostAsync($"/api/games/quizzes/{QuizSeed.RetiredRiversideParks.Id}/archive", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Retiring_the_only_challenge_left_in_an_active_plan_cancels_the_plan_without_a_bonus()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.PostAsync($"/api/games/quizzes/{QuizSeed.PublishedSynagogueYard.Id}/retire", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var plan = assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOfOneUnsolvedSynagogueYardQuiz.Id);
+        plan.Status.Should().Be(GamePlanStatus.Cancelled);
+        plan.BonusAward.Should().BeNull();
+        Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
     }
 }
