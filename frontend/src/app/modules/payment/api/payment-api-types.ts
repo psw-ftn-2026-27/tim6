@@ -150,12 +150,30 @@ export interface SaveDiscountDto {
   end: string;
 }
 
+export interface DiscountTierDto {
+  buyerCount: number;
+  percentage: number;
+}
+
+export interface DiscountTiersDto {
+  items: DiscountTierDto[];
+  remainingPercentage: number;
+}
+
+export interface SaveTieredDiscountDto {
+  productIds: string[];
+  tiers: DiscountTiersDto;
+  start: string;
+  end: string;
+}
+
 export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
 
 export interface DiscountDto {
   id: string;
   products: ProductDto[];
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   status: DiscountStatus;
@@ -170,7 +188,8 @@ export interface ProductSalesDto {
 }
 
 export interface DiscountReportDto {
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   precedingStart: string;

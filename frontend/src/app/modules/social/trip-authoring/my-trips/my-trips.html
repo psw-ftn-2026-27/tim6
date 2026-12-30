@@ -4,6 +4,18 @@
     <a class="button button--primary" routerLink="/social/trips/create">Create trip</a>
   </div>
 
+  <app-received-trip-invitations
+    [invitations]="invitations.hasValue() ? invitations.value() : []"
+    [loading]="invitations.isLoading()"
+    [failed]="invitations.error() !== undefined"
+    [pending]="pending()"
+    [error]="invitationError()"
+    (accept)="acceptInvitation($event)"
+    (decline)="declineInvitation($event)"
+  />
+
+  <h2>My trips</h2>
+
   @if (trips.isLoading()) {
     <p>Loading your trips...</p>
   } @else if (trips.error()) {
@@ -46,6 +58,7 @@
                 id="end-date"
                 type="date"
                 [min]="earliestEndDate()"
+                [max]="latestEndDate()"
                 [formField]="editForm.endDate"
               />
               @if (editForm.endDate().touched() || editForm.endDate().value() !== '') {
@@ -55,12 +68,43 @@
               }
             </div>
 
+            @if (activitiesOutsideDates().length > 0) {
+              <div class="notice" role="status">
+                <p>
+                  These scheduled activities are outside the new dates. Saving will remove them from
+                  the schedule, but their proposals and votes will stay.
+                </p>
+                <ul>
+                  @for (activity of activitiesOutsideDates(); track activity.proposalId) {
+                    <li>
+                      {{ activity.name ?? 'Unknown tour' }},
+                      {{ activity.date | date: 'dd.MM.yyyy.' }}
+                      {{ activity.startTime.slice(0, 5) }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else if (
+              schedule.error() &&
+              (editForm.startDate().value() !== trip.startDate ||
+                editForm.endDate().value() !== trip.endDate)
+            ) {
+              <p class="notice" role="status">
+                Could not check the schedule. Saving will remove any scheduled activities outside
+                the new dates, but their proposals and votes will stay.
+              </p>
+            }
+
             @if (editError()) {
               <p class="notice notice--danger" role="alert">{{ editError() }}</p>
             }
 
             <div class="actions">
-              <button class="button button--primary" type="submit" [disabled]="pending()">
+              <button
+                class="button button--primary"
+                type="submit"
+                [disabled]="pending() || schedule.isLoading()"
+              >
                 Save
               </button>
               <button class="button" type="button" (click)="cancelEdit()">Cancel</button>
@@ -68,7 +112,7 @@
           </form>
         } @else {
           <div class="stack">
-            <h2>{{ trip.name ?? trip.destination.name }}</h2>
+            <h3>{{ trip.name ?? trip.destination.name }}</h3>
             @if (trip.name !== null) {
               <p>{{ trip.destination.name }}</p>
             }

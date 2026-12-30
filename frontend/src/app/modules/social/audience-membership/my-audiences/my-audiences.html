@@ -1,0 +1,122 @@
+<div class="stack">
+  <h1>My audiences</h1>
+  <p class="meta">Follow the authors whose tours you enjoyed.</p>
+
+  <!-- Always on the page, so a screen reader announces the message when it appears. -->
+  <div class="joined-status" role="status">
+    @if (joinedMessage()) {
+      <p class="notice notice--success">{{ joinedMessage() }}</p>
+    }
+  </div>
+
+  <!-- Outside the offers section, because that section disappears when there are no offers. -->
+  @if (offerError()) {
+    <p class="notice notice--danger" role="alert">{{ offerError() }}</p>
+  }
+
+  @if (offers.isLoading()) {
+    <p>Loading open offers...</p>
+  } @else if (offers.error()) {
+    <p class="notice notice--danger" role="alert">{{ offersLoadError() }}</p>
+  } @else if ((offers.value() ?? []).length > 0) {
+    <section class="stack">
+      <h2 class="visually-hidden">Open offers</h2>
+
+      @for (offer of offers.value() ?? []; track offer.authorId) {
+        <article class="card invitation">
+          <h3>Enjoyed {{ offer.tourName }}?</h3>
+          <p>
+            Join the audience of {{ offer.authorEmail ?? offer.authorId }} and be the first to hear
+            about new tours.
+          </p>
+          <p class="meta">
+            The author will see your email, which of their tours you completed, and how many members
+            read an announcement and then took the tour.
+          </p>
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending()"
+              (click)="join(offer)"
+            >
+              Join audience
+            </button>
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="decline(offer.authorId)"
+            >
+              No, thanks
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  <section class="stack">
+    <h2>
+      Your audiences
+      @if (audiences.hasValue() && audiences.value().length > 0) {
+        <span class="badge badge--accent">{{ audiences.value().length }}</span>
+      }
+    </h2>
+
+    @if (leaveError()) {
+      <p class="notice notice--danger" role="alert">{{ leaveError() }}</p>
+    }
+
+    @if (audiences.isLoading()) {
+      <p>Loading audiences...</p>
+    } @else if (audiences.error()) {
+      <p class="notice notice--danger" role="alert">{{ audiencesLoadError() }}</p>
+    } @else if ((audiences.value() ?? []).length === 0) {
+      <div class="empty">
+        <p>You are not in any audience yet. Complete a tour to join its author's audience.</p>
+      </div>
+    } @else {
+      <div class="audiences">
+        @for (audience of audiences.value() ?? []; track audience.authorId) {
+          <article class="card audience">
+            <div class="audience__details">
+              <h3 class="audience__author">{{ audience.authorEmail ?? audience.authorId }}</h3>
+              <p class="meta">Joined after {{ audience.originTourName ?? 'an unknown tour' }}</p>
+              <p class="meta">{{ audience.joinedAt | date: 'mediumDate' }}</p>
+            </div>
+            <div class="actions audience__actions">
+              @if (confirmingAuthorId() === audience.authorId) {
+                <button
+                  class="button button--danger"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="leave(audience.authorId)"
+                >
+                  Yes, leave
+                </button>
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="confirmingAuthorId.set(null)"
+                >
+                  Cancel
+                </button>
+              } @else {
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="askToLeave(audience.authorId)"
+                >
+                  Leave
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

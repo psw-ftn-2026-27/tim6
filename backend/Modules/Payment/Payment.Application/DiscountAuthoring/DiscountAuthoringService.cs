@@ -75,6 +75,45 @@ public sealed class DiscountAuthoringService
         await ScheduleJobsAsync(discount);
     }
 
+    public async Task<Guid> CreateTieredDiscountAsync(Guid ownerId, SaveTieredDiscountDto dto)
+    {
+        var ownerProducts = await _productRepository.GetByOwnerIdAsync(ownerId);
+        var otherDiscounts = await _discountRepository.GetByAnyProductAsync(dto.ProductIds);
+
+        var discount = new Discount(
+            ownerId,
+            dto.ProductIds,
+            CreateTiers(dto.Tiers),
+            new DiscountPeriod(dto.Start, dto.End),
+            Today());
+        _conflictChecker.EnsureProductsAreOwnedAndInOffer(discount, ownerProducts);
+        _conflictChecker.EnsureNoOverlap(discount, otherDiscounts);
+        _discountRepository.Add(discount);
+
+        await _unitOfWork.SaveChangesAsync();
+        await ScheduleJobsAsync(discount);
+
+        return discount.Id;
+    }
+
+    public async Task ChangeTieredDiscountAsync(Guid ownerId, Guid discountId, SaveTieredDiscountDto dto)
+    {
+        var discount = await GetOwnedDiscountAsync(ownerId, discountId);
+        var ownerProducts = await _productRepository.GetByOwnerIdAsync(ownerId);
+        var otherDiscounts = await _discountRepository.GetByAnyProductAsync(dto.ProductIds);
+
+        discount.Change(
+            dto.ProductIds,
+            CreateTiers(dto.Tiers),
+            new DiscountPeriod(dto.Start, dto.End),
+            Today());
+        _conflictChecker.EnsureProductsAreOwnedAndInOffer(discount, ownerProducts);
+        _conflictChecker.EnsureNoOverlap(discount, otherDiscounts);
+
+        await _unitOfWork.SaveChangesAsync();
+        await ScheduleJobsAsync(discount);
+    }
+
     public async Task DeleteDiscountAsync(Guid ownerId, Guid discountId)
     {
         var discount = await GetOwnedDiscountAsync(ownerId, discountId);
@@ -115,6 +154,13 @@ public sealed class DiscountAuthoringService
             throw new NotFoundException($"Discount {discountId} does not exist.");
         }
         return discount;
+    }
+
+    private static DiscountTiers CreateTiers(DiscountTiersDto dto)
+    {
+        return new DiscountTiers(
+            dto.Items.Select(item => new DiscountTier(item.BuyerCount, item.Percentage)).ToList(),
+            dto.RemainingPercentage);
     }
 
     private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);

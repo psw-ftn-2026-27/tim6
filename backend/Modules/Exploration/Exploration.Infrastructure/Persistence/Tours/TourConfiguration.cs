@@ -32,6 +32,8 @@ internal static class TourConfiguration
 
         builder.OwnsOne(tour => tour.Length);
 
+        builder.OwnsOne(tour => tour.DemandZone);
+
         builder.HasMany(tour => tour.KeyPoints)
             .WithOne()
             .IsRequired()

@@ -8,4 +8,5 @@ public sealed record TripDto(
     string? Name,
     DestinationDto Destination,
     DateOnly StartDate,
-    DateOnly EndDate);
+    DateOnly EndDate,
+    List<TripMemberDto> Members);

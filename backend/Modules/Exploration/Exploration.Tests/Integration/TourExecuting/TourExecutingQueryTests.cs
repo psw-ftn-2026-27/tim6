@@ -34,9 +34,9 @@ public class TourExecutingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Tourist_without_their_own_active_session_sees_nothing_while_another_tourist_takes_the_tour()
+    public async Task Tourist_without_their_own_session_sees_nothing_while_another_tourist_takes_the_tour()
     {
-        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var client = Factory.CreateClientFor(TourExecutionSeed.ThirdExplorer, "explorer");
 
         var response = await client.GetAsync($"/api/exploration/tour-executions/current/{TourSeed.PublishedVineyards.Id}");
 
@@ -68,6 +68,27 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         execution!.Id.Should().Be(TourExecutionSeed.SecondExplorersCompletedMonasteries.Id);
         execution.Status.Should().Be(TourExecutionStatus.Completed);
         execution.NextKeyPoint.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Tourist_gets_their_abandoned_session_while_it_can_be_resumed()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoCanResumeATour, "explorer");
+
+        var execution = await client.GetFromJsonAsync<TourExecutionDto>($"/api/exploration/tour-executions/current/{TourSeed.PublishedFortressUndergroundWithPreview.Id}", JsonOptions);
+
+        execution!.Id.Should().Be(TourExecutionSeed.ResumableFortressUndergroundAfterTheFirstKeyPoint.Id);
+        execution.Status.Should().Be(TourExecutionStatus.Abandoned);
+    }
+
+    [Fact]
+    public async Task Tourist_sees_nothing_once_their_abandoned_session_can_no_longer_be_resumed()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWhoIsTooLateToResumeATour, "explorer");
+
+        var response = await client.GetAsync($"/api/exploration/tour-executions/current/{TourSeed.PublishedFortressUndergroundWithPreview.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     [Fact]

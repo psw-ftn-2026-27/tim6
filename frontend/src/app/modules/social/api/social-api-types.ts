@@ -150,6 +150,7 @@ export interface ConversationDto {
   contextId: string | null;
   participants: ConversationParticipantDto[];
   createdAt: string;
+  canMessage: boolean;
 }
 
 export interface ConversationSummaryDto {
@@ -162,6 +163,16 @@ export interface ConversationSummaryDto {
   unreadCount: number;
 }
 
+export type MessageAttachmentType = 'Tour' | 'Blog';
+
+export interface MessageAttachmentDto {
+  type: MessageAttachmentType;
+  referenceId: string;
+  isAvailable: boolean;
+  name: string | null;
+  description: string | null;
+}
+
 export interface ChatMessageDto {
   id: string;
   conversationId: string;
@@ -171,6 +182,8 @@ export interface ChatMessageDto {
   isDeleted: boolean;
   deletedAt: string | null;
   isRead: boolean;
+  isEdited: boolean;
+  attachment: MessageAttachmentDto | null;
 }
 
 export interface MessageCursorDto {
@@ -187,6 +200,7 @@ export interface MessagePageDto {
 export interface ConversationUserDto {
   userId: string;
   email: string | null;
+  canMessage: boolean;
 }
 
 export interface UserSearchPageDto {
@@ -194,8 +208,23 @@ export interface UserSearchPageDto {
   totalCount: number;
 }
 
+export interface SendAttachmentDto {
+  type: MessageAttachmentType;
+  referenceId: string;
+}
+
 export interface SendMessageDto {
   content: string;
+  attachment: SendAttachmentDto | null;
+}
+
+export interface EditMessageDto {
+  content: string;
+}
+
+export interface AttachmentOptionDto {
+  id: string;
+  name: string;
 }
 
 export interface ClubInvitationDto {
@@ -441,6 +470,7 @@ export interface CreateTripDto {
   destination: DestinationDto;
   startDate: string;
   endDate: string;
+  inviteeIds: string[] | null;
 }
 
 export interface UpdateTripDto {
@@ -458,6 +488,11 @@ export interface MyTripDto {
   isCreator: boolean;
 }
 
+export interface TripMemberDto {
+  userId: string;
+  email: string | null;
+}
+
 export interface TripDto {
   id: string;
   ownerId: string;
@@ -465,4 +500,172 @@ export interface TripDto {
   destination: DestinationDto;
   startDate: string;
   endDate: string;
+  members: TripMemberDto[];
+}
+
+export interface InviteFriendsDto {
+  inviteeIds: string[];
+}
+
+export interface TripInvitationDto {
+  userId: string;
+  userEmail: string | null;
+  sentAt: string;
+}
+
+export interface ReceivedTripInvitationDto {
+  tripId: string;
+  ownerId: string;
+  ownerEmail: string | null;
+  tripName: string | null;
+  destination: DestinationDto;
+  startDate: string;
+  endDate: string;
+}
+
+export interface AvailableTourKeyPointDto {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface AvailableTourDto {
+  tourId: string;
+  name: string;
+  difficulty: string;
+  lengthInKilometers: number;
+  keyPoints: AvailableTourKeyPointDto[];
+  isProposed: boolean;
+}
+
+export interface ProposedTourDto {
+  tourId: string;
+  name: string | null;
+  difficulty: string | null;
+  lengthInKilometers: number | null;
+}
+
+export interface ProposedLocationDto {
+  name: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface ActivityProposalDto {
+  id: string;
+  proposerId: string;
+  proposerEmail: string | null;
+  tour: ProposedTourDto | null;
+  location: ProposedLocationDto | null;
+  voteCount: number;
+  hasMyVote: boolean;
+}
+
+export interface ProposeTourDto {
+  tourId: string;
+}
+
+export interface ProposeLocationDto {
+  name: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface ScheduledActivityDto {
+  proposalId: string;
+  date: string;
+  startTime: string;
+  name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface UnscheduledProposalDto {
+  proposalId: string;
+  name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  voteCount: number;
+}
+
+export interface TripScheduleDto {
+  startDate: string;
+  endDate: string;
+  destination: DestinationDto;
+  scheduledActivities: ScheduledActivityDto[];
+  unscheduledProposals: UnscheduledProposalDto[];
+}
+
+export interface ScheduleActivityDto {
+  proposalId: string;
+  date: string;
+  startTime: string;
+}
+
+export interface MoveActivityDto {
+  date: string;
+  startTime: string;
+}
+
+export interface AudienceOfferDto {
+  authorId: string;
+  authorEmail: string | null;
+  tourId: string;
+  tourName: string;
+  tourCompletedAt: string;
+}
+
+export interface MyAudienceDto {
+  authorId: string;
+  authorEmail: string | null;
+  originTourId: string;
+  originTourName: string | null;
+  joinedAt: string;
+}
+
+export type AudienceCircle = 'Returning' | 'OneTour';
+
+export interface AudienceTourDto {
+  tourId: string;
+  tourName: string | null;
+}
+
+export interface AudienceMemberDto {
+  touristId: string;
+  email: string | null;
+  joinedAt: string;
+  circle: AudienceCircle;
+  completedTours: AudienceTourDto[];
+}
+
+export interface AudienceOverviewDto {
+  memberCount: number;
+  returningCount: number;
+  oneTourCount: number;
+  newInLast30DaysCount: number;
+  topOriginTours: AudienceTourDto[];
+  averageRating: number | null;
+  members: AudienceMemberDto[];
+}
+
+export interface AnnounceTourDto {
+  tourId: string;
+  text: string;
+}
+
+export interface AnnounceableTourDto {
+  tourId: string;
+  tourName: string;
+}
+
+export interface MyAnnouncementDto {
+  id: string;
+  tourId: string;
+  tourName: string | null;
+  text: string;
+  sentAt: string;
+  receivedCount: number;
+  readCount: number;
+  startedCount: number;
+  completedCount: number;
 }

@@ -1,0 +1,57 @@
+<ol class="calendar">
+  @for (day of days(); track day.date) {
+    <li class="day">
+      <h3>
+        <span class="weekday">{{ day.date | date: 'EEE' }}</span>
+        {{ day.date | date: 'dd.MM.' }}
+      </h3>
+
+      @for (activity of day.activities; track activity.proposalId) {
+        <div class="activity">
+          <p class="time">{{ activity.startTime.slice(0, 5) }}</p>
+          <p>{{ activity.name ?? 'Unknown tour' }}</p>
+          @if (activity.latitude === null) {
+            <p class="meta">No point on the map</p>
+          }
+
+          @if (canEdit()) {
+            <div class="actions">
+              <app-schedule-form
+                buttonText="Move"
+                [class.open-form]="openProposalId() === activity.proposalId"
+                [compact]="true"
+                [proposalId]="activity.proposalId"
+                [startDate]="startDate()"
+                [endDate]="endDate()"
+                [currentDate]="activity.date"
+                [currentStartTime]="activity.startTime"
+                [open]="openProposalId() === activity.proposalId"
+                [pending]="pending()"
+                [error]="formError()"
+                (openForm)="openForm.emit(activity.proposalId)"
+                (save)="move.emit($event)"
+                (cancelForm)="cancelForm.emit()"
+              />
+              <button
+                class="button remove"
+                type="button"
+                [disabled]="pending()"
+                (click)="remove.emit(activity.proposalId)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+
+          @if (removeError(); as error) {
+            @if (error.proposalId === activity.proposalId) {
+              <p class="notice notice--danger" role="alert">{{ error.message }}</p>
+            }
+          }
+        </div>
+      } @empty {
+        <p class="meta no-activities">No activities yet</p>
+      }
+    </li>
+  }
+</ol>

@@ -1,4 +1,4 @@
-namespace Social.Application.DirectConversationMessaging;
+namespace Social.Application.Conversations;
 
 public interface IConversationNotifier
 {

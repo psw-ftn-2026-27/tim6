@@ -3,7 +3,12 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, min, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { TourDifficulty, TourSuggestionDto } from '../../api/exploration-api-types';
+import {
+  DemandTourSuggestionDto,
+  DemandZonePositionDto,
+  TourDifficulty,
+  TourSuggestionDto,
+} from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
 
 @Component({
@@ -30,6 +35,38 @@ export class CreateTour {
   protected readonly suggestionError = computed(() =>
     this.suggestion.error()
       ? serverMessage(this.suggestion.error(), 'Could not read the tour suggestion.')
+      : null,
+  );
+
+  // The demand zone and period from the query parameters of /exploration/create?row&column&from&to,
+  // set by the "Create tour" link of the demand insight page; absent otherwise.
+  readonly row = input<string>();
+  readonly column = input<string>();
+  readonly from = input<string>();
+  readonly to = input<string>();
+
+  // The zone the tour is created from, sent with the create command; null without a zone.
+  private readonly demandZone = computed<DemandZonePositionDto | null>(() => {
+    const row = this.row();
+    const column = this.column();
+    return row === undefined || column === undefined
+      ? null
+      : { row: Number(row), column: Number(column) };
+  });
+
+  // The suggestion of that zone for the period; the server answers 400 for a period that
+  // starts after it ends. Not read without a zone and a period.
+  protected readonly zoneSuggestion = httpResource<DemandTourSuggestionDto>(() => {
+    const zone = this.demandZone();
+    const from = this.from();
+    const to = this.to();
+    return zone === null || from === undefined || to === undefined
+      ? undefined
+      : `/api/exploration/demand/zones/${zone.row}/${zone.column}/tour-suggestion?from=${from}&to=${to}`;
+  });
+  protected readonly zoneSuggestionError = computed(() =>
+    this.zoneSuggestion.error()
+      ? serverMessage(this.zoneSuggestion.error(), 'Could not read the zone suggestion.')
       : null,
   );
 
@@ -64,12 +101,24 @@ export class CreateTour {
     });
   }
 
+  // Fills only the parts the zone suggestion has: an empty difficulty or tag list keeps the
+  // author's value.
+  protected useZoneSuggestion(suggestion: DemandTourSuggestionDto): void {
+    const value = this.form().value();
+    this.form().reset({
+      ...value,
+      difficulty: suggestion.difficulty ?? value.difficulty,
+      tags: suggestion.tags.length > 0 ? suggestion.tags.join(', ') : value.tags,
+    });
+  }
+
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
     this.pending.set(true);
     this.error.set(null);
     try {
-      await this.tourAuthoring.create({
+      const demandZone = this.demandZone();
+      const tour = await this.tourAuthoring.create({
         name: this.form.name().value(),
         description: this.form.description().value(),
         difficulty: this.form.difficulty().value(),
@@ -84,8 +133,14 @@ export class CreateTour {
           max: this.form.groupSizeMax().value(),
         },
         questionnaireId: this.questionnaireId() ?? null,
+        demandZone,
       });
-      await this.router.navigate(['/exploration/mine']);
+      // A tour from a demand zone goes straight to its key points, where the map shows the zone.
+      if (demandZone !== null) {
+        await this.router.navigate(['/exploration/mine', tour.id, 'key-points']);
+      } else {
+        await this.router.navigate(['/exploration/mine']);
+      }
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Could not create the tour.'));
     } finally {

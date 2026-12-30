@@ -23,6 +23,7 @@
         id="end-date"
         type="date"
         [min]="form.startDate().value() || today"
+        [max]="latestEndDate()"
         [formField]="form.endDate"
       />
       @if (form.endDate().touched() || form.endDate().value() !== '') {
@@ -49,6 +50,15 @@
         <p class="error">Choose the destination on the map.</p>
       }
     </div>
+
+    <app-friend-picker
+      legend="Invite friends (optional)"
+      [followers]="followers.hasValue() ? followers.value() : []"
+      [loading]="followers.isLoading()"
+      [failed]="followers.error() !== undefined"
+      [selectedIds]="inviteeIds()"
+      (selectionChanged)="inviteeIds.set($event)"
+    />
 
     @if (error()) {
       <p class="notice notice--danger" role="alert">{{ error() }}</p>

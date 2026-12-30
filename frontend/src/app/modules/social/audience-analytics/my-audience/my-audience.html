@@ -1,0 +1,149 @@
+<div class="stack">
+  <h1>My audience</h1>
+  <p class="meta">The people who follow your tours, and those who keep coming back.</p>
+
+  <!-- A reload keeps the loaded audience on the page, so the open form below does not jump. -->
+  @if (overview.isLoading() && !overview.hasValue()) {
+    <p>Loading your audience...</p>
+  } @else if (overview.error()) {
+    <p class="notice notice--danger" role="alert">{{ loadError() }}</p>
+  } @else if (overview.value(); as audience) {
+    <app-audience-summary [overview]="audience" />
+
+    <section class="members">
+      <h2>Audience circles</h2>
+
+      @if (audience.members.length === 0) {
+        <div class="empty">
+          <p>You have no audience yet. Members appear here when they join after your tours.</p>
+        </div>
+      } @else {
+        <p class="meta">
+          The inner circle completed two or more of your tours, the outer circle one.
+        </p>
+
+        <div class="members__content">
+          <app-audience-circles
+            [members]="audience.members"
+            [returningCount]="audience.returningCount"
+            [oneTourCount]="audience.oneTourCount"
+            [selectedId]="selectedMemberId()"
+            (memberSelected)="selectedMemberId.set($event)"
+          />
+
+          <!-- Always on the page, so a screen reader announces the member when one is selected. -->
+          <div aria-live="polite">
+            @if (selectedMember(); as member) {
+              <app-member-details [member]="member" (closed)="selectedMemberId.set(null)" />
+            } @else {
+              <p class="members__hint">Select a member to see their details.</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="announcements stack">
+    <div class="page-header">
+      <h2>Announcements</h2>
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="!memberCount() || formOpen()"
+        (click)="openForm()"
+      >
+        Announce a tour
+      </button>
+    </div>
+
+    @if (memberCount() === 0) {
+      <p class="meta">You do not have an audience to send an announcement to yet.</p>
+    }
+
+    <!-- Always on the page, so a screen reader announces the confirmation when it appears. -->
+    <div aria-live="polite">
+      @if (sentCount() !== null) {
+        <p class="notice notice--success">
+          The announcement was sent. {{ sentCount() }}
+          {{ sentCount() === 1 ? 'member' : 'members' }} received it.
+        </p>
+      }
+    </div>
+
+    @if (formOpen()) {
+      <form class="card stack" novalidate (submit)="announce($event)">
+        @if (tours.isLoading()) {
+          <p class="meta">Loading your tours...</p>
+        } @else if (tours.error()) {
+          <p class="error">{{ toursError() }}</p>
+        } @else if (tours.hasValue()) {
+          @if (tours.value().length === 0) {
+            <p class="notice">You have no published tours that you have not announced yet.</p>
+          } @else {
+            <div class="field">
+              <label for="announcement-tour">Tour</label>
+              <select id="announcement-tour" [formField]="form.tourId">
+                <option value="">Choose a tour</option>
+                @for (tour of tours.value(); track tour.tourId) {
+                  <option [value]="tour.tourId">{{ tour.tourName }}</option>
+                }
+              </select>
+            </div>
+          }
+        }
+
+        <div class="field">
+          <label for="announcement-text">Text</label>
+          <textarea id="announcement-text" rows="4" [formField]="form.text"></textarea>
+          @if (form.text().touched()) {
+            @for (message of form.text().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        @if (memberCount(); as count) {
+          <p class="meta">
+            {{ count }} {{ count === 1 ? 'member' : 'members' }} will receive the announcement.
+          </p>
+        }
+
+        @if (announceError()) {
+          <p class="notice notice--danger" role="alert">{{ announceError() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!form().valid() || pending()"
+          >
+            Send announcement
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="formOpen.set(false)">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (announcements.isLoading()) {
+      <p>Loading your announcements...</p>
+    } @else if (announcements.error()) {
+      <p class="notice notice--danger" role="alert">{{ announcementsError() }}</p>
+    } @else if (announcements.hasValue()) {
+      <app-announcement-list [announcements]="announcements.value().items" />
+    }
+
+    <p class="pages">
+      <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+        Previous
+      </button>
+      <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+      <button class="button" type="button" [disabled]="page() >= pageCount()" (click)="nextPage()">
+        Next
+      </button>
+    </p>
+  </section>
+</div>

@@ -24,6 +24,23 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SearchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LocationSearches", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -85,6 +102,30 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Questionnaires", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.RecordedPositions.RecordedPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Segment")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutionId");
+
+                    b.ToTable("RecordedPositions", "exploration");
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
@@ -298,6 +339,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("ReadAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -346,6 +390,96 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("ConversationParticipants", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Center", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchFilters", "Filters", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.PrimitiveCollection<string[]>("Difficulties")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.PrimitiveCollection<List<string>>("Tags")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+
+                            b1.OwnsOne("Exploration.Domain.LocationSearches.PriceRange", "PriceRange", b2 =>
+                                {
+                                    b2.Property<Guid>("SearchFiltersLocationSearchId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int?>("Maximum")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<int?>("Minimum")
+                                        .HasColumnType("integer");
+
+                                    b2.HasKey("SearchFiltersLocationSearchId");
+
+                                    b2.ToTable("LocationSearches", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SearchFiltersLocationSearchId");
+                                });
+
+                            b1.Navigation("PriceRange")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchRadius", "Radius", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Kilometers")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.Navigation("Center")
+                        .IsRequired();
+
+                    b.Navigation("Filters")
+                        .IsRequired();
+
+                    b.Navigation("Radius")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Exploration.Domain.QuestionnaireAnswers.QuestionnaireAnswer", b =>
                 {
                     b.OwnsOne("Exploration.Domain.Tours.Location", "Location", b1 =>
@@ -371,8 +505,56 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Exploration.Domain.RecordedPositions.RecordedPosition", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("RecordedPositionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("RecordedPositionId");
+
+                            b1.ToTable("RecordedPositions", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecordedPositionId");
+                        });
+
+                    b.Navigation("Location")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
+                    b.OwnsMany("Exploration.Domain.TourExecutions.ActivePeriod", "ActivePeriods", b1 =>
+                        {
+                            b1.Property<Guid>("TourExecutionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime?>("End");
+
+                            b1.Property<DateTime>("Start");
+
+                            b1.HasKey("TourExecutionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourExecutions", "exploration");
+
+                            b1
+                                .ToJson("ActivePeriods")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+                        });
+
                     b.OwnsMany("Exploration.Domain.TourExecutions.CompletedKeyPoint", "CompletedKeyPoints", b1 =>
                         {
                             b1.Property<Guid>("TourExecutionId");
@@ -414,6 +596,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("TourExecutionId");
                         });
+
+                    b.Navigation("ActivePeriods");
 
                     b.Navigation("CompletedKeyPoints");
 
@@ -476,6 +660,25 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Exploration.Domain.Tours.Tour", b =>
                 {
+                    b.OwnsOne("Exploration.Domain.LocationSearches.DemandZone", "DemandZone", b1 =>
+                        {
+                            b1.Property<Guid>("TourId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Column")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Row")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("TourId");
+
+                            b1.ToTable("Tours", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourId");
+                        });
+
                     b.OwnsOne("Exploration.Domain.Tours.RecommendedGroupSize", "RecommendedGroupSize", b1 =>
                         {
                             b1.Property<Guid>("TourId")
@@ -539,6 +742,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("TourId");
                         });
 
+                    b.Navigation("DemandZone");
+
                     b.Navigation("Length")
                         .IsRequired();
 
@@ -555,6 +760,29 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.OwnsOne("Shared.Domain.Conversations.MessageAttachment", "Attachment", b1 =>
+                        {
+                            b1.Property<Guid>("ChatMessageId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ReferenceId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("AttachmentReferenceId");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("AttachmentType");
+
+                            b1.HasKey("ChatMessageId");
+
+                            b1.ToTable("ChatMessages", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ChatMessageId");
+                        });
 
                     b.OwnsOne("Shared.Domain.Conversations.MessageContent", "Content", b1 =>
                         {
@@ -573,6 +801,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ChatMessageId");
                         });
+
+                    b.Navigation("Attachment");
 
                     b.Navigation("Content");
                 });

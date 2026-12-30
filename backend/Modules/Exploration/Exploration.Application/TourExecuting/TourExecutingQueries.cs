@@ -28,7 +28,11 @@ public sealed class TourExecutingQueries
     public async Task<TourExecutionDto?> GetCurrentAsync(Guid touristId, Guid tourId)
     {
         var execution = await _executionRepository.GetLatestAsync(touristId, tourId);
-        if (execution is null || execution.Status == TourExecutionStatus.Abandoned)
+        if (execution is null)
+        {
+            return null;
+        }
+        if (execution.Status == TourExecutionStatus.Abandoned && !execution.CanBeResumed(DateTime.UtcNow, isLatestForTour: true))
         {
             return null;
         }

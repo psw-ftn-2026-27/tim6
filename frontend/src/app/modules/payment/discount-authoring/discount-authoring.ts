@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { SaveDiscountDto } from '../api/payment-api-types';
+import { SaveDiscountDto, SaveTieredDiscountDto } from '../api/payment-api-types';
 
 const BASE_URL = '/api/payment/discounts';
 
@@ -13,8 +13,16 @@ export class DiscountAuthoring {
     return firstValueFrom(this.http.post<string>(BASE_URL, dto));
   }
 
+  async createTiered(dto: SaveTieredDiscountDto): Promise<string> {
+    return firstValueFrom(this.http.post<string>(`${BASE_URL}/tiered`, dto));
+  }
+
   async change(discountId: string, dto: SaveDiscountDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${BASE_URL}/${discountId}`, dto));
+  }
+
+  async changeTiered(discountId: string, dto: SaveTieredDiscountDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/${discountId}/tiered`, dto));
   }
 
   async delete(discountId: string): Promise<void> {

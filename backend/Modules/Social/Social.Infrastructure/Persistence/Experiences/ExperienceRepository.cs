@@ -19,6 +19,13 @@ internal sealed class ExperienceRepository : IExperienceRepository
             experience.AuthorId == authorId && experience.TourId == tourId);
     }
 
+    public Task<List<Experience>> GetByAuthorsAsync(List<Guid> authorIds)
+    {
+        return _dbContext.Experiences
+            .Where(experience => authorIds.Contains(experience.AuthorId))
+            .ToListAsync();
+    }
+
     public void Add(Experience experience)
     {
         _dbContext.Experiences.Add(experience);

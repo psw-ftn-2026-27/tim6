@@ -1,3 +1,4 @@
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using Shared.Tests;
 
@@ -9,6 +10,7 @@ internal static class TourSeed
     public static readonly Tour CityStroll = new(WellKnownUsers.Explorer, "Šetnja centrom", "Kratak opis gradske šetnje.", TourDifficulty.Moderate, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour SecondExplorersTrail = new(WellKnownUsers.SecondExplorer, "Tuđa staza", "Kratak opis staze drugog autora.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour DraftFortressViewsFromFortressToursWishes = new(WellKnownUsers.Explorer, "Vidikovci tvrđave", "Kratak opis ture po vidikovcima tvrđave.", TourDifficulty.Moderate, ["tvrđava", "istorija", "pogled"], new RecommendedGroupSize(2, 6), QuestionnaireSeed.ClosedFortressToursWishesWithFiveAnswers.Id);
+    public static readonly Tour DraftOldTownFromNoviSadCenterZone = new(WellKnownUsers.Explorer, "Stari grad", "Kratak opis ture po starom gradu.", TourDifficulty.Easy, ["istorija"], new RecommendedGroupSize(2, 6), null, new DemandZone(new Location(45.2480, 19.8530)));
     public static readonly Tour PublishableRiverside;
     public static readonly Tour PublishedVineyards;
     public static readonly Tour PublishedMonasteries;
@@ -72,5 +74,5 @@ internal static class TourSeed
         PublishedForestTrailWithUntrimmedTag.Publish(new TourPrice(false, 250));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, DraftOldTownFromNoviSadCenterZone, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
 }

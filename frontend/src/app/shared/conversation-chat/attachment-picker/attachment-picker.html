@@ -1,0 +1,101 @@
+<section class="card picker" aria-label="Add attachment">
+  <div class="header">
+    <p id="attachment-question" class="question">What would you like to share?</p>
+    <button
+      class="icon-button"
+      type="button"
+      title="Close"
+      aria-label="Close attachment picker"
+      (click)="closePicker.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="kinds" role="group" aria-labelledby="attachment-question">
+    <button
+      class="button"
+      type="button"
+      [class.button--primary]="type() === 'Tour'"
+      [attr.aria-pressed]="type() === 'Tour'"
+      (click)="chooseType('Tour')"
+    >
+      Tour
+    </button>
+    <button
+      class="button"
+      type="button"
+      [class.button--primary]="type() === 'Blog'"
+      [attr.aria-pressed]="type() === 'Blog'"
+      (click)="chooseType('Blog')"
+    >
+      Blog
+    </button>
+  </div>
+
+  <form class="search" (submit)="search($event)">
+    <div class="field search__field">
+      <input
+        type="search"
+        [attr.aria-label]="searchLabel()"
+        [attr.placeholder]="searchLabel()"
+        [formField]="searchForm.name"
+      />
+    </div>
+    <button class="button" type="submit" [disabled]="!searchForm().valid()">Search</button>
+  </form>
+
+  @if (submittedSearch(); as search) {
+    @if (loading()) {
+      <p class="meta">Searching...</p>
+    } @else if (failed()) {
+      <p class="error">
+        {{ search.type === 'Tour' ? 'Could not search tours.' : 'Could not search blogs.' }}
+      </p>
+    } @else {
+      @for (option of options(); track option.id) {
+        <div class="option">
+          <span class="option__name">{{ option.name }}</span>
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="choose.emit({ type: search.type, id: option.id, name: option.name })"
+          >
+            Attach
+          </button>
+        </div>
+      } @empty {
+        <p class="meta">
+          {{
+            search.type === 'Tour'
+              ? 'No published tours match your search.'
+              : 'No published blogs match your search.'
+          }}
+        </p>
+      }
+
+      @if (pageCount() > 1 || search.page > 1) {
+        <div class="actions">
+          <button
+            class="button"
+            type="button"
+            [disabled]="search.page <= 1"
+            (click)="showPage({ type: search.type, nameFragment: search.nameFragment, page: search.page - 1 })"
+          >
+            Previous
+          </button>
+          <span class="meta">Page {{ search.page }} of {{ pageCount() }}</span>
+          <button
+            class="button"
+            type="button"
+            [disabled]="search.page >= pageCount()"
+            (click)="showPage({ type: search.type, nameFragment: search.nameFragment, page: search.page + 1 })"
+          >
+            Next
+          </button>
+        </div>
+      }
+    }
+  }
+</section>

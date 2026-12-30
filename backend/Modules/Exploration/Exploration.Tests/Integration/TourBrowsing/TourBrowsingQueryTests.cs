@@ -268,4 +268,58 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task Only_published_tours_with_a_key_point_inside_the_circle_are_found()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourNearLocationDto>>(
+            "/api/exploration/tours/published/by-location?latitude=45.2520&longitude=19.8640&radiusKilometers=5", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedFortressUndergroundWithPreview.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishableRiverside.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Fact]
+    public async Task Found_tours_are_ordered_by_the_distance_of_their_nearest_key_point_from_the_chosen_place()
+    {
+        var center = new Location(45.1900, 19.9200);
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var expectedOrder = TourSeed.All
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => new { tour.Id, Distance = tour.KeyPoints.Min(keyPoint => center.DistanceTo(keyPoint.Location)) })
+            .Where(tour => tour.Distance <= 10_000)
+            .OrderBy(tour => tour.Distance)
+            .Select(tour => tour.Id);
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourNearLocationDto>>(
+            "/api/exploration/tours/published/by-location?latitude=45.1900&longitude=19.9200&radiusKilometers=10", JsonOptions);
+
+        tours!.Items.Select(tour => tour.Id).Should().Equal(expectedOrder);
+        tours.Items.Select(tour => tour.DistanceInMeters).Should().BeInAscendingOrder();
+    }
+
+    public static TheoryData<string, Guid, Guid> FiltersWithExcludedAndIncludedTour => new()
+    {
+        { "difficulties=Hard", TourSeed.PublishedVineyards.Id, TourSeed.PublishedMonasteries.Id },
+        { "tags=istorija", TourSeed.PublishedVineyards.Id, TourSeed.PublishedFortressUndergroundWithPreview.Id },
+        { "minPrice=100&maxPrice=1000", TourSeed.PublishedVineyards.Id, TourSeed.PublishedForestTrailWithUntrimmedTag.Id },
+        { "minPrice=0&maxPrice=1000", TourSeed.PublishedKovilMissingFromOffer.Id, TourSeed.PublishedVineyards.Id }
+    };
+
+    [Theory]
+    [MemberData(nameof(FiltersWithExcludedAndIncludedTour))]
+    public async Task Tour_that_does_not_match_the_chosen_difficulty_tag_or_price_range_is_not_found(
+        string filter, Guid excludedTourId, Guid includedTourId)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourNearLocationDto>>(
+            $"/api/exploration/tours/published/by-location?latitude=45.1900&longitude=19.9200&radiusKilometers=10&{filter}", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == excludedTourId);
+        tours.Items.Should().Contain(tour => tour.Id == includedTourId);
+    }
 }

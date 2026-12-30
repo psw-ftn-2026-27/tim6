@@ -107,6 +107,32 @@ public sealed class PaymentApiTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Current_prices_include_active_discounts_and_leave_out_entities_without_a_product()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var paymentApi = scope.ServiceProvider.GetRequiredService<IPaymentApi>();
+
+        var prices = await paymentApi.GetCurrentProductPricesAsync(
+        [
+            ProductSeed.PaidTourInOffer.EntityId,
+            ProductSeed.SecondExplorersTourInOffer.EntityId,
+            ProductSeed.WalletlessAuthorsTourInOffer.EntityId,
+            ProductSeed.FreeTourInOffer.EntityId,
+            ProductSeed.WithdrawnTour.EntityId,
+            Guid.NewGuid()
+        ]);
+
+        prices.Should().BeEquivalentTo(new Dictionary<Guid, int>
+        {
+            [ProductSeed.PaidTourInOffer.EntityId] = 255,
+            [ProductSeed.SecondExplorersTourInOffer.EntityId] = ProductSeed.SecondExplorersTourInOffer.Price,
+            [ProductSeed.WalletlessAuthorsTourInOffer.EntityId] = ProductSeed.WalletlessAuthorsTourInOffer.Price,
+            [ProductSeed.FreeTourInOffer.EntityId] = 0,
+            [ProductSeed.WithdrawnTour.EntityId] = ProductSeed.WithdrawnTour.Price
+        });
+    }
+
+    [Fact]
     public async Task Tourist_has_purchased_a_tour_they_bought()
     {
         using var scope = Factory.Services.CreateScope();
