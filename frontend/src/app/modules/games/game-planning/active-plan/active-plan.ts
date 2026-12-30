@@ -66,6 +66,15 @@ export class ActivePlan {
   // A refused activation of the next challenge, shown under the list.
   protected readonly activateError = signal<string | null>(null);
 
+  // While a new position is being saved or loaded, the page still holds the old one, so solving waits.
+  protected readonly solveDisabled = computed(
+    () =>
+      this.explorerPosition() === null ||
+      this.moving() ||
+      this.position.isLoading() ||
+      this.activating(),
+  );
+
   // The start, the end and the challenges. The same start and end is one pin, so the map does
   // not zoom all the way in on two.
   protected readonly pins = computed<MapPin[]>(() => {
@@ -141,7 +150,8 @@ export class ActivePlan {
   // activated here first; the server continues an attempt that is already open.
   protected async solve(step: ActivePlanStepDto): Promise<void> {
     const position = this.explorerPosition();
-    if (this.activating() || position === null) {
+    // The null check repeats part of solveDisabled only so that the type of position is narrowed.
+    if (this.solveDisabled() || position === null) {
       return;
     }
 

@@ -51,7 +51,7 @@
                   <button
                     class="button button--primary"
                     type="button"
-                    [disabled]="explorerPosition() === null || activating()"
+                    [disabled]="solveDisabled()"
                     (click)="solve(step)"
                   >
                     Solve
