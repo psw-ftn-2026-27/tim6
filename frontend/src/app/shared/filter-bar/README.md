@@ -11,7 +11,8 @@ Na jednoj stranici stoji najviše jedna filter traka.
   `options` (`value` i `label`). Natpisi u jednoj traci moraju da budu različiti.
 - `resetDisabled` (podrazumevano `false`): onemogućava samo `Reset filters`, dok su svi filteri
   na početnim vrednostima.
-- `disabled` (podrazumevano `false`): onemogućava celu traku dok se lista učitava.
+- `disabled` (podrazumevano `false`): onemogućava celu traku dok traje komanda. Dok se lista
+  učitava, traka ostaje omogućena; vidi „Zašto traka radi i tokom učitavanja“.
 - Izlaz `filtersChanged` javlja da je korisnik izabrao vrednost. Kod pretrage stiže na Enter
   ili kada korisnik napusti polje, a ne na svako slovo.
 - Izlaz `filtersReset` javlja klik na `Reset filters`. Traka ne zna početne vrednosti, pa ih
@@ -62,7 +63,7 @@ protected resetFilter(): void {
   searchLabel="Search by name"
   [dropdowns]="dropdowns"
   [resetDisabled]="filterIsInitial()"
-  [disabled]="busy()"
+  [disabled]="pending()"
   (filtersChanged)="changeFilter()"
   (filtersReset)="resetFilter()"
 />
@@ -72,3 +73,13 @@ Forma se promeni pre nego što stigne `filtersChanged`. Kada bi adresa zahteva �
 resurs bi već obrisao listu i stranica ne bi imala šta da zapamti. Zato traženi filter stoji
 u posebnom signalu, koji se menja tek posle `rememberTours()`. Promena i poništavanje filtera
 uvek vraćaju listu na prvu stranu.
+
+## Zašto traka radi i tokom učitavanja
+
+Kada korisnik unese tekst u pretragu pa klikne na padajuću listu, polje prvo javi promenu i
+učitavanje počne. Kada bi se traka tada onemogućila, klik bi propao. Zato joj stranica prosleđuje
+`pending()`, a ne `busy()`.
+
+Korisnik zato može da promeni filter i dok se lista učitava. `httpResource` tada otkazuje
+prethodni zahtev, pa se uvek prikaže lista za poslednji izbor. `rememberTours()` mora da pamti
+listu koja je na ekranu (`displayedTours()`), jer resurs usred učitavanja nema vrednost.

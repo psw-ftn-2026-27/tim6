@@ -4,7 +4,7 @@
   <app-filter-bar
     [dropdowns]="dropdowns"
     [resetDisabled]="filterIsInitial()"
-    [disabled]="busy()"
+    [disabled]="pending()"
     (filtersChanged)="changeFilter()"
     (filtersReset)="resetFilter()"
   />
@@ -14,76 +14,85 @@
   }
 
   @if (displayedJobs(); as result) {
-    @if (result.totalCount === 0) {
-      <app-empty-state
-        icon="event_busy"
-        [message]="'No ' + requestedStatus().toLowerCase() + ' jobs.'"
-      />
-    } @else {
-      @if (result.items.length === 0) {
-        <p>Nothing on this page.</p>
-      } @else {
-        <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Entity ID</th>
-                <th scope="col">Scheduled for</th>
-                <th scope="col">State</th>
-                <th scope="col">Attempts</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (job of result.items; track job.id) {
-                <tr [class.job-row--selected]="job.id === selectedId()">
-                  <td>{{ job.jobName }}</td>
-                  <td>{{ job.entityId ?? '-' }}</td>
-                  <td>{{ job.scheduledFor | date: 'd MMM y, HH:mm:ss' }}</td>
-                  <td>{{ job.status }}</td>
-                  <td>{{ job.attempts.length }}</td>
-                  <td>
-                    @if (job.status === 'Failed') {
-                      <div class="actions">
-                        <button
-                          class="button"
-                          type="button"
-                          [disabled]="busy()"
-                          (click)="select(job)"
-                        >
-                          Show errors
-                        </button>
-                        @if (!job.isPeriodic) {
-                          <button
-                            class="button"
-                            type="button"
-                            [disabled]="busy()"
-                            (click)="retry(job)"
-                          >
-                            Run again
-                          </button>
+    <div class="list-refresh" [class.list-refresh--loading]="jobs.isLoading()">
+      <div class="list-refresh__status" role="status">
+        @if (jobs.isLoading()) {
+          <span class="list-refresh__label">Loading...</span>
+        }
+      </div>
+      <div class="list-refresh__content stack">
+        @if (result.totalCount === 0) {
+          <app-empty-state
+            icon="event_busy"
+            [message]="'No ' + requestedStatus().toLowerCase() + ' jobs.'"
+          />
+        } @else {
+          @if (result.items.length === 0) {
+            <p>Nothing on this page.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Entity ID</th>
+                    <th scope="col">Scheduled for</th>
+                    <th scope="col">State</th>
+                    <th scope="col">Attempts</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (job of result.items; track job.id) {
+                    <tr [class.job-row--selected]="job.id === selectedId()">
+                      <td>{{ job.jobName }}</td>
+                      <td>{{ job.entityId ?? '-' }}</td>
+                      <td>{{ job.scheduledFor | date: 'd MMM y, HH:mm:ss' }}</td>
+                      <td>{{ job.status }}</td>
+                      <td>{{ job.attempts.length }}</td>
+                      <td>
+                        @if (job.status === 'Failed') {
+                          <div class="actions">
+                            <button
+                              class="button"
+                              type="button"
+                              [disabled]="busy()"
+                              (click)="select(job)"
+                            >
+                              Show errors
+                            </button>
+                            @if (!job.isPeriodic) {
+                              <button
+                                class="button"
+                                type="button"
+                                [disabled]="busy()"
+                                (click)="retry(job)"
+                              >
+                                Run again
+                              </button>
+                            }
+                          </div>
                         }
-                      </div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
 
-      <app-pagination
-        [result]="result"
-        [page]="page()"
-        [pageSize]="pageSize"
-        singular="job"
-        plural="jobs"
-        [disabled]="busy()"
-        (pageChanged)="changePage($event)"
-      />
-    }
+          <app-pagination
+            [result]="result"
+            [page]="page()"
+            [pageSize]="pageSize"
+            singular="job"
+            plural="jobs"
+            [disabled]="busy()"
+            (pageChanged)="changePage($event)"
+          />
+        }
+      </div>
+    </div>
 
     @if (selectedJob(); as job) {
       <section class="stack" aria-labelledby="job-attempts-heading">

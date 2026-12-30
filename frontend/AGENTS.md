@@ -32,7 +32,7 @@ frontend/src/
     _base.scss               reset, body, headings, links
     _layout.scss             page container, stack, grid helpers
     _components.scss         global classes: button, icon button, card, form field,
-                             filters, table
+                             filters, list refresh, table
   environments/              environment.ts (production) and
                              environment.development.ts (swapped in by
                              fileReplacements): the GA4 measurement ID       [platform]
@@ -268,8 +268,11 @@ The page wires them:
 - `httpResource` drops its value when the request address changes, so the page remembers the
   shown list in a signal before it changes the page or the filter, and shows it until the new
   one arrives. The requested filter is a signal of its own, set after that; the address never
-  reads the form. While the list loads, the filter bar, the pagination and the buttons in the
-  list are disabled.
+  reads the form.
+- While the list loads, the shown list stands in the global `.list-refresh` frame, which fades
+  it and shows "Loading..." above it. The pagination and the buttons in the list are disabled.
+  The filter bar is not, because a click on it right after typing in the search field would be
+  lost; it is disabled only while a command is pending.
 - A filter change or reset returns to page 1. When a command removes the only item of a page
   greater than 1, the page lowers `page` before reading again.
 - The empty state shows only when `totalCount` is 0. An empty page with a total above zero
