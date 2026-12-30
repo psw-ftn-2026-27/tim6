@@ -1,5 +1,6 @@
 using Identity.Contracts;
 using Shared.Domain;
+using Shared.Domain.Conversations;
 using Shared.Domain.Exceptions;
 using Social.Application.Conversations;
 
@@ -9,24 +10,33 @@ public sealed class DirectConversationMessagingQueries
 {
     private readonly IConversationRepository _conversationRepository;
     private readonly IConversationReadRepository _readRepository;
+    private readonly UserConnectionLoader _connectionLoader;
+    private readonly AttachmentContentLoader _attachmentContentLoader;
     private readonly IIdentityApi _identityApi;
 
     public DirectConversationMessagingQueries(
         IConversationRepository conversationRepository,
         IConversationReadRepository readRepository,
+        UserConnectionLoader connectionLoader,
+        AttachmentContentLoader attachmentContentLoader,
         IIdentityApi identityApi)
     {
         _conversationRepository = conversationRepository;
         _readRepository = readRepository;
+        _connectionLoader = connectionLoader;
+        _attachmentContentLoader = attachmentContentLoader;
         _identityApi = identityApi;
     }
 
     public async Task<Social.Application.Conversations.UserSearchPageDto> SearchUsersAsync(
-        string searchTerm, int page, int pageSize)
+        Guid userId, string searchTerm, int page, int pageSize)
     {
         var result = await _identityApi.SearchUsersAsync(searchTerm, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
+        var connections = await _connectionLoader.LoadAsync(
+            userId, result.Items.Select(user => user.UserId).ToList());
         return new Social.Application.Conversations.UserSearchPageDto(
-            result.Items.Select(user => new ConversationUserDto(user.UserId, user.Email)).ToList(),
+            result.Items.Select(user => new ConversationUserDto(
+                user.UserId, user.Email, connections[user.UserId].CanMessage)).ToList(),
             result.TotalCount);
     }
 
@@ -35,18 +45,14 @@ public sealed class DirectConversationMessagingQueries
     {
         var conversations = await _readRepository.GetMineAsync(
             userId, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
-        var otherUserIds = conversations.Items.SelectMany(conversation =>
-            conversation.ParticipantIds.Where(participantId => participantId != userId));
-        var users = await _identityApi.GetUsersByIdsAsync(otherUserIds);
+        var users = await _identityApi.GetUsersByIdsAsync(
+            conversations.Items.Select(conversation => conversation.OtherParticipantId));
         return new PageResult<ConversationSummaryDto>(conversations.Items.Select(conversation =>
-        {
-            var otherUserId = conversation.ParticipantIds.Single(id => id != userId);
-            return conversation with
+            conversation with
             {
-                OtherParticipantEmail = users.TryGetValue(otherUserId, out var user)
+                OtherParticipantEmail = users.TryGetValue(conversation.OtherParticipantId, out var user)
                     ? user.Email : null
-            };
-        }).ToList(), conversations.TotalCount);
+            }).ToList(), conversations.TotalCount);
     }
 
     public async Task<ConversationDto> GetConversationAsync(Guid userId, Guid conversationId)
@@ -56,8 +62,11 @@ public sealed class DirectConversationMessagingQueries
             ?? throw new NotFoundException($"Conversation {conversationId} does not exist.");
         var users = await _identityApi.GetUsersByIdsAsync(
             conversation.Participants.Select(participant => participant.UserId));
+        var otherParticipant = conversation.Participants.First(participant => participant.UserId != userId);
+        var connection = await _connectionLoader.LoadAsync(userId, otherParticipant.UserId);
         return conversation with
         {
+            CanMessage = connection.CanMessage,
             Participants = conversation.Participants.Select(participant => participant with
             {
                 UserEmail = users.TryGetValue(participant.UserId, out var user) ? user.Email : null
@@ -69,9 +78,15 @@ public sealed class DirectConversationMessagingQueries
         Guid userId, Guid conversationId, MessageCursorDto? cursor, bool afterCursor, int pageSize)
     {
         await EnsureAccessAsync(userId, conversationId);
-        return await _readRepository.GetMessagesAsync(
+        var messages = await _readRepository.GetMessagesAsync(
             conversationId, cursor, afterCursor, Math.Clamp(pageSize, 1, 100));
+        return messages with { Items = await _attachmentContentLoader.WithCardsAsync(messages.Items) };
     }
+
+    public Task<PageResult<AttachmentOptionDto>> GetAttachmentOptionsAsync(
+        MessageAttachmentType type, string? nameFragment, int page, int pageSize) =>
+        _attachmentContentLoader.SearchPublishedAsync(
+            type, (nameFragment ?? "").Trim(), Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
 
     public async Task EnsureAccessAsync(Guid userId, Guid conversationId)
     {

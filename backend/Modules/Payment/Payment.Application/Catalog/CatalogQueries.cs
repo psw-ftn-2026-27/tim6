@@ -1,4 +1,6 @@
+using Payment.Application.Discounts;
 using Payment.Application.Products;
+using Payment.Domain.Discounts;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -7,10 +9,17 @@ namespace Payment.Application.Catalog;
 public sealed class CatalogQueries
 {
     private readonly IProductReadRepository _productReadRepository;
+    private readonly IProductRepository _productRepository;
+    private readonly IDiscountRepository _discountRepository;
 
-    public CatalogQueries(IProductReadRepository productReadRepository)
+    public CatalogQueries(
+        IProductReadRepository productReadRepository,
+        IProductRepository productRepository,
+        IDiscountRepository discountRepository)
     {
         _productReadRepository = productReadRepository;
+        _productRepository = productRepository;
+        _discountRepository = discountRepository;
     }
 
     public Task<PageResult<OfferProductDto>> GetOfferAsync(
@@ -34,6 +43,23 @@ public sealed class CatalogQueries
         }
 
         return price.Value;
+    }
+
+    public async Task<Dictionary<Guid, int>> GetCurrentPricesAsync(IEnumerable<Guid> entityIds)
+    {
+        var products = await _productRepository.GetByEntityIdsAsync(entityIds.ToList());
+        var discounts = await _discountRepository.GetByAnyProductAsync(products.Select(product => product.Id).ToList());
+
+        var today = Today();
+        var activeDiscounts = discounts
+            .Where(discount => discount.StatusOn(today) == DiscountStatus.Active)
+            .ToList();
+
+        return products.ToDictionary(
+            product => product.EntityId,
+            product => activeDiscounts
+                .FirstOrDefault(discount => discount.ProductIds.Contains(product.Id))
+                ?.PriceFor(product.Price) ?? product.Price);
     }
 
     private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);

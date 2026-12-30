@@ -3,6 +3,7 @@ using FluentAssertions;
 using Games.Domain.Challenges;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
+using Microsoft.EntityFrameworkCore;
 using Shared.Tests;
 using Xunit;
 
@@ -82,6 +83,21 @@ public class GroupHuntPublishingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         ReadStatus(GroupHuntSeed.PublishedCityCenter.Id).Should().Be(ChallengeStatus.Retired);
+    }
+
+    [Fact]
+    public async Task Retiring_a_group_hunt_closes_its_waiting_room_at_once()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var room = HuntWaitingRoomSeed.BridgeWithTwoWaitersPastDeadline;
+
+        var response = await client.PostAsync($"/api/games/group-hunts/{room.HuntId}/retire", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        var stored = context.HuntWaitingRooms.AsNoTracking().Single(candidate => candidate.Id == room.Id);
+        stored.Waiters.Should().BeEmpty();
+        stored.FormationDeadline.Should().BeNull();
     }
 
     [Fact]

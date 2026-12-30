@@ -104,4 +104,31 @@ public class DiscountAuthoringQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task Discount_list_shows_the_tiers_in_order_and_the_remaining_percentage_of_a_tiered_discount()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = DiscountSeed.ExplorersScheduledTieredDiscount;
+
+        var discounts = await client.GetFromJsonAsync<PageResult<DiscountDto>>(
+            "/api/payment/discounts?page=1&pageSize=100", JsonOptions);
+
+        var listed = discounts!.Items.Single(discount => discount.Id == seeded.Id);
+        listed.Percentage.Should().BeNull();
+        listed.Tiers.Should().BeEquivalentTo(DiscountTiersDto.From(seeded.Tiers), options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task Report_of_an_ended_tiered_discount_shows_its_tiers_in_order_and_the_remaining_percentage()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = DiscountSeed.ExplorersEndedTieredDiscount;
+
+        var report = await client.GetFromJsonAsync<DiscountReportDto>(
+            $"/api/payment/discounts/{seeded.Id}/report", JsonOptions);
+
+        report!.Percentage.Should().BeNull();
+        report.Tiers.Should().BeEquivalentTo(DiscountTiersDto.From(seeded.Tiers), options => options.WithStrictOrdering());
+    }
 }

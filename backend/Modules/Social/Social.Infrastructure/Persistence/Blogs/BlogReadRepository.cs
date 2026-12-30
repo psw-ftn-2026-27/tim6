@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
 using Social.Application.Blogs;
+using Social.Application.DirectConversationMessaging;
 using Social.Domain.Blogs;
 
 namespace Social.Infrastructure.Persistence.Blogs;
@@ -37,6 +38,33 @@ internal sealed class BlogReadRepository : IBlogReadRepository
             .ToListAsync();
 
         return new PageResult<BlogDto>(items, totalCount);
+    }
+
+    public async Task<PageResult<AttachmentOptionDto>> SearchPublishedByTitleAsync(
+        string titleFragment, int page, int pageSize)
+    {
+        var lowerFragment = titleFragment.ToLower();
+        var found = _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published && blog.Title.ToLower().Contains(lowerFragment))
+            .OrderBy(blog => blog.Title)
+            .ThenBy(blog => blog.Id);
+
+        var totalCount = await found.CountAsync();
+        var items = await found
+            .Select(blog => new AttachmentOptionDto(blog.Id, blog.Title))
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PageResult<AttachmentOptionDto>(items, totalCount);
+    }
+
+    public Task<List<BlogCardDto>> GetPublishedCardsAsync(List<Guid> blogIds)
+    {
+        return _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published && blogIds.Contains(blog.Id))
+            .Select(blog => new BlogCardDto(blog.Id, blog.Title, blog.Description))
+            .ToListAsync();
     }
 
     public Task<VoteSign?> GetVoteSignAsync(Guid blogId, Guid userId)

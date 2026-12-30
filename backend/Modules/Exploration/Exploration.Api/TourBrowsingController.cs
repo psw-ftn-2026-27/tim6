@@ -11,10 +11,12 @@ namespace Exploration.Api;
 [Authorize]
 public sealed class TourBrowsingController : ControllerBase
 {
+    private readonly TourBrowsingService _browsingService;
     private readonly TourBrowsingQueries _browsingQueries;
 
-    public TourBrowsingController(TourBrowsingQueries browsingQueries)
+    public TourBrowsingController(TourBrowsingService browsingService, TourBrowsingQueries browsingQueries)
     {
+        _browsingService = browsingService;
         _browsingQueries = browsingQueries;
     }
 
@@ -22,6 +24,21 @@ public sealed class TourBrowsingController : ControllerBase
     public async Task<ActionResult<PageResult<TourDto>>> GetPublished([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         return await _browsingQueries.GetPublishedAsync(page, pageSize);
+    }
+
+    [HttpGet("published/by-location")]
+    public async Task<ActionResult<PageResult<TourNearLocationDto>>> SearchByLocation(
+        [FromQuery] LocationSearchDto search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        return await _browsingQueries.SearchByLocationAsync(search, page, pageSize);
+    }
+
+    [HttpPost("location-searches")]
+    public async Task<ActionResult<Guid>> RecordSearch(RecordLocationSearchDto dto)
+    {
+        return await _browsingService.RecordSearchAsync(dto);
     }
 
     [HttpGet("{id:guid}/preview")]

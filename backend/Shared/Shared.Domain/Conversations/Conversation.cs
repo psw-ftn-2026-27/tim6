@@ -72,7 +72,8 @@ public sealed class Conversation : AggregateRoot
 
     public bool CanBeReadBy(Guid userId) => FindParticipant(userId) is not null;
 
-    public ChatMessage CreateMessage(Guid userId, string content, DateTime createdAt)
+    public ChatMessage CreateMessage(
+        Guid userId, string content, DateTime createdAt, MessageAttachment? attachment = null)
     {
         var participant = RequireParticipant(userId);
         if (!participant.CanSend(createdAt))
@@ -80,7 +81,7 @@ public sealed class Conversation : AggregateRoot
             throw new DomainException("A muted participant cannot send messages.");
         }
 
-        return new ChatMessage(Id, userId, new MessageContent(content), createdAt);
+        return new ChatMessage(Id, userId, new MessageContent(content), createdAt, attachment);
     }
 
     public void EnsureCanDeleteMessage(Guid userId, ChatMessage message)

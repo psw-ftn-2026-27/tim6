@@ -3,18 +3,19 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowableUserDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { FollowButton } from '../follow-button/follow-button';
 import { Following } from '../following';
 
 @Component({
-  imports: [FollowButton],
+  imports: [FollowButton, SocialMenu],
   selector: 'app-user-profile',
   styleUrl: './user-profile.scss',
   templateUrl: './user-profile.html',
 })
 export class UserProfile {
   private readonly following = inject(Following);
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
 
   readonly userId = input.required<string>();
 

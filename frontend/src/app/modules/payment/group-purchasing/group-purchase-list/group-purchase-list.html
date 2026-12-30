@@ -1,0 +1,56 @@
+<div class="stack">
+  <p><a routerLink="/payment">Nazad</a></p>
+
+  <h1>Zajedničke kupovine</h1>
+
+  @if (groupPurchases.isLoading()) {
+    <p>Učitavanje zajedničkih kupovina...</p>
+  } @else if (groupPurchases.error()) {
+    <p class="notice notice--danger" role="alert">
+      Zajedničke kupovine nije moguće učitati. Prijavite se i pokušajte ponovo.
+    </p>
+  } @else {
+    @if (groupPurchases.value(); as current) {
+      @if (current.length === 0) {
+        <div class="empty">
+          <p>Nema zajedničkih kupovina.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tura</th>
+                <th scope="col">Rok</th>
+                <th scope="col">Stanje</th>
+                <th scope="col">Uloga</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (groupPurchase of current; track groupPurchase.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/payment/group-purchases', groupPurchase.id]">
+                      {{ groupPurchase.productName }}
+                    </a>
+                  </td>
+                  <td>{{ groupPurchase.deadline | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge--accent]="groupPurchase.status === 'Open'"
+                      [class.badge--success]="groupPurchase.status === 'Completed'"
+                    >
+                      {{ statusLabel(groupPurchase.status) }}
+                    </span>
+                  </td>
+                  <td>{{ groupPurchase.isOrganizer ? 'organizator' : 'pozvan' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</div>

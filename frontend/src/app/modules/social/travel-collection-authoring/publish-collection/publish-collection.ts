@@ -1,13 +1,15 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { CollectionTag } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { collectionTags } from '../collection-card/collection-card';
 import { TravelCollectionAuthoring } from '../travel-collection-authoring';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, SocialMenu],
   selector: 'app-publish-collection',
   styleUrl: './publish-collection.scss',
   templateUrl: './publish-collection.html',
@@ -18,6 +20,7 @@ export class PublishCollection {
 
   private readonly travelCollectionAuthoring = inject(TravelCollectionAuthoring);
   private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
 
   protected readonly collectionTags = collectionTags;
 

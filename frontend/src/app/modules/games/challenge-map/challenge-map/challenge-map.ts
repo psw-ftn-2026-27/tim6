@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { CoordinatesDto } from '../../../../shared/api/coordinates-dto';
@@ -14,6 +14,7 @@ import { serverMessage } from '../../../../shared/util/server-message';
 import { ChallengeKind, ChallengeOnMapDto } from '../../api/games-api-types';
 import { ChallengeMapCommands } from '../challenge-map';
 import { ChallengeDetails } from '../challenge-details/challenge-details';
+import { GroupHuntDetails } from '../group-hunt-details/group-hunt-details';
 
 // The filters as the explorer chose them; '' means "All".
 interface ChallengeFilters {
@@ -40,7 +41,7 @@ function searchable(text: string): string {
 // The published challenges on a map. A click on a pin shows that challenge below the map;
 // a click elsewhere marks where the explorer is.
 @Component({
-  imports: [ChallengeDetails, FormField, GeographicMap, RouterLink],
+  imports: [ChallengeDetails, FormField, GeographicMap, GroupHuntDetails, RouterLink],
   selector: 'app-challenge-map',
   styleUrl: './challenge-map.scss',
   templateUrl: './challenge-map.html',
@@ -49,6 +50,9 @@ export class ChallengeMap {
   private readonly explorerPositioning = inject(ExplorerPositioning);
   private readonly challengeMapCommands = inject(ChallengeMapCommands);
   private readonly router = inject(Router);
+
+  // The challenge to select on opening, from ?select=<id>; the waiting room links back with it.
+  readonly select = input<string>();
 
   // The server answers 204 with no body when the explorer has no position yet; the value is then null.
   protected readonly position = httpResource<CoordinatesDto | null>(
@@ -121,15 +125,18 @@ export class ChallengeMap {
   // with activation off until the server says again whether it is possible.
   private readonly picked = signal<ChallengeOnMapDto | null>(null);
   // The selected challenge is taken from the list read last, so it shows the new distance after a move.
-  // A challenge the filters hide is not selected, so its details and circle disappear.
+  // A challenge the filters hide is not selected, so its details and circle disappear. Until a pin
+  // is clicked, the challenge from ?select is selected.
   protected readonly selected = computed(() => {
     const picked = this.picked();
-    if (picked === null) {
+    const id = picked?.id ?? this.select();
+    if (id === undefined) {
       return null;
     }
-    return this.challenges.hasValue()
-      ? (this.visibleChallenges().find((challenge) => challenge.id === picked.id) ?? null)
-      : { ...picked, canActivate: false };
+    if (this.challenges.hasValue()) {
+      return this.visibleChallenges().find((challenge) => challenge.id === id) ?? null;
+    }
+    return picked === null ? null : { ...picked, canActivate: false };
   });
   // A circle of the selected challenge's activation radius around it.
   protected readonly activationCircle = computed<MapCircle | null>(() => {
@@ -139,6 +146,7 @@ export class ChallengeMap {
       : { center: challenge.location, radiusMeters: challenge.activationRadiusInMeters };
   });
 
+  // Joining a group hunt's waiting room is its activation, so it uses the same two signals.
   protected readonly activating = signal(false);
   // A refused activation, shown in the section of the selected challenge.
   protected readonly activateError = signal<string | null>(null);
@@ -184,6 +192,30 @@ export class ChallengeMap {
       await this.router.navigate(['/games/social-challenges', id, 'solve']);
     } catch (failure) {
       this.activateError.set(serverMessage(failure, 'The challenge could not be activated.'));
+    } finally {
+      this.activating.set(false);
+    }
+  }
+
+  // Joins a group hunt's waiting room with the current position and opens the waiting room;
+  // a refusal keeps the explorer on the map and reads the challenges again.
+  protected async onJoinWaitingRoom(id: string): Promise<void> {
+    const position = this.explorerPosition();
+    if (this.activating() || position === null) {
+      return;
+    }
+
+    this.activating.set(true);
+    this.activateError.set(null);
+    try {
+      await this.challengeMapCommands.joinWaitingRoom(id, {
+        latitude: position.latitude,
+        longitude: position.longitude,
+      });
+      await this.router.navigate(['/games/group-hunts', id, 'waiting-room']);
+    } catch (failure) {
+      this.activateError.set(serverMessage(failure, 'You could not join the waiting room.'));
+      this.challenges.reload();
     } finally {
       this.activating.set(false);
     }

@@ -2,27 +2,41 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
+import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { FollowedStoryAuthorDto, FollowedUserDto } from '../../api/social-api-types';
-import { FollowTabs } from '../follow-tabs/follow-tabs';
+import { BlogDto, FollowedStoryAuthorDto, FollowedUserDto } from '../../api/social-api-types';
+import { PublishedBlogs } from '../../blog-reading/published-blogs/published-blogs';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { Following } from '../following';
 
+// The first social page, also opened by /social: a guest gets the published blogs instead.
+// A resource without an address reads nothing, so each user loads only their part.
 @Component({
-  imports: [FollowTabs, FormField, RouterLink],
+  imports: [FormField, PublishedBlogs, RouterLink, SocialMenu],
   selector: 'app-followed-users',
   styleUrl: './followed-users.scss',
   templateUrl: './followed-users.html',
 })
 export class FollowedUsers {
   private readonly following = inject(Following);
+  protected readonly auth = inject(Auth);
 
-  protected readonly followedUsers = httpResource<FollowedUserDto[]>(
-    () => '/api/social/follows/following',
+  protected readonly isExplorer = computed(
+    () => this.auth.user()?.roles.includes('explorer') ?? false,
   );
 
-  // The row of followed users with active stories, above the table.
-  protected readonly storyAuthors = httpResource<FollowedStoryAuthorDto[]>(
-    () => '/api/social/stories/followed',
+  protected readonly blogs = httpResource<PageResult<BlogDto>>(() =>
+    this.auth.isLoggedIn() ? undefined : '/api/social/blogs/published?page=1&pageSize=20',
+  );
+
+  protected readonly followedUsers = httpResource<FollowedUserDto[]>(() =>
+    this.auth.isLoggedIn() ? '/api/social/follows/following' : undefined,
+  );
+
+  // The row of followed users with active stories, above the table; only explorers have stories.
+  protected readonly storyAuthors = httpResource<FollowedStoryAuthorDto[]>(() =>
+    this.isExplorer() ? '/api/social/stories/followed' : undefined,
   );
 
   private readonly filterModel = signal({ email: '' });

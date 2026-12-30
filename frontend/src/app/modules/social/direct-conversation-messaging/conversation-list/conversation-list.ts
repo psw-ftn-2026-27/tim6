@@ -10,18 +10,19 @@ import {
   ConversationSummaryDto,
   UserSearchPageDto,
 } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { DirectConversationMessaging } from '../direct-conversation-messaging';
 
 @Component({
   selector: 'app-conversation-list',
-  imports: [DatePipe, FormField, RouterLink],
+  imports: [DatePipe, FormField, RouterLink, SocialMenu],
   templateUrl: './conversation-list.html',
   styleUrl: './conversation-list.scss',
 })
 export class ConversationList {
   private readonly messaging = inject(DirectConversationMessaging);
   private readonly router = inject(Router);
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
 
   protected readonly conversations = httpResource<PageResult<ConversationSummaryDto>>(
     () => '/api/social/conversations/mine?page=1&pageSize=50',

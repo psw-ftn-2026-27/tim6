@@ -1,0 +1,188 @@
+<div class="stack">
+  <p><a routerLink="/payment/group-purchases">Nazad na zajedničke kupovine</a></p>
+
+  <h1>Zajednička kupovina</h1>
+
+  @if (groupPurchase.isLoading() && !groupPurchase.hasValue()) {
+    <p>Učitavanje zajedničke kupovine...</p>
+  } @else if (notFound()) {
+    <div class="empty">
+      <p>Zajednička kupovina ne postoji.</p>
+    </div>
+  } @else if (groupPurchase.error()) {
+    <p class="notice notice--danger" role="alert">
+      Zajedničku kupovinu nije moguće učitati. Prijavite se i pokušajte ponovo.
+    </p>
+  } @else {
+    @if (groupPurchase.value(); as current) {
+      <section class="card stack">
+        <h2>{{ current.productName }}</h2>
+        <p>
+          <span
+            class="badge"
+            [class.badge--accent]="current.status === 'Open'"
+            [class.badge--success]="current.status === 'Completed'"
+          >
+            {{ statusLabel(current.status) }}
+          </span>
+        </p>
+        <p>Grupna cena: {{ current.groupPrice }} EC</p>
+        <p>Pokriveno: {{ current.coveredAmount }} od {{ current.groupPrice }} EC</p>
+        <p>Rok: {{ current.deadline | date: 'yyyy-MM-dd HH:mm' }}</p>
+      </section>
+
+      @if (current.status === 'Completed') {
+        <p class="notice notice--success" role="status">
+          Kupovina je završena. <a routerLink="/payment/purchases">Kupljene ture</a>
+        </p>
+      }
+
+      <h2>Učesnici</h2>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Imejl</th>
+              <th scope="col">Udeo</th>
+              <th scope="col">Napomena</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (participant of current.participants; track participant.userId) {
+              <tr>
+                <td>{{ participant.email ?? 'Korisnik bez imejla' }}</td>
+                <td>
+                  @if (participant.shareAmount !== null) {
+                    {{ participant.shareAmount }} EC
+                  } @else {
+                    <span class="meta">nije se priključio</span>
+                  }
+                </td>
+                <td>
+                  @if (participant.lacksCoverage) {
+                    <span class="badge badge--danger">nema pokriće</span>
+                  }
+                  @if (participant.alreadyOwnsTour) {
+                    <span class="badge badge--danger">već poseduje turu</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (current.status === 'Open') {
+        @if (current.isOrganizer) {
+          <form class="card stack" (submit)="addFriend($event)">
+            <h2>Dodaj prijatelja</h2>
+
+            <div class="field">
+              <label for="friend-email">Imejl prijatelja</label>
+              <input id="friend-email" type="email" [formField]="friendForm.email" />
+              @if (friendForm.email().touched()) {
+                @for (message of friendForm.email().errors(); track $index) {
+                  <p class="error">{{ message.message }}</p>
+                }
+              }
+            </div>
+
+            @if (friendError()) {
+              <p class="notice notice--danger" role="alert">{{ friendError() }}</p>
+            }
+
+            <p>
+              <button class="button" type="submit" [disabled]="!friendForm().valid() || pending()">
+                Dodaj
+              </button>
+            </p>
+          </form>
+        }
+
+        <section class="card stack">
+          <h2>Moj udeo</h2>
+
+          @if (myShareAmount() !== null && !editingShare()) {
+            <p>{{ myShareAmount() }} EC{{ current.myGiftCardId ? ', uz poklon karticu' : '' }}</p>
+            <p>
+              <button
+                class="button"
+                type="button"
+                [disabled]="pending() || groupPurchase.isLoading()"
+                (click)="startEditingShare()"
+              >
+                Promeni udeo
+              </button>
+            </p>
+          } @else {
+            <form class="stack" (submit)="contribute($event)">
+              <div class="field">
+                <label for="share-amount">Iznos (EC)</label>
+                <input
+                  id="share-amount"
+                  type="number"
+                  step="1"
+                  [formField]="shareForm.amount"
+                />
+                @if (shareForm.amount().touched()) {
+                  @for (message of shareForm.amount().errors(); track $index) {
+                    <p class="error">{{ message.message }}</p>
+                  }
+                }
+              </div>
+
+              <div class="field">
+                <label for="share-gift-card">Poklon kartica</label>
+                <select id="share-gift-card" [formField]="shareForm.giftCardId">
+                  <option value="">Bez poklon kartice</option>
+                  @if (otherSavedGiftCardId(); as savedId) {
+                    <option [value]="savedId">Ranije izabrana kartica</option>
+                  }
+                  @for (giftCard of validGiftCards(); track giftCard.id) {
+                    <option [value]="giftCard.id">
+                      {{ giftCard.amount }} EC, {{ giftCard.senderEmail ?? 'Korisnik bez imejla' }},
+                      važi do {{ giftCard.expiresAt | date: 'yyyy-MM-dd' }}
+                    </option>
+                  }
+                </select>
+                @if (receivedGiftCards.isLoading()) {
+                  <p class="meta">Učitavanje poklon kartica...</p>
+                } @else if (receivedGiftCards.error()) {
+                  <p class="error">Poklon kartice nije moguće učitati.</p>
+                }
+              </div>
+
+              @if (shareError()) {
+                <p class="notice notice--danger" role="alert">{{ shareError() }}</p>
+              }
+
+              <p>
+                <button class="button" type="submit" [disabled]="!shareForm().valid() || pending()">
+                  Potvrdi udeo
+                </button>
+              </p>
+            </form>
+          }
+        </section>
+
+        @if (current.isOrganizer) {
+          <p>
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending() || current.coveredAmount !== current.groupPrice"
+              (click)="complete()"
+            >
+              Kupi
+            </button>
+          </p>
+        }
+      }
+
+      @if (completeError()) {
+        <p class="notice notice--danger" role="alert">{{ completeError() }}</p>
+      }
+    }
+  }
+</div>

@@ -1,3 +1,4 @@
+using Exploration.Domain.LocationSearches;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 using Shared.Domain.Conversations;
@@ -27,6 +28,7 @@ public sealed class Tour : AggregateRoot
     public IReadOnlyList<KeyPoint> KeyPoints => _keyPoints;
     public TourLength Length { get; private set; }
     public Guid? QuestionnaireId { get; private set; }
+    public DemandZone? DemandZone { get; private set; }
 
     private Tour()
     {
@@ -38,10 +40,14 @@ public sealed class Tour : AggregateRoot
     }
 
     public Tour(Guid authorId, string name, string description, TourDifficulty difficulty, List<string> tags,
-        RecommendedGroupSize recommendedGroupSize, Guid? questionnaireId = null)
+        RecommendedGroupSize recommendedGroupSize, Guid? questionnaireId = null, DemandZone? demandZone = null)
         : base(Guid.NewGuid())
     {
         EnsureValidDetails(name, description, tags, recommendedGroupSize);
+        if (questionnaireId is not null && demandZone is not null)
+        {
+            throw new DomainException("A tour cannot come from both a tour survey and a demand zone.");
+        }
 
         AuthorId = authorId;
         Name = name;
@@ -52,6 +58,7 @@ public sealed class Tour : AggregateRoot
         Status = TourStatus.Draft;
         Length = new TourLength(0);
         QuestionnaireId = questionnaireId;
+        DemandZone = demandZone;
     }
 
     public void AddTransportTime(TransportMode transport, int minutes)

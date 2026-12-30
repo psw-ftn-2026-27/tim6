@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import {
   ImageUpload,
   ImageUploadError,
@@ -11,10 +12,11 @@ import {
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ClubDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ClubAuthoring } from '../club-authoring';
 
 @Component({
-  imports: [FormField, ImageUpload, RouterLink],
+  imports: [FormField, ImageUpload, RouterLink, SocialMenu],
   selector: 'app-my-clubs',
   styleUrl: './my-clubs.scss',
   templateUrl: './my-clubs.html',
@@ -23,6 +25,7 @@ import { ClubAuthoring } from '../club-authoring';
 export class MyClubs {
   private readonly clubAuthoring = inject(ClubAuthoring);
   private readonly imageUploading = inject(ImageUploading);
+  protected readonly auth = inject(Auth);
 
   protected readonly clubs = httpResource<ClubDto[]>(() => '/api/social/clubs/mine');
 

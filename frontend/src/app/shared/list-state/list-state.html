@@ -1,0 +1,8 @@
+@if (error(); as message) {
+  <div class="stack">
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+    <button class="button" type="button" (click)="tryAgain.emit()">Try again</button>
+  </div>
+} @else {
+  <p role="status">Loading...</p>
+}

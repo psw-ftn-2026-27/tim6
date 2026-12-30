@@ -14,6 +14,11 @@ export interface RecommendedGroupSizeDto {
   max: number;
 }
 
+export interface DemandZonePositionDto {
+  row: number;
+  column: number;
+}
+
 export interface TourDto {
   id: string;
   authorId: string;
@@ -35,6 +40,7 @@ export interface CreateTourDto {
   tags: string[];
   recommendedGroupSize: RecommendedGroupSizeDto;
   questionnaireId: string | null;
+  demandZone: DemandZonePositionDto | null;
 }
 
 export interface TourPreferenceDto {
@@ -74,6 +80,7 @@ export interface TourKeyPointsDto {
   keyPoints: KeyPointDto[];
   lengthInKilometers: number;
   questionnaireId: string | null;
+  demandZoneCenter: LocationDto | null;
 }
 
 export interface SaveKeyPointDto {
@@ -186,6 +193,41 @@ export interface TourExecutionDto {
   status: TourExecutionStatus;
   nextKeyPoint: NextKeyPointDto | null;
   lastReachedKeyPoint: UnlockedKeyPointDto | null;
+}
+
+export type KeyPointStatus = 'Reached' | 'Remaining' | 'Missed';
+
+export interface ExecutionKeyPointDto {
+  name: string;
+  location: LocationDto;
+  status: KeyPointStatus;
+  reachedAt: string | null;
+}
+
+export interface TourExecutionDetailsDto {
+  status: TourExecutionStatus;
+  startedAt: string;
+  pathSegments: LocationDto[][];
+  distanceInMeters: number | null;
+  keyPoints: ExecutionKeyPointDto[];
+}
+
+export interface MyExecutionDto {
+  id: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startedAt: string;
+  durationInSeconds: number;
+  completionPercentage: number;
+}
+
+export interface ExecutionStatisticsDto {
+  completedTourCount: number;
+  abandonedTourCount: number;
+  completionPercentage: number | null;
+  totalKilometers: number;
+  averageCompletedDurationInSeconds: number | null;
+  favoriteTags: string[];
 }
 
 export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
@@ -323,4 +365,79 @@ export interface QuestionnaireResultsDto {
   mostRequestedArea: MostRequestedAreaDto | null;
   tourSuggestion: TourSuggestionDto | null;
   answers: SubmittedAnswerDto[];
+}
+
+export interface LocationSearchDto {
+  latitude: number;
+  longitude: number;
+  radiusKilometers: number;
+  difficulties: TourDifficulty[];
+  tags: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+}
+
+export interface RecordLocationSearchDto {
+  search: LocationSearchDto;
+  resultCount: number;
+}
+
+export interface TourNearLocationDto {
+  id: string;
+  name: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  price: number | null;
+  distanceInMeters: number;
+  nearestKeyPoint: LocationDto;
+}
+
+export interface DemandZoneDto {
+  row: number;
+  column: number;
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+export interface HighlightedZoneDto {
+  zone: DemandZoneDto;
+  searchCount: number;
+}
+
+export interface PriceRangeDto {
+  minimum: number | null;
+  maximum: number | null;
+}
+
+export interface DemandSummaryDto {
+  searchCount: number;
+  averageResultCount: number | null;
+  mostCommonDifficulties: TourDifficulty[];
+  mostCommonTags: string[];
+  mostCommonPriceRanges: PriceRangeDto[];
+}
+
+export interface WeeklyDemandDto {
+  weekStart: string;
+  searchCount: number;
+}
+
+export interface ZoneDemandDto {
+  zone: DemandZoneDto;
+  summary: DemandSummaryDto;
+  weeks: WeeklyDemandDto[];
+}
+
+export interface DemandTourSuggestionDto {
+  difficulty: TourDifficulty | null;
+  tags: string[];
+}
+
+export interface ZoneCoverageDto {
+  zone: DemandZoneDto;
+  firstPublishedAt: string;
+  searchCountBefore: number;
+  searchCountAfter: number;
 }

@@ -13,6 +13,9 @@ public sealed class PurchaseToken : AggregateRoot
     public Guid OwnerId { get; private set; }
     public int PriceAfterCoupon { get; private set; }
 
+    // Purchases made before this price was recorded have none.
+    public int? RegularPrice { get; private set; }
+
     private PurchaseToken() { }
 
     public PurchaseToken(
@@ -23,7 +26,8 @@ public sealed class PurchaseToken : AggregateRoot
         Guid ownerId,
         int priceAfterCoupon,
         Guid? couponId = null,
-        int couponDiscount = 0) : base(Guid.NewGuid())
+        int couponDiscount = 0,
+        int? regularPrice = null) : base(Guid.NewGuid())
     {
         UserId = userId;
         EntityId = entityId;
@@ -33,5 +37,23 @@ public sealed class PurchaseToken : AggregateRoot
         CouponDiscount = couponDiscount;
         OwnerId = ownerId;
         PriceAfterCoupon = priceAfterCoupon;
+        RegularPrice = regularPrice;
+    }
+
+    public int Savings(int walletCharge)
+    {
+        if (RegularPrice is not null)
+        {
+            return RegularPrice.Value - walletCharge;
+        }
+
+        // The oldest purchases have neither an owner nor a price after the coupon recorded,
+        // so what a gift card covered is not known.
+        if (OwnerId == Guid.Empty)
+        {
+            return CouponDiscount;
+        }
+
+        return CouponDiscount + PriceAfterCoupon - walletCharge;
     }
 }

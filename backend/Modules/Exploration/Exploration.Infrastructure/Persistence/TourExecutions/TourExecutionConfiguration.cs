@@ -21,5 +21,7 @@ internal static class TourExecutionConfiguration
         builder.OwnsOne(execution => execution.StartPosition);
 
         builder.OwnsMany(execution => execution.CompletedKeyPoints, completedKeyPoints => completedKeyPoints.ToJson());
+
+        builder.OwnsMany(execution => execution.ActivePeriods, activePeriods => activePeriods.ToJson());
     }
 }

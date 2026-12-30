@@ -1,0 +1,49 @@
+<section class="card stack">
+  <h2>Trip invitations</h2>
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Loading your invitations...</p>
+  } @else if (failed()) {
+    <p class="notice notice--danger" role="alert">Could not load your invitations.</p>
+  } @else {
+    @for (invitation of invitations(); track invitation.tripId) {
+      <article class="invitation">
+        <div>
+          <h3>{{ invitation.tripName ?? invitation.destination.name }}</h3>
+          @if (invitation.tripName !== null) {
+            <p>{{ invitation.destination.name }}</p>
+          }
+          <p>
+            {{ invitation.startDate | date: 'dd.MM.yyyy.' }} –
+            {{ invitation.endDate | date: 'dd.MM.yyyy.' }}
+          </p>
+          <p class="meta">Created by {{ invitation.ownerEmail ?? invitation.ownerId }}</p>
+        </div>
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending()"
+            (click)="accept.emit(invitation.tripId)"
+          >
+            Accept
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="pending()"
+            (click)="decline.emit(invitation.tripId)"
+          >
+            Decline
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <p class="meta">You have no trip invitations.</p>
+    }
+  }
+</section>
