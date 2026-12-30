@@ -28,16 +28,25 @@ Stranica ih slaže ovim redom:
   }
 
   @if (displayedTours(); as result) {
-    @if (result.totalCount === 0) {
-      <app-empty-state ... />
-    } @else {
-      @if (result.items.length === 0) {
-        <p>Nothing on this page.</p>
-      } @else {
-        <!-- tabela ili kartice; <app-confirmation> stoji na mestu dugmadi jednog elementa -->
-      }
-      <app-pagination ... />
-    }
+    <div class="list-refresh" [class.list-refresh--loading]="tours.isLoading()">
+      <div class="list-refresh__status" role="status">
+        @if (tours.isLoading()) {
+          <span class="list-refresh__label">Loading...</span>
+        }
+      </div>
+      <div class="list-refresh__content stack">
+        @if (result.totalCount === 0) {
+          <app-empty-state ... />
+        } @else {
+          @if (result.items.length === 0) {
+            <p>Nothing on this page.</p>
+          } @else {
+            <!-- tabela ili kartice; <app-confirmation> stoji na mestu dugmadi jednog elementa -->
+          }
+          <app-pagination ... />
+        }
+      </div>
+    </div>
   } @else {
     <app-list-state ... />
   }
@@ -136,6 +145,12 @@ nema potrebnu vrstu filtera, npr. datum ili polje za štikliranje:
 </div>
 ```
 
+### Lista koja se ponovo učitava
+
+`list-refresh` je okvir liste koja ostaje na ekranu dok nova ne stigne. Uz
+`list-refresh--loading` lista izbledi, a `list-refresh__label` iznad nje piše „Loading...“. Ceo
+primer je gore, a razlog u uputstvu za [list-state](list-state/README.md).
+
 ### Tabela
 
 `table` uvek stoji u `table-wrap`, pa se na telefonu pomera tabela, a ne cela stranica.
@@ -210,7 +225,7 @@ Radi stranicu po stranicu, a posle svakog koraka je otvori i proveri da radi kao
 1. Uporedi stranicu sa primerom iznad i popiši šta sama rešava: učitavanje, grešku, prazno
    stanje, strane, filtere, potvrdu.
 2. Uvedi `displayed...` i `loadError` po uputstvu za `list-state` i stavi `<app-list-state>` na
-   mesto lokalnih poruka o učitavanju i grešci.
+   mesto lokalnih poruka o učitavanju i grešci, a listu stavi u okvir `list-refresh`.
 3. Zameni praznu listu sa `<app-empty-state>`, a dugmad za strane sa `<app-pagination>`.
 4. Zameni filtere sa `<app-filter-bar>`. Traženi filter prebaci u poseban signal i vrati `page`
    na 1 pri svakoj promeni.

@@ -41,6 +41,13 @@ public sealed class TourExecutingController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("latest/{tourId:guid}/resume")]
+    public async Task<ActionResult> Resume(Guid tourId, LocationDto position)
+    {
+        await _executingService.ResumeAsync(User.GetUserId(), tourId, position);
+        return NoContent();
+    }
+
     [HttpPost("active/{tourId:guid}/abandon")]
     public async Task<ActionResult> Abandon(Guid tourId)
     {

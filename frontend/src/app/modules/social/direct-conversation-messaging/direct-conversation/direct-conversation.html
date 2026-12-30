@@ -1,15 +1,34 @@
+<app-social-menu topic="messages" [user]="auth.user()" />
+
 <div class="stack">
+  <p><a routerLink="/social/messages">Back to messages</a></p>
+
   <h1>{{ conversationTitle() }}</h1>
+
   <app-conversation-chat
     [messages]="chatMessages()"
     [currentUserId]="currentUserId()"
+    [readMessageIds]="readMessageIds()"
+    [showAuthors]="false"
     [hasMore]="hasMore()"
     [loading]="messagePage.isLoading() || conversation.isLoading()"
     [pending]="pending()"
     [error]="displayError()"
     [composerResetKey]="composerResetKey()"
+    [editResetKey]="editResetKey()"
+    [composerNotice]="composerNotice()"
+    [submitOnEnter]="true"
+    [canAttach]="true"
+    [chosenAttachment]="chosenAttachment()"
+    [attachmentOptions]="attachmentOptions.hasValue() ? attachmentOptions.value().items : []"
+    [attachmentPageCount]="attachmentPageCount()"
+    [attachmentsLoading]="attachmentOptions.isLoading()"
+    [attachmentsFailed]="attachmentOptions.error() !== undefined"
     (sendMessage)="send($event)"
+    (editMessage)="edit($event)"
     (deleteMessage)="delete($event)"
     (loadOlderMessages)="loadOlder()"
+    (searchAttachments)="attachmentSearch.set($event)"
+    (attachmentChanged)="chosenAttachment.set($event)"
   />
 </div>

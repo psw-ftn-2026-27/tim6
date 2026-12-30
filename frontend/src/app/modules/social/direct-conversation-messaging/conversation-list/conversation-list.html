@@ -1,3 +1,5 @@
+<app-social-menu topic="messages" [user]="auth.user()" />
+
 <div class="stack">
   <h1>Messages</h1>
 
@@ -6,11 +8,16 @@
   }
 
   <section class="card stack">
-    <h2>Start a direct conversation</h2>
+    <h2>New conversation</h2>
     <form class="search" (submit)="search($event)">
       <div class="field">
         <label for="user-search">User email</label>
-        <input id="user-search" type="search" [formField]="searchForm.searchTerm" />
+        <input
+          id="user-search"
+          type="search"
+          placeholder="Search by email"
+          [formField]="searchForm.searchTerm"
+        />
       </div>
       <button class="button button--primary" type="submit" [disabled]="!searchForm().valid()">
         Search
@@ -25,9 +32,13 @@
       @for (user of availableUsers(); track user.userId) {
         <div class="user-result">
           <span>{{ user.email ?? user.userId }}</span>
-          <button class="button" type="button" [disabled]="pending()" (click)="open(user.userId)">
-            Message
-          </button>
+          @if (user.canMessage) {
+            <button class="button" type="button" [disabled]="pending()" (click)="open(user.userId)">
+              Message
+            </button>
+          } @else {
+            <span class="meta">Not connected</span>
+          }
         </div>
       }
     }
@@ -43,7 +54,20 @@
       @for (conversation of conversations.value()?.items ?? []; track conversation.id) {
         <a class="card conversation-link" [routerLink]="['/social/messages', conversation.id]">
           <strong>{{ conversation.otherParticipantEmail ?? 'Unknown user' }}</strong>
-          <span class="meta">{{ conversation.createdAt | date: 'short' }}</span>
+          <span class="meta">{{ conversation.lastMessageAt | date: 'short' }}</span>
+          <span class="last-message" [class.last-message--unread]="conversation.unreadCount > 0">
+            {{ conversation.isLastMessageDeleted ? 'Message was deleted' : conversation.lastMessageContent }}
+          </span>
+          @if (conversation.unreadCount > 0) {
+            <span
+              class="badge unread-count"
+              role="img"
+              [attr.aria-label]="
+                conversation.unreadCount + (conversation.unreadCount === 1 ? ' unread message' : ' unread messages')
+              "
+              >{{ conversation.unreadCount }}</span
+            >
+          }
         </a>
       } @empty {
         <p>You have no direct conversations yet.</p>

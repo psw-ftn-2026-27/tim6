@@ -6,46 +6,223 @@
   align-self: center;
 }
 
+// The gaps between messages are margins, so a run of one author's messages can sit closer.
 .messages {
-  display: grid;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.message,
-.composer {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+// Only in a chat with attachments, so the tour chat keeps its spacing.
+.messages--spaced {
+  margin-bottom: var(--space-5);
+}
+
+.day {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-4);
+}
+
+.message {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
 }
 
 .message--mine {
-  border-color: var(--color-accent);
+  align-items: flex-end;
 }
 
-.message__heading,
-.message__moderation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.message--continued {
+  margin-top: var(--space-1);
+}
+
+.message__author {
+  font-size: var(--font-size-sm);
+}
+
+.message__row {
   align-items: center;
-  justify-content: space-between;
+  display: flex;
+  gap: var(--space-2);
+  max-width: 70%;
 }
 
-.message p {
+.message--mine .message__row {
+  flex-direction: row-reverse;
+}
+
+.bubble {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) * 2);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
   white-space: pre-wrap;
 }
 
-.deleted,
-.empty,
-.meta,
-time {
+.message--mine .bubble {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.message .bubble--deleted {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+// The edit field takes the place of the bubble.
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 70%;
+  width: 100%;
+}
+
+.edit-form textarea {
+  min-height: var(--control-height);
+  resize: vertical;
+  width: 100%;
+}
+
+.message--mine .edit-form .actions {
+  justify-content: flex-end;
+}
+
+.attachment {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 70%;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+}
+
+// The server sends the whole description; the card shows its first lines.
+.attachment__description {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  margin: 0;
+  overflow: hidden;
+}
+
+.message__info {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.message__question {
+  margin: 0;
+}
+
+.message__moderation {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// The same look as the icon actions on a story card.
+.icon-button {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-danger);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.icon-button .material-symbols-outlined {
+  font-size: var(--font-size-md);
+}
+
+// With a mouse the icon waits for hover or keyboard focus; phones and tablets always show it.
+@media (hover: hover) {
+  .message__row:not(:hover) .icon-button:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
+.empty {
   color: var(--color-text-muted);
 }
 
+.composer {
+  align-items: flex-start;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+}
+
+.composer__field {
+  flex: 1;
+  min-width: 0;
+}
+
 .composer textarea {
+  min-height: var(--control-height);
+  resize: vertical;
   width: 100%;
+}
+
+// With a third control in the row, the buttons move below the field on a narrow screen.
+.composer--attachable {
+  flex-wrap: wrap;
+}
+
+.composer--attachable .composer__field {
+  flex-basis: 14rem;
+}
+
+// A row of its own above the field.
+.chosen-attachment {
+  align-items: center;
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+
+.chosen-attachment__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// Hidden from the eye, still read by screen readers.
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }

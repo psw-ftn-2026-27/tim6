@@ -1,13 +1,19 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
+import { FormField, apply, form, required, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ProductDto } from '../../api/payment-api-types';
 import { DiscountAuthoring } from '../discount-authoring';
+import {
+  DiscountValueFields,
+  discountValueSchema,
+  emptyDiscountValue,
+  toDiscountTiersDto,
+} from '../discount-value-fields/discount-value-fields';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [DiscountValueFields, FormField, RouterLink],
   selector: 'app-create-discount',
   styleUrl: './create-discount.scss',
   templateUrl: './create-discount.html',
@@ -31,7 +37,7 @@ export class CreateDiscount {
   protected readonly form = form(
     signal({
       productIds: [] as string[],
-      percentage: null as number | null,
+      discountValue: emptyDiscountValue(),
       start: '',
       end: '',
     }),
@@ -41,16 +47,7 @@ export class CreateDiscount {
           ? null
           : { kind: 'noProducts', message: 'Izaberite bar jedan proizvod.' },
       );
-      required(path.percentage, { message: 'Procenat je obavezan.' });
-      min(path.percentage, 1, { message: 'Procenat mora biti najmanje 1.' });
-      max(path.percentage, 100, { message: 'Procenat može biti najviše 100.' });
-      validate(path.percentage, ({ value }) => {
-        const percentage = value();
-        if (percentage === null || Number.isInteger(percentage)) {
-          return null;
-        }
-        return { kind: 'wholeNumber', message: 'Procenat mora biti ceo broj.' };
-      });
+      apply(path.discountValue, discountValueSchema);
       required(path.start, { message: 'Datum početka je obavezan.' });
       required(path.end, { message: 'Datum završetka je obavezan.' });
       validate(path.end, ({ value, valueOf }) => {
@@ -82,26 +79,34 @@ export class CreateDiscount {
     event.preventDefault();
     if (!this.form().valid()) {
       this.form.productIds().markAsTouched();
-      this.form.percentage().markAsTouched();
+      this.form.discountValue().markAsTouched();
       this.form.start().markAsTouched();
       this.form.end().markAsTouched();
       return;
     }
 
-    const percentage = this.form.percentage().value();
-    if (percentage === null) {
-      return;
-    }
+    const discountValue = this.form.discountValue().value();
+    const productsAndPeriod = {
+      productIds: this.form.productIds().value(),
+      start: this.form.start().value(),
+      end: this.form.end().value(),
+    };
 
     this.pending.set(true);
     this.error.set(null);
     try {
-      await this.discountAuthoring.create({
-        productIds: this.form.productIds().value(),
-        percentage,
-        start: this.form.start().value(),
-        end: this.form.end().value(),
-      });
+      if (discountValue.kind === 'tiered') {
+        await this.discountAuthoring.createTiered({
+          ...productsAndPeriod,
+          tiers: toDiscountTiersDto(discountValue),
+        });
+      } else {
+        // The form is valid, so the percentage is entered.
+        await this.discountAuthoring.create({
+          ...productsAndPeriod,
+          percentage: discountValue.percentage as number,
+        });
+      }
       await this.router.navigate(['/payment/discounts']);
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Popust nije moguće napraviti.'));

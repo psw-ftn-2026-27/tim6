@@ -6,7 +6,8 @@ namespace Payment.Application.DiscountAuthoring;
 public sealed record DiscountDto(
     Guid Id,
     List<ProductDto> Products,
-    int Percentage,
+    int? Percentage,
+    DiscountTiersDto? Tiers,
     DateOnly Start,
     DateOnly End,
     DiscountStatus Status);

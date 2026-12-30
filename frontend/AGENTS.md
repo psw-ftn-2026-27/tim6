@@ -32,7 +32,7 @@ frontend/src/
     _base.scss               reset, body, headings, links
     _layout.scss             page container, stack, grid helpers
     _components.scss         global classes: button, icon button, card, form field,
-                             filters, table
+                             filters, list refresh, table
   environments/              environment.ts (production) and
                              environment.development.ts (swapped in by
                              fileReplacements): the GA4 measurement ID       [platform]
@@ -279,8 +279,11 @@ The page wires them:
 - `httpResource` drops its value when the request address changes, so the page remembers the
   shown list in a signal before it changes the page or the filter, and shows it until the new
   one arrives. The requested filter is a signal of its own, set after that; the address never
-  reads the form. While the list loads, the filter bar, the pagination and the buttons in the
-  list are disabled.
+  reads the form.
+- While the list loads, the shown list stands in the global `.list-refresh` frame, which fades
+  it and shows "Loading..." above it. The pagination and the buttons in the list are disabled.
+  The filter bar is not, because a click on it right after typing in the search field would be
+  lost; it is disabled only while a command is pending.
 - A filter change or reset returns to page 1. When a command removes the only item of a page
   greater than 1, the page lowers `page` before reading again.
 - The empty state shows only when `totalCount` is 0. An empty page with a total above zero
@@ -325,12 +328,14 @@ The page that embeds the section wires it:
 ## Shared map and explorer position
 
 `shared/geographic-map/` is the one map a module page shows. `<app-geographic-map>` is
-presentational: inputs `pins` (`MapPin[]`), `path` (`MapCoordinate[] | null`),
+presentational: inputs `pins` (`MapPin[]`), `zones` (`MapZone[]`), `center`
+(`MapCoordinate | null`), `path` (`MapCoordinate[] | null`),
 `selectionEnabled`, `showSelectedLocation` (default `true`), `simulatorEnabled`,
 `explorerPosition` (`MapCoordinate | null`), `circle` (`MapCircle | null`) and `route`
 (`MapCoordinate[] | null`); outputs `pathLengthKm` and `routeLengthKm` (both
 `number | null`), `routeFailed` (no value), `locationSelected` and `explorerMoved` (both
-`MapCoordinate`) and `pinSelected` (`string`). At most one click mode is on at a time: with
+`MapCoordinate`), `pinSelected` and `zoneSelected` (both `string`), and `boundsChanged`
+(`MapBounds`). At most one click mode is on at a time: with
 `selectionEnabled` a click moves the selected-location marker (drawn only while
 `showSelectedLocation` is `true`, so a page that shows its points as pins can turn it off)
 and emits `locationSelected`; with `simulatorEnabled` a click only emits `explorerMoved` ("the
@@ -340,6 +345,13 @@ into −180..180. The map draws `explorerPosition` as a round "ja" marker and dr
 while it is `null`; it never moves that marker on a click by itself. The README next to the
 component has the full usage, in Serbian.
 
+- A `MapZone` has geographic bounds, intensity from 0 to 1, optional `id` and optional
+  `appearance` (`fill`, `outline`, `both`; default `both`). The shared accent token supplies
+  its colour. Zones never fit or move the view. Clicking a zone with `id` emits only
+  `zoneSelected`; without `id` it behaves like a map click. A pin with `id` wins where they
+  overlap. `boundsChanged` reports the first visible bounds and each changed view after
+  movement ends. `center` recentres the view on its point at zoom 14 or the current zoom if
+  higher, after any fitting for pins, path, route or circle.
 - `circle` is `{ center, radiusMeters }`: at most one circle, drawn exactly as given (the
   map computes nothing), redrawn when it changes, removed on `null`. While it is set, the
   view fits the whole circle together with the pins, the path and the route points. The

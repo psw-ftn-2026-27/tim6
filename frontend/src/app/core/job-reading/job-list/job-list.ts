@@ -116,10 +116,11 @@ export class JobList {
     }
   }
 
-  // Called before the request address changes, because the resource then drops its list. A list
+  // Called before the request address changes, because the resource then drops its list. It takes
+  // the shown list, so a filter changed again while a list loads keeps the same one. A list
   // without items is not kept: its message would describe the new state or page.
   private rememberJobs(): void {
-    const jobs = this.jobs.hasValue() ? this.jobs.value() : null;
+    const jobs = this.displayedJobs();
     this.previousJobs.set(jobs !== null && jobs.items.length > 0 ? jobs : null);
   }
 }

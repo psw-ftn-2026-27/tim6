@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import {
   ImageUpload,
   ImageUploadError,
@@ -9,10 +10,11 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ClubAuthoring } from '../club-authoring';
 
 @Component({
-  imports: [FormField, ImageUpload, RouterLink],
+  imports: [FormField, ImageUpload, RouterLink, SocialMenu],
   selector: 'app-create-club',
   styleUrl: './create-club.scss',
   templateUrl: './create-club.html',
@@ -22,6 +24,7 @@ export class CreateClub {
   private readonly clubAuthoring = inject(ClubAuthoring);
   private readonly imageUploading = inject(ImageUploading);
   private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
 
   protected readonly maxImages = 5;
 

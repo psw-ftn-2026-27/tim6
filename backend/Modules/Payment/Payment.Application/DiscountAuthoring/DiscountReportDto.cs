@@ -1,7 +1,8 @@
 namespace Payment.Application.DiscountAuthoring;
 
 public sealed record DiscountReportDto(
-    int Percentage,
+    int? Percentage,
+    DiscountTiersDto? Tiers,
     DateOnly Start,
     DateOnly End,
     DateOnly PrecedingStart,

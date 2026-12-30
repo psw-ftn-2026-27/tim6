@@ -20,4 +20,34 @@ public sealed class ExplorationApi : IExplorationApi
     {
         return _completedTourSharingQueries.GetCompletedToursByTagsAsync(tags);
     }
+
+    public Task<List<Guid>> GetPublishedTourIdsByAuthorAsync(Guid authorId)
+    {
+        return _completedTourSharingQueries.GetPublishedTourIdsByAuthorAsync(authorId);
+    }
+
+    public Task<Dictionary<Guid, TourCardSummary>> GetTourCardsAsync(IEnumerable<Guid> tourIds)
+    {
+        return _completedTourSharingQueries.GetTourCardsAsync(tourIds);
+    }
+
+    public Task<PublishedTourPage> SearchPublishedToursByNameAsync(string nameFragment, int page, int pageSize)
+    {
+        return _completedTourSharingQueries.SearchPublishedToursByNameAsync(nameFragment, page, pageSize);
+    }
+
+    public Task<Dictionary<Guid, TourActivitySummary>> GetTourActivityByUsersAsync(Guid tourId, IEnumerable<Guid> userIds)
+    {
+        return _completedTourSharingQueries.GetTourActivityByUsersAsync(tourId, userIds);
+    }
+
+    public Task<List<NearbyTour>> GetPublishedToursNearAsync(double latitude, double longitude, double radiusInKilometers)
+    {
+        return _completedTourSharingQueries.GetPublishedToursNearAsync(latitude, longitude, radiusInKilometers);
+    }
+
+    public Task<Dictionary<Guid, TourSummary>> GetToursByIdsAsync(IEnumerable<Guid> tourIds)
+    {
+        return _completedTourSharingQueries.GetToursByIdsAsync(tourIds);
+    }
 }

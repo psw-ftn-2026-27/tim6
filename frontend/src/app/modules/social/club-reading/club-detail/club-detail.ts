@@ -1,19 +1,22 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ClubDto, ClubMembershipDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ClubMembership } from '../club-membership/club-membership';
 import { ClubReading } from '../club-reading';
 
 @Component({
-  imports: [ClubMembership, RouterLink],
+  imports: [ClubMembership, RouterLink, SocialMenu],
   selector: 'app-club-detail',
   styleUrl: './club-detail.scss',
   templateUrl: './club-detail.html',
 })
 export class ClubDetail {
   private readonly clubReading = inject(ClubReading);
+  protected readonly auth = inject(Auth);
 
   readonly id = input.required<string>();
 

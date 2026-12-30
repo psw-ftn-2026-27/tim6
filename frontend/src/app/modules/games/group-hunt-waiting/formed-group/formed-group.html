@@ -1,0 +1,8 @@
+<section class="card stack">
+  <h2>Your group is ready!</h2>
+  <ul>
+    @for (member of group().members; track member.touristId) {
+      <li>{{ member.email }}</li>
+    }
+  </ul>
+</section>

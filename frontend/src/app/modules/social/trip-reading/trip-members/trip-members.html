@@ -1,0 +1,14 @@
+<section class="card stack">
+  <h2>Members</h2>
+
+  <ul class="people">
+    @for (member of creatorFirst(); track member.userId) {
+      <li>
+        {{ member.email ?? member.userId }}
+        @if (member.userId === ownerId()) {
+          <span class="badge badge--accent">Creator</span>
+        }
+      </li>
+    }
+  </ul>
+</section>

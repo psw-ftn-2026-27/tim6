@@ -1,0 +1,74 @@
+<app-social-menu topic="trips" [user]="auth.user()" />
+
+<div class="card stack narrow">
+  <h1>Create trip</h1>
+
+  <form class="stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="name">Name (optional)</label>
+      <input id="name" type="text" [formField]="form.name" />
+    </div>
+
+    <div class="field">
+      <label for="start-date">Start date</label>
+      <input id="start-date" type="date" [min]="today" [formField]="form.startDate" />
+      @if (form.startDate().touched() || form.startDate().value() !== '') {
+        @for (message of form.startDate().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="end-date">End date</label>
+      <input
+        id="end-date"
+        type="date"
+        [min]="form.startDate().value() || today"
+        [max]="latestEndDate()"
+        [formField]="form.endDate"
+      />
+      @if (form.endDate().touched() || form.endDate().value() !== '') {
+        @for (message of form.endDate().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="destination-name">Destination name</label>
+      <input id="destination-name" type="text" [formField]="form.destinationName" />
+      @if (form.destinationName().touched()) {
+        @for (message of form.destinationName().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <p>Click on the map to choose the destination.</p>
+      <app-geographic-map [selectionEnabled]="true" (locationSelected)="location.set($event)" />
+      @if (locationMissing() && location() === null) {
+        <p class="error">Choose the destination on the map.</p>
+      }
+    </div>
+
+    <app-friend-picker
+      legend="Invite friends (optional)"
+      [followers]="followers.hasValue() ? followers.value() : []"
+      [loading]="followers.isLoading()"
+      [failed]="followers.error() !== undefined"
+      [selectedIds]="inviteeIds()"
+      (selectionChanged)="inviteeIds.set($event)"
+    />
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="button button--primary" type="submit" [disabled]="pending()">Create</button>
+      <a class="button" routerLink="/social/trips">Cancel</a>
+    </div>
+  </form>
+</div>

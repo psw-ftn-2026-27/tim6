@@ -83,12 +83,18 @@
     } @else {
       @if (isCompleted()) {
         <p>Tour completed!</p>
+        <p><a [routerLink]="['/exploration/executions', session.value()?.id]">View your path</a></p>
         <p><a [routerLink]="['/exploration/tours', tourId()]">Leave a review</a></p>
+        <p><a routerLink="/social/audiences">Author's audience</a></p>
         <p><a routerLink="/exploration">Back to tours</a></p>
       }
 
-      @if (startError()) {
-        <p class="error">{{ startError() }}</p>
+      @if (canResume()) {
+        <p>You abandoned this tour. You can resume it or start over.</p>
+      }
+
+      @if (commandError()) {
+        <p class="error">{{ commandError() }}</p>
         <p><a routerLink="/exploration">Back to tours</a></p>
       }
 
@@ -96,16 +102,32 @@
         <p class="meta">Click on the map to set your position</p>
       }
 
-      <p>
-        <button
-          class="button button--primary"
-          type="button"
-          [disabled]="explorerPosition() === null || starting()"
-          (click)="start()"
-        >
-          Start
-        </button>
-      </p>
+      @if (canResume()) {
+        <p class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="commandsDisabled()"
+            (click)="resume()"
+          >
+            Resume tour
+          </button>
+          <button class="button" type="button" [disabled]="commandsDisabled()" (click)="start()">
+            Start over
+          </button>
+        </p>
+      } @else {
+        <p>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="commandsDisabled()"
+            (click)="start()"
+          >
+            Start
+          </button>
+        </p>
+      }
     }
   } @else {
     <p>Loading the tour...</p>

@@ -1,17 +1,24 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
+import { FormField, apply, form, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { DiscountDto, ProductDto } from '../../api/payment-api-types';
 import { DiscountAuthoring } from '../discount-authoring';
 import { DiscountCard } from '../discount-card/discount-card';
+import {
+  DiscountValueFields,
+  discountValueSchema,
+  emptyDiscountValue,
+  toDiscountTiersDto,
+  toDiscountValueInput,
+} from '../discount-value-fields/discount-value-fields';
 
 const PAGE_SIZE = 20;
 
 @Component({
-  imports: [DiscountCard, FormField, RouterLink],
+  imports: [DiscountCard, DiscountValueFields, FormField, RouterLink],
   selector: 'app-discount-list',
   styleUrl: './discount-list.scss',
   templateUrl: './discount-list.html',
@@ -49,7 +56,7 @@ export class DiscountList {
   protected readonly form = form(
     signal({
       productIds: [] as string[],
-      percentage: null as number | null,
+      discountValue: emptyDiscountValue(),
       start: '',
       end: '',
     }),
@@ -59,16 +66,7 @@ export class DiscountList {
           ? null
           : { kind: 'noProducts', message: 'Izaberite bar jedan proizvod.' },
       );
-      required(path.percentage, { message: 'Procenat je obavezan.' });
-      min(path.percentage, 1, { message: 'Procenat mora biti najmanje 1.' });
-      max(path.percentage, 100, { message: 'Procenat može biti najviše 100.' });
-      validate(path.percentage, ({ value }) => {
-        const percentage = value();
-        if (percentage === null || Number.isInteger(percentage)) {
-          return null;
-        }
-        return { kind: 'wholeNumber', message: 'Procenat mora biti ceo broj.' };
-      });
+      apply(path.discountValue, discountValueSchema);
       required(path.start, { message: 'Datum početka je obavezan.' });
       required(path.end, { message: 'Datum završetka je obavezan.' });
       validate(path.end, ({ value, valueOf }) => {
@@ -96,7 +94,7 @@ export class DiscountList {
     this.editingId.set(discount.id);
     this.form().reset({
       productIds: discount.products.map((product) => product.id),
-      percentage: discount.percentage,
+      discountValue: toDiscountValueInput(discount.percentage, discount.tiers),
       start: discount.start,
       end: discount.end,
     });
@@ -127,26 +125,34 @@ export class DiscountList {
     }
     if (!this.form().valid()) {
       this.form.productIds().markAsTouched();
-      this.form.percentage().markAsTouched();
+      this.form.discountValue().markAsTouched();
       this.form.start().markAsTouched();
       this.form.end().markAsTouched();
       return;
     }
 
-    const percentage = this.form.percentage().value();
-    if (percentage === null) {
-      return;
-    }
+    const discountValue = this.form.discountValue().value();
+    const productsAndPeriod = {
+      productIds: this.form.productIds().value(),
+      start: this.form.start().value(),
+      end: this.form.end().value(),
+    };
 
     this.pending.set(true);
     this.formError.set(null);
     try {
-      await this.discountAuthoring.change(discountId, {
-        productIds: this.form.productIds().value(),
-        percentage,
-        start: this.form.start().value(),
-        end: this.form.end().value(),
-      });
+      if (discountValue.kind === 'tiered') {
+        await this.discountAuthoring.changeTiered(discountId, {
+          ...productsAndPeriod,
+          tiers: toDiscountTiersDto(discountValue),
+        });
+      } else {
+        // The form is valid, so the percentage is entered.
+        await this.discountAuthoring.change(discountId, {
+          ...productsAndPeriod,
+          percentage: discountValue.percentage as number,
+        });
+      }
       this.editingId.set(null);
       this.discounts.reload();
     } catch (failure) {

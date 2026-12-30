@@ -1,9 +1,10 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DiscountDto, DiscountStatus } from '../../api/payment-api-types';
+import { DiscountTiers } from '../discount-tiers/discount-tiers';
 
 @Component({
-  imports: [RouterLink],
+  imports: [DiscountTiers, RouterLink],
   selector: 'app-discount-card',
   styleUrl: './discount-card.scss',
   templateUrl: './discount-card.html',

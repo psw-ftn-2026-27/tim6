@@ -9,7 +9,7 @@ Bez greške piše „Loading...“, a sa greškom prikazuje poruku i dugme `Try 
 ## Primer
 
 Stranica ima jedan izračunat signal, `displayedTours`: listu koja je na ekranu, ili `null`.
-Zato se lista, prazno stanje, učitavanje i greška nikada ne vide istovremeno.
+Zato se `<app-list-state>` i lista nikada ne vide istovremeno.
 
 ```ts
 import { ListState } from '../../../../shared/list-state/list-state';
@@ -36,14 +36,23 @@ protected tryAgain(): void {
 }
 
 private rememberTours(): void {
-  const tours = this.tours.hasValue() ? this.tours.value() : null;
+  const tours = this.displayedTours();
   this.previousTours.set(tours !== null && tours.items.length > 0 ? tours : null);
 }
 ```
 
 ```html
 @if (displayedTours(); as result) {
-  <!-- prazno stanje, ili lista i paginacija -->
+  <div class="list-refresh" [class.list-refresh--loading]="tours.isLoading()">
+    <div class="list-refresh__status" role="status">
+      @if (tours.isLoading()) {
+        <span class="list-refresh__label">Loading...</span>
+      }
+    </div>
+    <div class="list-refresh__content stack">
+      <!-- prazno stanje, ili lista i paginacija -->
+    </div>
+  </div>
 } @else {
   <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
 }
@@ -54,7 +63,12 @@ private rememberTours(): void {
 `httpResource` zadržava vrednost posle `reload()`, ali je briše čim se promeni adresa zahteva,
 npr. strana ili filter. Da lista ne bi nestala dok nova ne stigne, stranica je zapamti
 **pre** nego što promeni adresu: prvo `rememberTours()`, pa `page.set(...)`. Dok se lista
-učitava, filter traka, paginacija i dugmad u listi su onemogućeni.
+učitava, paginacija i dugmad u listi su onemogućeni, a filter traka radi (vidi
+`shared/filter-bar/README.md`).
+
+Filter i broj strane se promene odmah, a lista na ekranu je još stara. Da korisnik ne bi
+pogrešno protumačio podatke, okvir `list-refresh` izbledi staru listu i iznad nje ispiše
+„Loading...“. Natpis ne pomera listu i ostaje vidljiv i kada je korisnik pri dnu stranice.
 
 Ako se adresa menja i mimo korisnika (na stranici notifikacija kada stigne nova), uz listu se
 pamti i adresa za koju važi, da se ne bi pojavila neka starija lista. Primer je

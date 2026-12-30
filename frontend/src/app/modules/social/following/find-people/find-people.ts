@@ -1,21 +1,23 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowableUserDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { FollowButton } from '../follow-button/follow-button';
-import { FollowTabs } from '../follow-tabs/follow-tabs';
 import { Following } from '../following';
 
 @Component({
-  imports: [FollowButton, FollowTabs, FormField],
+  imports: [FollowButton, FormField, SocialMenu],
   selector: 'app-find-people',
   styleUrl: './find-people.scss',
   templateUrl: './find-people.html',
 })
 export class FindPeople {
   private readonly following = inject(Following);
+  protected readonly auth = inject(Auth);
 
   private readonly searchModel = signal({ searchTerm: '' });
   protected readonly searchForm = form(this.searchModel, (path) => {

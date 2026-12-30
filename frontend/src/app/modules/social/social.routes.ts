@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { MyAudiences } from './audience-membership/my-audiences/my-audiences';
+import { MyAudience } from './audience-analytics/my-audience/my-audience';
 import { CreateBlog } from './blog-authoring/create-blog/create-blog';
 import { MyBlogs } from './blog-authoring/my-blogs/my-blogs';
 import { BlogDetail } from './blog-reading/blog-detail/blog-detail';
@@ -33,9 +35,15 @@ import { MyCollections } from './travel-collection-authoring/my-collections/my-c
 import { PublishCollection } from './travel-collection-authoring/publish-collection/publish-collection';
 import { CollectionList } from './travel-collection-reading/collection-list/collection-list';
 import { PublicCollectionStories } from './travel-collection-reading/public-collection-stories/public-collection-stories';
+import { CreateTrip } from './trip-authoring/create-trip/create-trip';
+import { MyTrips } from './trip-authoring/my-trips/my-trips';
+import { TripDetail } from './trip-reading/trip-detail/trip-detail';
+import { TripSchedule } from './trip-scheduling/trip-schedule/trip-schedule';
 
 export const socialRoutes: Routes = [
-  { path: '', component: BlogList },
+  // The same page as following; it shows the published blogs to a guest.
+  { path: '', component: FollowedUsers },
+  { path: 'blogs', component: BlogList },
   { path: 'mine', component: MyBlogs, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateBlog, canActivate: [roleGuard('explorer')] },
   { path: 'requests', component: FollowRequests },
@@ -73,7 +81,15 @@ export const socialRoutes: Routes = [
     component: PublicCollectionStories,
     canActivate: [roleGuard('explorer')],
   },
+  { path: 'trips', component: MyTrips, canActivate: [roleGuard('explorer')] },
+  // create stays above :id, because the router picks the first path that matches.
+  { path: 'trips/create', component: CreateTrip, canActivate: [roleGuard('explorer')] },
+  { path: 'trips/:id', component: TripDetail, canActivate: [roleGuard('explorer')] },
+  { path: 'trips/:id/schedule', component: TripSchedule, canActivate: [roleGuard('explorer')] },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
+  // Linked from other modules (Exploration's tour completion screen); renaming it is a cross-team change.
+  { path: 'audiences', component: MyAudiences, canActivate: [roleGuard('explorer')] },
+  { path: 'my-audience', component: MyAudience, canActivate: [roleGuard('explorer')] },
   { path: ':id', component: BlogDetail },
 ];

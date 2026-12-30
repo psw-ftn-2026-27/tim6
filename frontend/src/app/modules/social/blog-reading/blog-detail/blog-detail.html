@@ -1,5 +1,7 @@
+<app-social-menu topic="blogs" page="all-blogs" [user]="auth.user()" />
+
 <div class="stack">
-  <p><a routerLink="/social">Back to blogs</a></p>
+  <p><a routerLink="/social/blogs">Back to blogs</a></p>
 
   @if (error()) {
     <p class="notice notice--danger" role="alert">{{ error() }}</p>

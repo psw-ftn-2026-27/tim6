@@ -26,15 +26,7 @@
     </div>
   }
 
-  <!-- Pressing the button keeps the focus in the search field. Otherwise the field would report its
-       change first, the bar would be disabled and the click would be lost. -->
-  <button
-    class="button"
-    type="button"
-    [disabled]="resetDisabled()"
-    (mousedown)="$event.preventDefault()"
-    (click)="filtersReset.emit()"
-  >
+  <button class="button" type="button" [disabled]="resetDisabled()" (click)="filtersReset.emit()">
     Reset filters
   </button>
 </fieldset>

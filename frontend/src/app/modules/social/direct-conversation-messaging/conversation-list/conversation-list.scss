@@ -1,6 +1,5 @@
 .search,
-.user-result,
-.conversation-link {
+.user-result {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -8,11 +7,53 @@
   justify-content: space-between;
 }
 
+// The field takes the whole row up to the button.
+.search .field {
+  flex: 1;
+}
+
 .conversation-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
   color: inherit;
   text-decoration: none;
 }
 
+.conversation-link:hover,
+.conversation-link:focus-visible {
+  background: var(--color-bg);
+  border-color: var(--color-border-strong);
+}
+
+// A circle for one digit; it widens into a pill for a longer number.
+.conversation-link .unread-count {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  justify-self: end;
+  line-height: var(--space-5);
+  min-width: var(--space-5);
+  text-align: center;
+}
+
+.last-message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last-message--unread {
+  font-weight: 600;
+}
+
 .meta {
   color: var(--color-text-muted);
+}
+
+// On a phone the button goes below the field.
+@media (max-width: 40rem) {
+  .search .field {
+    flex-basis: 100%;
+  }
 }

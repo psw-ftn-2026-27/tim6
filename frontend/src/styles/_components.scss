@@ -227,6 +227,29 @@
   gap: var(--space-4);
 }
 
+// The frame of a list that stays on the screen while the next one loads: the list fades and a
+// label above it says so. The label takes no height, so the list does not move, and it stays in
+// view when the list is scrolled.
+.list-refresh__status {
+  height: 0;
+  position: sticky;
+  text-align: center;
+  top: var(--space-2);
+  z-index: 1;
+}
+
+.list-refresh__label {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  display: inline-block;
+  padding: var(--space-1) var(--space-4);
+}
+
+.list-refresh--loading .list-refresh__content {
+  opacity: 0.5;
+}
+
 // Wrap a .table in it so a narrow screen scrolls the table, not the page.
 .table-wrap {
   overflow-x: auto;
