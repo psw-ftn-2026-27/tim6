@@ -1,0 +1,26 @@
+=== M1-suggestion-boundary
+Failed!  - Failed:     6, Passed:   448, Skipped:     0, Total:   454, Duration: 1 m 12 s - Exploration.Tests.dll (net10.0)
+Failed Exploration.Tests.Unit.QuestionnaireAnswers.QuestionnaireResultsTests.Tour_suggestion_picks_the_most_voted_difficulty_and_three_most_voted_tags [33 ms]
+Failed Exploration.Tests.Unit.QuestionnaireAnswers.QuestionnaireResultsTests.Tour_suggestion_exists_only_with_at_least_five_answers(answerCount: 5, hasTourSuggestion: True) [88 ms]
+Failed Exploration.Tests.Unit.QuestionnaireAnswers.QuestionnaireResultsTests.Tour_suggestion_with_fewer_than_three_distinct_tags_suggests_all_tags [< 1 ms]
+Failed Exploration.Tests.Integration.QuestionnaireAuthoring.QuestionnaireAuthoringQueryTests.Results_of_a_questionnaire_with_five_answers_carry_a_tour_suggestion [221 ms]
+Failed Exploration.Tests.Integration.QuestionnaireAuthoring.QuestionnaireAuthoringQueryTests.Author_gets_a_tour_suggestion_for_their_questionnaire_with_five_answers [316 ms]
+Failed Exploration.Tests.Integration.TourAuthoring.TourAuthoringCommandTests.Author_creates_a_tour_from_their_questionnaire_and_the_tour_remembers_the_questionnaire [304 ms]
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+AssertionError: ('Modules/Exploration/Exploration.Domain/LocationSearches/PriceRange.cs', '        if (price is null)\n        {\n            return false;')
+=== M2-null-price-with-bounds
+Passed!  - Failed:     0, Passed:   454, Skipped:     0, Total:   454, Duration: 1 m 7 s - Exploration.Tests.dll (net10.0)
+=== M3-radius-edge
+Passed!  - Failed:     0, Passed:   454, Skipped:     0, Total:   454, Duration: 1 m 6 s - Exploration.Tests.dll (net10.0)
+=== M4-area-tie-break
+Failed!  - Failed:     1, Passed:   453, Skipped:     0, Total:   454, Duration: 1 m 16 s - Exploration.Tests.dll (net10.0)
+Failed Exploration.Tests.Unit.QuestionnaireAnswers.QuestionnaireResultsCalculatorTests.Among_tied_areas_wins_the_one_whose_answers_are_closer_to_its_center [70 ms]
+=== M5-highlight-average
+Failed!  - Failed:     1, Passed:   453, Skipped:     0, Total:   454, Duration: 1 m 15 s - Exploration.Tests.dll (net10.0)
+Failed Exploration.Tests.Unit.LocationSearches.DemandAnalyzerTests.Zone_is_highlighted_only_with_at_least_ten_searches_averaging_fewer_than_three_results(searchCount: 10, resultCount: 3, highlighted: False) [52 ms]
+=== M6-delete-survey-with-tours
+Failed!  - Failed:     2, Passed:   452, Skipped:     0, Total:   454, Duration: 1 m 15 s - Exploration.Tests.dll (net10.0)
+Failed Exploration.Tests.Unit.Questionnaires.QuestionnaireTests.Closed_questionnaire_from_which_a_tour_was_created_cannot_be_deleted [58 ms]
+Failed Exploration.Tests.Integration.QuestionnaireAuthoring.QuestionnaireAuthoringCommandTests.Author_cannot_delete_a_closed_questionnaire_from_which_a_tour_was_created [354 ms]
+DONE
