@@ -41,6 +41,7 @@ frontend/src/
                              privacy, app.routes.ts                           [platform]
                              job-reading/: the administrator's jobs page at
                              /admin/jobs, guarded by auth/role-guard.ts       [platform]
+                             navigation/: the header's Administration group   [platform]
     shared/
       README.md              index of the shared components and global classes, in
                              Serbian: when to use which                       [platform]
@@ -57,6 +58,7 @@ frontend/src/
                              position" below                                   [platform]
         explorer-positioning.ts  service: move
       analytics/             consent choice and GA4 events, see its README.md  [platform]
+      navigation/            header items by role, see its README.md          [platform]
       copy-link/             "Copy link" button, see "Shared copy link and
                              return after sign-in" below                       [platform]
       confirmation/          presentational parts of a list page, see "Shared
@@ -80,6 +82,8 @@ frontend/src/
         <name>.routes.ts     the module's routes, lazy-loaded by core/app.routes.ts
         notifications/       optional notification handlers owned by this module;
           notification-providers.ts  registration entry point for app.config.ts
+        navigation/          optional header items of this module;
+          navigation-providers.ts    registration entry point for app.config.ts
 ```
 
 A module is a flat list of use-case groups. A group is a flat list of component
@@ -125,6 +129,12 @@ nothing.
   A handler declares `supportedTypes` and may build its module's public route from the
   notification's optional `EntityId` (`Guid`). The dispatcher rejects duplicate type registrations and treats an
   unregistered type safely. Shared never imports a feature module or its type identifiers.
+- A module may expose `navigation/navigation-providers.ts` as another narrow public entry point,
+  also imported only by `app.config.ts`. Its function returns `provideNavigation({ ... })` with
+  the module's header items and their roles. The file holds data only and imports no pages or
+  routes, because it is loaded at startup. When a route changes, this file changes with it.
+  `shared/navigation/README.md` shows how to register an item and choose its roles. The menu
+  never protects a page; the server and `roleGuard` do.
 - A module uses another module in exactly two ways. To show the other module's screen,
   navigate to its route with `routerLink`; a URL is plain text, so nothing is imported.
   To show the other module's data, the module's own backend composes it through
@@ -171,7 +181,8 @@ construct means adding a lesson, so treat it as a platform decision.
   the map README has the example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
-  after a command.
+  after a command. Platform exception: the header in `app.ts` reads the current page from the
+  `Router.lastSuccessfulNavigation` signal, to close its menu and highlight the current group.
 - Role guard: each route whose page requires a role gets
   `canActivate: [roleGuard('...')]` with that role, route by route, never on a whole
   module. `roleGuard` in `core/auth/role-guard.ts` reads `Auth.user()` and sends a user
