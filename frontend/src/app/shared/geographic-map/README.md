@@ -299,6 +299,41 @@ protected readonly selected = computed(() =>
 
 Adresa, tipovi i imena polja u primeru su ilustracija; svaki tim koristi svoje.
 
+## Ikonica i oznaka „završeno“ na pinu
+
+Pin može da nosi i dva opciona polja za izgled:
+
+- `icon` je ime simbola iz fonta `material-symbols` (na primer `quiz`). Pin se tada crta kao
+  okrugla značka sa tom ikonicom, umesto kao kap.
+- `done: true` boji značku u zeleno i dodaje kvačicu u uglu, pa se oznaka razlikuje i bez
+  boje. Ako `icon` nije zadat, u znački je `location_on`.
+
+Pin bez ova dva polja izgleda kao i ranije. Polja menjaju samo izgled: klik zavisi samo od
+`id`. Šta ikonice znače objašnjava stranica, na primer legendom uz mapu.
+
+```ts
+readonly pins: MapPin[] = [
+  { id: 'kviz-1', latitude: 45.2671, longitude: 19.8335, icon: 'quiz', done: true },
+];
+```
+
+## Zadržavanje prikaza
+
+Mapa podrazumevano ponovo uklopi prikaz pri svakoj promeni ulaza `pins`, `path`, `route` ili
+`circle`. Stranica na kojoj korisnik sam pomera i zumira mapu uključuje
+`[keepView]="true"` (podrazumevano `false`):
+
+- Prikaz se uklopi samo prvi put kad mapa dobije sadržaj (pin, tačku putanje ili rute, ili
+  krug). Ako je tada zadat i `center`, mapa se posle uklapanja centrira na njega.
+- Posle toga promena tih ulaza samo ponovo iscrta sadržaj, a prikaz menja jedino novi `center`.
+- Nov `center` je nov objekat, i kad su koordinate iste. Zato stranica za ponovno centriranje
+  na isto mesto prosledi kopiju (`{ ...location }`), a kad ne želi centriranje, zadrži isti
+  objekat i posle ponovnog učitavanja podataka.
+
+```html
+<app-geographic-map [pins]="pins()" [center]="center()" [keepView]="true" />
+```
+
 ## Pravougaone zone i granice kadra
 
 Stranica prosleđuje `zones` (`MapZone[]`). Svaka zona ima geografske granice
@@ -323,7 +358,7 @@ osnovu njih učitati nove zone; mapa sama ne šalje zahtev serveru.
 uz zum od najmanje 14; ako je već bliže, zadržava trenutni zum. Početni kadar se prvo
 uklapa prema pinovima, putanji, ruti i krugu,
 pa se zatim centrira na prosleđenu tačku. Ako se ti podaci promene, kadar se ponovo
-uklapa i centrira. Zona sama nikada ne utiče na kadar.
+uklapa i centrira, osim kad je uključen `keepView`. Zona sama nikada ne utiče na kadar.
 
 ```ts
 import { MapBounds, MapCoordinate, MapZone } from '../../../shared/geographic-map/geographic-map';

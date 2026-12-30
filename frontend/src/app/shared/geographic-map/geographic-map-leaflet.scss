@@ -14,6 +14,42 @@
   background: var(--color-danger);
 }
 
+// A pin with an icon: a round badge, larger than the "ja" dot, with the icon inside.
+.geographic-map__badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 0.125rem solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: 0 1px 4px var(--color-shadow);
+
+  .geographic-map__symbol {
+    font-size: var(--font-size-lg);
+  }
+
+  // The check mark in the corner tells a done pin apart without its colour.
+  .geographic-map__check {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    border: 0.125rem solid var(--color-success);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-success);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+  }
+}
+
+.geographic-map__badge--done {
+  background: var(--color-success);
+}
+
 // The explorer's own position ("ja"): a round dot, unlike the drop-shaped pins.
 .geographic-map__explorer-icon span {
   display: block;

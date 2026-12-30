@@ -276,8 +276,8 @@ The page that embeds the section wires it:
 presentational: inputs `pins` (`MapPin[]`), `zones` (`MapZone[]`), `center`
 (`MapCoordinate | null`), `path` (`MapCoordinate[] | null`),
 `selectionEnabled`, `showSelectedLocation` (default `true`), `simulatorEnabled`,
-`explorerPosition` (`MapCoordinate | null`), `circle` (`MapCircle | null`) and `route`
-(`MapCoordinate[] | null`); outputs `pathLengthKm` and `routeLengthKm` (both
+`explorerPosition` (`MapCoordinate | null`), `circle` (`MapCircle | null`), `route`
+(`MapCoordinate[] | null`) and `keepView` (default `false`); outputs `pathLengthKm` and `routeLengthKm` (both
 `number | null`), `routeFailed` (no value), `locationSelected` and `explorerMoved` (both
 `MapCoordinate`), `pinSelected` and `zoneSelected` (both `string`), and `boundsChanged`
 (`MapBounds`). At most one click mode is on at a time: with
@@ -315,6 +315,12 @@ component has the full usage, in Serbian.
   "ja" marker does not move. A pin without an `id` behaves as before: its click is a click
   on the map. The page picks the item from the list it already read and shows it in a
   section on the same page, never in a dialog or a map popup.
+- A `MapPin` may also carry `icon` (a `material-symbols` name) and `done` (`boolean`). Either
+  one draws the pin as a round badge with the icon; `done` makes it green and adds a check
+  mark, so it differs without colour too. They change only the look, never the click.
+- With `keepView` the view fits the content only the first time there is any. Afterwards a
+  change of pins, path, route or circle never moves the view; only a new `center` object does,
+  even with the same coordinates.
 
 The explorer position is one current position per explorer, kept by the server at
 `/api/shared/positions/mine` and set and read only by the `explorer` role. `ExplorerPositioning`
