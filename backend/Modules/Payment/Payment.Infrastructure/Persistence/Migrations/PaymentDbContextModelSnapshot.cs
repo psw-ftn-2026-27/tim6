@@ -146,49 +146,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("GiftCards", "payment");
                 });
 
-            modelBuilder.Entity("Payment.Domain.GroupPurchases.GroupPurchase", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("Deadline")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsCompleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("OrganizerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("GroupPurchases", "payment");
-                });
-
-            modelBuilder.Entity("Payment.Domain.GroupPurchases.Participant", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("GroupPurchaseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GroupPurchaseId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("GroupPurchaseParticipants", "payment");
-                });
-
             modelBuilder.Entity("Payment.Domain.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -430,36 +387,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Payment.Domain.GroupPurchases.Participant", b =>
-                {
-                    b.HasOne("Payment.Domain.GroupPurchases.GroupPurchase", null)
-                        .WithMany("Participants")
-                        .HasForeignKey("GroupPurchaseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.OwnsOne("Payment.Domain.GroupPurchases.Share", "Share", b1 =>
-                        {
-                            b1.Property<Guid>("ParticipantId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Amount")
-                                .HasColumnType("integer");
-
-                            b1.Property<Guid?>("GiftCardId")
-                                .HasColumnType("uuid");
-
-                            b1.HasKey("ParticipantId");
-
-                            b1.ToTable("GroupPurchaseParticipants", "payment");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ParticipantId");
-                        });
-
-                    b.Navigation("Share");
-                });
-
             modelBuilder.Entity("Payment.Domain.Wallets.Payment", b =>
                 {
                     b.HasOne("Payment.Domain.Wallets.Wallet", null)
@@ -485,11 +412,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Payment.Domain.GroupPurchases.GroupPurchase", b =>
-                {
-                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>
