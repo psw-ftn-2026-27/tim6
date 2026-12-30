@@ -5,6 +5,7 @@ namespace Exploration.Domain.LocationSearches;
 public sealed record DemandPeriod
 {
     private const int DaysInWeek = 7;
+    private const int MaxYears = 1;
 
     public DateOnly From { get; }
     public DateOnly To { get; }
@@ -17,6 +18,10 @@ public sealed record DemandPeriod
         if (from > to)
         {
             throw new DomainException("A period cannot start after it ends.");
+        }
+        if (to > from.AddYears(MaxYears))
+        {
+            throw new DomainException("A period cannot be longer than one year.");
         }
 
         From = from;

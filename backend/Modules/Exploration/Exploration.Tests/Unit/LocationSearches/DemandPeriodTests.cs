@@ -14,4 +14,20 @@ public class DemandPeriodTests
 
         creation.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Period_can_last_one_year()
+    {
+        var creation = () => new DemandPeriod(new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 1));
+
+        creation.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Period_cannot_be_longer_than_one_year()
+    {
+        var creation = () => new DemandPeriod(new DateOnly(2026, 1, 1), new DateOnly(2027, 1, 2));
+
+        creation.Should().Throw<DomainException>();
+    }
 }
