@@ -1,0 +1,7 @@
+<div class="empty">
+  <span class="material-symbols-outlined empty-state__icon" aria-hidden="true">{{ icon() }}</span>
+  <p>{{ message() }}</p>
+  @if (action(); as target) {
+    <a class="button" [routerLink]="target.link">{{ target.label }}</a>
+  }
+</div>

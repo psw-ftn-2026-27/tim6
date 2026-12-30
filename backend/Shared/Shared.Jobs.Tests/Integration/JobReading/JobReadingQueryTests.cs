@@ -45,4 +45,19 @@ public class JobReadingQueryTests : BaseIntegrationTest
         page.Should().NotBeNull();
         page.Items.Select(job => job.Id).Should().Contain(ScheduledJobSeed.RetriedJobScheduledFortyDaysAgo.Id);
     }
+
+    [Fact]
+    public async Task A_page_past_the_last_one_has_no_jobs_but_keeps_the_total_count_of_the_chosen_state()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var expectedCount = SharedSeed.All.OfType<ScheduledJob>()
+            .Count(job => job.Status == ScheduledJobStatus.Failed);
+
+        var page = await client.GetFromJsonAsync<PageResult<ScheduledJobDto>>(
+            $"/api/shared/jobs?status=Failed&page={expectedCount + 1}&pageSize=1", JsonOptions);
+
+        page.Should().NotBeNull();
+        page.Items.Should().BeEmpty();
+        page.TotalCount.Should().Be(expectedCount);
+    }
 }

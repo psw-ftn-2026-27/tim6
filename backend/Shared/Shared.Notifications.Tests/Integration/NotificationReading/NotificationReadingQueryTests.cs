@@ -33,6 +33,21 @@ public class NotificationReadingQueryTests : BaseIntegrationTest
             .Take(2).Select(notification => notification.Id);
         page.Items.Select(item => item.Id).Should().Equal(expected);
     }
+
+    [Fact]
+    public async Task A_page_past_the_last_one_has_no_notifications_but_keeps_the_total_count_of_the_explorer()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var expectedCount = SharedSeed.All.OfType<Notification>()
+            .Count(notification => notification.RecipientId == WellKnownUsers.Explorer);
+
+        var page = await client.GetFromJsonAsync<PageResult<NotificationDto>>(
+            $"/api/shared/notifications?page={expectedCount + 1}&pageSize=1", JsonOptions);
+
+        page.Should().NotBeNull();
+        page.Items.Should().BeEmpty();
+        page.TotalCount.Should().Be(expectedCount);
+    }
     
     [Fact]
     public async Task Explorer_sees_their_unread_count_across_the_whole_history()

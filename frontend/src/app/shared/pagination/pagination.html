@@ -1,0 +1,17 @@
+<nav class="actions" aria-label="Pagination">
+  <button class="button" type="button" [disabled]="disabled() || page() <= 1" (click)="previous()">
+    Previous
+  </button>
+  <span>
+    Page {{ page() }} of {{ pageCount() }} · {{ result().totalCount }}
+    {{ result().totalCount === 1 ? singular() : plural() }}
+  </span>
+  <button
+    class="button"
+    type="button"
+    [disabled]="disabled() || page() >= pageCount()"
+    (click)="next()"
+  >
+    Next
+  </button>
+</nav>
