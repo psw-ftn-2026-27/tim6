@@ -13,6 +13,7 @@ internal static class CartSeed
     public static readonly Payment.Domain.Carts.Cart WalletlessBuyersCartWithFreeTour;
     public static readonly Payment.Domain.Carts.Cart MultiAuthorBuyersCartWithToursOfTwoAuthors;
     public static readonly Payment.Domain.Carts.Cart DiscountedTourBuyersCartWithTourOnActiveDiscount;
+    public static readonly Payment.Domain.Carts.Cart TieredDiscountBuyersCartWithTwoTours;
 
     static CartSeed()
     {
@@ -39,7 +40,12 @@ internal static class CartSeed
         MultiAuthorBuyersCartWithToursOfTwoAuthors.AddItem(ProductSeed.WalletlessAuthorsSecondTourInOffer.EntityId, ProductSeed.WalletlessAuthorsSecondTourInOffer.Name, ProductSeed.WalletlessAuthorsSecondTourInOffer.Price);
 
         DiscountedTourBuyersCartWithTourOnActiveDiscount = new(DiscountedTourBuyer);
-        DiscountedTourBuyersCartWithTourOnActiveDiscount.AddItem(ProductSeed.PaidTourInOffer.EntityId, ProductSeed.PaidTourInOffer.Name, DiscountSeed.ExplorersActiveDiscount.PriceFor(ProductSeed.PaidTourInOffer.Price));
+        DiscountedTourBuyersCartWithTourOnActiveDiscount.AddItem(ProductSeed.PaidTourInOffer.EntityId, ProductSeed.PaidTourInOffer.Name, DiscountSeed.ExplorersActiveDiscount.PriceFor(ProductSeed.PaidTourInOffer.Id, ProductSeed.PaidTourInOffer.Price));
+
+        // Both tours were added while the first tier (30%) had a free seat.
+        TieredDiscountBuyersCartWithTwoTours = new(WalletSeed.TieredDiscountBuyer);
+        TieredDiscountBuyersCartWithTwoTours.AddItem(ProductSeed.TourWithFreeSeatsInFirstTier.EntityId, ProductSeed.TourWithFreeSeatsInFirstTier.Name, 140);
+        TieredDiscountBuyersCartWithTwoTours.AddItem(ProductSeed.TourWithFullFirstTier.EntityId, ProductSeed.TourWithFullFirstTier.Name, 70);
     }
 
     public static Payment.Domain.Carts.Cart[] All =>
@@ -50,6 +56,7 @@ internal static class CartSeed
         UnderfundedBuyersCartWithToursOfTwoAuthors,
         WalletlessBuyersCartWithFreeTour,
         MultiAuthorBuyersCartWithToursOfTwoAuthors,
-        DiscountedTourBuyersCartWithTourOnActiveDiscount
+        DiscountedTourBuyersCartWithTourOnActiveDiscount,
+        TieredDiscountBuyersCartWithTwoTours
     ];
 }

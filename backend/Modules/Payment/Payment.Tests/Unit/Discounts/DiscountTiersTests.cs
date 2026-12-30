@@ -58,4 +58,24 @@ public class DiscountTiersTests
 
         creation.Should().Throw<DomainException>();
     }
+
+    [Theory]
+    [InlineData(0, 30, 3)]
+    [InlineData(2, 30, 1)]
+    [InlineData(3, 25, 3)]
+    [InlineData(5, 25, 1)]
+    [InlineData(6, 10, null)]
+    public void First_tier_with_a_free_seat_is_valid_and_after_all_tiers_the_remaining_percentage_without_seats(
+        int takenSeatCount,
+        int expectedPercentage,
+        int? expectedRemainingSeats)
+    {
+        var tiers = new DiscountTiers([new(3, 30), new(3, 25)], 10);
+
+        var percentage = tiers.PercentageAfter(takenSeatCount);
+        var remainingSeats = tiers.RemainingSeatsAfter(takenSeatCount);
+
+        percentage.Should().Be(expectedPercentage);
+        remainingSeats.Should().Be(expectedRemainingSeats);
+    }
 }

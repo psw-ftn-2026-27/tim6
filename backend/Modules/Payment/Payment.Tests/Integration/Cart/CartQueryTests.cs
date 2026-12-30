@@ -21,8 +21,8 @@ public class CartQueryTests : BaseIntegrationTest
 
         var cart = await client.GetFromJsonAsync<CartDto>("/api/payment/carts/mine", JsonOptions);
 
-        cart!.Items.Should().ContainEquivalentOf(new CartItemDto(paidTour.EntityId, paidTour.Name, paidTour.Price, paidTour.Price, false, true, 0, paidTour.Price));
-        cart.Items.Should().ContainEquivalentOf(new CartItemDto(withdrawnTour.EntityId, withdrawnTour.Name, withdrawnTour.Price, withdrawnTour.Price, false, false, 0, withdrawnTour.Price));
+        cart!.Items.Should().ContainEquivalentOf(new CartItemDto(paidTour.EntityId, paidTour.Name, paidTour.Price, paidTour.Price, false, true, 0, paidTour.Price, null, null));
+        cart.Items.Should().ContainEquivalentOf(new CartItemDto(withdrawnTour.EntityId, withdrawnTour.Name, withdrawnTour.Price, withdrawnTour.Price, false, false, 0, withdrawnTour.Price, null, null));
         cart.Items.Should().NotContain(item => item.EntityId == ProductSeed.FreeTourInOffer.EntityId);
         cart.TotalPrice.Should().Be(CartSeed.ExplorersCartWithPaidAndWithdrawnTour.TotalPrice());
     }
@@ -71,7 +71,7 @@ public class CartQueryTests : BaseIntegrationTest
             JsonOptions);
 
         cart!.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(
-            new CartItemDto(product.EntityId, product.Name, product.Price, product.Price, false, true, 30, 270));
+            new CartItemDto(product.EntityId, product.Name, product.Price, product.Price, false, true, 30, 270, null, null));
         cart.TotalAfterCoupon.Should().Be(270);
         cart.GiftCardCoverage.Should().Be(250);
         cart.WalletCharge.Should().Be(20);
@@ -79,5 +79,21 @@ public class CartQueryTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).RedeemedByUserIds.Should().BeEmpty();
         assertContext.GiftCards.Single(stored => stored.Id == giftCard.Id).IsRedeemed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Buyer_sees_the_price_percentage_and_remaining_seats_of_the_valid_tier_beside_each_tour_on_a_tiered_discount()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.TieredDiscountBuyer, "explorer");
+        var firstTierTour = ProductSeed.TourWithFreeSeatsInFirstTier;
+        var secondTierTour = ProductSeed.TourWithFullFirstTier;
+
+        var cart = await client.GetFromJsonAsync<CartDto>("/api/payment/carts/mine", JsonOptions);
+
+        cart!.Items.Should().BeEquivalentTo([
+            new CartItemDto(firstTierTour.EntityId, firstTierTour.Name, 140, 140, false, true, 0, 140, 30, 1),
+            new CartItemDto(secondTierTour.EntityId, secondTierTour.Name, 70, 80, true, true, 0, 80, 20, 2)
+        ]);
+        cart.TotalPrice.Should().Be(220);
     }
 }
