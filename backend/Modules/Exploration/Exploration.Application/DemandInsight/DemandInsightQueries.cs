@@ -67,4 +67,16 @@ public sealed class DemandInsightQueries
 
         return _mapper.Map<ZoneDemandDto>(_demandAnalyzer.DescribeZone(searches, zone, period));
     }
+
+    public async Task<DemandTourSuggestionDto> GetZoneTourSuggestionAsync(int row, int column, DateOnly from, DateOnly to)
+    {
+        var period = new DemandPeriod(from, to);
+        var zone = new DemandZone(row, column);
+
+        var searches = await _locationSearchRepository.GetWithinAsync(
+            period.StartsAt, period.EndsBefore, zone.South, zone.North, zone.West, zone.East);
+
+        var summary = _demandAnalyzer.DescribeZone(searches, zone, period).Summary;
+        return _mapper.Map<DemandTourSuggestionDto>(summary.SuggestTour());
+    }
 }

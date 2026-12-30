@@ -14,6 +14,11 @@ export interface RecommendedGroupSizeDto {
   max: number;
 }
 
+export interface DemandZonePositionDto {
+  row: number;
+  column: number;
+}
+
 export interface TourDto {
   id: string;
   authorId: string;
@@ -35,6 +40,7 @@ export interface CreateTourDto {
   tags: string[];
   recommendedGroupSize: RecommendedGroupSizeDto;
   questionnaireId: string | null;
+  demandZone: DemandZonePositionDto | null;
 }
 
 export interface TourPreferenceDto {
@@ -74,6 +80,7 @@ export interface TourKeyPointsDto {
   keyPoints: KeyPointDto[];
   lengthInKilometers: number;
   questionnaireId: string | null;
+  demandZoneCenter: LocationDto | null;
 }
 
 export interface SaveKeyPointDto {
@@ -421,4 +428,9 @@ export interface ZoneDemandDto {
   zone: DemandZoneDto;
   summary: DemandSummaryDto;
   weeks: WeeklyDemandDto[];
+}
+
+export interface DemandTourSuggestionDto {
+  difficulty: TourDifficulty | null;
+  tags: string[];
 }

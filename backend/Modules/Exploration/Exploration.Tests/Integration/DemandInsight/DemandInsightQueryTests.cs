@@ -73,6 +73,41 @@ public class DemandInsightQueryTests : BaseIntegrationTest
         details.Weeks.Sum(week => week.SearchCount).Should().Be(searchesInZone.Count);
     }
 
+    [Fact]
+    public async Task Tour_suggestion_for_a_period_including_today_takes_the_most_requested_difficulty_and_tags_in_the_zone()
+    {
+        var zone = new DemandZone(LocationSearchSeed.FirstSearchInNoviSadCenterZone.Center);
+        var searchesInZone = LocationSearchSeed.All.Where(search => new DemandZone(search.Center) == zone).ToList();
+        var mostRequestedDifficulty = searchesInZone
+            .SelectMany(search => search.Filters.Difficulties)
+            .GroupBy(difficulty => difficulty)
+            .MaxBy(group => group.Count())!.Key;
+        var mostRequestedTag = searchesInZone
+            .SelectMany(search => search.Filters.Tags)
+            .GroupBy(tag => tag)
+            .MaxBy(group => group.Count())!.Key;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestion = await client.GetFromJsonAsync<DemandTourSuggestionDto>(
+            $"/api/exploration/demand/zones/{zone.Row}/{zone.Column}/tour-suggestion?{PeriodAroundToday}", JsonOptions);
+
+        suggestion!.Difficulty.Should().Be(mostRequestedDifficulty);
+        suggestion.Tags.First().Should().Be(mostRequestedTag);
+    }
+
+    [Fact]
+    public async Task Tour_suggestion_for_a_period_that_ended_yesterday_is_empty()
+    {
+        var zone = new DemandZone(LocationSearchSeed.FirstSearchInNoviSadCenterZone.Center);
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestion = await client.GetFromJsonAsync<DemandTourSuggestionDto>(
+            $"/api/exploration/demand/zones/{zone.Row}/{zone.Column}/tour-suggestion?{PeriodEndedYesterday}", JsonOptions);
+
+        suggestion!.Difficulty.Should().BeNull();
+        suggestion.Tags.Should().BeEmpty();
+    }
+
     [Theory]
     [MemberData(nameof(DemandInsightAddresses))]
     public async Task Anonymous_user_cannot_see_demand_insight(string address)
@@ -99,6 +134,7 @@ public class DemandInsightQueryTests : BaseIntegrationTest
     {
         $"/api/exploration/demand/zones?{PeriodAroundToday}&{NoviSadBounds}",
         $"/api/exploration/demand/area?latitude=45.2300&longitude=19.9000&radiusKilometers=1&{PeriodAroundToday}",
-        $"/api/exploration/demand/zones/5022/1551?{PeriodAroundToday}"
+        $"/api/exploration/demand/zones/5022/1551?{PeriodAroundToday}",
+        $"/api/exploration/demand/zones/5022/1551/tour-suggestion?{PeriodAroundToday}"
     };
 }

@@ -13,13 +13,15 @@ public sealed record DemandZone
     private const int MinRow = -MaxLatitude * RowsPerDegree;
     private const int MaxRow = MaxLatitude * RowsPerDegree - 1;
 
-    public int Row { get; }
-    public int Column { get; }
+    public int Row { get; private init; }
+    public int Column { get; private init; }
 
     public double South => Row * RowHeightInDegrees;
     public double North => (Row + 1) * RowHeightInDegrees;
     public double West => Column * ColumnWidthInDegrees(Row);
     public double East => (Column + 1) * ColumnWidthInDegrees(Row);
+
+    private DemandZone() { }
 
     public DemandZone(Location location)
     {
@@ -41,6 +43,13 @@ public sealed record DemandZone
 
         Row = row;
         Column = column;
+    }
+
+    public Location Center()
+    {
+        // The last column at the edge of the map can reach past 180 degrees of longitude.
+        var longitude = Math.Clamp((West + East) / 2, -MaxLongitude, MaxLongitude);
+        return new Location((South + North) / 2, longitude);
     }
 
     private static double ColumnWidthInDegrees(int row)

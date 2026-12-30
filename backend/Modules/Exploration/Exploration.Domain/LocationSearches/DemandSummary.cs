@@ -33,4 +33,10 @@ public sealed record DemandSummary
         MostCommonTags = mostCommonTags;
         MostCommonPriceRanges = mostCommonPriceRanges;
     }
+
+    public DemandTourSuggestion SuggestTour()
+    {
+        TourDifficulty? difficulty = MostCommonDifficulties.Count == 0 ? null : MostCommonDifficulties[0];
+        return new DemandTourSuggestion(difficulty, MostCommonTags.ToList());
+    }
 }

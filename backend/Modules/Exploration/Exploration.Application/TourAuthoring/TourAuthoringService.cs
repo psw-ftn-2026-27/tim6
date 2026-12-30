@@ -2,6 +2,7 @@ using AutoMapper;
 using Exploration.Application.QuestionnaireAnswers;
 using Exploration.Application.Questionnaires;
 using Exploration.Application.Tours;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Tours;
 using Payment.Contracts;
@@ -40,8 +41,9 @@ public sealed class TourAuthoringService
         }
 
         var groupSize = new RecommendedGroupSize(dto.RecommendedGroupSize.Min, dto.RecommendedGroupSize.Max);
+        var demandZone = dto.DemandZone is null ? null : new DemandZone(dto.DemandZone.Row, dto.DemandZone.Column);
         var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, groupSize,
-            dto.QuestionnaireId);
+            dto.QuestionnaireId, demandZone);
 
         _tourRepository.Add(tour);
         await _unitOfWork.SaveChangesAsync();

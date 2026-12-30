@@ -48,4 +48,14 @@ public sealed class DemandInsightController : ControllerBase
     {
         return await _demandInsightQueries.GetZoneDetailsAsync(row, column, from, to);
     }
+
+    [HttpGet("zones/{row:int}/{column:int}/tour-suggestion")]
+    public async Task<ActionResult<DemandTourSuggestionDto>> GetZoneTourSuggestion(
+        int row,
+        int column,
+        [FromQuery] DateOnly from,
+        [FromQuery] DateOnly to)
+    {
+        return await _demandInsightQueries.GetZoneTourSuggestionAsync(row, column, from, to);
+    }
 }

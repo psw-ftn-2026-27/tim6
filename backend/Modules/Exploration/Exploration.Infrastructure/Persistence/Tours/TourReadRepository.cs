@@ -159,7 +159,16 @@ internal sealed class TourReadRepository : ITourReadRepository
                         keyPoint.IsVisibleWithoutPurchase))
                     .ToList(),
                 tour.Length.Kilometers,
-                tour.QuestionnaireId))
+                tour.QuestionnaireId,
+                null))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<DemandZonePositionDto?> GetDemandZoneAsync(Guid tourId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Id == tourId && tour.DemandZone != null)
+            .Select(tour => new DemandZonePositionDto(tour.DemandZone!.Row, tour.DemandZone.Column))
             .FirstOrDefaultAsync();
     }
 
