@@ -1,0 +1,28 @@
+=== M1 latest->oldest
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 1 m 3 s - Exploration.Tests.dll (net10.0)
+=== M2 Resume ignores deadline
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 55 s - Exploration.Tests.dll (net10.0)
+=== M3 deadline from EndedAt
+Failed!  - Failed:     1, Passed:   429, Skipped:     0, Total:   430, Duration: 55 s - Exploration.Tests.dll (net10.0)
+[xUnit.net 00:00:47.96]     Exploration.Tests.Integration.TourExecuting.TourExecutingQueryTests.Tourist_sees_nothing_once_their_abandoned_session_can_no_longer_be_resumed [FAIL]
+=== M4 percentage of abandoned
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 58 s - Exploration.Tests.dll (net10.0)
+=== M5 last execution decides completed
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 1 m 13 s - Exploration.Tests.dll (net10.0)
+=== M6 no tag Distinct
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 1 m 2 s - Exploration.Tests.dll (net10.0)
+=== M7 legacy duration zero
+Passed!  - Failed:     0, Passed:   430, Skipped:     0, Total:   430, Duration: 55 s - Exploration.Tests.dll (net10.0)
+=== K1 duration includes pause
+Failed!  - Failed:     2, Passed:   428, Skipped:     0, Total:   430, Duration: 1 m 25 s - Exploration.Tests.dll (net10.0)
+[xUnit.net 00:00:00.74]     Exploration.Tests.Unit.TourExecutions.TourExecutionTests.Duration_covers_only_the_active_periods_and_the_open_one_lasts_until_now [FAIL]
+[xUnit.net 00:00:00.75]     Exploration.Tests.Unit.TourExecutions.ExecutionStatisticsCalculatorTests.Average_duration_covers_only_completed_sessions [FAIL]
+=== K2 distance joins segments
+Failed!  - Failed:     3, Passed:   427, Skipped:     0, Total:   430, Duration: 1 m 1 s - Exploration.Tests.dll (net10.0)
+[xUnit.net 00:00:01.25]     Exploration.Tests.Unit.TourExecutions.ExecutionStatisticsCalculatorTests.Kilometers_are_the_sum_of_distances_within_segments_of_completed_abandoned_and_active_sessions [FAIL]
+[xUnit.net 00:00:01.26]     Exploration.Tests.Unit.RecordedPositions.PathDistanceCalculatorTests.Distance_leaves_out_the_part_between_the_last_position_of_a_segment_and_the_first_of_the_next [FAIL]
+[xUnit.net 00:00:57.79]     Exploration.Tests.Integration.TourExecutionBrowsing.TourExecutionBrowsingQueryTests.Tourist_sees_the_path_of_a_resumed_session_split_where_it_was_abandoned [FAIL]
+=== K3 other active allowed
+Failed!  - Failed:     2, Passed:   428, Skipped:     0, Total:   430, Duration: 1 m 5 s - Exploration.Tests.dll (net10.0)
+[xUnit.net 00:00:01.00]     Exploration.Tests.Unit.TourExecutions.TourResumerTests.Abandoned_tour_cannot_be_resumed_while_another_one_is_active [FAIL]
+[xUnit.net 00:01:00.22]     Exploration.Tests.Integration.TourExecuting.TourExecutingCommandTests.Tourist_cannot_resume_a_tour_while_another_one_is_active [FAIL]
