@@ -18,24 +18,24 @@ public sealed class TripSchedule : AggregateRoot
         TripId = tripId;
     }
 
-    public void Schedule(Guid proposalId, DateOnly date, TimeOnly startTime, TripPeriod period)
+    public void Schedule(Guid proposalId, ActivityStart start, TripPeriod period)
     {
-        EnsureWithin(period, date);
+        EnsureWithin(period, start.Date);
         if (_activities.Any(activity => activity.ProposalId == proposalId))
         {
             throw new DomainException("This proposal is already in the schedule.");
         }
-        EnsureStartIsFree(proposalId, date, startTime);
+        EnsureStartIsFree(proposalId, start);
 
-        _activities.Add(new ScheduledActivity(proposalId, date, startTime));
+        _activities.Add(new ScheduledActivity(proposalId, start));
     }
 
-    public void Move(Guid proposalId, DateOnly date, TimeOnly startTime, TripPeriod period)
+    public void Move(Guid proposalId, ActivityStart start, TripPeriod period)
     {
-        EnsureWithin(period, date);
-        EnsureStartIsFree(proposalId, date, startTime);
+        EnsureWithin(period, start.Date);
+        EnsureStartIsFree(proposalId, start);
         Remove(proposalId);
-        _activities.Add(new ScheduledActivity(proposalId, date, startTime));
+        _activities.Add(new ScheduledActivity(proposalId, start));
     }
 
     public void Remove(Guid proposalId)
@@ -48,15 +48,14 @@ public sealed class TripSchedule : AggregateRoot
 
     public void RemoveOutside(TripPeriod period)
     {
-        _activities.RemoveAll(activity => !IsWithin(period, activity.Date));
+        _activities.RemoveAll(activity => !IsWithin(period, activity.Start.Date));
     }
 
     // Two activities cannot start on the same day at the same time (P10). The activity itself is skipped,
     // so moving it to the start it already has is allowed.
-    private void EnsureStartIsFree(Guid proposalId, DateOnly date, TimeOnly startTime)
+    private void EnsureStartIsFree(Guid proposalId, ActivityStart start)
     {
-        if (_activities.Any(activity =>
-            activity.ProposalId != proposalId && activity.Date == date && activity.StartTime == startTime))
+        if (_activities.Any(activity => activity.ProposalId != proposalId && activity.Start == start))
         {
             throw new DomainException("Another activity already starts on this day at this time. Choose a different day or time.");
         }

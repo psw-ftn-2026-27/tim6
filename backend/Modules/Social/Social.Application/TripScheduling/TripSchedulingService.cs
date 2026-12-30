@@ -41,7 +41,8 @@ public sealed class TripSchedulingService
             _scheduleRepository.Add(schedule);
         }
 
-        _activityPlanner.Schedule(trip, schedule, proposal, userId, dto.Date, dto.StartTime, Today());
+        var start = new ActivityStart(dto.Date, dto.StartTime);
+        _activityPlanner.Schedule(trip, schedule, proposal, userId, start, Today());
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -50,7 +51,8 @@ public sealed class TripSchedulingService
         var trip = await GetTripAsync(tripId);
         var schedule = await GetScheduleAsync(tripId);
 
-        _activityPlanner.Move(trip, schedule, proposalId, userId, dto.Date, dto.StartTime, Today());
+        var start = new ActivityStart(dto.Date, dto.StartTime);
+        _activityPlanner.Move(trip, schedule, proposalId, userId, start, Today());
         await _unitOfWork.SaveChangesAsync();
     }
 

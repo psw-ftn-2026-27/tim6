@@ -3,15 +3,16 @@ namespace Social.Domain.TripSchedules;
 public sealed record ScheduledActivity
 {
     public Guid ProposalId { get; private init; }
-    public DateOnly Date { get; private init; }
-    public TimeOnly StartTime { get; private init; }
+    public ActivityStart Start { get; private init; }
 
-    private ScheduledActivity() { }
+    private ScheduledActivity()
+    {
+        Start = null!;
+    }
 
-    public ScheduledActivity(Guid proposalId, DateOnly date, TimeOnly startTime)
+    public ScheduledActivity(Guid proposalId, ActivityStart start)
     {
         ProposalId = proposalId;
-        Date = date;
-        StartTime = startTime;
+        Start = start;
     }
 }

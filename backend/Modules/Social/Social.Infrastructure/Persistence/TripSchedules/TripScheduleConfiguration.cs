@@ -18,6 +18,8 @@ internal static class TripScheduleConfiguration
         builder.OwnsMany(schedule => schedule.Activities, activities =>
         {
             activities.ToJson();
+            activities.OwnsOne(activity => activity.Start);
+            activities.Navigation(activity => activity.Start).IsRequired();
         });
 
         // A trip has at most one schedule.

@@ -11,12 +11,12 @@ internal static class TripScheduleSeed
     static TripScheduleSeed()
     {
         KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id);
-        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.VineyardsInKarlovciVotedForByBothMembers.Id, new DateOnly(2031, 8, 21), new TimeOnly(9, 0), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
-        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.BermetTastingInKarlovciWithoutAPoint.Id, new DateOnly(2031, 8, 20), new TimeOnly(18, 30), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
-        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.ChapelInKarlovciVotedForByBothMembers.Id, new DateOnly(2031, 8, 20), new TimeOnly(10, 0), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
+        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.VineyardsInKarlovciVotedForByBothMembers.Id, new ActivityStart(new DateOnly(2031, 8, 21), new TimeOnly(9, 0)), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
+        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.BermetTastingInKarlovciWithoutAPoint.Id, new ActivityStart(new DateOnly(2031, 8, 20), new TimeOnly(18, 30)), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
+        KarlovciWithTwoActivitiesOnTheFirstDayAndOneOnTheSecond.Schedule(ActivityProposalSeed.ChapelInKarlovciVotedForByBothMembers.Id, new ActivityStart(new DateOnly(2031, 8, 20), new TimeOnly(10, 0)), TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Period);
 
         EndedSofiaWithVitosha = new(TripSeed.SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation.Id);
-        EndedSofiaWithVitosha.Schedule(ActivityProposalSeed.VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer.Id, new DateOnly(2026, 12, 5), new TimeOnly(11, 0), TripSeed.SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation.Period);
+        EndedSofiaWithVitosha.Schedule(ActivityProposalSeed.VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer.Id, new ActivityStart(new DateOnly(2026, 12, 5), new TimeOnly(11, 0)), TripSeed.SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation.Period);
     }
 
     public static TripSchedule[] All =>

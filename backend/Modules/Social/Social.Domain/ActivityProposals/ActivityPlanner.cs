@@ -50,8 +50,7 @@ public sealed class ActivityPlanner
         TripSchedule schedule,
         ActivityProposal proposal,
         Guid userId,
-        DateOnly date,
-        TimeOnly startTime,
+        ActivityStart start,
         DateOnly today)
     {
         trip.EnsureCanPlan(userId, today);
@@ -60,7 +59,7 @@ public sealed class ActivityPlanner
             throw new DomainException("Only a proposal of this trip can be scheduled.");
         }
 
-        schedule.Schedule(proposal.Id, date, startTime, trip.Period);
+        schedule.Schedule(proposal.Id, start, trip.Period);
     }
 
     public void Move(
@@ -68,13 +67,12 @@ public sealed class ActivityPlanner
         TripSchedule schedule,
         Guid proposalId,
         Guid userId,
-        DateOnly date,
-        TimeOnly startTime,
+        ActivityStart start,
         DateOnly today)
     {
         trip.EnsureCanPlan(userId, today);
 
-        schedule.Move(proposalId, date, startTime, trip.Period);
+        schedule.Move(proposalId, start, trip.Period);
     }
 
     public void Remove(Trip trip, TripSchedule schedule, Guid proposalId, Guid userId, DateOnly today)

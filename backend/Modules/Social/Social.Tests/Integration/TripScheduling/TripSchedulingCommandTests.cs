@@ -31,7 +31,7 @@ public class TripSchedulingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         StoredActivitiesOf(NoviSadTripId).Should().Equal(
-            new ScheduledActivity(proposalId, new DateOnly(2031, 11, 8), new TimeOnly(16, 45)));
+            new ScheduledActivity(proposalId, new ActivityStart(new DateOnly(2031, 11, 8), new TimeOnly(16, 45))));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class TripSchedulingCommandTests : BaseIntegrationTest
         StoredActivitiesOf(KarlovciTripId).Should().BeEquivalentTo(
         [
             .. otherActivities,
-            new ScheduledActivity(VineyardsProposalId, new DateOnly(2031, 8, 23), new TimeOnly(14, 15))
+            new ScheduledActivity(VineyardsProposalId, new ActivityStart(new DateOnly(2031, 8, 23), new TimeOnly(14, 15)))
         ]);
     }
 

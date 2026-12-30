@@ -19,11 +19,11 @@ internal sealed class TripScheduleReadRepository : ITripScheduleReadRepository
         return _dbContext.TripSchedules
             .Where(schedule => schedule.TripId == tripId)
             .SelectMany(schedule => schedule.Activities)
-            .OrderBy(activity => activity.Date)
-            .ThenBy(activity => activity.StartTime)
+            .OrderBy(activity => activity.Start.Date)
+            .ThenBy(activity => activity.Start.Time)
             .ThenBy(activity => activity.ProposalId)
             .Select(activity => new ScheduledActivityDto(
-                activity.ProposalId, activity.Date, activity.StartTime, null, null, null))
+                activity.ProposalId, activity.Start.Date, activity.Start.Time, null, null, null))
             .ToListAsync();
     }
 }

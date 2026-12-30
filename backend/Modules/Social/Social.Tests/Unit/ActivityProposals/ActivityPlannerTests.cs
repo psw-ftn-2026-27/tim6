@@ -34,7 +34,7 @@ public class ActivityPlannerTests
         var otherTripsProposal = new ActivityProposal(Guid.NewGuid(), _memberId, _tourId);
 
         var scheduling = () => _planner.Schedule(
-            trip, schedule, otherTripsProposal, _memberId, Today, new TimeOnly(10, 0), Today);
+            trip, schedule, otherTripsProposal, _memberId, new ActivityStart(Today, new TimeOnly(10, 0)), Today);
 
         scheduling.Should().Throw<DomainException>();
         schedule.Activities.Should().BeEmpty();

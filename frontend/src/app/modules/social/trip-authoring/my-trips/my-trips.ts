@@ -4,7 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { MyTripDto, ReceivedTripInvitationDto } from '../../api/social-api-types';
+import { MyTripDto, ReceivedTripInvitationDto, TripScheduleDto } from '../../api/social-api-types';
 import { ReceivedTripInvitations } from '../received-trip-invitations/received-trip-invitations';
 import { TripAuthoring } from '../trip-authoring';
 
@@ -80,6 +80,24 @@ export class MyTrips {
   protected readonly latestEndDate = computed(() =>
     latestEndDate(this.editForm.startDate().value()),
   );
+
+  // Saving new dates removes the activities outside them from the schedule, so the form lists
+  // those activities before the save. The schedule is read only while a trip is being edited.
+  protected readonly schedule = httpResource<TripScheduleDto>(() => {
+    const tripId = this.editingTripId();
+    return tripId === null ? undefined : `/api/social/trips/${tripId}/schedule`;
+  });
+  protected readonly activitiesOutsideDates = computed(() => {
+    const { startDate, endDate } = this.editForm().value();
+    if (!this.schedule.hasValue() || !this.editForm().valid()) {
+      return [];
+    }
+    return this.schedule
+      .value()
+      .scheduledActivities.filter(
+        (activity) => activity.date < startDate || activity.date > endDate,
+      );
+  });
 
   protected async acceptInvitation(tripId: string): Promise<void> {
     this.pending.set(true);

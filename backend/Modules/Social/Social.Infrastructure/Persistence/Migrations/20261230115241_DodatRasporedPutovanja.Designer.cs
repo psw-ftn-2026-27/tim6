@@ -13,7 +13,7 @@ using Social.Infrastructure.Persistence;
 namespace Social.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(SocialDbContext))]
-    [Migration("20261229235534_DodatRasporedPutovanja")]
+    [Migration("20261230115241_DodatRasporedPutovanja")]
     partial class DodatRasporedPutovanja
     {
         /// <inheritdoc />
@@ -899,11 +899,7 @@ namespace Social.Infrastructure.Persistence.Migrations
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
-                            b1.Property<DateOnly>("Date");
-
                             b1.Property<Guid>("ProposalId");
-
-                            b1.Property<TimeOnly>("StartTime");
 
                             b1.HasKey("TripScheduleId", "__synthesizedOrdinal");
 
@@ -915,6 +911,27 @@ namespace Social.Infrastructure.Persistence.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("TripScheduleId");
+
+                            b1.OwnsOne("Social.Domain.TripSchedules.ActivityStart", "Start", b2 =>
+                                {
+                                    b2.Property<Guid>("ScheduledActivityTripScheduleId");
+
+                                    b2.Property<int>("ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.Property<DateOnly>("Date");
+
+                                    b2.Property<TimeOnly>("Time");
+
+                                    b2.HasKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.ToTable("TripSchedules", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Start")
+                                .IsRequired();
                         });
 
                     b.Navigation("Activities");

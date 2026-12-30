@@ -23,9 +23,9 @@ public class TripScheduleTests
     {
         var schedule = new TripSchedule(Guid.NewGuid());
 
-        schedule.Schedule(_proposalId, InMay(day), Morning, Period);
+        schedule.Schedule(_proposalId, new ActivityStart(InMay(day), Morning), Period);
 
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(day), Morning));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(day), Morning)));
     }
 
     [Theory]
@@ -35,7 +35,7 @@ public class TripScheduleTests
     {
         var schedule = new TripSchedule(Guid.NewGuid());
 
-        var scheduling = () => schedule.Schedule(_proposalId, InMay(day), Morning, Period);
+        var scheduling = () => schedule.Schedule(_proposalId, new ActivityStart(InMay(day), Morning), Period);
 
         scheduling.Should().Throw<DomainException>();
         schedule.Activities.Should().BeEmpty();
@@ -48,9 +48,9 @@ public class TripScheduleTests
     {
         var schedule = CreateScheduleWithActivityOn(12);
 
-        schedule.Move(_proposalId, InMay(day), Evening, Period);
+        schedule.Move(_proposalId, new ActivityStart(InMay(day), Evening), Period);
 
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(day), Evening));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(day), Evening)));
     }
 
     [Theory]
@@ -60,10 +60,10 @@ public class TripScheduleTests
     {
         var schedule = CreateScheduleWithActivityOn(12);
 
-        var moving = () => schedule.Move(_proposalId, InMay(day), Evening, Period);
+        var moving = () => schedule.Move(_proposalId, new ActivityStart(InMay(day), Evening), Period);
 
         moving.Should().Throw<DomainException>();
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(12), Morning));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)));
     }
 
     [Fact]
@@ -71,10 +71,10 @@ public class TripScheduleTests
     {
         var schedule = CreateScheduleWithActivityOn(12);
 
-        var scheduling = () => schedule.Schedule(_proposalId, InMay(13), Evening, Period);
+        var scheduling = () => schedule.Schedule(_proposalId, new ActivityStart(InMay(13), Evening), Period);
 
         scheduling.Should().Throw<DomainException>();
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(12), Morning));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)));
     }
 
     [Fact]
@@ -82,37 +82,37 @@ public class TripScheduleTests
     {
         var schedule = CreateScheduleWithActivityOn(12);
 
-        var scheduling = () => schedule.Schedule(Guid.NewGuid(), InMay(12), Morning, Period);
+        var scheduling = () => schedule.Schedule(Guid.NewGuid(), new ActivityStart(InMay(12), Morning), Period);
 
         scheduling.Should().Throw<DomainException>();
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(12), Morning));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)));
     }
 
     [Fact]
     public void Activities_can_share_the_day_or_the_start_time()
     {
-        var sameDay = new ScheduledActivity(Guid.NewGuid(), InMay(12), Evening);
-        var sameTime = new ScheduledActivity(Guid.NewGuid(), InMay(13), Morning);
+        var sameDay = new ScheduledActivity(Guid.NewGuid(), new ActivityStart(InMay(12), Evening));
+        var sameTime = new ScheduledActivity(Guid.NewGuid(), new ActivityStart(InMay(13), Morning));
         var schedule = CreateScheduleWithActivityOn(12);
 
-        schedule.Schedule(sameDay.ProposalId, sameDay.Date, sameDay.StartTime, Period);
-        schedule.Schedule(sameTime.ProposalId, sameTime.Date, sameTime.StartTime, Period);
+        schedule.Schedule(sameDay.ProposalId, sameDay.Start, Period);
+        schedule.Schedule(sameTime.ProposalId, sameTime.Start, Period);
 
         schedule.Activities.Should().Equal(
-            new ScheduledActivity(_proposalId, InMay(12), Morning), sameDay, sameTime);
+            new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)), sameDay, sameTime);
     }
 
     [Fact]
     public void Activity_cannot_be_moved_to_the_day_and_time_at_which_another_one_starts_and_stays_in_place()
     {
-        var other = new ScheduledActivity(Guid.NewGuid(), InMay(13), Evening);
+        var other = new ScheduledActivity(Guid.NewGuid(), new ActivityStart(InMay(13), Evening));
         var schedule = CreateScheduleWithActivityOn(12);
-        schedule.Schedule(other.ProposalId, other.Date, other.StartTime, Period);
+        schedule.Schedule(other.ProposalId, other.Start, Period);
 
-        var moving = () => schedule.Move(_proposalId, InMay(13), Evening, Period);
+        var moving = () => schedule.Move(_proposalId, new ActivityStart(InMay(13), Evening), Period);
 
         moving.Should().Throw<DomainException>();
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(12), Morning), other);
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)), other);
     }
 
     [Fact]
@@ -120,9 +120,9 @@ public class TripScheduleTests
     {
         var schedule = CreateScheduleWithActivityOn(12);
 
-        schedule.Move(_proposalId, InMay(12), Morning, Period);
+        schedule.Move(_proposalId, new ActivityStart(InMay(12), Morning), Period);
 
-        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, InMay(12), Morning));
+        schedule.Activities.Should().Equal(new ScheduledActivity(_proposalId, new ActivityStart(InMay(12), Morning)));
     }
 
     [Fact]
@@ -131,10 +131,10 @@ public class TripScheduleTests
         var onNewFirstDay = Guid.NewGuid();
         var onNewLastDay = Guid.NewGuid();
         var schedule = new TripSchedule(Guid.NewGuid());
-        schedule.Schedule(Guid.NewGuid(), InMay(10), Morning, Period);
-        schedule.Schedule(onNewFirstDay, InMay(11), Morning, Period);
-        schedule.Schedule(onNewLastDay, InMay(13), Morning, Period);
-        schedule.Schedule(Guid.NewGuid(), InMay(14), Morning, Period);
+        schedule.Schedule(Guid.NewGuid(), new ActivityStart(InMay(10), Morning), Period);
+        schedule.Schedule(onNewFirstDay, new ActivityStart(InMay(11), Morning), Period);
+        schedule.Schedule(onNewLastDay, new ActivityStart(InMay(13), Morning), Period);
+        schedule.Schedule(Guid.NewGuid(), new ActivityStart(InMay(14), Morning), Period);
 
         schedule.RemoveOutside(new TripPeriod(InMay(11), InMay(13)));
 
@@ -144,7 +144,7 @@ public class TripScheduleTests
     private TripSchedule CreateScheduleWithActivityOn(int day)
     {
         var schedule = new TripSchedule(Guid.NewGuid());
-        schedule.Schedule(_proposalId, InMay(day), Morning, Period);
+        schedule.Schedule(_proposalId, new ActivityStart(InMay(day), Morning), Period);
         return schedule;
     }
 
