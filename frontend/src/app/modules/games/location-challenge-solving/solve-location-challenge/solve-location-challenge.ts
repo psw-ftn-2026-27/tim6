@@ -34,6 +34,9 @@ export class SolveLocationChallenge {
   // The challenge id from the route /games/location-challenges/:id/solve.
   readonly id = input.required<string>();
 
+  // The query parameter from; "plan" when the active plan opened this page, so the link leads back there.
+  readonly from = input<string>();
+
   // The server answers 204 with no body when the explorer has no position yet; the value is then null.
   protected readonly position = httpResource<CoordinatesDto | null>(
     () => '/api/shared/positions/mine',

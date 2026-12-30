@@ -156,7 +156,9 @@ export class ActivePlan {
     }
 
     if (step.kind === 'Quiz') {
-      await this.router.navigate(['/games/quizzes', step.challengeId, 'solve']);
+      await this.router.navigate(['/games/quizzes', step.challengeId, 'solve'], {
+        queryParams: { from: 'plan' },
+      });
       return;
     }
 
@@ -167,7 +169,9 @@ export class ActivePlan {
         latitude: position.latitude,
         longitude: position.longitude,
       });
-      await this.router.navigate(['/games/location-challenges', step.challengeId, 'solve']);
+      await this.router.navigate(['/games/location-challenges', step.challengeId, 'solve'], {
+        queryParams: { from: 'plan' },
+      });
     } catch (failure) {
       this.activateError.set(serverMessage(failure, 'The challenge could not be activated.'));
     } finally {

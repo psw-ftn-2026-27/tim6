@@ -51,10 +51,10 @@
       <dt>XP</dt>
       <dd>{{ challenge().xp }}</dd>
     </div>
-    @if (challenge().distanceInMeters !== null) {
+    @if (shownDistance() !== null) {
       <div>
         <dt>Distance</dt>
-        <dd>{{ challenge().distanceInMeters?.toFixed(0) }} m</dd>
+        <dd>{{ shownDistance() }} m</dd>
       </div>
     }
   </dl>

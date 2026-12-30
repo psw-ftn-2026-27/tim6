@@ -24,6 +24,12 @@ export class ChallengeDetails {
   readonly toggleInfo = output<void>();
   readonly closeInfo = output<void>();
 
+  // The distance as shown; rounded up, so that 50.3 m does not read as "50 m" from a radius of 50 m.
+  protected readonly shownDistance = computed(() => {
+    const distance = this.challenge().distanceInMeters;
+    return distance === null ? null : Math.ceil(distance);
+  });
+
   // Why "Activate" is off; null when it is on, for a solved challenge (the section already says
   // so) and until the new distance is known.
   protected readonly blockedReason = computed(() => {
@@ -38,8 +44,7 @@ export class ChallengeDetails {
       return 'Click the map to set your position first.';
     }
     if (distance > radius) {
-      // Rounded up, so that 50.3 m does not read as "50 m away" from a radius of 50 m.
-      return `Get within ${radius} m to activate. You are ${Math.ceil(distance)} m away.`;
+      return `Get within ${radius} m to activate. You are ${this.shownDistance()} m away.`;
     }
     // Close enough and not solved, so only a social challenge outside its time of day is left.
     return 'This challenge is not open at this time of day.';
