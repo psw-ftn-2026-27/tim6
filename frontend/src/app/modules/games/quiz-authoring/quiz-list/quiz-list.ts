@@ -15,7 +15,7 @@ import {
   QuizDto,
   ThemeAndDurationDto,
 } from '../../api/games-api-types';
-import { QuizAction, QuizCard } from '../quiz-card/quiz-card';
+import { QUIZ_STATUS_DESCRIPTIONS, QuizAction, QuizCard } from '../quiz-card/quiz-card';
 import { QuizAuthoring } from '../quiz-authoring';
 import {
   CHALLENGE_THEMES,
@@ -58,6 +58,7 @@ export class QuizList {
   protected readonly themeFormQuizId = signal<string | null>(null);
   // The "i" section that explains the four statuses; closed until the "i" button is clicked.
   protected readonly infoOpen = signal(false);
+  protected readonly statusDescriptions = QUIZ_STATUS_DESCRIPTIONS;
   // The map shows the saved location as a pin; a click places the chosen one beside it.
   protected readonly savedPins = signal<MapPin[]>([]);
 
