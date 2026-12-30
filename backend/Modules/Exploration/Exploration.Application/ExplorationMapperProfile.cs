@@ -30,5 +30,6 @@ public sealed class ExplorationMapperProfile : Profile
         CreateMap<WeeklyDemand, WeeklyDemandDto>();
         CreateMap<ZoneDemand, ZoneDemandDto>();
         CreateMap<DemandTourSuggestion, DemandTourSuggestionDto>();
+        CreateMap<ZoneCoverage, ZoneCoverageDto>();
     }
 }

@@ -5,7 +5,8 @@
 
   <p class="meta">
     Highlighted zones had at least 10 searches in the period, with fewer than 3 results on
-    average. The stronger the colour, the more searches.
+    average. The stronger the colour, the more searches. Outlined zones are covered: a tour
+    with a key point in the zone was published in the period.
   </p>
 
   <div class="stack">
@@ -24,7 +25,7 @@
     @if (periodError()) {
       <p class="notice notice--danger" role="alert">{{ periodError() }}</p>
     } @else if (period() === null) {
-      <p class="meta">Choose the period to see the highlighted zones.</p>
+      <p class="meta">Choose the period to see the highlighted and covered zones.</p>
     }
   </div>
 
@@ -57,7 +58,7 @@
     @if (form.mode().value() === 'area') {
       Click the map to choose the center of the area. The circle shows the area.
     } @else {
-      Click a highlighted zone to see its details.
+      Click a highlighted zone to see its details, or a covered zone to see its coverage.
     }
   </p>
 
@@ -131,6 +132,26 @@
             >Create tour</a
           >
         </p>
+      }
+    </section>
+  }
+
+  @if (period() !== null && coveredZone() !== null) {
+    <section class="card stack">
+      <h2>Zone coverage</h2>
+      @if (coverage.isLoading()) {
+        <p>Loading the zone coverage...</p>
+      } @else if (coverageError()) {
+        <p class="notice notice--danger" role="alert">{{ coverageError() }}</p>
+      } @else if (coverage.hasValue()) {
+        <dl class="coverage">
+          <dt>First publication in the period</dt>
+          <dd>{{ formatDate(coverage.value().firstPublishedAt) }}</dd>
+          <dt>Searches before it</dt>
+          <dd>{{ coverage.value().searchCountBefore }}</dd>
+          <dt>Searches after it</dt>
+          <dd>{{ coverage.value().searchCountAfter }}</dd>
+        </dl>
       }
     </section>
   }
