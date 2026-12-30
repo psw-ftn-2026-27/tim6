@@ -1,0 +1,7 @@
+<strong>Stepenasti popust</strong>
+<ul>
+  @for (tier of tiers().items; track $index) {
+    <li>{{ $index + 1 }}. stepenica (broj kupaca: {{ tier.buyerCount }}): {{ tier.percentage }}%</li>
+  }
+  <li>Ostale kupovine: {{ tiers().remainingPercentage }}%</li>
+</ul>

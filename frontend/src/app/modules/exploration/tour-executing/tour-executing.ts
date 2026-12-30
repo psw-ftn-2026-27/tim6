@@ -13,6 +13,10 @@ export class TourExecuting {
     await firstValueFrom(this.http.post<void>(BASE_URL, { tourId, position }));
   }
 
+  async resume(tourId: string, position: LocationDto): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/latest/${tourId}/resume`, position));
+  }
+
   async abandon(tourId: string): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/active/${tourId}/abandon`, {}));
   }

@@ -1,23 +1,26 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import {
   CollectionTag,
   MyCollectionDto,
   TravelCollectionGroupDto,
 } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { CollectionCard, collectionTags } from '../collection-card/collection-card';
 import { TravelCollectionAuthoring } from '../travel-collection-authoring';
 
 @Component({
-  imports: [CollectionCard, FormField],
+  imports: [CollectionCard, FormField, SocialMenu],
   selector: 'app-my-collections',
   styleUrl: './my-collections.scss',
   templateUrl: './my-collections.html',
 })
 export class MyCollections {
   private readonly travelCollectionAuthoring = inject(TravelCollectionAuthoring);
+  protected readonly auth = inject(Auth);
 
   protected readonly groups = httpResource<TravelCollectionGroupDto[]>(
     () => '/api/social/collections/mine',

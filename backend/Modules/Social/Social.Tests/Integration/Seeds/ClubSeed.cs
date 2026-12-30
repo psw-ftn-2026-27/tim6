@@ -14,6 +14,7 @@ internal static class ClubSeed
     public static readonly Club ClubWithTwoModeratorsAndDemoExplorerAsPlainMember;
     public static readonly Club ClosedClubWithSecondExplorerAsMember;
     public static readonly Club ClubWithDemoExplorersInvitation;
+    public static readonly Club ClosedClubOfThirdExplorerAndSecondDemoExplorer;
 
     static ClubSeed()
     {
@@ -42,7 +43,12 @@ internal static class ClubSeed
 
         ClubWithDemoExplorersInvitation = new(WellKnownUsers.Explorer, "Posmatrači ptica Koviljskog rita", "Posmatranje ptica u Koviljsko-petrovaradinskom ritu.", ["https://example.com/koviljski-rit.jpg"], new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc));
         ClubWithDemoExplorersInvitation.Invite(WellKnownUsers.Explorer, BlogSeed.IdentityDemoExplorer);
+
+        ClosedClubOfThirdExplorerAndSecondDemoExplorer = new(FollowSeed.ThirdExplorer, "Ljubitelji starih vozova", "Obilasci starih železničkih stanica.", ["https://example.com/vozovi.jpg"], new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Utc));
+        ClosedClubOfThirdExplorerAndSecondDemoExplorer.RequestToJoin(FollowSeed.SecondDemoExplorer);
+        ClosedClubOfThirdExplorerAndSecondDemoExplorer.AcceptJoinRequest(FollowSeed.ThirdExplorer, FollowSeed.SecondDemoExplorer);
+        ClosedClubOfThirdExplorerAndSecondDemoExplorer.Close(FollowSeed.ThirdExplorer);
     }
 
-    public static Club[] All => [HikingClub, PhotographyClub, SecondExplorersClub, ClubWithSecondExplorersJoinRequest, ClubWithSecondExplorerAsMemberAndDemoExplorersJoinRequest, ClubWithTwoModeratorsAndDemoExplorerAsPlainMember, ClosedClubWithSecondExplorerAsMember, ClubWithDemoExplorersInvitation];
+    public static Club[] All => [HikingClub, PhotographyClub, SecondExplorersClub, ClubWithSecondExplorersJoinRequest, ClubWithSecondExplorerAsMemberAndDemoExplorersJoinRequest, ClubWithTwoModeratorsAndDemoExplorerAsPlainMember, ClosedClubWithSecondExplorerAsMember, ClubWithDemoExplorersInvitation, ClosedClubOfThirdExplorerAndSecondDemoExplorer];
 }

@@ -11,6 +11,8 @@ using Payment.Application.Discounts;
 using Payment.Application.GiftCardBrowsing;
 using Payment.Application.GiftCardSending;
 using Payment.Application.GiftCards;
+using Payment.Application.GroupPurchases;
+using Payment.Application.GroupPurchasing;
 using Payment.Application.MyWallet;
 using Payment.Application.Products;
 using Payment.Application.Purchase;
@@ -23,11 +25,13 @@ using Payment.Domain.Carts;
 using Payment.Domain.Coupons;
 using Payment.Domain.Discounts;
 using Payment.Domain.GiftCards;
+using Payment.Domain.GroupPurchases;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Carts;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.Discounts;
 using Payment.Infrastructure.Persistence.GiftCards;
+using Payment.Infrastructure.Persistence.GroupPurchases;
 using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.PurchaseTokens;
 using Payment.Infrastructure.Persistence.Wallets;
@@ -58,6 +62,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IPurchaseTokenRepository, PurchaseTokenRepository>();
         services.AddScoped<IPurchaseTokenReadRepository, PurchaseTokenReadRepository>();
+        services.AddScoped<IGroupPurchaseRepository, GroupPurchaseRepository>();
+        services.AddScoped<IGroupPurchaseReadRepository, GroupPurchaseReadRepository>();
 
         services.AddScoped<CartFiller>();
         services.AddScoped<CartCheckout>();
@@ -82,6 +88,10 @@ public static class PaymentModuleExtensions
         services.AddScoped<CartQueries>();
         services.AddScoped<PurchaseService>();
         services.AddScoped<PurchaseQueries>();
+        services.AddScoped<GroupPurchaseOpener>();
+        services.AddScoped<ShareIssuer>();
+        services.AddScoped<GroupPurchasingService>();
+        services.AddScoped<GroupPurchasingQueries>();
         services.AddScoped<SalesOverviewQueries>();
 
         services.AddScoped<IPaymentApi, PaymentApi>();

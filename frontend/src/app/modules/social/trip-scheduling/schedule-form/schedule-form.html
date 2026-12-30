@@ -1,0 +1,50 @@
+@if (open()) {
+  <form class="stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="date-{{ proposalId() }}">Day</label>
+      <input
+        id="date-{{ proposalId() }}"
+        type="date"
+        [min]="startDate()"
+        [max]="endDate()"
+        [formField]="form.date"
+      />
+      @if (form.date().touched()) {
+        @for (message of form.date().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="start-time-{{ proposalId() }}">Start time</label>
+      <input id="start-time-{{ proposalId() }}" type="time" [formField]="form.startTime" />
+      @if (form.startTime().touched()) {
+        @for (message of form.startTime().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="button button--primary" type="submit" [disabled]="pending()">Save</button>
+      <button class="button" type="button" [disabled]="pending()" (click)="cancelForm.emit()">
+        Cancel
+      </button>
+    </div>
+  </form>
+} @else {
+  <button
+    class="button"
+    type="button"
+    [class.compact]="compact()"
+    [disabled]="pending()"
+    (click)="start()"
+  >
+    {{ buttonText() }}
+  </button>
+}

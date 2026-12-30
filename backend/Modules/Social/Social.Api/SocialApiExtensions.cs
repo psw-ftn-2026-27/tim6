@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
-using Social.Application.DirectConversationMessaging;
+using Social.Application.Conversations;
 
 namespace Social.Api;
 

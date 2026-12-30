@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import {
   ImageUpload,
   ImageUploadError,
@@ -11,11 +12,12 @@ import {
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, ImageUpload, RouterLink],
+  imports: [FormField, ImageUpload, RouterLink, SocialMenu],
   selector: 'app-my-blogs',
   styleUrl: './my-blogs.scss',
   templateUrl: './my-blogs.html',
@@ -23,6 +25,7 @@ import { BlogAuthoring } from '../blog-authoring';
 export class MyBlogs {
   private readonly blogAuthoring = inject(BlogAuthoring);
   private readonly imageUploading = inject(ImageUploading);
+  protected readonly auth = inject(Auth);
 
   protected readonly blogs = httpResource<BlogDto[]>(() => '/api/social/blogs/mine');
 

@@ -1,19 +1,21 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { CompanionRecommendationsDto } from '../../api/social-api-types';
-import { FollowTabs } from '../follow-tabs/follow-tabs';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { Following } from '../following';
 
 @Component({
-  imports: [FollowTabs, RouterLink],
+  imports: [RouterLink, SocialMenu],
   selector: 'app-companion-recommendations',
   styleUrl: './companion-recommendations.scss',
   templateUrl: './companion-recommendations.html',
 })
 export class CompanionRecommendations {
   private readonly following = inject(Following);
+  protected readonly auth = inject(Auth);
 
   protected readonly recommendations = httpResource<CompanionRecommendationsDto>(
     () => '/api/social/companion-recommendations',

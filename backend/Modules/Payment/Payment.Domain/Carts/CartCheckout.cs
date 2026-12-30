@@ -1,5 +1,7 @@
 using Payment.Domain.Coupons;
+using Payment.Domain.Discounts;
 using Payment.Domain.GiftCards;
+using Payment.Domain.GroupPurchases;
 using Payment.Domain.Products;
 using Payment.Domain.PurchaseTokens;
 using Payment.Domain.Wallets;
@@ -39,13 +41,168 @@ public sealed class CartCheckout
         wallet.Pay(cartPrice.Items, ownerIds, purchasedAt);
         PayAuthors(authorWallets, cartPrice.Items, ownerIds, purchasedAt);
 
-        var tokens = CreatePurchaseTokens(cart.UserId, cartPrice.Items, ownerIds, purchasedAt);
+        var regularPrices = productsInCart.ToDictionary(product => product.EntityId, product => product.Price);
+        var tokens = CreatePurchaseTokens(cart.UserId, cartPrice.Items, ownerIds, regularPrices, purchasedAt);
 
         coupon?.Redeem(cart.UserId, purchasedAt);
         giftCard?.Redeem(cart.UserId, purchasedAt);
         cart.Checkout();
 
         return tokens;
+    }
+
+    public GroupPrice CalculateGroupPrice(
+        Product product,
+        IReadOnlyCollection<Discount> productDiscounts,
+        int groupSize,
+        DateOnly today)
+    {
+        var activeDiscount = productDiscounts
+            .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
+        var pricePerPerson = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+
+        return new GroupPrice(pricePerPerson, groupSize * pricePerPerson);
+    }
+
+    public List<PurchaseToken> PurchaseForGroup(
+        GroupPurchase groupPurchase,
+        Guid completedByUserId,
+        Product product,
+        IReadOnlyCollection<Discount> productDiscounts,
+        IReadOnlyList<Wallet> wallets,
+        IReadOnlyList<GiftCard> giftCards,
+        IReadOnlyList<PurchaseToken> earlierPurchases,
+        DateTime purchasedAt)
+    {
+        EnsureGroupPurchaseCanBePaid(
+            groupPurchase, completedByUserId, product, wallets, giftCards, earlierPurchases, purchasedAt);
+
+        var groupPrice = CalculateGroupPrice(
+            product, productDiscounts, groupPurchase.GroupSize(), DateOnly.FromDateTime(purchasedAt));
+        groupPurchase.Complete(groupPrice.Total, purchasedAt);
+
+        // Nothing is charged before this line, so a rejected completion charges nobody.
+        var tokens = JoinedParticipants(groupPurchase)
+            .SelectMany(participant => ChargeParticipant(participant, product, wallets, giftCards, purchasedAt))
+            .ToList();
+        PayAuthorForGroup(product, groupPrice, wallets, purchasedAt);
+
+        return tokens;
+    }
+
+    public List<Participant> ParticipantsWithoutCoverage(
+        GroupPurchase groupPurchase,
+        IReadOnlyList<Wallet> wallets,
+        IReadOnlyList<GiftCard> giftCards,
+        DateTime now)
+    {
+        return JoinedParticipants(groupPurchase)
+            .Where(participant => !IsShareCovered(participant, wallets, giftCards, now))
+            .ToList();
+    }
+
+    private static bool IsShareCovered(
+        Participant participant,
+        IReadOnlyList<Wallet> wallets,
+        IReadOnlyList<GiftCard> giftCards,
+        DateTime now)
+    {
+        var giftCard = FindChosenGiftCard(participant, giftCards);
+        if (giftCard is not null && giftCard.Status(now) != GiftCardStatus.Valid)
+        {
+            return false;
+        }
+
+        var walletCharge = CalculateWalletCharge(participant.Share!.Amount, giftCard?.Amount ?? 0);
+        return walletCharge <= FindWallet(participant, wallets).Balance();
+    }
+
+    private void EnsureGroupPurchaseCanBePaid(
+        GroupPurchase groupPurchase,
+        Guid completedByUserId,
+        Product product,
+        IReadOnlyList<Wallet> wallets,
+        IReadOnlyList<GiftCard> giftCards,
+        IReadOnlyList<PurchaseToken> earlierPurchases,
+        DateTime purchasedAt)
+    {
+        if (completedByUserId != groupPurchase.OrganizerId)
+        {
+            throw new DomainException("Only the organizer can complete the group purchase.");
+        }
+
+        if (!product.IsInOffer)
+        {
+            throw new DomainException("A group purchase of a tour that is not in the offer cannot be completed.");
+        }
+
+        var someoneOwnsTheTour = JoinedParticipants(groupPurchase).Any(participant =>
+            earlierPurchases.Any(token => token.UserId == participant.UserId && token.EntityId == product.EntityId));
+        if (someoneOwnsTheTour)
+        {
+            throw new DomainException("A participant already owns the tour, so nobody was charged.");
+        }
+
+        if (ParticipantsWithoutCoverage(groupPurchase, wallets, giftCards, purchasedAt).Count > 0)
+        {
+            throw new DomainException("A participant can no longer cover their share, so nobody was charged.");
+        }
+    }
+
+    private static List<PurchaseToken> ChargeParticipant(
+        Participant participant,
+        Product product,
+        IReadOnlyList<Wallet> wallets,
+        IReadOnlyList<GiftCard> giftCards,
+        DateTime purchasedAt)
+    {
+        var giftCard = FindChosenGiftCard(participant, giftCards);
+        var walletCharge = CalculateWalletCharge(participant.Share!.Amount, giftCard?.Amount ?? 0);
+        var sharePrice = CreatePriceWithoutCoupon(product, participant.Share.Amount, walletCharge);
+        var ownerIds = new Dictionary<Guid, Guid> { [product.EntityId] = product.OwnerId };
+        var regularPrices = new Dictionary<Guid, int> { [product.EntityId] = product.Price };
+
+        FindWallet(participant, wallets).Pay([sharePrice], ownerIds, purchasedAt);
+        giftCard?.Redeem(participant.UserId, purchasedAt);
+
+        return CreatePurchaseTokens(participant.UserId, [sharePrice], ownerIds, regularPrices, purchasedAt);
+    }
+
+    // The author gets one income for the whole group, not one per participant.
+    private static void PayAuthorForGroup(
+        Product product,
+        GroupPrice groupPrice,
+        IReadOnlyList<Wallet> wallets,
+        DateTime paidAt)
+    {
+        var wholePrice = CreatePriceWithoutCoupon(product, groupPrice.Total, groupPrice.Total);
+        PayAuthors(
+            wallets,
+            [wholePrice],
+            new Dictionary<Guid, Guid> { [product.EntityId] = product.OwnerId },
+            paidAt);
+    }
+
+    private static CartItemPrice CreatePriceWithoutCoupon(Product product, int amount, int walletCharge)
+    {
+        return new CartItemPrice(product.EntityId, product.Name, amount, 0, amount, walletCharge, null);
+    }
+
+    private static IEnumerable<Participant> JoinedParticipants(GroupPurchase groupPurchase)
+    {
+        return groupPurchase.Participants.Where(participant => participant.Share is not null);
+    }
+
+    private static Wallet FindWallet(Participant participant, IReadOnlyList<Wallet> wallets)
+    {
+        return wallets.Single(wallet => wallet.UserId == participant.UserId);
+    }
+
+    private static GiftCard? FindChosenGiftCard(Participant participant, IReadOnlyList<GiftCard> giftCards)
+    {
+        return participant.Share!.GiftCardId is null
+            ? null
+            : giftCards.Single(giftCard => giftCard.Id == participant.Share.GiftCardId);
     }
 
     private static void PayAuthors(
@@ -95,7 +252,6 @@ public sealed class CartCheckout
         var couponDiscount = CalculateCouponDiscount(item.Price, coupon, isDiscounted);
 
         var priceAfterCoupon = item.Price - couponDiscount;
-        var giftCardCoverage = Math.Min(priceAfterCoupon, remainingGiftCardAmount);
 
         return new CartItemPrice(
             item.EntityId,
@@ -103,8 +259,13 @@ public sealed class CartCheckout
             item.Price,
             couponDiscount,
             priceAfterCoupon,
-            priceAfterCoupon - giftCardCoverage,
+            CalculateWalletCharge(priceAfterCoupon, remainingGiftCardAmount),
             isDiscounted && coupon is not null ? coupon.Id : null);
+    }
+
+    private static int CalculateWalletCharge(int amount, int giftCardAmount)
+    {
+        return amount - Math.Min(amount, giftCardAmount);
     }
 
     private static int CalculateCouponDiscount(int price, Coupon? coupon, bool isDiscounted)
@@ -162,6 +323,7 @@ public sealed class CartCheckout
         Guid userId,
         IReadOnlyList<CartItemPrice> itemPrices,
         IReadOnlyDictionary<Guid, Guid> ownerIds,
+        IReadOnlyDictionary<Guid, int> regularPrices,
         DateTime purchasedAt)
     {
         return itemPrices
@@ -173,7 +335,8 @@ public sealed class CartCheckout
                 ownerIds[item.EntityId],
                 item.PriceAfterCoupon,
                 item.CouponId,
-                item.CouponDiscount))
+                item.CouponDiscount,
+                regularPrices[item.EntityId]))
             .ToList();
     }
 

@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+// The trip on the left and the answer on the right; they wrap on a narrow screen.
+.invitation {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.invitation + .invitation {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.invitation h3,
+.invitation p {
+  margin: 0;
+}

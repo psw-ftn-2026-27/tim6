@@ -1,19 +1,22 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { MyStoryDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { StoryCard } from '../story-card/story-card';
 import { StoryAuthoring } from '../story-authoring';
 
 @Component({
-  imports: [RouterLink, StoryCard],
+  imports: [RouterLink, SocialMenu, StoryCard],
   selector: 'app-my-stories',
   styleUrl: './my-stories.scss',
   templateUrl: './my-stories.html',
 })
 export class MyStories {
   private readonly storyAuthoring = inject(StoryAuthoring);
+  protected readonly auth = inject(Auth);
 
   protected readonly stories = httpResource<MyStoryDto[]>(() => '/api/social/stories/mine');
 

@@ -1,0 +1,29 @@
+// A component's element is inline by default, and an inline element ignores the page's spacing.
+:host {
+  display: block;
+}
+
+.tour-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// The text keeps the line breaks the author typed.
+.text {
+  margin: var(--space-3) 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.effect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.effect__count {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}

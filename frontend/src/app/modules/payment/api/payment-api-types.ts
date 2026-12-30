@@ -30,6 +30,10 @@ export interface WalletDto {
   transactions: TransactionDto[];
   payments: PaymentDto[];
   saleIncomes: SaleIncomeDto[];
+  totalSpent: number;
+  totalSavings: number;
+  purchasedTourCount: number;
+  hasPurchasesWithoutRegularPrice: boolean;
 }
 
 export interface WalletSummaryDto {
@@ -146,12 +150,30 @@ export interface SaveDiscountDto {
   end: string;
 }
 
+export interface DiscountTierDto {
+  buyerCount: number;
+  percentage: number;
+}
+
+export interface DiscountTiersDto {
+  items: DiscountTierDto[];
+  remainingPercentage: number;
+}
+
+export interface SaveTieredDiscountDto {
+  productIds: string[];
+  tiers: DiscountTiersDto;
+  start: string;
+  end: string;
+}
+
 export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
 
 export interface DiscountDto {
   id: string;
   products: ProductDto[];
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   status: DiscountStatus;
@@ -166,7 +188,8 @@ export interface ProductSalesDto {
 }
 
 export interface DiscountReportDto {
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   precedingStart: string;
@@ -179,6 +202,52 @@ export interface SoldProductDto {
   name: string;
   saleCount: number;
   earnings: number;
+}
+
+export interface OpenGroupPurchaseDto {
+  productId: string;
+  deadline: string;
+  amount: number;
+  giftCardId: string | null;
+}
+
+export interface AddParticipantDto {
+  email: string;
+}
+
+export interface ContributeDto {
+  amount: number;
+  giftCardId: string | null;
+}
+
+export type GroupPurchaseStatus = 'Open' | 'Completed' | 'Expired';
+
+export interface GroupPurchaseParticipantDto {
+  userId: string;
+  email: string | null;
+  shareAmount: number | null;
+  lacksCoverage: boolean;
+  alreadyOwnsTour: boolean;
+}
+
+export interface GroupPurchaseDetailsDto {
+  id: string;
+  productName: string;
+  groupPrice: number;
+  coveredAmount: number;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
+  myGiftCardId: string | null;
+  participants: GroupPurchaseParticipantDto[];
+}
+
+export interface GroupPurchaseSummaryDto {
+  id: string;
+  productName: string;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
 }
 
 export interface SalesOverviewDto {

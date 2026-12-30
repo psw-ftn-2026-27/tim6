@@ -1,0 +1,180 @@
+// 1cqw is one percent of this square's width, the unit in which the dots are laid out.
+// The square follows the window's height, so the whole drawing fits on a laptop screen at once.
+:host {
+  container-type: inline-size;
+  display: block;
+  margin-inline: auto;
+  max-width: clamp(18rem, 65vh, 28rem);
+  width: 100%;
+}
+
+.circles {
+  aspect-ratio: 1;
+  position: relative;
+}
+
+.circle,
+.dot,
+.inner-name {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.circle {
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  border-radius: 50%;
+}
+
+.circle--outer {
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--color-surface),
+    color-mix(in srgb, var(--color-accent) 11%, var(--color-surface))
+  );
+  box-shadow: 0 var(--space-3) var(--space-6)
+    color-mix(in srgb, var(--color-accent) 14%, transparent);
+  width: 100%;
+}
+
+.circle--inner {
+  background: radial-gradient(
+    circle at 50% 30%,
+    color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)),
+    color-mix(in srgb, var(--color-accent) 30%, var(--color-surface))
+  );
+  box-shadow: 0 var(--space-2) var(--space-5)
+    color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.inner-name,
+.outer-name {
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.inner-name__count {
+  display: block;
+  font-size: var(--font-size-lg);
+}
+
+// The name of the outer circle sits on its upper edge.
+.outer-name {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, var(--color-surface));
+  border-radius: var(--radius-full);
+  left: 50%;
+  padding: var(--space-1) var(--space-3);
+  position: absolute;
+  top: 0;
+  translate: -50% -50%;
+}
+
+.dot {
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  height: calc(var(--dot-size) * 1cqw);
+  padding: 0;
+  width: calc(var(--dot-size) * 1cqw);
+}
+
+.dot__face {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
+  border-radius: 50%;
+  box-shadow: 0 1px var(--space-1) color-mix(in srgb, var(--color-accent) 25%, transparent);
+  color: var(--color-accent);
+  display: flex;
+  // The letter follows the size of its dot.
+  font-size: calc(var(--dot-size) * 0.45cqw);
+  font-weight: 600;
+  height: 100%;
+  justify-content: center;
+  line-height: 1;
+}
+
+.dot--returning .dot__face {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.dot:focus-visible {
+  outline-offset: 3px;
+}
+
+// Above the neighbouring dots, so they do not cover the email.
+.dot:hover,
+.dot:focus-visible {
+  z-index: 1;
+}
+
+.dot:hover .dot__face,
+.dot[aria-pressed='true'] .dot__face {
+  transform: scale(1.15);
+}
+
+.dot[aria-pressed='true'] .dot__face {
+  background: var(--color-text);
+  border-color: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-accent);
+  color: var(--color-surface);
+}
+
+// The email opens toward the middle of the drawing and is at most half as wide, so it always fits.
+.dot__email {
+  background: var(--color-text);
+  border-radius: var(--radius);
+  bottom: calc(100% + var(--space-2));
+  color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  left: 0;
+  max-width: 50cqw;
+  overflow-wrap: anywhere;
+  padding: var(--space-1) var(--space-2);
+  pointer-events: none;
+  position: absolute;
+  text-align: left;
+  visibility: hidden;
+  width: max-content;
+}
+
+.dot__email--left {
+  left: auto;
+  right: 0;
+}
+
+.dot:hover .dot__email,
+.dot:focus-visible .dot__email {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .circle,
+  .dot {
+    animation: arrive 400ms ease-out backwards;
+  }
+
+  .dot {
+    animation-delay: 150ms;
+  }
+
+  .dot__face {
+    transition: transform 150ms ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}

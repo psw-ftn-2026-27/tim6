@@ -18,5 +18,12 @@ internal sealed class ConversationRepository : IConversationRepository
             conversation.Participants.Any(participant => participant.UserId == firstUserId) &&
             conversation.Participants.Any(participant => participant.UserId == secondUserId));
 
+    public Task<List<Conversation>> GetDirectWithUsersAsync(Guid userId, List<Guid> otherUserIds) =>
+        _dbContext.Conversations.Where(conversation =>
+            conversation.Context.Type == "direct" &&
+            conversation.Participants.Any(participant => participant.UserId == userId) &&
+            conversation.Participants.Any(participant => otherUserIds.Contains(participant.UserId)))
+            .ToListAsync();
+
     public void Add(Conversation conversation) => _dbContext.Conversations.Add(conversation);
 }

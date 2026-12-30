@@ -18,6 +18,12 @@ internal sealed class GiftCardRepository : IGiftCardRepository
         return _dbContext.GiftCards.FirstOrDefaultAsync(giftCard => giftCard.Id == id);
     }
 
+    public Task<List<GiftCard>> GetByIdsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        var idList = ids.ToList();
+        return _dbContext.GiftCards.Where(giftCard => idList.Contains(giftCard.Id)).ToListAsync();
+    }
+
     public void Add(GiftCard giftCard)
     {
         _dbContext.GiftCards.Add(giftCard);

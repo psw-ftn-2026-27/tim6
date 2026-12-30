@@ -93,7 +93,7 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Percentage")
+                    b.Property<int?>("Percentage")
                         .HasColumnType("integer");
 
                     b.PrimitiveCollection<Guid[]>("ProductIds")
@@ -144,6 +144,49 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.HasIndex("SenderId");
 
                     b.ToTable("GiftCards", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.GroupPurchases.GroupPurchase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Deadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganizerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GroupPurchases", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.GroupPurchases.Participant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupPurchaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupPurchaseId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("GroupPurchaseParticipants", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.Products.Product", b =>
@@ -206,6 +249,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("RegularPrice")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -380,8 +426,79 @@ namespace Payment.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("DiscountId");
                         });
 
+                    b.OwnsOne("Payment.Domain.Discounts.DiscountTiers", "Tiers", b1 =>
+                        {
+                            b1.Property<Guid>("DiscountId");
+
+                            b1.Property<int>("RemainingPercentage");
+
+                            b1.HasKey("DiscountId");
+
+                            b1.ToTable("Discounts", "payment");
+
+                            b1
+                                .ToJson("Tiers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DiscountId");
+
+                            b1.OwnsMany("Payment.Domain.Discounts.DiscountTier", "Items", b2 =>
+                                {
+                                    b2.Property<Guid>("DiscountTiersDiscountId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<int>("BuyerCount");
+
+                                    b2.Property<int>("Percentage");
+
+                                    b2.HasKey("DiscountTiersDiscountId", "__synthesizedOrdinal");
+
+                                    b2.ToTable("Discounts", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("DiscountTiersDiscountId");
+                                });
+
+                            b1.Navigation("Items");
+                        });
+
                     b.Navigation("Period")
                         .IsRequired();
+
+                    b.Navigation("Tiers");
+                });
+
+            modelBuilder.Entity("Payment.Domain.GroupPurchases.Participant", b =>
+                {
+                    b.HasOne("Payment.Domain.GroupPurchases.GroupPurchase", null)
+                        .WithMany("Participants")
+                        .HasForeignKey("GroupPurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Payment.Domain.GroupPurchases.Share", "Share", b1 =>
+                        {
+                            b1.Property<Guid>("ParticipantId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid?>("GiftCardId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("ParticipantId");
+
+                            b1.ToTable("GroupPurchaseParticipants", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ParticipantId");
+                        });
+
+                    b.Navigation("Share");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Payment", b =>
@@ -409,6 +526,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.GroupPurchases.GroupPurchase", b =>
+                {
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>

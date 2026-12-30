@@ -1,21 +1,24 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
 import { CollectionTag, CollectionTourDto, PublicCollectionDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { collectionTags } from '../../travel-collection-authoring/collection-card/collection-card';
 import { PublicCollectionCard } from '../public-collection-card/public-collection-card';
 
 const PAGE_SIZE = 20;
 
 @Component({
-  imports: [FormField, PublicCollectionCard, RouterLink],
+  imports: [FormField, PublicCollectionCard, SocialMenu],
   selector: 'app-collection-list',
   styleUrl: './collection-list.scss',
   templateUrl: './collection-list.html',
 })
 export class CollectionList {
+  protected readonly auth = inject(Auth);
+
   protected readonly collectionTags = collectionTags;
 
   // The tours that have at least one published collection, for the tour filter.

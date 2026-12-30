@@ -1,0 +1,33 @@
+.members,
+.announcements {
+  margin-top: var(--space-6);
+}
+
+// The circles on the left and the selected member on the right. The right column stays in place
+// while nobody is selected, so the circles do not move under the mouse after a click.
+.members__content {
+  align-items: center;
+  display: grid;
+  gap: var(--space-5);
+  // Room for the name on the upper edge of the outer circle.
+  margin-top: var(--space-5);
+  grid-template-columns: minmax(0, 1fr) 18rem;
+}
+
+.members__hint {
+  color: var(--color-text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+.pages {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
+@media (max-width: 52rem) {
+  .members__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

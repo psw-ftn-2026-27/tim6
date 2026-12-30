@@ -1,0 +1,117 @@
+<app-social-menu topic="trips" [user]="auth.user()" />
+
+<div class="stack">
+  <p><a [routerLink]="['/social/trips', id()]">Back to trip</a></p>
+
+  @if (schedule.isLoading() && !schedule.hasValue()) {
+    <p>Loading schedule...</p>
+  } @else if (schedule.error()) {
+    @if (schedule.statusCode() === 404) {
+      <p class="error">Trip not found.</p>
+    } @else {
+      <p class="error">Could not load the schedule.</p>
+    }
+  } @else {
+    @if (schedule.value(); as scheduleDto) {
+      <h1>Schedule</h1>
+      <p>
+        {{ scheduleDto.startDate | date: 'dd.MM.yyyy.' }} –
+        {{ scheduleDto.endDate | date: 'dd.MM.yyyy.' }}
+      </p>
+
+      <div class="columns">
+        <section class="calendar-column">
+          <h2>Calendar</h2>
+          <app-schedule-calendar
+            [startDate]="scheduleDto.startDate"
+            [endDate]="scheduleDto.endDate"
+            [activities]="scheduleDto.scheduledActivities"
+            [canEdit]="canEdit()"
+            [openProposalId]="openProposalId()"
+            [pending]="pending()"
+            [formError]="formError()"
+            [removeError]="removeError()"
+            (openForm)="openForm($event)"
+            (move)="moveActivity($event)"
+            (cancelForm)="closeForm()"
+            (remove)="removeActivity($event)"
+          />
+        </section>
+
+        <section class="proposals-column card">
+          <h2>Unscheduled proposals</h2>
+          <app-unscheduled-proposals
+            [proposals]="scheduleDto.unscheduledProposals"
+            [startDate]="scheduleDto.startDate"
+            [endDate]="scheduleDto.endDate"
+            [canEdit]="canEdit()"
+            [openProposalId]="openProposalId()"
+            [pending]="pending()"
+            [formError]="formError()"
+            (openForm)="openForm($event)"
+            (schedule)="scheduleActivity($event)"
+            (cancelForm)="closeForm()"
+          />
+        </section>
+      </div>
+
+      <section class="stack">
+        <h2>Map</h2>
+        <div class="actions" role="group" aria-label="Activities on the map">
+          <button
+            class="button"
+            type="button"
+            [class.button--primary]="mapFilter() === 'all'"
+            [attr.aria-pressed]="mapFilter() === 'all'"
+            (click)="mapFilter.set('all')"
+          >
+            All
+          </button>
+          <button
+            class="button"
+            type="button"
+            [class.button--primary]="mapFilter() === 'proposed'"
+            [attr.aria-pressed]="mapFilter() === 'proposed'"
+            (click)="mapFilter.set('proposed')"
+          >
+            Proposed
+          </button>
+          <button
+            class="button"
+            type="button"
+            [class.button--primary]="mapFilter() === 'scheduled'"
+            [attr.aria-pressed]="mapFilter() === 'scheduled'"
+            (click)="mapFilter.set('scheduled')"
+          >
+            Scheduled
+          </button>
+        </div>
+
+        <app-geographic-map
+          [pins]="pins()"
+          [center]="mapCenter()"
+          (pinSelected)="selectedPinId.set($event)"
+        />
+
+        @if (selectedScheduled(); as activity) {
+          <div class="card">
+            <h3>{{ activity.name ?? 'Unknown tour' }}</h3>
+            <p class="meta">
+              <span class="badge badge--accent">Scheduled</span>
+              {{ activity.date | date: 'dd.MM.yyyy.' }} at {{ activity.startTime.slice(0, 5) }}
+            </p>
+          </div>
+        }
+        @if (selectedProposed(); as proposal) {
+          <div class="card">
+            <h3>{{ proposal.name ?? 'Unknown tour' }}</h3>
+            <p class="meta"><span class="badge">Proposed</span></p>
+          </div>
+        }
+        @if (pins().length > 0 && !selectedScheduled() && !selectedProposed()) {
+          <p class="meta">Click a pin to see the activity.</p>
+        }
+      </section>
+    }
+  }
+</div>

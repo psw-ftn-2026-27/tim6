@@ -16,8 +16,20 @@
     </p>
   }
 
-  @if (error()) {
-    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  @if (zoneSuggestionError()) {
+    <p class="notice notice--danger" role="alert">{{ zoneSuggestionError() }}</p>
+  } @else if (zoneSuggestion.hasValue()) {
+    <p class="actions">
+      <button class="button" type="button" (click)="useZoneSuggestion(zoneSuggestion.value())">
+        Use suggestion
+      </button>
+      <span class="meta">
+        {{ zoneSuggestion.value().difficulty ?? 'No difficulty' }},
+        {{
+          zoneSuggestion.value().tags.length > 0 ? zoneSuggestion.value().tags.join(', ') : 'no tags'
+        }}
+      </span>
+    </p>
   }
 
   <form class="stack" (submit)="submit($event)">
@@ -76,6 +88,10 @@
         }
       </div>
     </div>
+
+    @if (error()) {
+      <p class="notice notice--danger" role="alert">{{ error() }}</p>
+    }
 
     <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
       Create

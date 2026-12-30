@@ -1,18 +1,21 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ReceivedClubInvitationDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ClubReading } from '../club-reading';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, SocialMenu],
   selector: 'app-my-invitations',
   styleUrl: './my-invitations.scss',
   templateUrl: './my-invitations.html',
 })
 export class MyInvitations {
   private readonly clubReading = inject(ClubReading);
+  protected readonly auth = inject(Auth);
 
   protected readonly invitations = httpResource<ReceivedClubInvitationDto[]>(
     () => '/api/social/clubs/invitations',

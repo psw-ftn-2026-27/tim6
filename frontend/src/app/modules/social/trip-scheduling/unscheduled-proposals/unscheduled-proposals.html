@@ -1,0 +1,29 @@
+@if (proposals().length === 0) {
+  <p class="meta">No unscheduled proposals.</p>
+} @else {
+  <ul class="proposals">
+    @for (proposal of proposals(); track proposal.proposalId) {
+      <li class="stack">
+        <h3>{{ proposal.name ?? 'Unknown tour' }}</h3>
+        <p class="meta">Votes: {{ proposal.voteCount }}</p>
+        @if (proposal.latitude === null) {
+          <p class="meta">No point on the map</p>
+        }
+        @if (canEdit()) {
+          <app-schedule-form
+            buttonText="Add to schedule"
+            [proposalId]="proposal.proposalId"
+            [startDate]="startDate()"
+            [endDate]="endDate()"
+            [open]="openProposalId() === proposal.proposalId"
+            [pending]="pending()"
+            [error]="formError()"
+            (openForm)="openForm.emit(proposal.proposalId)"
+            (save)="schedule.emit($event)"
+            (cancelForm)="cancelForm.emit()"
+          />
+        }
+      </li>
+    }
+  </ul>
+}

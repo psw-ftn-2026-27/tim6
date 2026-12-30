@@ -1,0 +1,30 @@
+<div class="stack">
+  @for (announcement of announcements(); track announcement.id) {
+    <article class="card">
+      <h3 class="tour-name">{{ announcement.tourName ?? 'An unknown tour' }}</h3>
+      <p class="meta">Sent {{ announcement.sentAt | date: 'mediumDate' }}</p>
+      <p class="text">{{ announcement.text }}</p>
+
+      <dl class="effect">
+        <div>
+          <dt class="meta">Received</dt>
+          <dd class="effect__count">{{ announcement.receivedCount }}</dd>
+        </div>
+        <div>
+          <dt class="meta">Read</dt>
+          <dd class="effect__count">{{ announcement.readCount }}</dd>
+        </div>
+        <div>
+          <dt class="meta">Started the tour after reading</dt>
+          <dd class="effect__count">{{ announcement.startedCount }}</dd>
+        </div>
+        <div>
+          <dt class="meta">Completed the tour after reading</dt>
+          <dd class="effect__count">{{ announcement.completedCount }}</dd>
+        </div>
+      </dl>
+    </article>
+  } @empty {
+    <div class="empty"><p>You have not announced any tours yet.</p></div>
+  }
+</div>

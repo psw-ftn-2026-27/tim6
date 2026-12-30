@@ -15,5 +15,10 @@ internal static class DiscountConfiguration
     {
         builder.PrimitiveCollection(discount => discount.ProductIds);
         builder.OwnsOne(discount => discount.Period);
+        builder.OwnsOne(discount => discount.Tiers, tiers =>
+        {
+            tiers.ToJson();
+            tiers.OwnsMany(discountTiers => discountTiers.Items);
+        });
     }
 }

@@ -2,9 +2,10 @@ import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ReceivedFollowRequestDto, SentFollowRequestDto } from '../../api/social-api-types';
-import { FollowTabs } from '../follow-tabs/follow-tabs';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { Following } from '../following';
 
 interface FollowRequestRow {
@@ -16,13 +17,14 @@ interface FollowRequestRow {
 }
 
 @Component({
-  imports: [DatePipe, FollowTabs, FormField],
+  imports: [DatePipe, FormField, SocialMenu],
   selector: 'app-follow-requests',
   styleUrl: './follow-requests.scss',
   templateUrl: './follow-requests.html',
 })
 export class FollowRequests {
   private readonly following = inject(Following);
+  protected readonly auth = inject(Auth);
 
   protected readonly sent = httpResource<SentFollowRequestDto[]>(
     () => '/api/social/follows/requests/sent',

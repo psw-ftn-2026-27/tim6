@@ -1,4 +1,4 @@
-<section class="conversation stack" aria-label="Conversation">
+<section class="conversation card stack" aria-label="Conversation">
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
@@ -14,35 +14,125 @@
     </button>
   }
 
-  <ol class="messages">
+  <ol class="messages" [class.messages--spaced]="canAttach()">
     @for (message of messages(); track message.id) {
-      <li class="message" [class.message--mine]="message.authorId === currentUserId()">
-        <div class="message__heading">
-          <strong>{{ message.authorLabel }}</strong>
-          <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'short' }}</time>
-        </div>
-        @if (message.isDeleted) {
-          <p class="deleted">Message was deleted</p>
+      @if (
+        $index === 0 ||
+        (message.createdAt | date: 'mediumDate') !==
+          (messages()[$index - 1].createdAt | date: 'mediumDate')
+      ) {
+        <li class="day">
+          <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'mediumDate' }}</time>
+        </li>
+      }
+      <li
+        class="message"
+        [class.message--mine]="message.authorId === currentUserId()"
+        [class.message--continued]="message.authorId === messages()[$index - 1]?.authorId"
+      >
+        @if (showAuthors() && message.authorId !== currentUserId()) {
+          <strong class="message__author">{{ message.authorLabel }}</strong>
+        }
+        @if (!message.isDeleted && message.canEdit && editingMessageId() === message.id) {
+          <form class="edit-form" (submit)="submitEdit($event, message.id)">
+            <div class="field">
+              <label class="visually-hidden" for="edit-message">Edit message</label>
+              <textarea
+                id="edit-message"
+                rows="2"
+                [formField]="editForm.content"
+                (keydown.enter)="saveOnEnter($event, message.id)"
+                (keydown.escape)="cancelOnEscape($event)"
+              ></textarea>
+              @for (validationError of editForm.content().errors(); track $index) {
+                <p class="error">{{ validationError.message }}</p>
+              }
+            </div>
+            <div class="actions">
+              <button class="button" type="button" [disabled]="pending()" (click)="editingMessageId.set(null)">Cancel</button>
+              <button class="button button--primary" type="submit" [disabled]="!editForm().valid() || pending()">Save</button>
+            </div>
+          </form>
         } @else {
-          <p>{{ message.content }}</p>
-          @if (message.canDelete) {
-            @if (confirmingMessageId() === message.id) {
-              <p>Are you sure you want to delete this message?</p>
-              <div class="actions">
-                <button class="button" type="button" [disabled]="pending()" (click)="confirmingMessageId.set(null)">Cancel</button>
-                <button class="button button--primary" type="button" [disabled]="pending()" (click)="confirmDelete()">Confirm deletion</button>
-              </div>
+          <div class="message__row">
+            @if (message.isDeleted) {
+              <p class="bubble bubble--deleted">Message was deleted</p>
             } @else {
-              <button
-                class="button"
-                type="button"
-                [disabled]="pending()"
-                (click)="requestDelete(message.id)"
-              >
-                Delete message
-              </button>
+              <p class="bubble">{{ message.content }}</p>
+              @if (message.canDelete && confirmingMessageId() !== message.id) {
+                <button
+                  class="icon-button"
+                  type="button"
+                  title="Delete message"
+                  aria-label="Delete message"
+                  [disabled]="pending()"
+                  (click)="requestDelete(message.id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                </button>
+              }
+              @if (message.canEdit && confirmingMessageId() !== message.id) {
+                <button
+                  class="icon-button"
+                  type="button"
+                  title="Edit message"
+                  aria-label="Edit message"
+                  [disabled]="pending()"
+                  (click)="startEdit(message)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                </button>
+              }
             }
-          }
+          </div>
+        }
+        @if (!message.isDeleted && message.attachment; as attachment) {
+          <div class="attachment">
+            <span class="meta">{{ attachment.type }}</span>
+            @if (attachment.isAvailable) {
+              <strong>{{ attachment.name }}</strong>
+              <p class="attachment__description">{{ attachment.description }}</p>
+              <a [routerLink]="attachment.link">{{ attachment.type === 'Tour' ? 'Open tour' : 'Open blog' }}</a>
+            } @else {
+              <p class="meta">This content is no longer available.</p>
+            }
+          </div>
+        }
+        <!-- One line for a run of messages by the same author, in the same minute and with the same status. -->
+        @if (
+          $last ||
+          messages()[$index + 1].authorId !== message.authorId ||
+          (messages()[$index + 1].createdAt | date: 'yyyyMMddHHmm') !==
+            (message.createdAt | date: 'yyyyMMddHHmm') ||
+          (readMessageIds() !== null &&
+            message.authorId === currentUserId() &&
+            (messages()[$index + 1].isDeleted !== message.isDeleted ||
+              readMessageIds()?.includes(messages()[$index + 1].id) !==
+                readMessageIds()?.includes(message.id)))
+        ) {
+          <div class="message__info meta">
+            <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'shortTime' }}</time>
+            @if (message.isEdited && !message.isDeleted) {
+              <span>edited</span>
+            }
+            @if (readMessageIds(); as readIds) {
+              @if (!message.isDeleted && message.authorId === currentUserId()) {
+                <span>{{ readIds.includes(message.id) ? 'Read' : 'Sent' }}</span>
+              }
+            }
+          </div>
+        } @else if (message.isEdited && !message.isDeleted) {
+          <!-- The mark belongs to its own message, so it is shown even without the time line. -->
+          <div class="message__info meta">
+            <span>edited</span>
+          </div>
+        }
+        @if (!message.isDeleted && message.canDelete && confirmingMessageId() === message.id) {
+          <p class="message__question">Are you sure you want to delete this message?</p>
+          <div class="actions">
+            <button class="button" type="button" [disabled]="pending()" (click)="confirmingMessageId.set(null)">Cancel</button>
+            <button class="button button--danger" type="button" [disabled]="pending()" (click)="confirmDelete()">Confirm deletion</button>
+          </div>
         }
         @if (message.moderationTarget; as participant) {
           <div class="message__moderation">
@@ -74,22 +164,76 @@
     <p class="error">You are muted{{ muteDescription() ? ' ' + muteDescription() : '' }}.</p>
   }
 
-  <form class="composer" (submit)="submit($event)">
-    <div class="field">
-      <label for="conversation-message">Message</label>
-      <textarea id="conversation-message" rows="3" [formField]="messageForm.content"></textarea>
-      @if (messageForm.content().touched()) {
-        @for (validationError of messageForm.content().errors(); track $index) {
-          <p class="error">{{ validationError.message }}</p>
-        }
+  @if (composerNotice(); as notice) {
+    <p class="notice">{{ notice }}</p>
+  } @else {
+    @if (canAttach() && pickingAttachment()) {
+      <app-attachment-picker
+        [options]="attachmentOptions()"
+        [pageCount]="attachmentPageCount()"
+        [loading]="attachmentsLoading()"
+        [failed]="attachmentsFailed()"
+        [pending]="pending()"
+        (searchOptions)="searchAttachments.emit($event)"
+        (choose)="chooseAttachment($event)"
+        (closePicker)="pickingAttachment.set(false)"
+      />
+    }
+
+    <form class="composer" [class.composer--attachable]="canAttach()" (submit)="submit($event)">
+      @if (chosenAttachment(); as chosen) {
+        <div class="chosen-attachment">
+          <span class="meta">{{ chosen.type }}</span>
+          <span class="chosen-attachment__name">{{ chosen.name }}</span>
+          <button
+            class="icon-button"
+            type="button"
+            title="Remove attachment"
+            aria-label="Remove attachment"
+            [disabled]="pending()"
+            (click)="attachmentChanged.emit(null)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
       }
-    </div>
-    <button
-      class="button button--primary"
-      type="submit"
-      [disabled]="!messageForm().valid() || pending() || isMuted()"
-    >
-      Send
-    </button>
-  </form>
+      <div class="field composer__field">
+        <label class="visually-hidden" for="conversation-message">Message</label>
+        <textarea
+          id="conversation-message"
+          rows="1"
+          [formField]="messageForm.content"
+          (keydown.enter)="sendOnEnter($event)"
+        ></textarea>
+        <!-- Leaving the untouched field to pick an attachment is not an attempt to send. -->
+        @if (
+          messageForm.content().touched() &&
+          (!canAttach() || (messageForm.content().dirty() && !pickingAttachment()))
+        ) {
+          @for (validationError of messageForm.content().errors(); track $index) {
+            <p class="error">{{ validationError.message }}</p>
+          }
+        }
+      </div>
+      @if (canAttach() && chosenAttachment() === null) {
+        <!-- It stays while the picker is open, so keyboard focus is not lost. -->
+        <button
+          class="button"
+          type="button"
+          [attr.aria-expanded]="pickingAttachment()"
+          [disabled]="pending() || isMuted()"
+          (click)="pickingAttachment.set(!pickingAttachment())"
+        >
+          Add attachment
+        </button>
+      }
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!messageForm().valid() || pending() || isMuted()"
+      >
+        Send
+      </button>
+    </form>
+  }
 </section>
