@@ -8,6 +8,7 @@ name: pr-checks
 #   build           TVRDA   rešenje se prevodi i svi testovi prolaze
 #   coverage        TVRDA   pokrivenost novih izvršivih linija >= 70%
 #   maintainability MEKA    naš analizator (TT001–TT009) na dirnutom kodu
+#   style-check     MEKA    odstupanja od zajedničkog izgleda na dirnutom klijentu
 #
 # PR prema main (development u main) se ovde ne proverava; build i testove za njega radi ci.yml.
 
@@ -248,10 +249,51 @@ jobs:
           name: part-maintainability
           path: maintainability.json
 
+  # Nijedan korak ne obara posao: kada provera ne uspe, komentar piše da nije izmereno.
+  style-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Checkout CI scripts
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          path: _ci
+          sparse-checkout: /.github/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        continue-on-error: true
+        with:
+          node-version: 22
+
+      - name: Check style
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/style-check/style-check.mjs --base "origin/$BASE_REF" --json style-check.json
+
+      - name: Annotate changed lines
+        continue-on-error: true
+        run: python3 "$SCRIPTS/pr-checks/style_annotations.py"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          name: part-style-check
+          path: style-check.json
+
   report:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: [build, template, description, coverage, maintainability]
+    needs: [build, template, description, coverage, maintainability, style-check]
     if: ${{ !cancelled() }}
     steps:
       - name: Checkout CI scripts
@@ -270,6 +312,8 @@ jobs:
         env:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
         run: python3 "$SCRIPTS/pr-checks/compose_comment.py"
 
       - name: Post comment

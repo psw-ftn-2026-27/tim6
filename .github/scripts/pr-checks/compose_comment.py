@@ -1,4 +1,5 @@
-import json, math, os
+import html, json, math, os, re
+from urllib.parse import quote
 
 def load(name, default):
     p = os.path.join("parts", name)
@@ -12,6 +13,7 @@ tpl = load("template.json", {"status": "error", "errors": [], "ptype": None})
 dsc = load("description.json", {"status": "skip", "suspects": []})
 cov = load("coverage.json", {"status": "error", "threshold": 0.7})
 mnt = load("maintainability.json", {"status": "error", "methods": [], "classes": [], "thresholds": {}})
+stl = load("style-check.json", {"status": "error"})
 
 MARK = {"ok": "✅", "suspect": "🟡", "critical": "🔴"}
 
@@ -74,6 +76,16 @@ elif nm or nc:
 else:
     mnt_txt = "✅ nema prekršaja"
 
+stl_new, stl_justified = stl.get("findings", []), stl.get("justified", [])
+if stl["status"] == "error":
+    stl_txt = "⚠️ nije izmereno (greška u alatu), ne blokira"
+elif stl.get("frontendChanged") is False:
+    stl_txt = "✅ nema izmena na klijentu"
+elif stl_new:
+    stl_txt = "⚠️ " + plural(len(stl_new), "novo odstupanje", "nova odstupanja", "novih odstupanja")
+else:
+    stl_txt = "✅ nema novih odstupanja"
+
 sonar_key = os.environ.get("SONAR_PROJECT_KEY", "").strip()
 sonar_txt = ""
 if sonar_key:
@@ -97,7 +109,8 @@ out += ["| Provera | Status |", "|---|---|",
         f"| Šablon PRa | {tpl_txt} |",
         f"| Sadržaj opisa | {dsc_txt} |",
         f"| Pokrivenost novog koda | {cov_txt} |",
-        f"| Lakoća održavanja | {mnt_txt}{sonar_txt} |", ""]
+        f"| Lakoća održavanja | {mnt_txt}{sonar_txt} |",
+        f"| Doslednost izgleda | {stl_txt} |", ""]
 
 if bld["status"] in ("build", "tests"):
     naslov = ("### ❌ Projekat se ne prevodi, spajanje je blokirano"
@@ -228,6 +241,61 @@ if nm or nc:
                 out.append(f"| {k.upper()} | {v[0]} | {v[1]} | {names.get(k,'')} |")
         out.append("")
 
+# Nalazi i razlozi sadrže tekst iz koda studenata, pa ovde ne sme da postane Markdown, HTML ili @pominjanje.
+def one_line(text):
+    flat = " ".join(str(text).split())
+    return flat if len(flat) <= 500 else flat[:500] + "…"
+
+def as_code(text):
+    flat = one_line(text).replace("`", "'")
+    return f"`{flat}`" if flat else ""
+
+def as_plain(text):
+    escaped = re.sub(r"([\\*_~|#\[\]])", r"\\\1", html.escape(text, quote=False))
+    return escaped.replace("@", "@\u200b")
+
+def as_text(text):
+    # Provera piše kod između obrnutih navodnika, pa je svaki drugi deo kod.
+    return "".join(as_code(part) if i % 2 else as_plain(part)
+                   for i, part in enumerate(one_line(text).split("`")))
+
+def guide_link(path):
+    root = f"{os.environ.get('GITHUB_SERVER_URL', '')}/{os.environ.get('GITHUB_REPOSITORY', '')}"
+    return f"[Uputstvo]({root}/blob/{os.environ.get('HEAD_SHA', '')}/{quote(path)})"
+
+def local_command():
+    # Lokalna provera poredi sa development, pa se druga ciljna grana navodi.
+    base = os.environ.get("BASE_REF") or "development"
+    return "npm run check:style" + ("" if base == "development" else f" -- --base origin/{base}")
+
+if stl["status"] != "error" and any(stl["counts"].values()):
+    shown = stl_new[:10]
+    counts = stl["counts"]
+    out += [f"### {'⚠️' if stl_new else '✅'} Doslednost izgleda (savetodavno, ne blokira)", "",
+            f"Nova odstupanja: **{counts['new']}** (prikazano {len(shown)}) · "
+            f"zatečena: {counts['existing']} · opravdana: {counts['justified']}", ""]
+    if shown:
+        out += ["**Nova odstupanja**", ""]
+        for f in shown:
+            note = f" **Napomena:** {as_text(f['note'])}." if f.get("note") else ""
+            place = as_code(f"{f['file']}:{f['line']}")
+            out.append(f"- {place}: {as_text(f['noticed'])}. Koristi {as_text(f['use'])}.{note} "
+                       f"{guide_link(f['guide'])}")
+        out.append("")
+        rest = len(stl_new) - len(shown)
+        if rest:
+            out += [f"Nije prikazano još {rest}. Sva nova odstupanja vidiš lokalno, iz direktorijuma `frontend`: "
+                    f"{as_code(local_command())}.", ""]
+    if stl_justified:
+        out += ["**Opravdana odstupanja koja ovaj PR dodaje ili menja**", ""]
+        out += [f"- {as_code(str(j['file']) + ':' + str(j['line']))}: {as_code(j['reason'])}" for j in stl_justified]
+        out.append("")
+    if shown:
+        out += ["> Ako je odstupanje opravdano, na liniju iznad njega upiši komentar "
+                "`style-exception: <razlog>`.", ""]
+elif stl["status"] == "error" and stl.get("reason"):
+    out += ["### ⚠️ Doslednost izgleda nije izmerena (ne blokira)", "", as_text(stl["reason"]), ""]
+
 out += ["### 👀 Za recenzenta", "",
         "Revizija pokriva tri aspekta kvaliteta softvera, ovim redom:", "",
         "1. **Funkcionalna pogodnost (ispunjenost zahteva):** da li se rešenje ponaša onako kako "
@@ -251,7 +319,9 @@ out += ["### 👀 Za recenzenta", "",
         "samo otežava. Metoda koja u sebi radi i proveru podataka i obračun i upis ima previše "
         "odgovornosti. Tu nam dužina signalizira tri odgovornosti spojene na jednom mestu.", "",
         "Ako PR menja frontend, u sekciji **Frontend** proveri menjane datoteke, timske konvencije, "
-        "nazive identifikatora i veličinu i složenost klasa, komponenti i funkcija.", "",
+        "nazive identifikatora i veličinu i složenost klasa, komponenti i funkcija. "
+        "Ako postoji odeljak **Doslednost izgleda**, proveri u kodu razloge za opravdana odstupanja, a za svako "
+        "preostalo novo odstupanje traži ispravku ili upisan razlog.", "",
         "Komentare ostavljaj tako da autoru bude jasno šta je dobro, a šta treba unaprediti. "
         "Dobra revizija obično sadrži tri vrste komentara:", "",
         "1. **Nedostatak sa smernicom:** šta nije u redu, predlog kako bi moglo bolje, "
