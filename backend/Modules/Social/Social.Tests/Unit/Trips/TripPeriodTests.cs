@@ -14,4 +14,20 @@ public class TripPeriodTests
 
         creation.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Period_can_last_thirty_days_with_the_first_and_the_last_day_included()
+    {
+        var creation = () => new TripPeriod(new DateOnly(2031, 5, 10), new DateOnly(2031, 6, 8));
+
+        creation.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Period_cannot_last_thirty_one_days()
+    {
+        var creation = () => new TripPeriod(new DateOnly(2031, 5, 10), new DateOnly(2031, 6, 9));
+
+        creation.Should().Throw<DomainException>();
+    }
 }

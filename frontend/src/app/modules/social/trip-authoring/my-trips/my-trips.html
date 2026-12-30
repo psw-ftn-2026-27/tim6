@@ -58,6 +58,7 @@
                 id="end-date"
                 type="date"
                 [min]="earliestEndDate()"
+                [max]="latestEndDate()"
                 [formField]="editForm.endDate"
               />
               @if (editForm.endDate().touched() || editForm.endDate().value() !== '') {
