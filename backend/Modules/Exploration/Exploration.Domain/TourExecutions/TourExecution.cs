@@ -101,6 +101,22 @@ public sealed class TourExecution : AggregateRoot
         LastActivityAt = now;
     }
 
+    public TimeSpan GetDuration(DateTime now)
+    {
+        // An execution stored before periods were recorded counts as a single one.
+        if (_activePeriods.Count == 0)
+        {
+            return (EndedAt ?? now) - StartedAt;
+        }
+
+        var duration = TimeSpan.Zero;
+        foreach (var period in _activePeriods)
+        {
+            duration += (period.End ?? now) - period.Start;
+        }
+        return duration;
+    }
+
     public KeyPointStatus GetKeyPointStatus(Guid keyPointId, DateTime now, bool isLatestForTour)
     {
         if (_completedKeyPoints.Any(completed => completed.KeyPointId == keyPointId))

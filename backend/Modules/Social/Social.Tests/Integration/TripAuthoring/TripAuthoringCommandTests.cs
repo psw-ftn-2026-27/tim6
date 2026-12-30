@@ -131,6 +131,30 @@ public class TripAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Changing_the_dates_removes_only_activities_outside_them_and_keeps_proposals_and_votes()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var trip = TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember;
+        var remaining = ActivityProposalSeed.VineyardsInKarlovciVotedForByBothMembers;
+        var removed = ActivityProposalSeed.ChapelInKarlovciVotedForByBothMembers;
+        var proposalIds = ActivityProposalSeed.All
+            .Where(proposal => proposal.TripId == trip.Id)
+            .Select(proposal => proposal.Id);
+        var request = new UpdateTripDto(trip.Name, new DateOnly(2031, 8, 21), new DateOnly(2031, 8, 24));
+
+        var response = await client.PutAsJsonAsync($"/api/social/trips/{trip.Id}", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.TripSchedules.Single(schedule => schedule.TripId == trip.Id)
+            .Activities.Select(activity => activity.ProposalId).Should().Equal(remaining.Id);
+        assertContext.ActivityProposals.Where(proposal => proposal.TripId == trip.Id)
+            .Select(proposal => proposal.Id).Should().BeEquivalentTo(proposalIds);
+        assertContext.ActivityProposals.Single(proposal => proposal.Id == removed.Id)
+            .Votes.Should().BeEquivalentTo(removed.Votes);
+    }
+
+    [Fact]
     public async Task Another_users_trip_is_not_changed()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -217,6 +241,22 @@ public class TripAuthoringCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<SocialDbContext>();
         assertContext.Trips.Any(trip => trip.Id == tripId).Should().BeFalse();
         assertContext.ActivityProposals.Select(proposal => proposal.Id).Should().BeEquivalentTo(remainingProposalIds);
+    }
+
+    [Fact]
+    public async Task Deleted_trip_disappears_together_with_its_schedule()
+    {
+        var client = Factory.CreateClientFor(FollowSeed.SecondDemoExplorer, "explorer");
+        var tripId = TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id;
+        var remainingScheduleIds = TripScheduleSeed.All
+            .Where(schedule => schedule.TripId != tripId)
+            .Select(schedule => schedule.Id);
+
+        var response = await client.DeleteAsync($"/api/social/trips/{tripId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.TripSchedules.Select(schedule => schedule.Id).Should().BeEquivalentTo(remainingScheduleIds);
     }
 
     [Fact]

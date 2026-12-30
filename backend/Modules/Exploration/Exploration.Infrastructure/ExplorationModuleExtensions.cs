@@ -1,5 +1,6 @@
 using Exploration.Application;
 using Exploration.Application.CompletedTourSharing;
+using Exploration.Application.DemandInsight;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.QuestionnaireAnswers;
@@ -18,6 +19,7 @@ using Exploration.Application.TourReviewing;
 using Exploration.Application.TourReviews;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.RecordedPositions;
 using Exploration.Domain.TourExecutions;
@@ -83,6 +85,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
         services.AddScoped<PathDistanceCalculator>();
+        services.AddScoped<ExecutionStatisticsCalculator>();
         services.AddScoped<TourExecutionBrowsingQueries>();
         services.AddScoped<QuestionnaireResultsCalculator>();
         services.AddScoped<QuestionnaireAuthoringService>();
@@ -93,6 +96,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();
         services.AddScoped<CompletedTourSharingQueries>();
+        services.AddScoped<DemandAnalyzer>();
+        services.AddScoped<DemandInsightQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;

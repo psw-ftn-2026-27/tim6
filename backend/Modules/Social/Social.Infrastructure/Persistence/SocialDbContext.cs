@@ -10,6 +10,7 @@ using Social.Domain.Following;
 using Social.Domain.Stories;
 using Social.Domain.TravelCollections;
 using Social.Domain.Trips;
+using Social.Domain.TripSchedules;
 using Social.Infrastructure.Persistence.ActivityProposals;
 using Social.Infrastructure.Persistence.Audiences;
 using Social.Infrastructure.Persistence.Blogs;
@@ -20,6 +21,7 @@ using Social.Infrastructure.Persistence.Following;
 using Social.Infrastructure.Persistence.Stories;
 using Social.Infrastructure.Persistence.TravelCollections;
 using Social.Infrastructure.Persistence.Trips;
+using Social.Infrastructure.Persistence.TripSchedules;
 using Social.Infrastructure.Persistence.Conversations;
 using Shared.Domain.Conversations;
 
@@ -40,6 +42,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<TravelCollection> TravelCollections => Set<TravelCollection>();
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<ActivityProposal> ActivityProposals => Set<ActivityProposal>();
+    public DbSet<TripSchedule> TripSchedules => Set<TripSchedule>();
     public DbSet<AudienceMembership> AudienceMemberships => Set<AudienceMembership>();
     public DbSet<DeclinedAudienceOffer> DeclinedAudienceOffers => Set<DeclinedAudienceOffer>();
     public DbSet<AudienceAnnouncement> AudienceAnnouncements => Set<AudienceAnnouncement>();
@@ -57,6 +60,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureTravelCollections();
         builder.ConfigureTrips();
         builder.ConfigureActivityProposals();
+        builder.ConfigureTripSchedules();
         builder.ConfigureAudienceMemberships();
         builder.ConfigureDeclinedAudienceOffers();
         builder.ConfigureAudienceAnnouncements();

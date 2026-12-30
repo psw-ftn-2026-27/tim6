@@ -20,6 +20,7 @@ internal static class TripSeed
     public static readonly Trip ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers;
     public static readonly Trip SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember;
     public static readonly Trip SecondDemoExplorersLjubljanaTripThatTwoMembersLeft;
+    public static readonly Trip SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember;
 
     static TripSeed()
     {
@@ -50,6 +51,10 @@ internal static class TripSeed
         SecondDemoExplorersLjubljanaTripThatTwoMembersLeft.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.DemoExplorer, InvitedAt);
         SecondDemoExplorersLjubljanaTripThatTwoMembersLeft.AcceptInvitation(FollowSeed.DemoExplorer, CreatedOn);
         SecondDemoExplorersLjubljanaTripThatTwoMembersLeft.Leave(FollowSeed.DemoExplorer);
+
+        SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember = new(FollowSeed.SecondDemoExplorer, "Karlovci u avgustu", new Destination("Sremski Karlovci", 45.2028, 19.9336), new TripPeriod(new DateOnly(2031, 8, 20), new DateOnly(2031, 8, 24)), CreatedOn);
+        SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Invite(FollowSeed.SecondDemoExplorer, FollowSeed.ThirdDemoExplorer, InvitedAt);
+        SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.AcceptInvitation(FollowSeed.ThirdDemoExplorer, CreatedOn);
     }
 
     public static Trip[] All =>
@@ -63,6 +68,7 @@ internal static class TripSeed
         SecondDemoExplorersEndedSofiaTripWithThirdDemoExplorersInvitation,
         ThirdDemoExplorersLyonTripDuringParisTripWithTwoMembers,
         SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember,
-        SecondDemoExplorersLjubljanaTripThatTwoMembersLeft
+        SecondDemoExplorersLjubljanaTripThatTwoMembersLeft,
+        SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember
     ];
 }

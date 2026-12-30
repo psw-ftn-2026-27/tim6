@@ -455,6 +455,23 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("TravelCollections", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.TripSchedules.TripSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .IsUnique();
+
+                    b.ToTable("TripSchedules", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.Trips.Trip", b =>
                 {
                     b.Property<Guid>("Id")
@@ -868,6 +885,53 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Views");
+                });
+
+            modelBuilder.Entity("Social.Domain.TripSchedules.TripSchedule", b =>
+                {
+                    b.OwnsMany("Social.Domain.TripSchedules.ScheduledActivity", "Activities", b1 =>
+                        {
+                            b1.Property<Guid>("TripScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("ProposalId");
+
+                            b1.HasKey("TripScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TripSchedules", "social");
+
+                            b1
+                                .ToJson("Activities")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TripScheduleId");
+
+                            b1.OwnsOne("Social.Domain.TripSchedules.ActivityStart", "Start", b2 =>
+                                {
+                                    b2.Property<Guid>("ScheduledActivityTripScheduleId");
+
+                                    b2.Property<int>("ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.Property<DateOnly>("Date");
+
+                                    b2.Property<TimeOnly>("Time");
+
+                                    b2.HasKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.ToTable("TripSchedules", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Start")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("Social.Domain.Trips.Trip", b =>

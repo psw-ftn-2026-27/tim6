@@ -205,6 +205,24 @@ export interface TourExecutionDetailsDto {
   keyPoints: ExecutionKeyPointDto[];
 }
 
+export interface MyExecutionDto {
+  id: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startedAt: string;
+  durationInSeconds: number;
+  completionPercentage: number;
+}
+
+export interface ExecutionStatisticsDto {
+  completedTourCount: number;
+  abandonedTourCount: number;
+  completionPercentage: number | null;
+  totalKilometers: number;
+  averageCompletedDurationInSeconds: number | null;
+  favoriteTags: string[];
+}
+
 export type QuestionnaireStatus = 'Draft' | 'Published' | 'Closed';
 
 export interface QuestionnaireDto {
@@ -365,4 +383,42 @@ export interface TourNearLocationDto {
   price: number | null;
   distanceInMeters: number;
   nearestKeyPoint: LocationDto;
+}
+
+export interface DemandZoneDto {
+  row: number;
+  column: number;
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+export interface HighlightedZoneDto {
+  zone: DemandZoneDto;
+  searchCount: number;
+}
+
+export interface PriceRangeDto {
+  minimum: number | null;
+  maximum: number | null;
+}
+
+export interface DemandSummaryDto {
+  searchCount: number;
+  averageResultCount: number | null;
+  mostCommonDifficulties: TourDifficulty[];
+  mostCommonTags: string[];
+  mostCommonPriceRanges: PriceRangeDto[];
+}
+
+export interface WeeklyDemandDto {
+  weekStart: string;
+  searchCount: number;
+}
+
+export interface ZoneDemandDto {
+  zone: DemandZoneDto;
+  summary: DemandSummaryDto;
+  weeks: WeeklyDemandDto[];
 }
