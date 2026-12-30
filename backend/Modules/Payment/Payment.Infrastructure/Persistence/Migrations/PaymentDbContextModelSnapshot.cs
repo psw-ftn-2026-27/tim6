@@ -501,48 +501,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Navigation("Share");
                 });
 
-            modelBuilder.Entity("Payment.Domain.Products.Product", b =>
-                {
-                    b.OwnsOne("Payment.Domain.Products.GroupPriceScale", "GroupPriceScale", b1 =>
-                        {
-                            b1.Property<Guid>("ProductId");
-
-                            b1.HasKey("ProductId");
-
-                            b1.ToTable("Products", "payment");
-
-                            b1
-                                .ToJson("GroupPriceScale")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ProductId");
-
-                            b1.OwnsMany("Payment.Domain.Products.GroupPriceTier", "Tiers", b2 =>
-                                {
-                                    b2.Property<Guid>("GroupPriceScaleProductId");
-
-                                    b2.Property<int>("__synthesizedOrdinal")
-                                        .ValueGeneratedOnAdd();
-
-                                    b2.Property<int>("MinParticipants");
-
-                                    b2.Property<int>("Percentage");
-
-                                    b2.HasKey("GroupPriceScaleProductId", "__synthesizedOrdinal");
-
-                                    b2.ToTable("Products", "payment");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("GroupPriceScaleProductId");
-                                });
-
-                            b1.Navigation("Tiers");
-                        });
-
-                    b.Navigation("GroupPriceScale");
-                });
-
             modelBuilder.Entity("Payment.Domain.Wallets.Payment", b =>
                 {
                     b.HasOne("Payment.Domain.Wallets.Wallet", null)
