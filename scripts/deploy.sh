@@ -65,7 +65,7 @@ on_exit() {
   if (( result != 0 )); then
     if [[ "$connected" == true ]]; then
       marker_status=0
-      remote replaced || marker_status=$?
+      remote replaced "$BACKEND_IMAGE" || marker_status=$?
       if (( marker_status == 0 )); then
         echo 'Deployment failed after replacement. Restoring previous images.' >&2
         if remote rollback && smoke; then
@@ -79,7 +79,7 @@ on_exit() {
       else
         echo 'Could not determine whether replacement started; deployment state was kept.' >&2
       fi
-      remote logs || true
+      remote status || true
     fi
   fi
   rm -rf -- "$ssh_dir"
@@ -91,5 +91,5 @@ scp "${ssh_options[@]}" docker-compose.deploy.yml scripts/deploy-remote.sh "$ser
 connected=true
 printf '%s\n' "$GHCR_TOKEN" | remote deploy "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$GITHUB_ACTOR"
 smoke
-remote finish
+remote finish || echo 'Deployment verified, but temporary state cleanup failed.' >&2
 echo 'Deployment completed.'

@@ -112,10 +112,18 @@ jobs:
       - name: Build
         run: npm run build
 
+  deployment-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test deployment scripts
+        run: bash scripts/tests/deploy-test.sh
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-and-test, frontend]
+    needs: [build-and-test, frontend, deployment-scripts]
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
       packages: write

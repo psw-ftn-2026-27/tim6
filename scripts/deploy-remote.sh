@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /opt/explorer
+cd "${DEPLOY_DIRECTORY:-/opt/explorer}"
 base=(docker compose -f docker-compose.yml -f docker-compose.deploy.local.yml)
 compose=("${base[@]}" -f docker-compose.deploy.yml)
 previous=.deploy-previous-images
@@ -16,7 +16,10 @@ run_compose() {
 
 running_image_id() {
   container=$("${base[@]}" ps -q "$1")
-  test -n "$container"
+  if [[ -z "$container" ]]; then
+    echo "Required container $1 is not running." >&2
+    return 1
+  fi
   docker inspect --format '{{.Image}}' "$container"
 }
 
@@ -44,6 +47,8 @@ case "${1:-}" in
   deploy)
     backend_image=${2:?Missing backend image}
     frontend_image=${3:?Missing frontend image}
+    # A verified deployment may leave state behind if the cleanup SSH call failed.
+    rm -f "$previous" "$new_images" "$replacing"
     test -f docker-compose.deploy.local.yml
     frontend_container=$("${base[@]}" ps -q frontend)
     test -n "$frontend_container"
@@ -90,12 +95,15 @@ case "${1:-}" in
     ;;
   replaced)
     test -f "$replacing"
+    test -f "$new_images"
+    IFS= read -r recorded_image < "$new_images"
+    test "$recorded_image" = "${2:?Missing backend image}"
     ;;
-  logs)
-    "${base[@]}" logs --no-color --tail=100 backend frontend
+  status)
+    "${base[@]}" ps backend frontend
     ;;
   *)
-    echo "Usage: deploy-remote.sh {deploy|rollback|finish|abort|replaced|logs}" >&2
+    echo "Usage: deploy-remote.sh {deploy|rollback|finish|abort|replaced|status}" >&2
     exit 2
     ;;
 esac
