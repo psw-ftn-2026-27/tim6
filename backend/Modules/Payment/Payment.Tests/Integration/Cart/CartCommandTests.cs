@@ -28,7 +28,7 @@ public class CartCommandTests : BaseIntegrationTest
         var item = stored.Items.Should().ContainSingle().Subject;
         item.EntityId.Should().Be(product.EntityId);
         item.Name.Should().Be(product.Name);
-        item.Price.Should().Be(DiscountSeed.ExplorersActiveDiscount.PriceFor(product.Price));
+        item.Price.Should().Be(DiscountSeed.ExplorersActiveDiscount.PriceFor(product.Id, product.Price));
     }
 
     [Fact]

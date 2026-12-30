@@ -15,6 +15,9 @@ public sealed class Discount : AggregateRoot
     private List<Guid> _productIds = [];
     public IReadOnlyList<Guid> ProductIds => _productIds.AsReadOnly();
 
+    private readonly List<TakenSeat> _takenSeats = [];
+    public IReadOnlyList<TakenSeat> TakenSeats => _takenSeats;
+
     private Discount() { }
 
     public Discount(
@@ -84,15 +87,28 @@ public sealed class Discount : AggregateRoot
     }
 
     // The only place that computes a discounted price; rounded down.
-    // A tiered discount keeps the regular price until buying with a tiered discount is built.
-    public int PriceFor(int regularPrice)
+    // A tiered discount uses the tier valid for the product at this moment.
+    public int PriceFor(Guid productId, int regularPrice)
     {
-        if (Percentage is null)
+        var percentage = Tiers?.PercentageAfter(TakenSeatCount(productId)) ?? Percentage!.Value;
+
+        return regularPrice * (100 - percentage) / 100;
+    }
+
+    public int TakenSeatCount(Guid productId)
+    {
+        return _takenSeats.Count(seat => seat.ProductId == productId);
+    }
+
+    public void TakeSeat(Guid productId)
+    {
+        var takenSeatCount = TakenSeatCount(productId);
+        if (Tiers?.RemainingSeatsAfter(takenSeatCount) is null)
         {
-            return regularPrice;
+            return;
         }
 
-        return regularPrice * (100 - Percentage.Value) / 100;
+        _takenSeats.Add(new TakenSeat(productId, takenSeatCount + 1));
     }
 
     public DiscountStatus StatusOn(DateOnly today)

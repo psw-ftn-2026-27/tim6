@@ -145,6 +145,8 @@ export interface CartItemDto {
   isAvailable: boolean;
   couponDiscount: number;
   priceAfterCoupon: number;
+  tierPercentage: number | null;
+  remainingSeats: number | null;
 }
 
 export interface CartDto {
@@ -155,6 +157,10 @@ export interface CartDto {
   giftCardCoverage: number;
   walletCharge: number;
   giftCardWaste: number;
+}
+
+export interface PurchaseCartDto {
+  seenPrices: Record<string, number>;
 }
 
 export interface PurchaseDto {

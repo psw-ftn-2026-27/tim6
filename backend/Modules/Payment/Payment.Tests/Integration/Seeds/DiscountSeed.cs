@@ -16,6 +16,8 @@ internal static class DiscountSeed
     public static readonly Discount ExplorersScheduledTieredDiscount;
     public static readonly Discount ExplorersEndedTieredDiscount;
     public static readonly Discount ActiveDiscountOnTourWithGroupPrice;
+    public static readonly Discount ActiveTieredDiscountOnTourWithGroupPrice;
+    public static readonly Discount ActiveTieredDiscountOnThreeTours;
 
     static DiscountSeed()
     {
@@ -98,6 +100,24 @@ internal static class DiscountSeed
             20,
             new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
             today.AddDays(-1));
+
+        ActiveTieredDiscountOnTourWithGroupPrice = new(
+            WellKnownUsers.SecondExplorer,
+            [ProductSeed.SecondExplorersTourWithGroupPrice.Id],
+            new DiscountTiers([new(5, 50)], 10),
+            new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
+            today.AddDays(-1));
+
+        ActiveTieredDiscountOnThreeTours = new(
+            ProductSeed.TieredDiscountAuthor,
+            [ProductSeed.TourWithFreeSeatsInFirstTier.Id, ProductSeed.TourWithFullFirstTier.Id, ProductSeed.TourWithAllTiersFull.Id],
+            new DiscountTiers([new(1, 30), new(2, 20)], 10),
+            new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
+            today.AddDays(-1));
+        ActiveTieredDiscountOnThreeTours.TakeSeat(ProductSeed.TourWithFullFirstTier.Id);
+        ActiveTieredDiscountOnThreeTours.TakeSeat(ProductSeed.TourWithAllTiersFull.Id);
+        ActiveTieredDiscountOnThreeTours.TakeSeat(ProductSeed.TourWithAllTiersFull.Id);
+        ActiveTieredDiscountOnThreeTours.TakeSeat(ProductSeed.TourWithAllTiersFull.Id);
     }
 
     public static Discount[] All =>
@@ -112,6 +132,8 @@ internal static class DiscountSeed
         ExplorersEndedDiscountOnTwoTours,
         ExplorersScheduledTieredDiscount,
         ExplorersEndedTieredDiscount,
-        ActiveDiscountOnTourWithGroupPrice
+        ActiveDiscountOnTourWithGroupPrice,
+        ActiveTieredDiscountOnTourWithGroupPrice,
+        ActiveTieredDiscountOnThreeTours
     ];
 }

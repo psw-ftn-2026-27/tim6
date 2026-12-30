@@ -78,6 +78,22 @@ public class CatalogQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_on_a_tiered_discount_shows_the_price_and_percentage_of_the_valid_tier()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var tourWithFullFirstTier = ProductSeed.TourWithFullFirstTier;
+        var tourWithAllTiersFull = ProductSeed.TourWithAllTiersFull;
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?pageSize=100", JsonOptions);
+
+        offer!.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            tourWithFullFirstTier.Id, tourWithFullFirstTier.EntityId, tourWithFullFirstTier.Name, 100, 80, 20, []));
+        offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            tourWithAllTiersFull.Id, tourWithAllTiersFull.EntityId, tourWithAllTiersFull.Name, 300, 270, 10, []));
+    }
+
+    [Fact]
     public async Task Offer_ordered_by_discount_puts_the_larger_discount_first_and_products_without_a_discount_last()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -105,6 +121,20 @@ public class CatalogQueryTests : BaseIntegrationTest
             .GroupPrices.Should().Equal(new OfferGroupPriceDto(3, 160), new OfferGroupPriceDto(5, 140));
         offer.Items.Single(product => product.Id == ProductSeed.TourWithoutGroupPrice.Id)
             .GroupPrices.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Tiered_discount_does_not_lower_the_group_price_in_the_offer()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?pageSize=100", JsonOptions);
+
+        // The valid tier lowers the regular price of 180 EC to 90 EC, but only for a buyer who buys alone.
+        var product = offer!.Items.Single(product => product.Id == ProductSeed.SecondExplorersTourWithGroupPrice.Id);
+        product.DiscountedPrice.Should().Be(90);
+        product.GroupPrices.Should().Equal(new OfferGroupPriceDto(2, 171));
     }
 
     [Fact]

@@ -35,6 +35,29 @@ public sealed record DiscountTiers
         RemainingPercentage = remainingPercentage;
     }
 
+    // The valid tier is the first one with a free seat.
+    public int PercentageAfter(int takenSeatCount)
+    {
+        return FindValidTier(takenSeatCount)?.Percentage ?? RemainingPercentage;
+    }
+
+    // Null when all tiers are full, because the remaining percentage has no limit of buyers.
+    public int? RemainingSeatsAfter(int takenSeatCount)
+    {
+        var validTier = FindValidTier(takenSeatCount);
+        return validTier is null ? null : SeatsThrough(validTier) - takenSeatCount;
+    }
+
+    private DiscountTier? FindValidTier(int takenSeatCount)
+    {
+        return _items.FirstOrDefault(tier => takenSeatCount < SeatsThrough(tier));
+    }
+
+    private int SeatsThrough(DiscountTier tier)
+    {
+        return _items.Take(_items.IndexOf(tier) + 1).Sum(item => item.BuyerCount);
+    }
+
     private static bool IsDecreasing(List<int> percentages)
     {
         return percentages

@@ -21,10 +21,11 @@ public sealed class PurchaseController : ControllerBase
 
     [HttpPost("mine")]
     public async Task<ActionResult> PurchaseCart(
+        PurchaseCartDto dto,
         [FromQuery] string? couponCode = null,
         [FromQuery] Guid? giftCardId = null)
     {
-        await _purchaseService.PurchaseCartAsync(User.GetUserId(), couponCode, giftCardId);
+        await _purchaseService.PurchaseCartAsync(User.GetUserId(), dto, couponCode, giftCardId);
         return NoContent();
     }
 

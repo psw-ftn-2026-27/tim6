@@ -88,7 +88,9 @@ internal sealed class ProductReadRepository : IProductReadRepository
         int pageSize)
     {
         // A discount is active when its period covers today and it was not ended early,
-        // the same condition Discount.StatusOn uses.
+        // the same condition Discount.StatusOn uses. The valid tier is chosen as in DiscountTiers:
+        // each tier has a lower percentage than the previous one, so the tiers up to a given one are
+        // those with at least its percentage, and the first tier with a free seat has the highest one.
         var inOffer = _dbContext.Products
             .AsNoTracking()
             .Where(product => product.IsInOffer)
@@ -104,7 +106,22 @@ internal sealed class ProductReadRepository : IProductReadRepository
                         && !discount.IsEndedEarly
                         && discount.Period.Start <= today
                         && today <= discount.Period.End)
-                    .Max(discount => (int?)discount.Percentage)
+                    .Select(discount => discount.Percentage
+                        ?? discount.Tiers!.Items
+                            .Where(tier => discount.Tiers.Items
+                                .Where(other => other.Percentage >= tier.Percentage)
+                                .Sum(other => other.BuyerCount)
+                                > discount.TakenSeats.Count(seat => seat.ProductId == product.Id))
+                            .Max(tier => (int?)tier.Percentage)
+                        ?? discount.Tiers!.RemainingPercentage)
+                    .Max(percentage => (int?)percentage),
+                // A tiered discount does not apply to a group purchase, as in CartCheckout.CalculateGroupPrice.
+                GroupDiscountPercentage = _dbContext.Discounts
+                    .Where(discount => discount.ProductIds.Contains(product.Id)
+                        && !discount.IsEndedEarly
+                        && discount.Period.Start <= today
+                        && today <= discount.Period.End)
+                    .Max(discount => discount.Percentage)
             });
 
         if (onlyDiscounted)
@@ -134,6 +151,7 @@ internal sealed class ProductReadRepository : IProductReadRepository
                 product.Price,
                 DiscountedPrice = product.Price * (100 - product.DiscountPercentage) / 100,
                 product.DiscountPercentage,
+                PriceBeforeGroupScale = product.Price * (100 - (product.GroupDiscountPercentage ?? 0)) / 100,
                 product.GroupPriceScale
             })
             .ToListAsync();
@@ -147,7 +165,7 @@ internal sealed class ProductReadRepository : IProductReadRepository
                 product.Price,
                 product.DiscountedPrice,
                 product.DiscountPercentage,
-                GetGroupPrices(product.GroupPriceScale, product.Price, product.DiscountedPrice ?? product.Price)))
+                GetGroupPrices(product.GroupPriceScale, product.Price, product.PriceBeforeGroupScale)))
             .ToList();
 
         return new PageResult<OfferProductDto>(items, totalCount);

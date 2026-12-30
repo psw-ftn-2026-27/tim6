@@ -1,0 +1,32 @@
+<fieldset class="filters filter-bar" aria-label="Filters" [disabled]="disabled()">
+  @if (searchField(); as field) {
+    <div class="field">
+      <label for="filter-search">{{ searchLabel() }}</label>
+      <input
+        id="filter-search"
+        type="search"
+        [formField]="field"
+        (change)="filtersChanged.emit()"
+      />
+    </div>
+  }
+
+  @for (dropdown of dropdowns(); track dropdown.label) {
+    <div class="field">
+      <label [for]="'filter-' + $index">{{ dropdown.label }}</label>
+      <select
+        [id]="'filter-' + $index"
+        [formField]="dropdown.field"
+        (change)="filtersChanged.emit()"
+      >
+        @for (option of dropdown.options; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <button class="button" type="button" [disabled]="resetDisabled()" (click)="filtersReset.emit()">
+    Reset filters
+  </button>
+</fieldset>

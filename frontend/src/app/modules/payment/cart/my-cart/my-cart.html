@@ -64,16 +64,30 @@
           (removeItem)="removeItem($event)"
         />
 
-        <p>
-          <button
-            class="button button--primary"
-            type="button"
-            [disabled]="pending() || current.items.length === 0"
-            (click)="purchase()"
-          >
-            Buy
-          </button>
-        </p>
+        @if (raisedItems().length > 0) {
+          <app-price-increase
+            [items]="raisedItems()"
+            [walletCharge]="current.walletCharge"
+            [pending]="pending() || cart.isLoading()"
+            (confirmed)="purchase(current)"
+            (cancelled)="cancelPurchase()"
+          />
+        } @else {
+          <p>
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending() || cart.isLoading() || current.items.length === 0"
+              (click)="purchase(current)"
+            >
+              Buy
+            </button>
+          </p>
+
+          @if (purchaseError() && !cart.isLoading()) {
+            <p class="error" role="alert">{{ purchaseError() }}</p>
+          }
+        }
 
         @if (purchased()) {
           <p class="purchase-success" role="status">Purchase completed.</p>
