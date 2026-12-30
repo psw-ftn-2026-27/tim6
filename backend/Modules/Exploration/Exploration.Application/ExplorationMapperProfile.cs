@@ -1,7 +1,9 @@
 using AutoMapper;
+using Exploration.Application.DemandInsight;
 using Exploration.Application.QuestionnaireAuthoring;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.Tours;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Tours;
 
@@ -21,5 +23,11 @@ public sealed class ExplorationMapperProfile : Profile
         CreateMap<TransportVote, TransportVoteDto>();
         CreateMap<MostRequestedArea, MostRequestedAreaDto>();
         CreateMap<TourSuggestion, TourSuggestionDto>();
+        CreateMap<DemandZone, DemandZoneDto>();
+        CreateMap<HighlightedZone, HighlightedZoneDto>();
+        CreateMap<PriceRange, PriceRangeDto>();
+        CreateMap<DemandSummary, DemandSummaryDto>();
+        CreateMap<WeeklyDemand, WeeklyDemandDto>();
+        CreateMap<ZoneDemand, ZoneDemandDto>();
     }
 }

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { DemandOverview } from './demand-insight/demand-overview/demand-overview';
 import { CreateTour } from './tour-authoring/create-tour/create-tour';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
 import { MyQuestionnaires } from './questionnaire-authoring/my-questionnaires/my-questionnaires';
@@ -19,6 +20,7 @@ export const explorationRoutes: Routes = [
   { path: '', component: TourList },
   { path: 'mine', component: MyTours, canActivate: [roleGuard('explorer')] },
   { path: 'mine/:id/key-points', component: TourKeyPoints, canActivate: [roleGuard('explorer')] },
+  { path: 'demand', component: DemandOverview, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateTour, canActivate: [roleGuard('explorer')] },
   { path: 'create/:questionnaireId', component: CreateTour, canActivate: [roleGuard('explorer')] },
   { path: 'questionnaires', component: MyQuestionnaires },

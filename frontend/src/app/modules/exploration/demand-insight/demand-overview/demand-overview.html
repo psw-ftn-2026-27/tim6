@@ -1,0 +1,123 @@
+<div class="stack">
+  <p><a routerLink="/exploration/mine">Back to my tours</a></p>
+
+  <h1>Demand insight</h1>
+
+  <p class="meta">
+    Highlighted zones had at least 10 searches in the period, with fewer than 3 results on
+    average. The stronger the colour, the more searches.
+  </p>
+
+  <div class="stack">
+    <div class="filters">
+      <div class="field">
+        <label for="period-from">From</label>
+        <input id="period-from" type="date" [formField]="form.from" />
+      </div>
+
+      <div class="field">
+        <label for="period-to">To</label>
+        <input id="period-to" type="date" [formField]="form.to" />
+      </div>
+    </div>
+
+    @if (periodError()) {
+      <p class="notice notice--danger" role="alert">{{ periodError() }}</p>
+    } @else if (period() === null) {
+      <p class="meta">Choose the period to see the highlighted zones.</p>
+    }
+  </div>
+
+  <div class="filters">
+    <fieldset class="choices">
+      <legend>A click on the map</legend>
+      <label>
+        <input type="radio" value="area" [formField]="form.mode" />
+        Choose area
+      </label>
+      <label>
+        <input type="radio" value="zone" [formField]="form.mode" />
+        Choose zone
+      </label>
+    </fieldset>
+
+    @if (form.mode().value() === 'area') {
+      <div class="field">
+        <label for="area-radius">Radius</label>
+        <select id="area-radius" [formField]="form.radius">
+          <option value="1">1 km</option>
+          <option value="5">5 km</option>
+          <option value="10">10 km</option>
+        </select>
+      </div>
+    }
+  </div>
+
+  <p class="meta">
+    @if (form.mode().value() === 'area') {
+      Click the map to choose the center of the area. The circle shows the area.
+    } @else {
+      Click a highlighted zone to see its details.
+    }
+  </p>
+
+  <app-geographic-map
+    [zones]="mapZones()"
+    [circle]="circle()"
+    [selectionEnabled]="form.mode().value() === 'area'"
+    (locationSelected)="areaCenter.set($event)"
+    (zoneSelected)="onZoneSelected($event)"
+    (boundsChanged)="onBoundsChanged($event)"
+  />
+
+  @if (period() !== null && areaCenter() !== null) {
+    <section class="card stack">
+      <h2>Area analytics</h2>
+      @if (area.isLoading()) {
+        <p>Loading the area analytics...</p>
+      } @else if (areaError()) {
+        <p class="notice notice--danger" role="alert">{{ areaError() }}</p>
+      } @else if (area.hasValue()) {
+        <app-demand-summary
+          [summary]="area.value()"
+          emptyMessage="There are no searches in this period and area."
+        />
+      }
+    </section>
+  }
+
+  @if (period() !== null && selectedZone() !== null) {
+    <section class="card stack">
+      <h2>Zone details</h2>
+      @if (zoneDetails.isLoading()) {
+        <p>Loading the zone details...</p>
+      } @else if (zoneDetailsError()) {
+        <p class="notice notice--danger" role="alert">{{ zoneDetailsError() }}</p>
+      } @else if (zoneDetails.hasValue()) {
+        <app-demand-summary
+          [summary]="zoneDetails.value().summary"
+          emptyMessage="There are no searches in this period and zone."
+        />
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Week of</th>
+                <th scope="col">Searches</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (week of zoneDetails.value().weeks; track week.weekStart) {
+                <tr>
+                  <td>{{ week.weekStart }}</td>
+                  <td>{{ week.searchCount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>
