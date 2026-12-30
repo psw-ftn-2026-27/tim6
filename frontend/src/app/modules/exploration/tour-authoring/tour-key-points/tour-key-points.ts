@@ -15,11 +15,7 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
-import {
-  KeyPointDto,
-  TourKeyPointsDto,
-  TourSuggestionDto,
-} from '../../api/exploration-api-types';
+import { KeyPointDto, TourKeyPointsDto, TourSuggestionDto } from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
 
 // The radius of the most-requested area, as the server counts it.
@@ -60,6 +56,14 @@ export class TourKeyPoints {
   protected readonly circle = computed<MapCircle | null>(() =>
     this.suggestion.hasValue()
       ? { center: this.suggestion.value().center, radiusMeters: AREA_RADIUS_METERS }
+      : null,
+  );
+
+  // The center of the demand zone the tour was created from, while the tour has no key points
+  // yet; after the first one the map fits the pins and stays where the author works.
+  protected readonly mapCenter = computed<MapCoordinate | null>(() =>
+    this.tour.hasValue() && this.keyPoints().length === 0
+      ? this.tour.value().demandZoneCenter
       : null,
   );
 

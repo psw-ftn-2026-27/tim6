@@ -117,6 +117,20 @@
             </tbody>
           </table>
         </div>
+
+        <p>
+          <a
+            class="button button--primary"
+            routerLink="/exploration/create"
+            [queryParams]="{
+              row: zoneDetails.value().zone.row,
+              column: zoneDetails.value().zone.column,
+              from: form.from().value(),
+              to: form.to().value(),
+            }"
+            >Create tour</a
+          >
+        </p>
       }
     </section>
   }

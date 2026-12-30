@@ -11,6 +11,7 @@ public interface ITourReadRepository
     Task<List<TourDto>> GetByAuthorAsync(Guid authorId);
     Task<PageResult<TourDto>> GetPublishedAsync(int page, int pageSize);
     Task<TourKeyPointsDto?> GetKeyPointsAsync(Guid tourId, Guid authorId);
+    Task<DemandZonePositionDto?> GetDemandZoneAsync(Guid tourId);
     Task<TourPreviewDto?> GetPublishedPreviewAsync(Guid tourId);
     Task<bool> IsPublishedAsync(Guid tourId);
     Task<List<Guid>> GetPublishedIdsByAuthorAsync(Guid authorId);
