@@ -15,7 +15,16 @@
           </p>
           <p class="price-line">Current price: <span class="ec-amount">{{ item.price }} EC</span></p>
         } @else {
-          <p class="price-line">Original price: <span class="ec-amount">{{ item.price }} EC</span></p>
+          <p class="price-line">
+            {{ item.tierPercentage === null ? 'Original price' : 'Price' }}:
+            <span class="ec-amount">{{ item.price }} EC</span>
+          </p>
+        }
+        @if (item.tierPercentage !== null) {
+          <p class="price-line">Tiered discount: {{ item.tierPercentage }}%</p>
+        }
+        @if (item.remainingSeats !== null) {
+          <p class="price-line">Remaining seats: {{ item.remainingSeats }}</p>
         }
         @if (item.couponDiscount > 0) {
           <p class="price-line discount">

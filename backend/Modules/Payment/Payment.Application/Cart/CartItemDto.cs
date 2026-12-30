@@ -8,4 +8,6 @@ public sealed record CartItemDto(
     bool IsPriceChanged,
     bool IsAvailable,
     int CouponDiscount,
-    int PriceAfterCoupon);
+    int PriceAfterCoupon,
+    int? TierPercentage,
+    int? RemainingSeats);

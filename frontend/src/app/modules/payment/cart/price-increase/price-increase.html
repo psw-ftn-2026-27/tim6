@@ -1,0 +1,33 @@
+<section class="notice notice--danger price-increase stack" role="alert">
+  <h2>The price has gone up</h2>
+  <p>Nothing was charged. Check the new price before you buy.</p>
+
+  @for (item of items(); track item.entityId) {
+    <div>
+      <strong>{{ item.name }}</strong>
+      <p class="price-line">
+        Old price: <s class="ec-amount">{{ item.oldPrice }} EC</s>
+      </p>
+      <p class="price-line">New price: <span class="ec-amount">{{ item.newPrice }} EC</span></p>
+      @if (item.remainingSeats !== null) {
+        <p class="price-line">Remaining seats: {{ item.remainingSeats }}</p>
+      }
+    </div>
+  }
+
+  <p>New wallet charge: <strong class="ec-amount">{{ walletCharge() }} EC</strong></p>
+
+  <div class="actions">
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="pending()"
+      (click)="confirmed.emit()"
+    >
+      Buy at the new price
+    </button>
+    <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">
+      Cancel
+    </button>
+  </div>
+</section>

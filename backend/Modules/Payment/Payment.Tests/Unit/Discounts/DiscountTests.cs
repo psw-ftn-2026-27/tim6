@@ -173,7 +173,7 @@ public class DiscountTests
             new DiscountPeriod(Today, Today.AddDays(3)),
             Today);
 
-        var price = discount.PriceFor(199);
+        var price = discount.PriceFor(discount.ProductIds.Single(), 199);
 
         price.Should().Be(139);
     }
@@ -218,13 +218,41 @@ public class DiscountTests
     }
 
     [Fact]
-    public void Tiered_discount_does_not_change_the_regular_price_yet()
+    public void Taken_seats_of_one_product_do_not_change_the_price_of_another_product_on_the_same_discount()
     {
-        var discount = CreateTieredDiscountStartingInTwoDays();
+        var popularProduct = Guid.NewGuid();
+        var otherProduct = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(popularProduct, otherProduct);
 
-        var price = discount.PriceFor(199);
+        discount.TakeSeat(popularProduct);
 
-        price.Should().Be(199);
+        discount.PriceFor(popularProduct, 200).Should().Be(160);
+        discount.PriceFor(otherProduct, 200).Should().Be(140);
+    }
+
+    [Fact]
+    public void Buyer_after_the_last_seat_of_a_tier_takes_a_seat_in_the_next_tier()
+    {
+        var product = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(product);
+        discount.TakeSeat(product);
+
+        discount.TakeSeat(product);
+
+        discount.TakenSeats.Select(seat => seat.Number).Should().Equal(1, 2);
+    }
+
+    [Fact]
+    public void Buyer_after_all_tiers_are_full_takes_no_seat()
+    {
+        var product = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(product);
+        discount.TakeSeat(product);
+        discount.TakeSeat(product);
+
+        discount.TakeSeat(product);
+
+        discount.TakenSeats.Should().HaveCount(2);
     }
 
     private static Discount CreateDiscountStartingInTwoDays()
@@ -234,6 +262,16 @@ public class DiscountTests
             [Guid.NewGuid()],
             20,
             new DiscountPeriod(Today.AddDays(2), Today.AddDays(5)),
+            Today);
+    }
+
+    private static Discount CreateActiveTieredDiscountOn(params Guid[] productIds)
+    {
+        return new Discount(
+            WellKnownUsers.Explorer,
+            productIds,
+            new DiscountTiers([new(1, 30), new(1, 20)], 10),
+            new DiscountPeriod(Today, Today.AddDays(3)),
             Today);
     }
 

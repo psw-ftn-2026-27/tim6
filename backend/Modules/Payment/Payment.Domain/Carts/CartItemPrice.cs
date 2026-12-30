@@ -7,6 +7,8 @@ public sealed record CartItemPrice(
     int CouponDiscount,
     int PriceAfterCoupon,
     int WalletCharge,
-    Guid? CouponId)
+    Guid? CouponId,
+    int? TierPercentage = null,
+    int? RemainingSeats = null)
 {
 }

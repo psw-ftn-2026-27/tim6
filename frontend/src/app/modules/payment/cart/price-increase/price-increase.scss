@@ -1,0 +1,22 @@
+.price-increase {
+  max-width: 42rem;
+}
+
+.price-increase p {
+  margin-bottom: 0;
+}
+
+.price-line {
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+}
+
+.ec-amount {
+  font-family: var(--font-family-mono);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

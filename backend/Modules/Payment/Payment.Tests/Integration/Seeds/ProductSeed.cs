@@ -8,6 +8,8 @@ internal static class ProductSeed
     public static readonly Guid WalletlessAuthor = Guid.Parse("40000000-0000-0000-0000-000000000006");
     public static readonly Guid SalesAuthor = Guid.Parse("40000000-0000-0000-0000-000000000008");
 
+    public static readonly Guid TieredDiscountAuthor = Guid.Parse("40000000-0000-0000-0000-000000000010");
+
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
     private static readonly DateOnly OfferedLongAgo = Today.AddDays(-60);
 
@@ -27,6 +29,9 @@ internal static class ProductSeed
     public static readonly Product SalesAuthorsWithdrawnSoldTour;
     public static readonly Product SalesAuthorsWithdrawnUnsoldTour;
     public static readonly Product SalesAuthorsUnsoldTourInOffer = new(Guid.Parse("30000000-0000-0000-0000-00000000000f"), "Begečka jama", SalesAuthor, 90, OfferedLongAgo);
+    public static readonly Product TourWithFreeSeatsInFirstTier = new(Guid.Parse("30000000-0000-0000-0000-000000000012"), "Đerdapska klisura", TieredDiscountAuthor, 200, OfferedLongAgo);
+    public static readonly Product TourWithFullFirstTier = new(Guid.Parse("30000000-0000-0000-0000-000000000013"), "Golubačka tvrđava", TieredDiscountAuthor, 100, OfferedLongAgo);
+    public static readonly Product TourWithAllTiersFull = new(Guid.Parse("30000000-0000-0000-0000-000000000014"), "Lepenski vir", TieredDiscountAuthor, 300, OfferedLongAgo);
 
     static ProductSeed()
     {
@@ -60,6 +65,9 @@ internal static class ProductSeed
         SalesAuthorsFreeSoldTour,
         SalesAuthorsWithdrawnSoldTour,
         SalesAuthorsWithdrawnUnsoldTour,
-        SalesAuthorsUnsoldTourInOffer
+        SalesAuthorsUnsoldTourInOffer,
+        TourWithFreeSeatsInFirstTier,
+        TourWithFullFirstTier,
+        TourWithAllTiersFull
     ];
 }

@@ -54,7 +54,9 @@ internal sealed class ProductReadRepository : IProductReadRepository
         int pageSize)
     {
         // A discount is active when its period covers today and it was not ended early,
-        // the same condition Discount.StatusOn uses.
+        // the same condition Discount.StatusOn uses. The valid tier is chosen as in DiscountTiers:
+        // each tier has a lower percentage than the previous one, so the tiers up to a given one are
+        // those with at least its percentage, and the first tier with a free seat has the highest one.
         var inOffer = _dbContext.Products
             .Where(product => product.IsInOffer)
             .Select(product => new
@@ -68,7 +70,15 @@ internal sealed class ProductReadRepository : IProductReadRepository
                         && !discount.IsEndedEarly
                         && discount.Period.Start <= today
                         && today <= discount.Period.End)
-                    .Max(discount => (int?)discount.Percentage)
+                    .Select(discount => discount.Percentage
+                        ?? discount.Tiers!.Items
+                            .Where(tier => discount.Tiers.Items
+                                .Where(other => other.Percentage >= tier.Percentage)
+                                .Sum(other => other.BuyerCount)
+                                > discount.TakenSeats.Count(seat => seat.ProductId == product.Id))
+                            .Max(tier => (int?)tier.Percentage)
+                        ?? discount.Tiers!.RemainingPercentage)
+                    .Max(percentage => (int?)percentage)
             });
 
         if (onlyDiscounted)

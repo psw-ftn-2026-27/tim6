@@ -47,7 +47,7 @@ public class CartFillerTests
 
         _cartFiller.AddProduct(cart, product, [discount], Today, false);
 
-        cart.Items.Should().ContainSingle().Which.Price.Should().Be(discount.PriceFor(product.Price));
+        cart.Items.Should().ContainSingle().Which.Price.Should().Be(discount.PriceFor(product.Id, product.Price));
     }
 
     [Theory]

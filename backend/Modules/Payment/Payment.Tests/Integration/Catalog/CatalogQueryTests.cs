@@ -75,6 +75,22 @@ public class CatalogQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_on_a_tiered_discount_shows_the_price_and_percentage_of_the_valid_tier()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var tourWithFullFirstTier = ProductSeed.TourWithFullFirstTier;
+        var tourWithAllTiersFull = ProductSeed.TourWithAllTiersFull;
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?pageSize=100", JsonOptions);
+
+        offer!.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            tourWithFullFirstTier.Id, tourWithFullFirstTier.EntityId, tourWithFullFirstTier.Name, 100, 80, 20));
+        offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
+            tourWithAllTiersFull.Id, tourWithAllTiersFull.EntityId, tourWithAllTiersFull.Name, 300, 270, 10));
+    }
+
+    [Fact]
     public async Task Offer_ordered_by_discount_puts_the_larger_discount_first_and_products_without_a_discount_last()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

@@ -105,6 +105,28 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Discounts", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Discounts.TakenSeat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DiscountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscountId", "ProductId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("DiscountTakenSeats", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.GiftCards.GiftCard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -471,6 +493,15 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Navigation("Tiers");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Discounts.TakenSeat", b =>
+                {
+                    b.HasOne("Payment.Domain.Discounts.Discount", null)
+                        .WithMany("TakenSeats")
+                        .HasForeignKey("DiscountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Payment.Domain.GroupPurchases.Participant", b =>
                 {
                     b.HasOne("Payment.Domain.GroupPurchases.GroupPurchase", null)
@@ -526,6 +557,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.Discounts.Discount", b =>
+                {
+                    b.Navigation("TakenSeats");
                 });
 
             modelBuilder.Entity("Payment.Domain.GroupPurchases.GroupPurchase", b =>

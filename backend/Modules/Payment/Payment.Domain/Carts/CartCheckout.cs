@@ -14,13 +14,17 @@ public sealed class CartCheckout
     public CartPrice CalculatePrice(
         Cart cart,
         IReadOnlyList<Product> products,
+        IReadOnlyCollection<Discount> discounts,
         Coupon? coupon,
         GiftCard? giftCard,
         DateTime calculatedAt)
     {
         EnsureBenefitsCanBeUsed(cart.UserId, coupon, giftCard, calculatedAt);
-        var discountedProduct = FindDiscountedProduct(cart, products, coupon);
-        var itemPrices = CalculateItemPrices(cart, discountedProduct, coupon, giftCard);
+        var currentPrices = CalculateCurrentPrices(cart, products, discounts, calculatedAt);
+        var discountedProduct = FindDiscountedProduct(cart, products, currentPrices, coupon);
+        var itemPrices = CalculateItemPrices(cart, currentPrices, discountedProduct, coupon, giftCard)
+            .Select(price => AddValidTier(price, products, discounts, calculatedAt))
+            .ToList();
         return CreateCartPrice(itemPrices, giftCard?.Amount ?? 0);
     }
 
@@ -29,6 +33,8 @@ public sealed class CartCheckout
         Wallet wallet,
         IReadOnlyList<Wallet> authorWallets,
         IReadOnlyList<Product> products,
+        IReadOnlyCollection<Discount> discounts,
+        IReadOnlyDictionary<Guid, int> seenPrices,
         Coupon? coupon,
         GiftCard? giftCard,
         DateTime purchasedAt)
@@ -36,7 +42,9 @@ public sealed class CartCheckout
         var productsInCart = GetProductsInCart(cart, products);
         EnsureProductsAreInOffer(cart, productsInCart);
 
-        var cartPrice = CalculatePrice(cart, productsInCart, coupon, giftCard, purchasedAt);
+        var cartPrice = CalculatePrice(cart, productsInCart, discounts, coupon, giftCard, purchasedAt);
+        EnsureNoPriceIsHigherThanSeen(cartPrice.Items, seenPrices);
+
         var ownerIds = productsInCart.ToDictionary(product => product.EntityId, product => product.OwnerId);
         wallet.Pay(cartPrice.Items, ownerIds, purchasedAt);
         PayAuthors(authorWallets, cartPrice.Items, ownerIds, purchasedAt);
@@ -46,6 +54,7 @@ public sealed class CartCheckout
 
         coupon?.Redeem(cart.UserId, purchasedAt);
         giftCard?.Redeem(cart.UserId, purchasedAt);
+        TakeSeats(productsInCart, discounts, purchasedAt);
         cart.Checkout();
 
         return tokens;
@@ -57,9 +66,11 @@ public sealed class CartCheckout
         int groupSize,
         DateOnly today)
     {
+        // A group may be larger than the number of remaining seats, so a tiered discount
+        // does not apply to a group purchase.
         var activeDiscount = productDiscounts
-            .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
-        var pricePerPerson = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+            .FirstOrDefault(discount => discount.Tiers is null && discount.StatusOn(today) == DiscountStatus.Active);
+        var pricePerPerson = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
 
         return new GroupPrice(pricePerPerson, groupSize * pricePerPerson);
     }
@@ -223,8 +234,97 @@ public sealed class CartCheckout
         }
     }
 
+    private static Discount? FindActiveTieredDiscount(
+        Product product,
+        IReadOnlyCollection<Discount> discounts,
+        DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        return discounts.FirstOrDefault(discount =>
+            discount.Tiers is not null
+            && discount.ProductIds.Contains(product.Id)
+            && discount.StatusOn(today) == DiscountStatus.Active);
+    }
+
+    // The price stored in the cart may be the price of a tier that is now full, and it stays there
+    // after the discount ends until the scheduled job restores the regular price. So once a tiered
+    // discount has started, the price comes from the product and its active discount, if any.
+    private static Dictionary<Guid, int> CalculateCurrentPrices(
+        Cart cart,
+        IReadOnlyList<Product> products,
+        IReadOnlyCollection<Discount> discounts,
+        DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        var prices = cart.Items.ToDictionary(item => item.EntityId, item => item.Price);
+
+        foreach (var product in GetProductsInCart(cart, products))
+        {
+            var startedDiscounts = discounts
+                .Where(discount => discount.ProductIds.Contains(product.Id)
+                    && discount.StatusOn(today) != DiscountStatus.Scheduled)
+                .ToList();
+
+            if (startedDiscounts.Any(discount => discount.Tiers is not null))
+            {
+                var activeDiscount = startedDiscounts
+                    .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
+                prices[product.EntityId] = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
+            }
+        }
+
+        return prices;
+    }
+
+    private static CartItemPrice AddValidTier(
+        CartItemPrice price,
+        IReadOnlyList<Product> products,
+        IReadOnlyCollection<Discount> discounts,
+        DateTime now)
+    {
+        var product = products.FirstOrDefault(product => product.EntityId == price.EntityId);
+        var discount = product is null ? null : FindActiveTieredDiscount(product, discounts, now);
+        if (discount is null)
+        {
+            return price;
+        }
+
+        var takenSeatCount = discount.TakenSeatCount(product!.Id);
+        return price with
+        {
+            TierPercentage = discount.Tiers!.PercentageAfter(takenSeatCount),
+            RemainingSeats = discount.Tiers.RemainingSeatsAfter(takenSeatCount)
+        };
+    }
+
+    // A price the buyer has not seen counts as higher, because they could not agree to it.
+    private static void EnsureNoPriceIsHigherThanSeen(
+        IReadOnlyList<CartItemPrice> itemPrices,
+        IReadOnlyDictionary<Guid, int> seenPrices)
+    {
+        var allPricesWereSeen = itemPrices.All(item =>
+            seenPrices.TryGetValue(item.EntityId, out var seenPrice) && item.OriginalPrice <= seenPrice);
+
+        if (!allPricesWereSeen)
+        {
+            throw new DomainException("The price of an item in the cart has gone up, so nothing was charged.");
+        }
+    }
+
+    private static void TakeSeats(
+        IReadOnlyList<Product> purchasedProducts,
+        IReadOnlyCollection<Discount> discounts,
+        DateTime purchasedAt)
+    {
+        foreach (var product in purchasedProducts)
+        {
+            FindActiveTieredDiscount(product, discounts, purchasedAt)?.TakeSeat(product.Id);
+        }
+    }
+
     private static List<CartItemPrice> CalculateItemPrices(
         Cart cart,
+        IReadOnlyDictionary<Guid, int> currentPrices,
         Product? discountedProduct,
         Coupon? coupon,
         GiftCard? giftCard)
@@ -234,7 +334,7 @@ public sealed class CartCheckout
 
         foreach (var item in cart.Items)
         {
-            var price = CalculateItemPrice(item, discountedProduct, coupon, remainingGiftCardAmount);
+            var price = CalculateItemPrice(item, currentPrices[item.EntityId], discountedProduct, coupon, remainingGiftCardAmount);
             prices.Add(price);
             remainingGiftCardAmount -= price.PriceAfterCoupon - price.WalletCharge;
         }
@@ -244,19 +344,20 @@ public sealed class CartCheckout
 
     private static CartItemPrice CalculateItemPrice(
         CartItem item,
+        int currentPrice,
         Product? discountedProduct,
         Coupon? coupon,
         int remainingGiftCardAmount)
     {
         var isDiscounted = discountedProduct?.EntityId == item.EntityId;
-        var couponDiscount = CalculateCouponDiscount(item.Price, coupon, isDiscounted);
+        var couponDiscount = CalculateCouponDiscount(currentPrice, coupon, isDiscounted);
 
-        var priceAfterCoupon = item.Price - couponDiscount;
+        var priceAfterCoupon = currentPrice - couponDiscount;
 
         return new CartItemPrice(
             item.EntityId,
             item.Name,
-            item.Price,
+            currentPrice,
             couponDiscount,
             priceAfterCoupon,
             CalculateWalletCharge(priceAfterCoupon, remainingGiftCardAmount),
@@ -343,6 +444,7 @@ public sealed class CartCheckout
     private static Product? FindDiscountedProduct(
         Cart cart,
         IReadOnlyList<Product> products,
+        IReadOnlyDictionary<Guid, int> currentPrices,
         Coupon? coupon)
     {
         if (coupon is null) return null;
@@ -351,17 +453,19 @@ public sealed class CartCheckout
             .Where(coupon.AppliesTo);
 
         var discountedProduct = coupon.ProductId is null
-            ? FindMostExpensiveProduct(cart, applicableProducts)
+            ? FindMostExpensiveProduct(currentPrices, applicableProducts)
             : applicableProducts.FirstOrDefault();
 
         return discountedProduct
             ?? throw new DomainException("This coupon can't be applied to any of the items in the cart.");
     }
 
-    private static Product? FindMostExpensiveProduct(Cart cart, IEnumerable<Product> products)
+    private static Product? FindMostExpensiveProduct(
+        IReadOnlyDictionary<Guid, int> currentPrices,
+        IEnumerable<Product> products)
     {
         return products
-            .OrderByDescending(product => cart.Items.Single(item => item.EntityId == product.EntityId).Price)
+            .OrderByDescending(product => currentPrices[product.EntityId])
             .FirstOrDefault();
     }
 }
