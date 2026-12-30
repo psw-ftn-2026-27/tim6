@@ -1,0 +1,28 @@
+.statistics {
+  margin-bottom: 0;
+}
+
+.statistics:first-child {
+  margin-top: 0;
+}
+
+.statistics dd {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+// The link covers its whole row, so a click anywhere on the row opens the execution.
+.execution {
+  position: relative;
+}
+
+.execution:hover {
+  background: var(--color-surface);
+}
+
+.execution__link::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}

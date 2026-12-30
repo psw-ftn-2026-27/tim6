@@ -83,6 +83,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
         services.AddScoped<PathDistanceCalculator>();
+        services.AddScoped<ExecutionStatisticsCalculator>();
         services.AddScoped<TourExecutionBrowsingQueries>();
         services.AddScoped<QuestionnaireResultsCalculator>();
         services.AddScoped<QuestionnaireAuthoringService>();
