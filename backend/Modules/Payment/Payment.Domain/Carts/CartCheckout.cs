@@ -70,7 +70,9 @@ public sealed class CartCheckout
         // does not apply to a group purchase.
         var activeDiscount = productDiscounts
             .FirstOrDefault(discount => discount.Tiers is null && discount.StatusOn(today) == DiscountStatus.Active);
-        var pricePerPerson = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
+        var currentPrice = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
+        var pricePerPerson = product.GroupPriceScale?.PricePerPersonFor(product.Price, currentPrice, groupSize)
+            ?? currentPrice;
 
         return new GroupPrice(pricePerPerson, groupSize * pricePerPerson);
     }

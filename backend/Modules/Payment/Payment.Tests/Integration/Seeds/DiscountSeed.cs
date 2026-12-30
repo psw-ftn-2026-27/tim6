@@ -15,6 +15,8 @@ internal static class DiscountSeed
     public static readonly Discount ExplorersEndedDiscountOnTwoTours;
     public static readonly Discount ExplorersScheduledTieredDiscount;
     public static readonly Discount ExplorersEndedTieredDiscount;
+    public static readonly Discount ActiveDiscountOnTourWithGroupPrice;
+    public static readonly Discount ActiveTieredDiscountOnTourWithGroupPrice;
     public static readonly Discount ActiveTieredDiscountOnThreeTours;
 
     static DiscountSeed()
@@ -92,6 +94,20 @@ internal static class DiscountSeed
             new DiscountPeriod(today.AddDays(-30), today.AddDays(-25)),
             today.AddDays(-30));
 
+        ActiveDiscountOnTourWithGroupPrice = new(
+            ProductSeed.GroupPriceAuthor,
+            [ProductSeed.DiscountedTourWithGroupPrice.Id],
+            20,
+            new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
+            today.AddDays(-1));
+
+        ActiveTieredDiscountOnTourWithGroupPrice = new(
+            WellKnownUsers.SecondExplorer,
+            [ProductSeed.SecondExplorersTourWithGroupPrice.Id],
+            new DiscountTiers([new(5, 50)], 10),
+            new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
+            today.AddDays(-1));
+
         ActiveTieredDiscountOnThreeTours = new(
             ProductSeed.TieredDiscountAuthor,
             [ProductSeed.TourWithFreeSeatsInFirstTier.Id, ProductSeed.TourWithFullFirstTier.Id, ProductSeed.TourWithAllTiersFull.Id],
@@ -116,6 +132,8 @@ internal static class DiscountSeed
         ExplorersEndedDiscountOnTwoTours,
         ExplorersScheduledTieredDiscount,
         ExplorersEndedTieredDiscount,
+        ActiveDiscountOnTourWithGroupPrice,
+        ActiveTieredDiscountOnTourWithGroupPrice,
         ActiveTieredDiscountOnThreeTours
     ];
 }

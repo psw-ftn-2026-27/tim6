@@ -1,0 +1,55 @@
+<div class="stack">
+  <p><a routerLink="/payment">Nazad</a></p>
+
+  <h1>Grupne cene</h1>
+
+  <p>
+    <a class="button button--primary" routerLink="/payment/group-prices/new">Nova grupna cena</a>
+  </p>
+
+  @if (editing(); as product) {
+    <form class="card stack" (submit)="save($event)">
+      <h2>Izmena grupne cene: {{ product.productName }}</h2>
+
+      <app-group-price-fields [tiers]="form.tiers" />
+
+      @if (formError()) {
+        <p class="error" role="alert">{{ formError() }}</p>
+      }
+
+      <p class="actions">
+        <button class="button" type="button" [disabled]="pending()" (click)="cancelEdit()">
+          Otkaži
+        </button>
+        <button class="button button--primary" type="submit" [disabled]="pending()">
+          Sačuvaj
+        </button>
+      </p>
+    </form>
+  }
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (products.isLoading()) {
+    <p>Učitavanje grupnih cena...</p>
+  } @else if (products.error()) {
+    <p class="notice notice--danger" role="alert">Grupne cene nije moguće učitati.</p>
+  } @else {
+    <div class="grid">
+      @for (product of products.value() ?? []; track product.productId) {
+        <app-group-price-card
+          [product]="product"
+          [pending]="pending()"
+          (edit)="startEdit(product)"
+          (remove)="remove(product.productId)"
+        />
+      } @empty {
+        <div class="empty">
+          <p>Još nemate nijednu grupnu cenu.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

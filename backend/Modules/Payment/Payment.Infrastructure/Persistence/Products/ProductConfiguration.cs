@@ -14,5 +14,10 @@ internal static class ProductConfiguration
     private static void ConfigureProduct(EntityTypeBuilder<Product> builder)
     {
         builder.HasIndex(product => product.EntityId).IsUnique();
+        builder.OwnsOne(product => product.GroupPriceScale, scale =>
+        {
+            scale.ToJson();
+            scale.OwnsMany(groupPriceScale => groupPriceScale.Tiers);
+        });
     }
 }

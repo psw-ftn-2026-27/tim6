@@ -16,6 +16,9 @@ public sealed class Product : AggregateRoot
     // Products put in the offer before this day was recorded have none.
     public DateOnly? FirstOfferedOn { get; private init; }
 
+    // Null when the product has no group price.
+    public GroupPriceScale? GroupPriceScale { get; private set; }
+
     private Product() { }
 
     // Kept for products whose first day in the offer is not known, such as the seeds of other modules' tests.
@@ -61,6 +64,28 @@ public sealed class Product : AggregateRoot
     public bool WasInOfferThroughout(DiscountPeriod period)
     {
         return FirstOfferedOn is null || FirstOfferedOn <= period.Start;
+    }
+
+    public void SetGroupPriceScale(Guid userId, GroupPriceScale scale)
+    {
+        EnsureIsOwner(userId);
+
+        GroupPriceScale = scale;
+    }
+
+    public void RemoveGroupPriceScale(Guid userId)
+    {
+        EnsureIsOwner(userId);
+
+        GroupPriceScale = null;
+    }
+
+    private void EnsureIsOwner(Guid userId)
+    {
+        if (userId != OwnerId)
+        {
+            throw new DomainException("Only the owner of a product can change its group price.");
+        }
     }
 
     private static void EnsureValidPrice(int price)

@@ -49,6 +49,9 @@ export class ProductList {
     return Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   });
 
+  // The products whose group prices are open in their rows.
+  protected readonly openGroupPrices = signal<string[]>([]);
+
   protected readonly pending = signal(false);
 
   // The outcome of the latest "Dodaj u korpu", shown next to the row of that product.
@@ -69,6 +72,12 @@ export class ProductList {
 
   protected nextPage(): void {
     this.page.update((page) => page + 1);
+  }
+
+  protected toggleGroupPrices(productId: string): void {
+    this.openGroupPrices.update((ids) =>
+      ids.includes(productId) ? ids.filter((id) => id !== productId) : [...ids, productId],
+    );
   }
 
   protected async addToCart(product: OfferProductDto): Promise<void> {
