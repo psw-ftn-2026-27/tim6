@@ -647,3 +647,25 @@ export interface AudienceOverviewDto {
   averageRating: number | null;
   members: AudienceMemberDto[];
 }
+
+export interface AnnounceTourDto {
+  tourId: string;
+  text: string;
+}
+
+export interface AnnounceableTourDto {
+  tourId: string;
+  tourName: string;
+}
+
+export interface MyAnnouncementDto {
+  id: string;
+  tourId: string;
+  tourName: string | null;
+  text: string;
+  sentAt: string;
+  receivedCount: number;
+  readCount: number;
+  startedCount: number;
+  completedCount: number;
+}

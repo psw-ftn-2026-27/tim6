@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Shared.Api.Conversations;
-using Social.Application.DirectConversationMessaging;
+using Social.Application.Conversations;
 
 namespace Social.Api;
 

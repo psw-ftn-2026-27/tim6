@@ -8,6 +8,7 @@ using Social.Application;
 using Social.Application.ActivityPlanning;
 using Social.Application.ActivityProposals;
 using Social.Application.AudienceAnalytics;
+using Social.Application.AudienceAnnouncing;
 using Social.Application.AudienceMembership;
 using Social.Application.Audiences;
 using Social.Application.BlogAuthoring;
@@ -111,6 +112,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IAudienceMembershipRepository, AudienceMembershipRepository>();
         services.AddScoped<IAudienceMembershipReadRepository, AudienceMembershipReadRepository>();
         services.AddScoped<IDeclinedAudienceOfferRepository, DeclinedAudienceOfferRepository>();
+        services.AddScoped<IAudienceAnnouncementRepository, AudienceAnnouncementRepository>();
+        services.AddScoped<IAudienceAnnouncementReadRepository, AudienceAnnouncementReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -177,6 +180,10 @@ public static class SocialModuleExtensions
         services.AddScoped<AudienceMembershipQueries>();
         services.AddScoped<AudienceAnalyzer>();
         services.AddScoped<AudienceAnalyticsQueries>();
+        services.AddScoped<AudienceAnnouncer>();
+        services.AddScoped<AnnouncementEffectAnalyzer>();
+        services.AddScoped<AudienceAnnouncingService>();
+        services.AddScoped<AudienceAnnouncingQueries>();
         services.AddScoped<FollowStatusSharingQueries>();
         services.AddScoped<ISocialApi, SocialApi>();
 
