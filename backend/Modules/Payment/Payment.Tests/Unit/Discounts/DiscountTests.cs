@@ -178,12 +178,71 @@ public class DiscountTests
         price.Should().Be(139);
     }
 
+    [Fact]
+    public void Scheduled_discount_with_one_percentage_changed_to_tiers_has_only_tiers()
+    {
+        var discount = CreateDiscountStartingInTwoDays();
+        var tiers = new DiscountTiers([new(3, 30)], 10);
+
+        discount.Change(discount.ProductIds.ToList(), tiers, discount.Period, Today);
+
+        discount.Tiers.Should().Be(tiers);
+        discount.Percentage.Should().BeNull();
+    }
+
+    [Fact]
+    public void Scheduled_tiered_discount_changed_to_one_percentage_has_only_the_percentage()
+    {
+        var discount = CreateTieredDiscountStartingInTwoDays();
+
+        discount.Change(discount.ProductIds.ToList(), 25, discount.Period, Today);
+
+        discount.Percentage.Should().Be(25);
+        discount.Tiers.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(6)]
+    public void Started_discount_cannot_get_new_tiers(int daysLater)
+    {
+        var discount = CreateTieredDiscountStartingInTwoDays();
+
+        var change = () => discount.Change(
+            discount.ProductIds.ToList(),
+            new DiscountTiers([new(5, 40)], 0),
+            new DiscountPeriod(Today.AddDays(10), Today.AddDays(12)),
+            Today.AddDays(daysLater));
+
+        change.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Tiered_discount_does_not_change_the_regular_price_yet()
+    {
+        var discount = CreateTieredDiscountStartingInTwoDays();
+
+        var price = discount.PriceFor(199);
+
+        price.Should().Be(199);
+    }
+
     private static Discount CreateDiscountStartingInTwoDays()
     {
         return new Discount(
             WellKnownUsers.Explorer,
             [Guid.NewGuid()],
             20,
+            new DiscountPeriod(Today.AddDays(2), Today.AddDays(5)),
+            Today);
+    }
+
+    private static Discount CreateTieredDiscountStartingInTwoDays()
+    {
+        return new Discount(
+            WellKnownUsers.Explorer,
+            [Guid.NewGuid()],
+            new DiscountTiers([new(3, 30), new(5, 20)], 10),
             new DiscountPeriod(Today.AddDays(2), Today.AddDays(5)),
             Today);
     }

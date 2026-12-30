@@ -10,7 +10,11 @@
   } @else {
     @if (report.value(); as current) {
       <div class="card stack">
-        <strong>-{{ current.percentage }}%</strong>
+        @if (current.tiers; as tiers) {
+          <app-discount-tiers [tiers]="tiers" />
+        } @else {
+          <strong>-{{ current.percentage }}%</strong>
+        }
         <p class="meta">
           Tokom popusta: od {{ date(current.start) }} do {{ date(current.end) }}
         </p>

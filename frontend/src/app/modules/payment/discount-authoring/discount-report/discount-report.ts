@@ -3,9 +3,10 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { DiscountReportDto } from '../../api/payment-api-types';
+import { DiscountTiers } from '../discount-tiers/discount-tiers';
 
 @Component({
-  imports: [RouterLink],
+  imports: [DiscountTiers, RouterLink],
   selector: 'app-discount-report',
   styleUrl: './discount-report.scss',
   templateUrl: './discount-report.html',

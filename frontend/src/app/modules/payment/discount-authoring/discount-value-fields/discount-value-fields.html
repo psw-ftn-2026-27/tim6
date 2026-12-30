@@ -1,0 +1,88 @@
+<fieldset class="choices">
+  <legend>Vrsta popusta</legend>
+  <label>
+    <input type="radio" value="single" [formField]="fields().kind" />
+    Jedan procenat
+  </label>
+  <label>
+    <input type="radio" value="tiered" [formField]="fields().kind" />
+    Stepenice
+  </label>
+</fieldset>
+
+@if (fields().kind().value() === 'single') {
+  <div class="field">
+    <label for="percentage">Procenat (%)</label>
+    <input id="percentage" type="number" step="1" [formField]="fields().percentage" />
+    @if (fields().percentage().touched()) {
+      @for (message of fields().percentage().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+} @else {
+  <p class="meta">Pragovi važe za svaki izabrani proizvod posebno.</p>
+
+  @for (tier of fields().tiers; track $index; let tierIndex = $index) {
+    <fieldset class="tier">
+      <legend>{{ tierIndex + 1 }}. stepenica</legend>
+
+      <div class="field">
+        <label for="buyer-count-{{ tierIndex }}">Broj kupaca</label>
+        <input
+          id="buyer-count-{{ tierIndex }}"
+          type="number"
+          step="1"
+          [formField]="tier.buyerCount"
+        />
+        @if (tier.buyerCount().touched() && buyerCountMessage(tierIndex)) {
+          <p class="error">{{ buyerCountMessage(tierIndex) }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="tier-percentage-{{ tierIndex }}">Procenat (%)</label>
+        <input
+          id="tier-percentage-{{ tierIndex }}"
+          type="number"
+          step="1"
+          [formField]="tier.percentage"
+        />
+        @if (tier.percentage().touched() && percentageMessage(tierIndex)) {
+          <p class="error">{{ percentageMessage(tierIndex) }}</p>
+        }
+      </div>
+
+      <button
+        class="button"
+        type="button"
+        [attr.aria-label]="'Ukloni ' + (tierIndex + 1) + '. stepenicu'"
+        [disabled]="!canRemoveTier()"
+        (click)="removeTier(tierIndex)"
+      >
+        Ukloni
+      </button>
+    </fieldset>
+  }
+
+  <p>
+    <button class="button" type="button" [disabled]="!canAddTier()" (click)="addTier()">
+      Dodaj stepenicu
+    </button>
+  </p>
+
+  <div class="field">
+    <label for="remaining-percentage">Procenat za ostale (%)</label>
+    <input
+      id="remaining-percentage"
+      type="number"
+      step="1"
+      [formField]="fields().remainingPercentage"
+    />
+    @if (fields().remainingPercentage().touched()) {
+      @for (message of fields().remainingPercentage().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+}
