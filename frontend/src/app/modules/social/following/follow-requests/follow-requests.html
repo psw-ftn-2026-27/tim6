@@ -1,7 +1,7 @@
+<app-social-menu topic="people" page="follow-requests" [user]="auth.user()" />
+
 <div class="stack">
   <h1>Requests</h1>
-
-  <app-follow-tabs active="requests" />
 
   @if (error()) {
     <p class="notice notice--danger" role="alert">{{ error() }}</p>

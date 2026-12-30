@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
+import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import {
@@ -8,6 +9,7 @@ import {
   AudienceOverviewDto,
   MyAnnouncementDto,
 } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { AnnouncementList } from '../announcement-list/announcement-list';
 import { AudienceAnalytics } from '../audience-analytics';
 import { AudienceCircles } from '../audience-circles/audience-circles';
@@ -17,13 +19,21 @@ import { MemberDetails } from '../member-details/member-details';
 const PAGE_SIZE = 20;
 
 @Component({
-  imports: [AnnouncementList, AudienceCircles, AudienceSummary, FormField, MemberDetails],
+  imports: [
+    AnnouncementList,
+    AudienceCircles,
+    AudienceSummary,
+    FormField,
+    MemberDetails,
+    SocialMenu,
+  ],
   selector: 'app-my-audience',
   styleUrl: './my-audience.scss',
   templateUrl: './my-audience.html',
 })
 export class MyAudience {
   private readonly audienceAnalytics = inject(AudienceAnalytics);
+  protected readonly auth = inject(Auth);
 
   protected readonly overview = httpResource<AudienceOverviewDto>(
     () => '/api/social/audiences/overview',

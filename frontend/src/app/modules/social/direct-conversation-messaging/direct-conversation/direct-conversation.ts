@@ -25,6 +25,7 @@ import {
   MessageCursorDto,
   MessagePageDto,
 } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { DirectConversationMessaging } from '../direct-conversation-messaging';
 
 const ATTACHMENT_PAGE_SIZE = 5;
@@ -39,14 +40,14 @@ interface MessageRequest {
 
 @Component({
   selector: 'app-direct-conversation',
-  imports: [ConversationChat, RouterLink],
+  imports: [ConversationChat, RouterLink, SocialMenu],
   templateUrl: './direct-conversation.html',
   styleUrl: './direct-conversation.scss',
 })
 export class DirectConversation {
   readonly conversationId = input.required<string>();
 
-  private readonly auth = inject(Auth);
+  protected readonly auth = inject(Auth);
   private readonly messaging = inject(DirectConversationMessaging);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -2,21 +2,31 @@ import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { GeographicMap, MapPin } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ScheduleActivityDto, TripScheduleDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ActivityRemoveError, ScheduleCalendar } from '../schedule-calendar/schedule-calendar';
 import { TripScheduling } from '../trip-scheduling';
 import { UnscheduledProposals } from '../unscheduled-proposals/unscheduled-proposals';
 
 @Component({
-  imports: [DatePipe, GeographicMap, RouterLink, ScheduleCalendar, UnscheduledProposals],
+  imports: [
+    DatePipe,
+    GeographicMap,
+    RouterLink,
+    ScheduleCalendar,
+    SocialMenu,
+    UnscheduledProposals,
+  ],
   selector: 'app-trip-schedule',
   styleUrl: './trip-schedule.scss',
   templateUrl: './trip-schedule.html',
 })
 export class TripSchedule {
   private readonly tripScheduling = inject(TripScheduling);
+  protected readonly auth = inject(Auth);
 
   readonly id = input.required<string>();
 

@@ -6,12 +6,13 @@ import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogDto, FollowStatusDto, MyVoteDto, VoteSign } from '../../api/social-api-types';
 import { FollowButton } from '../../following/follow-button/follow-button';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { BlogComments, CommentEdit } from '../blog-comments/blog-comments';
 import { BlogReading } from '../blog-reading';
 import { BlogVote } from '../blog-vote/blog-vote';
 
 @Component({
-  imports: [BlogComments, BlogVote, FollowButton, MarkdownComponent, RouterLink],
+  imports: [BlogComments, BlogVote, FollowButton, MarkdownComponent, RouterLink, SocialMenu],
   selector: 'app-blog-detail',
   styleUrl: './blog-detail.scss',
   templateUrl: './blog-detail.html',

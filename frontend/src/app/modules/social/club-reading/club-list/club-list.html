@@ -1,11 +1,7 @@
+<app-social-menu topic="clubs" page="all-clubs" [user]="auth.user()" />
+
 <div class="stack">
-  <p><a routerLink="/social">Back</a></p>
-
   <h1>All clubs</h1>
-
-  @if (auth.isLoggedIn()) {
-    <p><a class="button" routerLink="/social/clubs/invitations">My invitations</a></p>
-  }
 
   @if (clubs.isLoading()) {
     <p>Loading clubs...</p>

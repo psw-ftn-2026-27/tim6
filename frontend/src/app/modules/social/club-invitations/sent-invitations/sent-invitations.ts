@@ -2,18 +2,21 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ClubInvitationDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ClubInvitations } from '../club-invitations';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, SocialMenu],
   selector: 'app-sent-invitations',
   styleUrl: './sent-invitations.scss',
   templateUrl: './sent-invitations.html',
 })
 export class SentInvitations {
   private readonly clubInvitations = inject(ClubInvitations);
+  protected readonly auth = inject(Auth);
 
   readonly id = input.required<string>();
 

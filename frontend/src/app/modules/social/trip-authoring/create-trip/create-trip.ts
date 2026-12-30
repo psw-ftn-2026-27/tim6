@@ -2,16 +2,18 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { GeographicMap, MapCoordinate } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowerDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { FriendPicker } from '../friend-picker/friend-picker';
 import { TripAuthoring } from '../trip-authoring';
 
 const MAX_TRIP_DAYS = 30;
 
 @Component({
-  imports: [FormField, FriendPicker, GeographicMap, RouterLink],
+  imports: [FormField, FriendPicker, GeographicMap, RouterLink, SocialMenu],
   selector: 'app-create-trip',
   styleUrl: './create-trip.scss',
   templateUrl: './create-trip.html',
@@ -19,6 +21,7 @@ const MAX_TRIP_DAYS = 30;
 export class CreateTrip {
   private readonly tripAuthoring = inject(TripAuthoring);
   private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
 
   // The calendar offers no start before today and no end before the start or beyond the
   // longest trip; the server still checks the rules (P3, P4, P12).

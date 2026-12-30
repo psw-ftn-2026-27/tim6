@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import {
   ImageUpload,
   ImageUploadError,
@@ -9,11 +10,12 @@ import {
 } from '../../../../shared/image-uploading/image-upload/image-upload';
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, ImageUpload, RouterLink],
+  imports: [FormField, ImageUpload, RouterLink, SocialMenu],
   selector: 'app-create-blog',
   styleUrl: './create-blog.scss',
   templateUrl: './create-blog.html',
@@ -22,6 +24,7 @@ export class CreateBlog {
   private readonly blogAuthoring = inject(BlogAuthoring);
   private readonly imageUploading = inject(ImageUploading);
   private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
 
   protected readonly form = form(signal({ title: '', description: '' }), (path) => {
     // required rejects only an empty value; pattern also rejects one made of spaces only,
