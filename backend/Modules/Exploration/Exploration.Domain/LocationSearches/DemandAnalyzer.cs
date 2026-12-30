@@ -1,3 +1,6 @@
+using Exploration.Domain.Tours;
+using Shared.Domain.Exceptions;
+
 namespace Exploration.Domain.LocationSearches;
 
 public sealed class DemandAnalyzer
@@ -36,6 +39,48 @@ public sealed class DemandAnalyzer
             .ToList();
 
         return new ZoneDemand(zone, Summarize(searchesInZone), weeks);
+    }
+
+    public List<DemandZone> FindCoveredZones(List<TourPublication> tours, DemandPeriod period)
+    {
+        return tours
+            .Where(tour => period.Contains(tour.PublishedAt))
+            .SelectMany(PublicKeyPointLocations)
+            .Select(location => new DemandZone(location))
+            .Distinct()
+            .ToList();
+    }
+
+    public ZoneCoverage DescribeCoverage(
+        DemandZone zone, List<TourPublication> tours, List<SearchMoment> searches, DemandPeriod period)
+    {
+        var publicationsInZone = tours
+            .Where(tour => period.Contains(tour.PublishedAt)
+                && PublicKeyPointLocations(tour).Any(location => new DemandZone(location) == zone))
+            .ToList();
+        if (publicationsInZone.Count == 0)
+        {
+            throw new DomainException("The zone has no tour published in the period.");
+        }
+
+        var firstPublishedAt = publicationsInZone.Min(tour => tour.PublishedAt);
+        var searchesInZone = searches
+            .Where(search => new DemandZone(search.Center) == zone && period.Contains(search.SearchedAt))
+            .ToList();
+
+        return new ZoneCoverage(
+            zone,
+            firstPublishedAt,
+            searchesInZone.Count(search => search.SearchedAt < firstPublishedAt),
+            searchesInZone.Count(search => search.SearchedAt >= firstPublishedAt));
+    }
+
+    // A key point hidden until purchase is never revealed, so it does not cover a zone.
+    private static IEnumerable<Location> PublicKeyPointLocations(TourPublication tour)
+    {
+        return tour.KeyPoints
+            .Where(keyPoint => keyPoint.IsVisibleWithoutPurchase)
+            .Select(keyPoint => keyPoint.Location);
     }
 
     private static bool IsInWeek(LocationSearch search, DateOnly monday)
