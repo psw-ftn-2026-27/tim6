@@ -5,6 +5,7 @@ using Exploration.Application.Tours;
 using Exploration.Domain.TourExecutions;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
+using Shared.Domain;
 using Shared.Tests;
 using Xunit;
 
@@ -110,6 +111,81 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
 
         details!.KeyPoints.Select(keyPoint => keyPoint.Status).Should().Equal(
             KeyPointStatus.Reached, KeyPointStatus.Missed, KeyPointStatus.Missed);
+    }
+
+    [Fact]
+    public async Task Tourist_gets_only_their_own_sessions_from_the_newest_with_the_tour_and_the_progress()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWithAnExecutionOfEachStatus, "explorer");
+        var active = TourExecutionSeed.OverviewExplorersActivePalic;
+        var abandoned = TourExecutionSeed.OverviewExplorersAbandonedForestTrailAfterTheFirstKeyPoint;
+        var completed = TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours;
+
+        var executions = await client.GetFromJsonAsync<PageResult<MyExecutionDto>>("/api/exploration/tour-executions/mine", JsonOptions);
+
+        executions!.Items.Select(execution => execution.Id).Should().Equal(active.Id, abandoned.Id, completed.Id);
+        executions.Items.Select(execution => execution.TourName).Should().Equal(
+            TourSeed.PublishedPalicWithoutPreview.Name, TourSeed.PublishedForestTrailWithUntrimmedTag.Name, TourSeed.PublishedMonasteries.Name);
+        executions.Items.Select(execution => execution.Status).Should().Equal(
+            TourExecutionStatus.Active, TourExecutionStatus.Abandoned, TourExecutionStatus.Completed);
+        executions.Items.Select(execution => execution.CompletionPercentage).Should().Equal(0, 50, 100);
+        executions.Items[2].StartedAt.Should().BeCloseTo(completed.StartedAt, TimeSpan.FromMilliseconds(1));
+        executions.Items[2].DurationInSeconds.Should().BeApproximately(completed.GetDuration(DateTime.UtcNow).TotalSeconds, 1);
+    }
+
+    [Fact]
+    public async Task Second_page_continues_with_older_sessions_and_the_total_covers_all_of_the_tourists_sessions()
+    {
+        var touristId = TourExecutionSeed.ExplorerWithAnExecutionOfEachStatus;
+        var client = Factory.CreateClientFor(touristId, "explorer");
+
+        var executions = await client.GetFromJsonAsync<PageResult<MyExecutionDto>>("/api/exploration/tour-executions/mine?page=2&pageSize=2", JsonOptions);
+
+        executions!.Items.Select(execution => execution.Id).Should().Equal(TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours.Id);
+        executions.TotalCount.Should().Be(TourExecutionSeed.All.Count(execution => execution.TouristId == touristId));
+    }
+
+    [Fact]
+    public async Task Tourist_gets_statistics_of_their_own_sessions_unaffected_by_other_tourists()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.ExplorerWithAnExecutionOfEachStatus, "explorer");
+        var completed = TourExecutionSeed.OverviewExplorersMonasteriesCompletedInTwoHours;
+        var expectedMeters =
+            RecordedPositionSeed.OverviewExplorersMonasteriesStart.Location.DistanceTo(RecordedPositionSeed.OverviewExplorersMonasteriesEnd.Location)
+            + RecordedPositionSeed.OverviewExplorersForestTrailStart.Location.DistanceTo(RecordedPositionSeed.OverviewExplorersForestTrailBeforeAbandoning.Location);
+
+        var statistics = await client.GetFromJsonAsync<ExecutionStatisticsDto>("/api/exploration/tour-executions/mine/statistics", JsonOptions);
+
+        statistics!.CompletedTourCount.Should().Be(1);
+        statistics.AbandonedTourCount.Should().Be(1);
+        statistics.CompletionPercentage.Should().Be(50);
+        statistics.TotalKilometers.Should().BeApproximately(expectedMeters / 1000, 0.001);
+        statistics.AverageCompletedDurationInSeconds.Should().BeApproximately(completed.GetDuration(DateTime.UtcNow).TotalSeconds, 1);
+        statistics.FavoriteTags.Should().Equal(TourSeed.PublishedMonasteries.Tags);
+    }
+
+    [Theory]
+    [InlineData("mine")]
+    [InlineData("mine/statistics")]
+    public async Task Anonymous_user_cannot_see_the_overview_of_own_sessions(string overview)
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/exploration/tour-executions/{overview}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Theory]
+    [InlineData("mine")]
+    [InlineData("mine/statistics")]
+    public async Task Administrator_cannot_see_the_overview_of_own_sessions(string overview)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"/api/exploration/tour-executions/{overview}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
     [Fact]

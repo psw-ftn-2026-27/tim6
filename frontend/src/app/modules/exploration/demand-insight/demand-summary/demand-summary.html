@@ -1,0 +1,40 @@
+<dl class="summary">
+  <dt>Searches</dt>
+  <dd>{{ summary().searchCount }}</dd>
+
+  <dt>Average results</dt>
+  <dd>
+    @if (summary().averageResultCount === null) {
+      {{ emptyMessage() }}
+    } @else {
+      {{ summary().averageResultCount?.toFixed(1) }}
+    }
+  </dd>
+
+  <dt>Most common difficulties</dt>
+  <dd>
+    @for (difficulty of summary().mostCommonDifficulties; track difficulty) {
+      <span class="value">{{ difficulty }}</span>
+    } @empty {
+      <span class="meta">none</span>
+    }
+  </dd>
+
+  <dt>Most common tags</dt>
+  <dd>
+    @for (tag of summary().mostCommonTags; track tag) {
+      <span class="value">{{ tag }}</span>
+    } @empty {
+      <span class="meta">none</span>
+    }
+  </dd>
+
+  <dt>Most common price ranges</dt>
+  <dd>
+    @for (range of summary().mostCommonPriceRanges; track $index) {
+      <span class="value">{{ priceRangeText(range) }}</span>
+    } @empty {
+      <span class="meta">none</span>
+    }
+  </dd>
+</dl>

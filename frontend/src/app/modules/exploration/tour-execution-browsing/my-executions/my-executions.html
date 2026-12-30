@@ -1,0 +1,113 @@
+<div class="stack">
+  <h1>My executions</h1>
+
+  @if (showStatistics()) {
+    @if (statistics.isLoading()) {
+      <p>Loading your statistics...</p>
+    } @else if (statistics.error()) {
+      <p class="notice notice--danger" role="alert">Could not load your statistics.</p>
+    } @else if (statistics.hasValue()) {
+      <section class="card stack" aria-label="Statistics">
+        <dl class="grid statistics">
+          <div>
+            <dt class="meta">Completed tours</dt>
+            <dd>{{ statistics.value().completedTourCount }}</dd>
+          </div>
+          <div>
+            <dt class="meta">Abandoned tours</dt>
+            <dd>{{ statistics.value().abandonedTourCount }}</dd>
+          </div>
+        </dl>
+        <p class="meta">Each tour is counted once, no matter how many times you took it.</p>
+        <dl class="grid statistics">
+          <div>
+            <dt class="meta">Completion percentage</dt>
+            <dd>{{ completionPercentage() }}</dd>
+          </div>
+          <div>
+            <dt class="meta">Total kilometers</dt>
+            <dd>{{ statistics.value().totalKilometers.toFixed(2) }} km</dd>
+          </div>
+          <div>
+            <dt class="meta">Average duration of a completed execution</dt>
+            <dd>{{ averageDuration() }}</dd>
+          </div>
+          <div>
+            <dt class="meta">Favorite tags</dt>
+            <dd>{{ favoriteTags() }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+  }
+
+  @if (executions.isLoading()) {
+    <p>Loading your executions...</p>
+  } @else if (executions.error()) {
+    <p class="notice notice--danger" role="alert">Could not load your executions.</p>
+  } @else if (executions.hasValue()) {
+    @if (executions.value().totalCount === 0) {
+      <div class="empty">
+        <p>You haven't started any tours yet.</p>
+        <a routerLink="/exploration">Browse tours</a>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tour</th>
+              <th scope="col">Status</th>
+              <th scope="col">Date</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Completed</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (execution of executions.value().items; track execution.id) {
+              <tr class="execution">
+                <td>
+                  <a
+                    class="execution__link"
+                    [routerLink]="['/exploration/executions', execution.id]"
+                  >
+                    {{ execution.tourName }}
+                  </a>
+                </td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--success]="execution.status === 'Completed'"
+                    [class.badge--danger]="execution.status === 'Abandoned'"
+                  >
+                    {{ execution.status }}
+                  </span>
+                </td>
+                <td>{{ formatDate(execution.startedAt) }}</td>
+                <td>{{ formatDuration(execution.durationInSeconds) }}</td>
+                <td>{{ formatPercentage(execution.completionPercentage) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (pageCount() > 1) {
+        <p class="actions">
+          <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+            Previous
+          </button>
+          <span class="meta">Page {{ page() }} of {{ pageCount() }}</span>
+          <button
+            class="button"
+            type="button"
+            [disabled]="page() >= pageCount()"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </p>
+      }
+    }
+  }
+</div>

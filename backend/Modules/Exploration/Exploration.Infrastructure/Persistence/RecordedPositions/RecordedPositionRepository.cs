@@ -21,6 +21,13 @@ internal sealed class RecordedPositionRepository : IRecordedPositionRepository
             .ToListAsync();
     }
 
+    public Task<List<RecordedPosition>> GetByExecutionIdsAsync(List<Guid> executionIds)
+    {
+        return _dbContext.RecordedPositions
+            .Where(position => executionIds.Contains(position.ExecutionId))
+            .ToListAsync();
+    }
+
     public void Add(RecordedPosition position)
     {
         _dbContext.RecordedPositions.Add(position);
