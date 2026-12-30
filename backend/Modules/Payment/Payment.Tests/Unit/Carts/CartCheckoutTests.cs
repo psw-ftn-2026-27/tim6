@@ -1,8 +1,11 @@
 using FluentAssertions;
 using Payment.Domain.Carts;
 using Payment.Domain.Coupons;
+using Payment.Domain.Discounts;
 using Payment.Domain.GiftCards;
+using Payment.Domain.GroupPurchases;
 using Payment.Domain.Products;
+using Payment.Domain.PurchaseTokens;
 using Payment.Domain.Wallets;
 using Shared.Domain.Exceptions;
 using Shared.Tests;
@@ -14,6 +17,8 @@ public class CartCheckoutTests
 {
     private static readonly DateTime PurchasedAt = new(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
     private static readonly DateOnly OfferedOn = new(2026, 10, 1);
+
+    private static readonly Guid GroupFriend = Guid.Parse("40000000-0000-0000-0000-00000000000e");
 
     private readonly CartCheckout _cartCheckout = new();
 
@@ -251,6 +256,218 @@ public class CartCheckoutTests
             PurchasedAt);
 
         tokens.Should().ContainSingle().Which.RegularPrice.Should().Be(300);
+    }
+
+    [Fact]
+    public void Group_price_uses_the_active_discount()
+    {
+        var product = CreateGroupProduct();
+        var discount = CreateDiscount(product, 15, PurchasedAt);
+
+        var groupPrice = _cartCheckout.CalculateGroupPrice(product, [discount], 3, DateOnly.FromDateTime(PurchasedAt));
+
+        groupPrice.PricePerPerson.Should().Be(255);
+        groupPrice.Total.Should().Be(765);
+    }
+
+    [Fact]
+    public void Group_price_without_an_active_discount_uses_the_regular_price()
+    {
+        var product = CreateGroupProduct();
+        var scheduledDiscount = CreateDiscount(product, 15, PurchasedAt.AddDays(1));
+
+        var groupPrice = _cartCheckout.CalculateGroupPrice(product, [scheduledDiscount], 3, DateOnly.FromDateTime(PurchasedAt));
+
+        groupPrice.PricePerPerson.Should().Be(300);
+        groupPrice.Total.Should().Be(900);
+    }
+
+    [Fact]
+    public void Completed_group_purchase_is_charged_by_the_discount_valid_at_completion_and_not_at_opening()
+    {
+        var product = CreateGroupProduct();
+        var discountAtOpening = CreateDiscount(product, 50, PurchasedAt.AddDays(-3));
+        discountAtOpening.EndEarly(DateOnly.FromDateTime(PurchasedAt.AddDays(-1)));
+        var discountAtCompletion = CreateDiscount(product, 10, PurchasedAt);
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var groupPurchase = CreateGroupPurchase(product, new Share(270, null), new Share(270, null));
+
+        _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            groupPurchase.OrganizerId,
+            product,
+            [discountAtOpening, discountAtCompletion],
+            [organizersWallet, CreateFriendsWalletWith(1000), new Wallet(product.OwnerId)],
+            [],
+            [],
+            PurchasedAt);
+
+        groupPurchase.IsCompleted.Should().BeTrue();
+        organizersWallet.Payments.Should().ContainSingle().Which.Price.Should().Be(270);
+    }
+
+    [Fact]
+    public void Group_purchase_with_one_participant_without_coverage_charges_nobody()
+    {
+        var product = CreateGroupProduct();
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var friendsWallet = CreateFriendsWalletWith(100);
+        var authorsWallet = new Wallet(product.OwnerId);
+        var organizersGiftCard = CreateGiftCardFor(WellKnownUsers.Explorer);
+        var groupPurchase = CreateGroupPurchase(product, new Share(300, organizersGiftCard.Id), new Share(300, null));
+
+        var purchase = () => _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            groupPurchase.OrganizerId,
+            product,
+            [],
+            [organizersWallet, friendsWallet, authorsWallet],
+            [organizersGiftCard],
+            [],
+            PurchasedAt);
+
+        purchase.Should().Throw<DomainException>();
+        organizersWallet.Payments.Should().BeEmpty();
+        friendsWallet.Payments.Should().BeEmpty();
+        authorsWallet.SaleIncomes.Should().BeEmpty();
+        organizersGiftCard.IsRedeemed.Should().BeFalse();
+        groupPurchase.IsCompleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Group_purchase_with_one_participant_who_already_owns_the_tour_charges_nobody()
+    {
+        var product = CreateGroupProduct();
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var friendsWallet = CreateFriendsWalletWith(1000);
+        var authorsWallet = new Wallet(product.OwnerId);
+        var groupPurchase = CreateGroupPurchase(product, new Share(300, null), new Share(300, null));
+        var friendsPurchase = new PurchaseToken(
+            GroupFriend, product.EntityId, product.Name, PurchasedAt.AddHours(-1), product.OwnerId, product.Price);
+
+        var purchase = () => _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            groupPurchase.OrganizerId,
+            product,
+            [],
+            [organizersWallet, friendsWallet, authorsWallet],
+            [],
+            [friendsPurchase],
+            PurchasedAt);
+
+        purchase.Should().Throw<DomainException>();
+        organizersWallet.Payments.Should().BeEmpty();
+        friendsWallet.Payments.Should().BeEmpty();
+        authorsWallet.SaleIncomes.Should().BeEmpty();
+        groupPurchase.IsCompleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Share_is_charged_from_the_gift_card_before_the_wallet_and_the_author_gets_the_whole_group_price()
+    {
+        var product = CreateGroupProduct();
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var friendsWallet = CreateFriendsWalletWith(1000);
+        var authorsWallet = new Wallet(product.OwnerId);
+        var friendsGiftCard = CreateGiftCardFor(GroupFriend);
+        var groupPurchase = CreateGroupPurchase(product, new Share(350, null), new Share(250, friendsGiftCard.Id));
+
+        var tokens = _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            groupPurchase.OrganizerId,
+            product,
+            [],
+            [organizersWallet, friendsWallet, authorsWallet],
+            [friendsGiftCard],
+            [],
+            PurchasedAt);
+
+        organizersWallet.Payments.Should().ContainSingle().Which.Price.Should().Be(350);
+        friendsWallet.Payments.Should().ContainSingle().Which.Price.Should().Be(150);
+        friendsGiftCard.IsRedeemed.Should().BeTrue();
+        authorsWallet.Balance().Should().Be(600);
+        tokens.Should().HaveCount(2);
+        tokens.Single(token => token.UserId == WellKnownUsers.Explorer).PriceAfterCoupon.Should().Be(350);
+        tokens.Single(token => token.UserId == GroupFriend).PriceAfterCoupon.Should().Be(250);
+        tokens.Should().OnlyContain(token => token.RegularPrice == product.Price);
+    }
+
+    [Fact]
+    public void Group_purchase_of_a_tour_no_longer_in_the_offer_cannot_be_completed()
+    {
+        var product = CreateGroupProduct();
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var groupPurchase = CreateGroupPurchase(product, new Share(300, null), new Share(300, null));
+        product.WithdrawFromOffer();
+
+        var purchase = () => _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            groupPurchase.OrganizerId,
+            product,
+            [],
+            [organizersWallet, CreateFriendsWalletWith(1000), new Wallet(product.OwnerId)],
+            [],
+            [],
+            PurchasedAt);
+
+        purchase.Should().Throw<DomainException>();
+        organizersWallet.Payments.Should().BeEmpty();
+        groupPurchase.IsCompleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Participant_who_is_not_the_organizer_cannot_complete_the_group_purchase()
+    {
+        var product = CreateGroupProduct();
+        var organizersWallet = CreateBuyersWalletWith(1000);
+        var groupPurchase = CreateGroupPurchase(product, new Share(300, null), new Share(300, null));
+
+        var purchase = () => _cartCheckout.PurchaseForGroup(
+            groupPurchase,
+            GroupFriend,
+            product,
+            [],
+            [organizersWallet, CreateFriendsWalletWith(1000), new Wallet(product.OwnerId)],
+            [],
+            [],
+            PurchasedAt);
+
+        purchase.Should().Throw<DomainException>();
+        organizersWallet.Payments.Should().BeEmpty();
+        groupPurchase.IsCompleted.Should().BeFalse();
+    }
+
+    private static Product CreateGroupProduct()
+    {
+        return new Product(Guid.NewGuid(), "Vinogradi Sremskih Karlovaca", WellKnownUsers.SecondExplorer, 300, OfferedOn);
+    }
+
+    private static Discount CreateDiscount(Product product, int percentage, DateTime startsAt)
+    {
+        var start = DateOnly.FromDateTime(startsAt);
+        return new Discount(product.OwnerId, [product.Id], percentage, new DiscountPeriod(start, start.AddDays(5)), start);
+    }
+
+    private static GroupPurchase CreateGroupPurchase(Product product, Share organizersShare, Share friendsShare)
+    {
+        var openedAt = PurchasedAt.AddDays(-2);
+        var groupPurchase = new GroupPurchase(
+            WellKnownUsers.Explorer, product.Id, PurchasedAt.AddDays(2), organizersShare, openedAt);
+        groupPurchase.AddParticipant(WellKnownUsers.Explorer, GroupFriend, isAlreadyPurchased: false, openedAt);
+        groupPurchase.Contribute(GroupFriend, friendsShare, openedAt);
+        return groupPurchase;
+    }
+
+    private static GiftCard CreateGiftCardFor(Guid recipientId)
+    {
+        return new GiftCard(WellKnownUsers.Administrator, recipientId, 100, "Srećan put!", PurchasedAt.AddDays(-3));
+    }
+
+    private static Wallet CreateFriendsWalletWith(int amount)
+    {
+        var wallet = new Wallet(GroupFriend);
+        wallet.Deposit(WellKnownUsers.Administrator, amount, PurchasedAt.AddHours(-1));
+        return wallet;
     }
 
     private static Cart CreateCartWith(params Product[] products)

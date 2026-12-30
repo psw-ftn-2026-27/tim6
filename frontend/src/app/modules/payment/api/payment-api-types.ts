@@ -204,6 +204,52 @@ export interface SoldProductDto {
   earnings: number;
 }
 
+export interface OpenGroupPurchaseDto {
+  productId: string;
+  deadline: string;
+  amount: number;
+  giftCardId: string | null;
+}
+
+export interface AddParticipantDto {
+  email: string;
+}
+
+export interface ContributeDto {
+  amount: number;
+  giftCardId: string | null;
+}
+
+export type GroupPurchaseStatus = 'Open' | 'Completed' | 'Expired';
+
+export interface GroupPurchaseParticipantDto {
+  userId: string;
+  email: string | null;
+  shareAmount: number | null;
+  lacksCoverage: boolean;
+  alreadyOwnsTour: boolean;
+}
+
+export interface GroupPurchaseDetailsDto {
+  id: string;
+  productName: string;
+  groupPrice: number;
+  coveredAmount: number;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
+  myGiftCardId: string | null;
+  participants: GroupPurchaseParticipantDto[];
+}
+
+export interface GroupPurchaseSummaryDto {
+  id: string;
+  productName: string;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
+}
+
 export interface SalesOverviewDto {
   totalEarnings: number;
   buyerCount: number;
