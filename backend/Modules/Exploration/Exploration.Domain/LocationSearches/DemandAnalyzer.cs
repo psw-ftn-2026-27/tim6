@@ -1,3 +1,4 @@
+using Exploration.Domain.Tours;
 using Shared.Domain.Exceptions;
 
 namespace Exploration.Domain.LocationSearches;
@@ -44,7 +45,7 @@ public sealed class DemandAnalyzer
     {
         return tours
             .Where(tour => period.Contains(tour.PublishedAt))
-            .SelectMany(tour => tour.KeyPointLocations)
+            .SelectMany(PublicKeyPointLocations)
             .Select(location => new DemandZone(location))
             .Distinct()
             .ToList();
@@ -55,7 +56,7 @@ public sealed class DemandAnalyzer
     {
         var publicationsInZone = tours
             .Where(tour => period.Contains(tour.PublishedAt)
-                && tour.KeyPointLocations.Any(location => new DemandZone(location) == zone))
+                && PublicKeyPointLocations(tour).Any(location => new DemandZone(location) == zone))
             .ToList();
         if (publicationsInZone.Count == 0)
         {
@@ -72,6 +73,14 @@ public sealed class DemandAnalyzer
             firstPublishedAt,
             searchesInZone.Count(search => search.SearchedAt < firstPublishedAt),
             searchesInZone.Count(search => search.SearchedAt >= firstPublishedAt));
+    }
+
+    // A key point hidden until purchase is never revealed, so it does not cover a zone.
+    private static IEnumerable<Location> PublicKeyPointLocations(TourPublication tour)
+    {
+        return tour.KeyPoints
+            .Where(keyPoint => keyPoint.IsVisibleWithoutPurchase)
+            .Select(keyPoint => keyPoint.Location);
     }
 
     private static bool IsInWeek(LocationSearch search, DateOnly monday)

@@ -21,6 +21,10 @@ public class DemandAnalyzerTests
     private static LocationSearch CreateSearch(List<TourDifficulty> difficulties, List<string> tags, PriceRange priceRange) =>
         new(NoviSad, new SearchRadius(1), new SearchFilters(difficulties, tags, priceRange), 0);
 
+    private static PublishedKeyPoint Visible(Location location) => new(location, true);
+
+    private static PublishedKeyPoint Hidden(Location location) => new(location, false);
+
     private static DateTime MomentInPeriod(int hoursAfterStart) =>
         PeriodIncludingToday.StartsAt.AddHours(hoursAfterStart);
 
@@ -105,7 +109,7 @@ public class DemandAnalyzerTests
     [Fact]
     public void Zone_is_covered_by_a_tour_published_in_the_period_with_a_key_point_in_the_zone()
     {
-        var tour = new TourPublication(MomentInPeriod(1), [Belgrade, NoviSad]);
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade), Visible(NoviSad)]);
 
         var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
 
@@ -113,9 +117,19 @@ public class DemandAnalyzerTests
     }
 
     [Fact]
+    public void Key_point_hidden_until_purchase_does_not_cover_its_zone()
+    {
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade), Hidden(NoviSad)]);
+
+        var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
+
+        zones.Should().NotContain(new DemandZone(NoviSad));
+    }
+
+    [Fact]
     public void Tour_published_before_the_period_covers_no_zone()
     {
-        var tour = new TourPublication(PeriodIncludingToday.StartsAt.AddTicks(-1), [NoviSad]);
+        var tour = new TourPublication(PeriodIncludingToday.StartsAt.AddTicks(-1), [Visible(NoviSad)]);
 
         var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
 
@@ -125,7 +139,7 @@ public class DemandAnalyzerTests
     [Fact]
     public void Tour_with_key_points_outside_the_zone_does_not_cover_it()
     {
-        var tour = new TourPublication(MomentInPeriod(1), [Belgrade]);
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade)]);
 
         var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
 
@@ -137,9 +151,9 @@ public class DemandAnalyzerTests
     {
         var tours = new List<TourPublication>
         {
-            new(MomentInPeriod(30), [NoviSad]),
-            new(MomentInPeriod(10), [NoviSad]),
-            new(PeriodIncludingToday.StartsAt.AddHours(-1), [NoviSad])
+            new(MomentInPeriod(30), [Visible(NoviSad)]),
+            new(MomentInPeriod(10), [Visible(NoviSad)]),
+            new(PeriodIncludingToday.StartsAt.AddHours(-1), [Visible(NoviSad)])
         };
         var searches = new List<SearchMoment>
         {
@@ -158,7 +172,7 @@ public class DemandAnalyzerTests
     [Fact]
     public void Search_at_the_moment_of_publication_counts_as_after()
     {
-        var tour = new TourPublication(MomentInPeriod(10), [NoviSad]);
+        var tour = new TourPublication(MomentInPeriod(10), [Visible(NoviSad)]);
         var search = new SearchMoment(NoviSad, MomentInPeriod(10));
 
         var coverage = _analyzer.DescribeCoverage(new DemandZone(NoviSad), [tour], [search], PeriodIncludingToday);
@@ -170,7 +184,7 @@ public class DemandAnalyzerTests
     [Fact]
     public void Coverage_of_a_zone_without_a_publication_in_the_period_is_rejected()
     {
-        var tour = new TourPublication(MomentInPeriod(10), [Belgrade]);
+        var tour = new TourPublication(MomentInPeriod(10), [Visible(Belgrade)]);
 
         var describe = () => _analyzer.DescribeCoverage(new DemandZone(NoviSad), [tour], [], PeriodIncludingToday);
 

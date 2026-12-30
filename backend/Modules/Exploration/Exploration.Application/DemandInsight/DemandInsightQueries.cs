@@ -115,7 +115,9 @@ public sealed class DemandInsightQueries
         return tours
             .Select(tour => new TourPublication(
                 tour.PublishedAt!.Value,
-                tour.KeyPoints.Select(keyPoint => keyPoint.Location).ToList()))
+                tour.KeyPoints
+                    .Select(keyPoint => new PublishedKeyPoint(keyPoint.Location, keyPoint.IsVisibleWithoutPurchase))
+                    .ToList()))
             .ToList();
     }
 
