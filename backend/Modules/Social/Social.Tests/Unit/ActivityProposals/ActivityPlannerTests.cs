@@ -2,6 +2,7 @@ using FluentAssertions;
 using Shared.Domain.Exceptions;
 using Social.Domain.ActivityProposals;
 using Social.Domain.Trips;
+using Social.Domain.TripSchedules;
 using Xunit;
 
 namespace Social.Tests.Unit.ActivityProposals;
@@ -23,6 +24,20 @@ public class ActivityPlannerTests
         var proposing = () => _planner.ProposeTour(trip, _memberId, _tourId, existingProposal, Today);
 
         proposing.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Proposal_of_another_trip_cannot_be_scheduled()
+    {
+        var trip = CreateTrip();
+        var schedule = new TripSchedule(trip.Id);
+        var otherTripsProposal = new ActivityProposal(Guid.NewGuid(), _memberId, _tourId);
+
+        var scheduling = () => _planner.Schedule(
+            trip, schedule, otherTripsProposal, _memberId, Today, new TimeOnly(10, 0), Today);
+
+        scheduling.Should().Throw<DomainException>();
+        schedule.Activities.Should().BeEmpty();
     }
 
     private Trip CreateTrip()

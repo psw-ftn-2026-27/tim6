@@ -1,0 +1,19 @@
+// The calendar on the left, the unscheduled proposals on the right. When both do not fit side
+// by side, the right column moves below the left one.
+.columns {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+// Without min-width a long name could widen the page.
+.calendar-column {
+  flex: 3 1 26rem;
+  min-width: 0;
+}
+
+.proposals-column {
+  flex: 1 1 16rem;
+  min-width: 0;
+}

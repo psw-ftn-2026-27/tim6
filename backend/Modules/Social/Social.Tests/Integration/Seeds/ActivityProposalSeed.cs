@@ -7,10 +7,15 @@ internal static class ActivityProposalSeed
     public static readonly ActivityProposal MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer;
     public static readonly ActivityProposal DanubeParkInNoviSadWithoutVotes = new(TripSeed.SecondDemoExplorersNoviSadTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Dunavski park", 45.2552, 19.8508));
     public static readonly ActivityProposal BakeryInParisWithoutAPoint = new(TripSeed.SecondDemoExplorersParisTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Pekara iz vodiča", null, null));
+    public static readonly ActivityProposal BermetTastingInKarlovciWithoutAPoint = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Degustacija bermeta", null, null));
+    public static readonly ActivityProposal GymnasiumInKarlovciWithoutVotes = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Karlovačka gimnazija", 45.2026, 19.9345));
     public static readonly ActivityProposal StrandInNoviSadVotedForByBothMembers;
     public static readonly ActivityProposal VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer;
     public static readonly ActivityProposal CastleInLjubljanaVotedForByTwoFormerMembers;
     public static readonly ActivityProposal MarketInLjubljanaVotedForByTheOnlyMember;
+    public static readonly ActivityProposal VineyardsInKarlovciVotedForByBothMembers;
+    public static readonly ActivityProposal FountainInKarlovciVotedForByThirdDemoExplorer;
+    public static readonly ActivityProposal ChapelInKarlovciVotedForByBothMembers;
 
     static ActivityProposalSeed()
     {
@@ -30,6 +35,17 @@ internal static class ActivityProposalSeed
 
         MarketInLjubljanaVotedForByTheOnlyMember = new(TripSeed.SecondDemoExplorersLjubljanaTripThatTwoMembersLeft.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Centralna pijaca", 46.0510, 14.5097));
         MarketInLjubljanaVotedForByTheOnlyMember.Vote(FollowSeed.SecondDemoExplorer);
+
+        VineyardsInKarlovciVotedForByBothMembers = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id, FollowSeed.ThirdDemoExplorer, TourSeed.PublishedVineyards.Id);
+        VineyardsInKarlovciVotedForByBothMembers.Vote(FollowSeed.SecondDemoExplorer);
+        VineyardsInKarlovciVotedForByBothMembers.Vote(FollowSeed.ThirdDemoExplorer);
+
+        FountainInKarlovciVotedForByThirdDemoExplorer = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Česma Četiri lava", 45.2029, 19.9334));
+        FountainInKarlovciVotedForByThirdDemoExplorer.Vote(FollowSeed.ThirdDemoExplorer);
+
+        ChapelInKarlovciVotedForByBothMembers = new(TripSeed.SecondDemoExplorersKarlovciTripWithThirdDemoExplorerAsMember.Id, FollowSeed.SecondDemoExplorer, new ProposedLocation("Kapela mira", 45.1991, 19.9381));
+        ChapelInKarlovciVotedForByBothMembers.Vote(FollowSeed.SecondDemoExplorer);
+        ChapelInKarlovciVotedForByBothMembers.Vote(FollowSeed.ThirdDemoExplorer);
     }
 
     public static ActivityProposal[] All =>
@@ -37,9 +53,14 @@ internal static class ActivityProposalSeed
         MonasteriesInNoviSadProposedAndVotedForByThirdDemoExplorer,
         DanubeParkInNoviSadWithoutVotes,
         BakeryInParisWithoutAPoint,
+        BermetTastingInKarlovciWithoutAPoint,
+        GymnasiumInKarlovciWithoutVotes,
         StrandInNoviSadVotedForByBothMembers,
         VitoshaOnEndedSofiaTripVotedForBySecondDemoExplorer,
         CastleInLjubljanaVotedForByTwoFormerMembers,
-        MarketInLjubljanaVotedForByTheOnlyMember
+        MarketInLjubljanaVotedForByTheOnlyMember,
+        VineyardsInKarlovciVotedForByBothMembers,
+        FountainInKarlovciVotedForByThirdDemoExplorer,
+        ChapelInKarlovciVotedForByBothMembers
     ];
 }

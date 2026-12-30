@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+// One field per day of the trip; as many side by side as fit.
+.calendar {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  // About 140px; a day with more activities grows with them.
+  min-height: 8.75rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.day h3 {
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.weekday {
+  color: var(--color-text-muted);
+}
+
+.no-activities {
+  padding: var(--space-2);
+}
+
+.activity {
+  border-left: 4px solid var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2);
+  overflow-wrap: anywhere;
+  padding-left: var(--space-2);
+}
+
+.activity p {
+  margin: 0;
+}
+
+.activity .time {
+  font-weight: 600;
+}
+
+// The same size as the compact "Move" button of the form, so the two stand side by side.
+.remove {
+  font-size: var(--font-size-sm);
+  min-height: auto;
+  padding: var(--space-1) var(--space-2);
+}
+
+// The open form takes the whole width of the day, and "Remove" moves below it.
+.open-form {
+  flex-basis: 100%;
+}
