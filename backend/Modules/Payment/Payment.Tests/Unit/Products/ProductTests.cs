@@ -117,4 +117,28 @@ public class ProductTests
 
         putting.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Group_price_scale_cannot_be_set_by_someone_who_does_not_own_the_product()
+    {
+        var product = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 100, OfferedOn);
+
+        var setting = () => product.SetGroupPriceScale(WellKnownUsers.SecondExplorer, new GroupPriceScale([new(3, 10)]));
+
+        setting.Should().Throw<DomainException>();
+        product.GroupPriceScale.Should().BeNull();
+    }
+
+    [Fact]
+    public void Group_price_scale_cannot_be_removed_by_someone_who_does_not_own_the_product()
+    {
+        var product = new Product(Guid.NewGuid(), "Šetnja tvrđavom", WellKnownUsers.Explorer, 100, OfferedOn);
+        var scale = new GroupPriceScale([new(3, 10)]);
+        product.SetGroupPriceScale(WellKnownUsers.Explorer, scale);
+
+        var removal = () => product.RemoveGroupPriceScale(WellKnownUsers.SecondExplorer);
+
+        removal.Should().Throw<DomainException>();
+        product.GroupPriceScale.Should().Be(scale);
+    }
 }

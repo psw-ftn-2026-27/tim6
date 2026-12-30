@@ -57,21 +57,24 @@ public class CatalogQueryTests : BaseIntegrationTest
             ProductSeed.WalletlessAuthorsOddPricedTourInOffer.Name,
             199,
             139,
-            30));
+            30,
+            []));
         offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
             ProductSeed.FreeTourInOffer.Id,
             ProductSeed.FreeTourInOffer.EntityId,
             ProductSeed.FreeTourInOffer.Name,
             ProductSeed.FreeTourInOffer.Price,
             null,
-            null));
+            null,
+            []));
         offer.Items.Should().ContainEquivalentOf(new OfferProductDto(
             ProductSeed.SecondExplorersTourInOffer.Id,
             ProductSeed.SecondExplorersTourInOffer.EntityId,
             ProductSeed.SecondExplorersTourInOffer.Name,
             ProductSeed.SecondExplorersTourInOffer.Price,
             null,
-            null));
+            null,
+            []));
     }
 
     [Fact]
@@ -87,6 +90,21 @@ public class CatalogQueryTests : BaseIntegrationTest
         ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.FreeTourInOffer.Id));
         ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.SecondExplorersTourInOffer.Id));
         ids.IndexOf(ProductSeed.PaidTourInOffer.Id).Should().BeLessThan(ids.IndexOf(ProductSeed.WalletlessAuthorsTourInOffer.Id));
+    }
+
+    [Fact]
+    public async Task Tour_with_a_group_price_shows_the_better_price_per_person_for_each_group_size_and_other_tours_show_none()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<OfferProductDto>>(
+            "/api/payment/products/offer?pageSize=100", JsonOptions);
+
+        // The regular price is 200 EC and the active discount lowers it to 160 EC, which beats the 10% tier.
+        offer!.Items.Single(product => product.Id == ProductSeed.DiscountedTourWithGroupPrice.Id)
+            .GroupPrices.Should().Equal(new OfferGroupPriceDto(3, 160), new OfferGroupPriceDto(5, 140));
+        offer.Items.Single(product => product.Id == ProductSeed.TourWithoutGroupPrice.Id)
+            .GroupPrices.Should().BeEmpty();
     }
 
     [Fact]

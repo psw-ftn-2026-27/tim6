@@ -1,0 +1,47 @@
+<div class="stack">
+  <p><a routerLink="/payment/group-prices">Nazad</a></p>
+
+  <h1>Nova grupna cena</h1>
+
+  <form class="card stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="product">Tura</label>
+      <select id="product" [formField]="form.productId">
+        <option value="">Izaberite turu</option>
+        @if (products.hasValue()) {
+          @for (product of products.value(); track product.id) {
+            <option [value]="product.id">{{ product.name }}</option>
+          }
+        }
+      </select>
+      @if (products.isLoading()) {
+        <p class="meta">Učitavanje tura...</p>
+      } @else if (products.error()) {
+        <p class="error">Ture nije moguće učitati.</p>
+      } @else if (!hasProducts()) {
+        <p class="error">Nemate nijednu turu u ponudi bez grupne cene.</p>
+      }
+      @if (form.productId().touched()) {
+        @for (message of form.productId().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <app-group-price-fields [tiers]="form.tiers" />
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <p>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!hasProducts() || pending()"
+      >
+        Napravi grupnu cenu
+      </button>
+    </p>
+  </form>
+</div>

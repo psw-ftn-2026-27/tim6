@@ -15,6 +15,7 @@ internal static class DiscountSeed
     public static readonly Discount ExplorersEndedDiscountOnTwoTours;
     public static readonly Discount ExplorersScheduledTieredDiscount;
     public static readonly Discount ExplorersEndedTieredDiscount;
+    public static readonly Discount ActiveDiscountOnTourWithGroupPrice;
 
     static DiscountSeed()
     {
@@ -90,6 +91,13 @@ internal static class DiscountSeed
             new DiscountTiers([new(5, 50), new(10, 25)], 0),
             new DiscountPeriod(today.AddDays(-30), today.AddDays(-25)),
             today.AddDays(-30));
+
+        ActiveDiscountOnTourWithGroupPrice = new(
+            ProductSeed.GroupPriceAuthor,
+            [ProductSeed.DiscountedTourWithGroupPrice.Id],
+            20,
+            new DiscountPeriod(today.AddDays(-1), today.AddDays(4)),
+            today.AddDays(-1));
     }
 
     public static Discount[] All =>
@@ -103,6 +111,7 @@ internal static class DiscountSeed
         WalletlessAuthorsEndedDiscount,
         ExplorersEndedDiscountOnTwoTours,
         ExplorersScheduledTieredDiscount,
-        ExplorersEndedTieredDiscount
+        ExplorersEndedTieredDiscount,
+        ActiveDiscountOnTourWithGroupPrice
     ];
 }

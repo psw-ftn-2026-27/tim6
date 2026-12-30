@@ -90,6 +90,11 @@ export interface ProductDto {
   price: number;
 }
 
+export interface OfferGroupPriceDto {
+  minParticipants: number;
+  pricePerPerson: number;
+}
+
 export interface OfferProductDto {
   id: string;
   entityId: string;
@@ -97,6 +102,22 @@ export interface OfferProductDto {
   price: number;
   discountedPrice: number | null;
   discountPercentage: number | null;
+  groupPrices: OfferGroupPriceDto[];
+}
+
+export interface GroupPriceTierDto {
+  minParticipants: number;
+  percentage: number;
+}
+
+export interface SetGroupPriceScaleDto {
+  tiers: GroupPriceTierDto[];
+}
+
+export interface ProductGroupPricesDto {
+  productId: string;
+  productName: string;
+  tiers: GroupPriceTierDto[];
 }
 
 export interface CreateCouponDto {

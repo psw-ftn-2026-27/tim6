@@ -283,6 +283,18 @@ public class CartCheckoutTests
     }
 
     [Fact]
+    public void Group_price_of_a_product_with_a_scale_follows_the_tier_the_group_reaches()
+    {
+        var product = CreateGroupProduct();
+        product.SetGroupPriceScale(product.OwnerId, new GroupPriceScale([new(3, 20)]));
+
+        var groupPrice = _cartCheckout.CalculateGroupPrice(product, [], 3, DateOnly.FromDateTime(PurchasedAt));
+
+        groupPrice.PricePerPerson.Should().Be(240);
+        groupPrice.Total.Should().Be(720);
+    }
+
+    [Fact]
     public void Completed_group_purchase_is_charged_by_the_discount_valid_at_completion_and_not_at_opening()
     {
         var product = CreateGroupProduct();

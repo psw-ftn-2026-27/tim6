@@ -16,6 +16,10 @@
   gap: var(--space-4);
 }
 
+.group-price {
+  margin-block: var(--space-2) 0;
+}
+
 .old-price {
   color: var(--color-text-muted);
   margin-right: var(--space-2);

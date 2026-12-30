@@ -59,7 +59,9 @@ public sealed class CartCheckout
     {
         var activeDiscount = productDiscounts
             .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
-        var pricePerPerson = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+        var currentPrice = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+        var pricePerPerson = product.GroupPriceScale?.PricePerPersonFor(product.Price, currentPrice, groupSize)
+            ?? currentPrice;
 
         return new GroupPrice(pricePerPerson, groupSize * pricePerPerson);
     }

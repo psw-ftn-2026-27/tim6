@@ -11,6 +11,7 @@ using Payment.Application.Discounts;
 using Payment.Application.GiftCardBrowsing;
 using Payment.Application.GiftCardSending;
 using Payment.Application.GiftCards;
+using Payment.Application.GroupPriceAuthoring;
 using Payment.Application.GroupPurchases;
 using Payment.Application.GroupPurchasing;
 using Payment.Application.MyWallet;
@@ -78,6 +79,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<GiftCardBrowsingQueries>();
         services.AddScoped<CatalogService>();
         services.AddScoped<CatalogQueries>();
+        services.AddScoped<GroupPriceAuthoringService>();
+        services.AddScoped<GroupPriceAuthoringQueries>();
         services.AddScoped<CouponIssuer>();
         services.AddScoped<CouponAuthoringService>();
         services.AddScoped<CouponAuthoringQueries>();
