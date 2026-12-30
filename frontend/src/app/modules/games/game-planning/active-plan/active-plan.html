@@ -7,7 +7,23 @@
     <p class="error">{{ loadError() }}</p>
   } @else if (activePlan.hasValue()) {
     @if (activePlan.value(); as plan) {
-      <app-geographic-map [pins]="pins()" [path]="path()" />
+      <app-geographic-map
+        [pins]="pins()"
+        [path]="path()"
+        [simulatorEnabled]="true"
+        [explorerPosition]="explorerPosition()"
+        (explorerMoved)="onExplorerMoved($event)"
+      />
+
+      @if (moveError()) {
+        <p class="error">{{ moveError() }}</p>
+      } @else if (positionError()) {
+        <p class="error">{{ positionError() }}</p>
+      } @else if (position.isLoading() && explorerPosition() === null) {
+        <p>Loading your position...</p>
+      } @else if (explorerPosition() === null) {
+        <p>Click the map to set your position first.</p>
+      }
 
       @if (timeIsUp()) {
         <p>Time is up.</p>
@@ -32,20 +48,21 @@
                 }
                 @if (step.challengeId === plan.nextChallengeId) {
                   <span class="badge badge--accent">Next</span>
-                  <a
+                  <button
                     class="button button--primary"
-                    [routerLink]="[
-                      step.kind === 'Quiz' ? '/games/quizzes' : '/games/location-challenges',
-                      step.challengeId,
-                      'solve',
-                    ]"
+                    type="button"
+                    [disabled]="explorerPosition() === null || activating()"
+                    (click)="solve(step)"
                   >
                     Solve
-                  </a>
+                  </button>
                 }
               </li>
             }
           </ol>
+          @if (activateError()) {
+            <p class="error">{{ activateError() }}</p>
+          }
         </section>
 
         @if (confirming()) {

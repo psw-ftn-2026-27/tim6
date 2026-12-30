@@ -1,13 +1,15 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { CoordinatesDto } from '../../../../shared/api/coordinates-dto';
+import { ExplorerPositioning } from '../../../../shared/explorer-positioning/explorer-positioning';
 import {
   GeographicMap,
   MapCoordinate,
   MapPin,
 } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ActivePlanDto, EndedPlanDto } from '../../api/games-api-types';
+import { ActivePlanDto, ActivePlanStepDto, EndedPlanDto } from '../../api/games-api-types';
 import { GamePlanning } from '../game-planning';
 import { LastPlan } from '../last-plan/last-plan';
 
@@ -21,6 +23,7 @@ import { LastPlan } from '../last-plan/last-plan';
 })
 export class ActivePlan {
   private readonly gamePlanning = inject(GamePlanning);
+  private readonly explorerPositioning = inject(ExplorerPositioning);
   private readonly router = inject(Router);
 
   // The server answers 204 with no body when there is no active plan; the value is then null.
@@ -43,6 +46,25 @@ export class ActivePlan {
       ? serverMessage(this.lastOutcome.error(), 'The last plan could not be loaded.')
       : null,
   );
+
+  // The server answers 204 with no body when the explorer has no position yet; the value is then null.
+  protected readonly position = httpResource<CoordinatesDto | null>(
+    () => '/api/shared/positions/mine',
+  );
+  protected readonly explorerPosition = computed(() =>
+    this.position.hasValue() ? this.position.value() : null,
+  );
+  protected readonly positionError = computed(() =>
+    this.position.error()
+      ? serverMessage(this.position.error(), 'Your position could not be loaded.')
+      : null,
+  );
+  protected readonly moving = signal(false);
+  protected readonly moveError = signal<string | null>(null);
+
+  protected readonly activating = signal(false);
+  // A refused activation of the next challenge, shown under the list.
+  protected readonly activateError = signal<string | null>(null);
 
   // The start, the end and the challenges. The same start and end is one pin, so the map does
   // not zoom all the way in on two.
@@ -92,6 +114,55 @@ export class ActivePlan {
     this.intervalId = setInterval(() => this.tick(), 1000);
     // Leaving the page stops the timer.
     inject(DestroyRef).onDestroy(() => this.stopTimer());
+  }
+
+  // The pins and the path come only from the plan, so moving the explorer never moves the map's view.
+  protected async onExplorerMoved(coordinates: MapCoordinate): Promise<void> {
+    // A click while saving is ignored, so two saves are never sent at once.
+    if (this.moving()) {
+      return;
+    }
+
+    this.moving.set(true);
+    this.moveError.set(null);
+    // A refusal was about the old position.
+    this.activateError.set(null);
+    try {
+      await this.explorerPositioning.move(coordinates);
+      this.position.reload();
+    } catch (failure) {
+      this.moveError.set(serverMessage(failure, 'Your position could not be saved.'));
+    } finally {
+      this.moving.set(false);
+    }
+  }
+
+  // Opening a quiz's page activates it, and that page shows a refusal. A location challenge is
+  // activated here first; the server continues an attempt that is already open.
+  protected async solve(step: ActivePlanStepDto): Promise<void> {
+    const position = this.explorerPosition();
+    if (this.activating() || position === null) {
+      return;
+    }
+
+    if (step.kind === 'Quiz') {
+      await this.router.navigate(['/games/quizzes', step.challengeId, 'solve']);
+      return;
+    }
+
+    this.activating.set(true);
+    this.activateError.set(null);
+    try {
+      await this.gamePlanning.activateLocationChallenge(step.challengeId, {
+        latitude: position.latitude,
+        longitude: position.longitude,
+      });
+      await this.router.navigate(['/games/location-challenges', step.challengeId, 'solve']);
+    } catch (failure) {
+      this.activateError.set(serverMessage(failure, 'The challenge could not be activated.'));
+    } finally {
+      this.activating.set(false);
+    }
   }
 
   protected askToAbandon(): void {
