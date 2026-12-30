@@ -82,6 +82,10 @@
     }
   </div>
 
+  @if (blockedReason()) {
+    <p class="meta">{{ blockedReason() }}</p>
+  }
+
   @if (activateError()) {
     <p class="error">{{ activateError() }}</p>
   }

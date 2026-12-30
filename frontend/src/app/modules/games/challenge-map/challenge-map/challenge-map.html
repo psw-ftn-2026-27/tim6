@@ -89,6 +89,7 @@
     } @else {
       <app-challenge-details
         [challenge]="challenge"
+        [refreshing]="!challenges.hasValue()"
         [activating]="activating()"
         [activateError]="activateError()"
         [infoOpen]="infoOpen()"

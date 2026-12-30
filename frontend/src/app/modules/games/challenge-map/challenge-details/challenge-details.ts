@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ChallengeOnMapDto } from '../../api/games-api-types';
 
@@ -12,6 +12,8 @@ import { ChallengeOnMapDto } from '../../api/games-api-types';
 })
 export class ChallengeDetails {
   readonly challenge = input.required<ChallengeOnMapDto>();
+  // True while the challenges are read again for a new position; the distance is then an old one.
+  readonly refreshing = input(false);
   readonly activating = input(false);
   readonly activateError = input<string | null>(null);
   // Whether the short explanation of the challenge's kind is open; the page closes it on a new pin.
@@ -21,4 +23,25 @@ export class ChallengeDetails {
   readonly activate = output<string>();
   readonly toggleInfo = output<void>();
   readonly closeInfo = output<void>();
+
+  // Why "Activate" is off; null when it is on, for a solved challenge (the section already says
+  // so) and until the new distance is known.
+  protected readonly blockedReason = computed(() => {
+    const challenge = this.challenge();
+    if (this.refreshing() || challenge.canActivate || challenge.isSolved) {
+      return null;
+    }
+
+    const distance = challenge.distanceInMeters;
+    const radius = challenge.activationRadiusInMeters;
+    if (distance === null) {
+      return 'Click the map to set your position first.';
+    }
+    if (distance > radius) {
+      // Rounded up, so that 50.3 m does not read as "50 m away" from a radius of 50 m.
+      return `Get within ${radius} m to activate. You are ${Math.ceil(distance)} m away.`;
+    }
+    // Close enough and not solved, so only a social challenge outside its time of day is left.
+    return 'This challenge is not open at this time of day.';
+  });
 }
