@@ -434,3 +434,10 @@ export interface DemandTourSuggestionDto {
   difficulty: TourDifficulty | null;
   tags: string[];
 }
+
+export interface ZoneCoverageDto {
+  zone: DemandZoneDto;
+  firstPublishedAt: string;
+  searchCountBefore: number;
+  searchCountAfter: number;
+}
