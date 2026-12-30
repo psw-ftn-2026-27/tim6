@@ -41,7 +41,9 @@ import { TripDetail } from './trip-reading/trip-detail/trip-detail';
 import { TripSchedule } from './trip-scheduling/trip-schedule/trip-schedule';
 
 export const socialRoutes: Routes = [
-  { path: '', component: BlogList },
+  // The same page as following; it shows the published blogs to a guest.
+  { path: '', component: FollowedUsers },
+  { path: 'blogs', component: BlogList },
   { path: 'mine', component: MyBlogs, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateBlog, canActivate: [roleGuard('explorer')] },
   { path: 'requests', component: FollowRequests },

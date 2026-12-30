@@ -3,21 +3,24 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { MyTripDto, ReceivedTripInvitationDto, TripScheduleDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { ReceivedTripInvitations } from '../received-trip-invitations/received-trip-invitations';
 import { TripAuthoring } from '../trip-authoring';
 
 const MAX_TRIP_DAYS = 30;
 
 @Component({
-  imports: [DatePipe, FormField, ReceivedTripInvitations, RouterLink],
+  imports: [DatePipe, FormField, ReceivedTripInvitations, RouterLink, SocialMenu],
   selector: 'app-my-trips',
   styleUrl: './my-trips.scss',
   templateUrl: './my-trips.html',
 })
 export class MyTrips {
   private readonly tripAuthoring = inject(TripAuthoring);
+  protected readonly auth = inject(Auth);
 
   protected readonly trips = httpResource<MyTripDto[]>(() => '/api/social/trips/mine');
   protected readonly invitations = httpResource<ReceivedTripInvitationDto[]>(

@@ -1,0 +1,27 @@
+<nav aria-label="Social">
+  <div class="topics">
+    @for (item of visibleTopics(); track item.id) {
+      <a
+        [routerLink]="item.link"
+        [class.active]="item.id === topic()"
+        [attr.aria-current]="item.id === topic() ? 'true' : null"
+      >
+        {{ item.label }}
+      </a>
+    }
+  </div>
+
+  @if (visiblePages().length > 0) {
+    <div class="pages">
+      @for (item of visiblePages(); track item.id) {
+        <a
+          [routerLink]="item.link"
+          [class.active]="item.id === page()"
+          [attr.aria-current]="item.id === page() ? 'page' : null"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </div>
+  }
+</nav>

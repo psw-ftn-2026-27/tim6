@@ -1,36 +1,8 @@
-<div class="stack">
-  <h1>Blogs</h1>
+<app-social-menu topic="blogs" page="all-blogs" [user]="auth.user()" />
 
-  @if (auth.isLoggedIn()) {
-    <p class="links">
-      <a routerLink="/social/mine">My blogs</a>
-      <a routerLink="/social/create">Create blog</a>
-      <a routerLink="/social/requests">Following</a>
-      <a routerLink="/social/clubs/mine">My clubs</a>
-      <a routerLink="/social/trips">Trip Planner</a>
-      <a routerLink="/social/experiences/mine">My experiences</a>
-      <a routerLink="/social/stories/mine">My stories</a>
-      <a routerLink="/social/collections">Collections</a>
-      <a routerLink="/social/clubs">All clubs</a>
-      <a routerLink="/social/messages">Messages</a>
-      <a routerLink="/social/audiences">My audiences</a>
-      @if (isExplorer()) {
-        <a routerLink="/social/my-audience">My audience</a>
-      }
-    </p>
-  }
-
-  @if (blogs.isLoading()) {
-    <p>Loading blogs...</p>
-  } @else if (blogs.error()) {
-    <p class="notice notice--danger" role="alert">Could not load blogs. Log in and try again.</p>
-  } @else if ((blogs.value()?.items ?? []).length === 0) {
-    <div class="empty"><p>No blogs published yet.</p></div>
-  } @else {
-    <div class="grid">
-      @for (blog of blogs.value()?.items ?? []; track blog.id) {
-        <app-blog-card [blog]="blog" />
-      }
-    </div>
-  }
-</div>
+<app-published-blogs
+  [blogs]="blogs.hasValue() ? blogs.value().items : []"
+  [loading]="blogs.isLoading()"
+  [failed]="blogs.error() !== undefined"
+  [showCreate]="auth.isLoggedIn()"
+/>
