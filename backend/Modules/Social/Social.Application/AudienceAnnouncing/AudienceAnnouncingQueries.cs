@@ -36,6 +36,7 @@ public sealed class AudienceAnnouncingQueries
 
         var tours = await _explorationApi.GetTourCardsAsync(announceableTourIds);
         return announceableTourIds
+            .Where(tours.ContainsKey)
             .Select(tourId => new AnnounceableTourDto(tourId, tours[tourId].Name))
             .ToList();
     }
