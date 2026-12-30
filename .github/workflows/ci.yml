@@ -111,3 +111,52 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  deployment-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test deployment scripts
+        run: bash scripts/tests/deploy-test.sh
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-and-test, frontend, deployment-scripts]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: explorer-production
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish images and deploy
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_BLOG_ID: ${{ vars.SMOKE_BLOG_ID }}
+          SMOKE_BLOG_TITLE: ${{ vars.SMOKE_BLOG_TITLE }}
+        run: |
+          set -euo pipefail
+          : "${GHCR_TOKEN:?}"
+          : "${DEPLOY_HOST:?}" "${DEPLOY_USER:?}" "${DEPLOY_SSH_KEY:?}" "${DEPLOY_KNOWN_HOSTS:?}"
+          : "${SMOKE_EMAIL:?}" "${SMOKE_PASSWORD:?}" "${SMOKE_BLOG_ID:?}" "${SMOKE_BLOG_TITLE:?}"
+          image_prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          export BACKEND_IMAGE="$image_prefix/backend:$GITHUB_SHA"
+          export FRONTEND_IMAGE="$image_prefix/frontend:$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$BACKEND_IMAGE" backend
+          docker build -t "$FRONTEND_IMAGE" frontend
+          docker push "$BACKEND_IMAGE"
+          docker push "$FRONTEND_IMAGE"
+          bash scripts/deploy.sh
