@@ -467,6 +467,20 @@ public class CartCheckoutTests
     }
 
     [Fact]
+    public void Ended_tiered_discount_no_longer_lowers_the_price_even_if_the_cart_still_stores_the_tier_price()
+    {
+        var product = CreateGroupProduct();
+        var cart = new Cart(WellKnownUsers.Explorer);
+        cart.AddItem(product.EntityId, product.Name, 210);
+        var tieredDiscount = CreateTieredDiscount(product);
+        var dayAfterTheDiscount = PurchasedAt.AddDays(6);
+
+        var cartPrice = _cartCheckout.CalculatePrice(cart, [product], [tieredDiscount], null, null, dayAfterTheDiscount);
+
+        cartPrice.Items.Should().ContainSingle().Which.OriginalPrice.Should().Be(300);
+    }
+
+    [Fact]
     public void Purchase_with_one_item_at_a_higher_price_than_seen_is_rejected_and_nothing_is_charged_or_used()
     {
         var tieredProduct = CreateGroupProduct();

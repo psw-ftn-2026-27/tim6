@@ -246,20 +246,30 @@ public sealed class CartCheckout
             && discount.StatusOn(today) == DiscountStatus.Active);
     }
 
+    // The price stored in the cart may be the price of a tier that is now full, and it stays there
+    // after the discount ends until the scheduled job restores the regular price. So once a tiered
+    // discount has started, the price comes from the product and its active discount, if any.
     private static Dictionary<Guid, int> CalculateCurrentPrices(
         Cart cart,
         IReadOnlyList<Product> products,
         IReadOnlyCollection<Discount> discounts,
         DateTime now)
     {
+        var today = DateOnly.FromDateTime(now);
         var prices = cart.Items.ToDictionary(item => item.EntityId, item => item.Price);
 
         foreach (var product in GetProductsInCart(cart, products))
         {
-            var discount = FindActiveTieredDiscount(product, discounts, now);
-            if (discount is not null)
+            var startedDiscounts = discounts
+                .Where(discount => discount.ProductIds.Contains(product.Id)
+                    && discount.StatusOn(today) != DiscountStatus.Scheduled)
+                .ToList();
+
+            if (startedDiscounts.Any(discount => discount.Tiers is not null))
             {
-                prices[product.EntityId] = discount.PriceFor(product.Id, product.Price);
+                var activeDiscount = startedDiscounts
+                    .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
+                prices[product.EntityId] = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
             }
         }
 
