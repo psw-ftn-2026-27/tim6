@@ -1,0 +1,30 @@
+<div class="circles" [style.--dot-size]="layout().dotSize">
+  <div class="circle circle--outer"></div>
+  <div class="circle circle--inner" [style.width.%]="2 * layout().innerRadius"></div>
+
+  <p class="outer-name">
+    One tour <strong>{{ oneTourCount() }}</strong>
+  </p>
+  <p class="inner-name">
+    <strong class="inner-name__count">{{ returningCount() }}</strong>
+    Returning
+  </p>
+
+  @for (dot of layout().dots; track dot.member.touristId) {
+    <button
+      class="dot"
+      type="button"
+      [class.dot--returning]="dot.member.circle === 'Returning'"
+      [style.left.%]="dot.left"
+      [style.top.%]="dot.top"
+      [attr.aria-label]="label(dot.member) + ', ' + circleName(dot.member)"
+      [attr.aria-pressed]="dot.member.touristId === selectedId()"
+      (click)="memberSelected.emit(dot.member.touristId)"
+    >
+      <span class="dot__face" aria-hidden="true">{{ initial(dot.member) }}</span>
+      <span class="dot__email" [class.dot__email--left]="dot.left > 50" aria-hidden="true">
+        {{ label(dot.member) }}
+      </span>
+    </button>
+  }
+</div>

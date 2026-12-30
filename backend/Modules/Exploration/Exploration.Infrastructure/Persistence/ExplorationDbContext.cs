@@ -1,4 +1,5 @@
 ﻿using Exploration.Application;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.Questionnaires;
 using Exploration.Domain.RecordedPositions;
@@ -6,6 +7,7 @@ using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourPreferences;
 using Exploration.Domain.TourReviews;
 using Exploration.Domain.Tours;
+using Exploration.Infrastructure.Persistence.LocationSearches;
 using Exploration.Infrastructure.Persistence.QuestionnaireAnswers;
 using Exploration.Infrastructure.Persistence.Questionnaires;
 using Exploration.Infrastructure.Persistence.RecordedPositions;
@@ -32,6 +34,7 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
     public DbSet<TourReview> TourReviews => Set<TourReview>();
     public DbSet<Questionnaire> Questionnaires => Set<Questionnaire>();
     public DbSet<QuestionnaireAnswer> QuestionnaireAnswers => Set<QuestionnaireAnswer>();
+    public DbSet<LocationSearch> LocationSearches => Set<LocationSearch>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -44,5 +47,6 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
         builder.ConfigureTourReviews();
         builder.ConfigureQuestionnaires();
         builder.ConfigureQuestionnaireAnswers();
+        builder.ConfigureLocationSearches();
     }
 }

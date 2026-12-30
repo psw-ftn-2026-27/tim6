@@ -1,6 +1,8 @@
 using Exploration.Application;
 using Exploration.Application.CompletedTourSharing;
+using Exploration.Application.DemandInsight;
 using Exploration.Application.KeyPointAuthoring;
+using Exploration.Application.LocationSearches;
 using Exploration.Application.QuestionnaireAnswers;
 using Exploration.Application.QuestionnaireAuthoring;
 using Exploration.Application.QuestionnaireResponding;
@@ -17,11 +19,13 @@ using Exploration.Application.TourReviewing;
 using Exploration.Application.TourReviews;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.QuestionnaireAnswers;
 using Exploration.Domain.RecordedPositions;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence;
+using Exploration.Infrastructure.Persistence.LocationSearches;
 using Exploration.Infrastructure.Persistence.QuestionnaireAnswers;
 using Exploration.Infrastructure.Persistence.Questionnaires;
 using Exploration.Infrastructure.Persistence.RecordedPositions;
@@ -63,11 +67,13 @@ public static class ExplorationModuleExtensions
         services.AddScoped<IQuestionnaireAnswerReadRepository, QuestionnaireAnswerReadRepository>();
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
+        services.AddScoped<ILocationSearchRepository, LocationSearchRepository>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
         services.AddScoped<KeyPointAuthoringService>();
         services.AddScoped<KeyPointAuthoringQueries>();
+        services.AddScoped<TourBrowsingService>();
         services.AddScoped<TourBrowsingQueries>();
         services.AddScoped<TourPreferenceEditingService>();
         services.AddScoped<TourPreferenceEditingQueries>();
@@ -79,6 +85,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
         services.AddScoped<PathDistanceCalculator>();
+        services.AddScoped<ExecutionStatisticsCalculator>();
         services.AddScoped<TourExecutionBrowsingQueries>();
         services.AddScoped<QuestionnaireResultsCalculator>();
         services.AddScoped<QuestionnaireAuthoringService>();
@@ -89,6 +96,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();
         services.AddScoped<CompletedTourSharingQueries>();
+        services.AddScoped<DemandAnalyzer>();
+        services.AddScoped<DemandInsightQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;

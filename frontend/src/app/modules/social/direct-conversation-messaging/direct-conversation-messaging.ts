@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { SendMessageDto } from '../api/social-api-types';
+import { EditMessageDto, SendMessageDto } from '../api/social-api-types';
 
 const BASE_URL = '/api/social/conversations';
 
@@ -19,6 +19,10 @@ export class DirectConversationMessaging {
 
   async markAsRead(conversationId: string): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/${conversationId}/read`, {}));
+  }
+
+  async edit(messageId: string, dto: EditMessageDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/messages/${messageId}`, dto));
   }
 
   async delete(messageId: string): Promise<void> {

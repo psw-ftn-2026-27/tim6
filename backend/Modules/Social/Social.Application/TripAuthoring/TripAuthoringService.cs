@@ -1,4 +1,5 @@
 using Shared.Domain.Exceptions;
+using Social.Application.ActivityProposals;
 using Social.Application.Trips;
 using Social.Domain.Trips;
 
@@ -7,15 +8,18 @@ namespace Social.Application.TripAuthoring;
 public sealed class TripAuthoringService
 {
     private readonly ITripRepository _tripRepository;
+    private readonly IActivityProposalRepository _proposalRepository;
     private readonly TripFriendInviter _friendInviter;
     private readonly IUnitOfWork _unitOfWork;
 
     public TripAuthoringService(
         ITripRepository tripRepository,
+        IActivityProposalRepository proposalRepository,
         TripFriendInviter friendInviter,
         IUnitOfWork unitOfWork)
     {
         _tripRepository = tripRepository;
+        _proposalRepository = proposalRepository;
         _friendInviter = friendInviter;
         _unitOfWork = unitOfWork;
     }
@@ -49,6 +53,8 @@ public sealed class TripAuthoringService
         var trip = await GetTripAsync(tripId);
 
         trip.Delete(userId);
+        var proposals = await _proposalRepository.GetByTripAsync(tripId);
+        _proposalRepository.RemoveRange(proposals);
         _tripRepository.Remove(trip);
         await _unitOfWork.SaveChangesAsync();
     }
