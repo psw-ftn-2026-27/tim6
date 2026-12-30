@@ -47,7 +47,7 @@ public class DemandInsightQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Search_inside_the_circle_near_its_edge_counts_in_the_area_demand()
+    public async Task Search_just_inside_the_northern_edge_of_the_area_circle_counts_in_the_area_demand()
     {
         var area = new DemandArea(new Location(45.2300, 19.9000), new SearchRadius(1));
         var searchesInArea = LocationSearchSeed.All.Where(search => area.Contains(search.Center)).ToList();
