@@ -43,8 +43,8 @@ public class GroupHuntRunTests
     private static void FindStation(GroupHuntRun run, GroupHunt hunt, DateTime at)
     {
         var station = run.ActiveStationNumber;
-        run.CheckIn(First, PointNear(station, 0), at, hunt, new Random(7));
-        run.CheckIn(Second, PointNear(station, 0), at.AddMinutes(1), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(station, 0), at), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(Second, PointNear(station, 0), at.AddMinutes(1)), hunt, new Random(7));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class GroupHuntRunTests
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
 
-        run.CheckIn(First, PointNear(1, Radius - 1), FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, Radius - 1), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
         run.Arrivals.Should().ContainSingle(arrival => arrival.TouristId == First);
     }
@@ -76,7 +76,7 @@ public class GroupHuntRunTests
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
 
-        var checkIn = () => run.CheckIn(First, PointNear(1, Radius + 1), FormedAt.AddMinutes(10), hunt, new Random(7));
+        var checkIn = () => run.CheckIn(new CheckInRequest(First, PointNear(1, Radius + 1), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
         checkIn.Should().Throw<DomainException>();
         run.Arrivals.Should().BeEmpty();
@@ -87,9 +87,9 @@ public class GroupHuntRunTests
     {
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
-        run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        var result = run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(11), hunt, new Random(7));
+        var result = run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(11)), hunt, new Random(7));
 
         result.Should().Be(CheckInResult.Waiting);
         run.FoundStations.Should().BeEmpty();
@@ -100,9 +100,9 @@ public class GroupHuntRunTests
     {
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
-        run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        var result = run.CheckIn(Second, PointNear(1, 0), FormedAt.AddMinutes(14), hunt, new Random(7));
+        var result = run.CheckIn(new CheckInRequest(Second, PointNear(1, 0), FormedAt.AddMinutes(14)), hunt, new Random(7));
 
         result.Should().Be(CheckInResult.StationFound);
     }
@@ -112,9 +112,9 @@ public class GroupHuntRunTests
     {
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
-        run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        var result = run.CheckIn(Second, PointNear(1, 0), FormedAt.AddMinutes(16), hunt, new Random(7));
+        var result = run.CheckIn(new CheckInRequest(Second, PointNear(1, 0), FormedAt.AddMinutes(16)), hunt, new Random(7));
 
         result.Should().Be(CheckInResult.Waiting);
         run.FoundStations.Should().BeEmpty();
@@ -126,7 +126,7 @@ public class GroupHuntRunTests
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
 
-        var checkIn = () => run.CheckIn(Guid.NewGuid(), PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
+        var checkIn = () => run.CheckIn(new CheckInRequest(Guid.NewGuid(), PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
         checkIn.Should().Throw<DomainException>();
     }
@@ -140,7 +140,7 @@ public class GroupHuntRunTests
         FindStation(run, hunt, FormedAt.AddMinutes(20));
         FindStation(run, hunt, FormedAt.AddMinutes(30));
 
-        var checkIn = () => run.CheckIn(First, PointNear(3, 0), FormedAt.AddMinutes(40), hunt, new Random(7));
+        var checkIn = () => run.CheckIn(new CheckInRequest(First, PointNear(3, 0), FormedAt.AddMinutes(40)), hunt, new Random(7));
 
         checkIn.Should().Throw<DomainException>();
     }
@@ -151,7 +151,7 @@ public class GroupHuntRunTests
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
 
-        var checkIn = () => run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), CreatePublishedHunt(), new Random(7));
+        var checkIn = () => run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), CreatePublishedHunt(), new Random(7));
 
         checkIn.Should().Throw<DomainException>();
     }
@@ -162,9 +162,9 @@ public class GroupHuntRunTests
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
         var foundAt = FormedAt.AddMinutes(11);
-        run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        run.CheckIn(Second, PointNear(1, 0), foundAt, hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(Second, PointNear(1, 0), foundAt), hunt, new Random(7));
 
         run.FoundStations.Should().Equal(new FoundStation(1, foundAt));
         run.Arrivals.Should().BeEmpty();
@@ -180,9 +180,9 @@ public class GroupHuntRunTests
         FindStation(run, hunt, FormedAt.AddMinutes(10));
         FindStation(run, hunt, FormedAt.AddMinutes(20));
         var completedAt = FormedAt.AddMinutes(31);
-        run.CheckIn(First, PointNear(3, 0), FormedAt.AddMinutes(30), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(3, 0), FormedAt.AddMinutes(30)), hunt, new Random(7));
 
-        var result = run.CheckIn(Second, PointNear(3, 0), completedAt, hunt, new Random(7));
+        var result = run.CheckIn(new CheckInRequest(Second, PointNear(3, 0), completedAt), hunt, new Random(7));
 
         result.Should().Be(CheckInResult.HuntCompleted);
         run.Status.Should().Be(GroupHuntRunStatus.Succeeded);
@@ -194,8 +194,8 @@ public class GroupHuntRunTests
     {
         var hunt = CreatePublishedHunt();
         var run = CreateRun(hunt);
-        run.CheckIn(First, PointNear(1, 0), FormedAt.AddMinutes(10), hunt, new Random(7));
-        run.CheckIn(Second, PointNear(1, 0), FormedAt.AddMinutes(16), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(Second, PointNear(1, 0), FormedAt.AddMinutes(16)), hunt, new Random(7));
         var now = FormedAt.AddMinutes(17);
 
         var waiting = run.WaitingArrivals(now);

@@ -53,8 +53,8 @@ public sealed class GroupHuntPlayingService
             experiences.Add(await _experienceLoader.LoadOrStartAsync(memberId));
         }
 
-        _play.CheckIn(run, hunt, progresses, experiences, touristId,
-            new Location(position.Latitude, position.Longitude), DateTime.UtcNow, Random.Shared);
+        var request = new CheckInRequest(touristId, new Location(position.Latitude, position.Longitude), DateTime.UtcNow);
+        _play.CheckIn(run, hunt, progresses, experiences, request, Random.Shared);
         await _unitOfWork.SaveChangesAsync();
     }
 

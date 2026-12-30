@@ -45,15 +45,17 @@ public sealed class GroupHuntRun : AggregateRoot
     }
 
     // The member's "I'm here". The hunt's status is not checked: a group of a retired hunt may finish.
-    public CheckInResult CheckIn(Guid touristId, Location position, DateTime now, GroupHunt hunt, Random random)
+    public CheckInResult CheckIn(CheckInRequest request, GroupHunt hunt, Random random)
     {
+        var touristId = request.TouristId;
+        var now = request.Moment;
         EnsureMember(touristId);
         EnsureInProgress();
         EnsureRunOf(hunt);
 
         // P3: outside the radius nothing is recorded, and neither distance nor direction is told.
         var station = ActiveStation(hunt);
-        if (!Challenge.IsWithinRadius(station.Location!, station.RadiusInMeters!.Value, position))
+        if (!Challenge.IsWithinRadius(station.Location!, station.RadiusInMeters!.Value, request.Position))
         {
             throw new DomainException("Not the right place.");
         }

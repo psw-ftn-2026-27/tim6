@@ -33,16 +33,16 @@ internal static class GroupHuntRunSeed
 
         DanubeParkGroupWaitingAtLastStation = new(hunt,
             [ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, MemberWithoutExperience], now.AddHours(-1), new Random(1));
-        DanubeParkGroupWaitingAtLastStation.CheckIn(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
-            hunt.Stations[0].Location!, now.AddMinutes(-50), hunt, new Random(1));
-        DanubeParkGroupWaitingAtLastStation.CheckIn(MemberWithoutExperience,
-            hunt.Stations[0].Location!, now.AddMinutes(-49), hunt, new Random(1));
-        DanubeParkGroupWaitingAtLastStation.CheckIn(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
-            hunt.Stations[1].Location!, now.AddMinutes(-40), hunt, new Random(1));
-        DanubeParkGroupWaitingAtLastStation.CheckIn(MemberWithoutExperience,
-            hunt.Stations[1].Location!, now.AddMinutes(-39), hunt, new Random(1));
-        DanubeParkGroupWaitingAtLastStation.CheckIn(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
-            hunt.Stations[2].Location!, now.AddMinutes(30), hunt, new Random(1));
+        DanubeParkGroupWaitingAtLastStation.CheckIn(new CheckInRequest(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
+            hunt.Stations[0].Location!, now.AddMinutes(-50)), hunt, new Random(1));
+        DanubeParkGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberWithoutExperience,
+            hunt.Stations[0].Location!, now.AddMinutes(-49)), hunt, new Random(1));
+        DanubeParkGroupWaitingAtLastStation.CheckIn(new CheckInRequest(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
+            hunt.Stations[1].Location!, now.AddMinutes(-40)), hunt, new Random(1));
+        DanubeParkGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberWithoutExperience,
+            hunt.Stations[1].Location!, now.AddMinutes(-39)), hunt, new Random(1));
+        DanubeParkGroupWaitingAtLastStation.CheckIn(new CheckInRequest(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
+            hunt.Stations[2].Location!, now.AddMinutes(30)), hunt, new Random(1));
     }
 
     public static GroupHuntRun[] All => [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation];

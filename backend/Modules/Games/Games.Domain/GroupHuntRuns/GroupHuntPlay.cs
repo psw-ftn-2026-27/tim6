@@ -18,10 +18,9 @@ public sealed class GroupHuntPlay
 
     // The progresses and experiences hold one of each for every member of the run.
     public CheckInResult CheckIn(GroupHuntRun run, GroupHunt hunt, IReadOnlyList<ChallengeProgress> memberProgresses,
-        IReadOnlyList<ExplorerExperience> memberExperiences, Guid touristId, Location position, DateTime now,
-        Random random)
+        IReadOnlyList<ExplorerExperience> memberExperiences, CheckInRequest request, Random random)
     {
-        var result = run.CheckIn(touristId, position, now, hunt, random);
+        var result = run.CheckIn(request, hunt, random);
         if (result != CheckInResult.HuntCompleted)
         {
             return result;
@@ -31,7 +30,7 @@ public sealed class GroupHuntPlay
         {
             var progress = memberProgresses.Single(progress => progress.TouristId == member);
             var experience = memberExperiences.Single(experience => experience.TouristId == member);
-            _experienceAwarding.Award(progress, experience, hunt.Xp, true, now);
+            _experienceAwarding.Award(progress, experience, hunt.Xp, true, request.Moment);
         }
         return result;
     }

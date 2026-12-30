@@ -38,10 +38,10 @@ public class GroupHuntPlayTests
         var run = new GroupHuntRun(hunt, [First, Second], FormedAt, new Random(7));
         for (var minute = 10; minute <= 20; minute += 10)
         {
-            run.CheckIn(First, StationLocation, FormedAt.AddMinutes(minute), hunt, new Random(7));
-            run.CheckIn(Second, StationLocation, FormedAt.AddMinutes(minute + 1), hunt, new Random(7));
+            run.CheckIn(new CheckInRequest(First, StationLocation, FormedAt.AddMinutes(minute)), hunt, new Random(7));
+            run.CheckIn(new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(minute + 1)), hunt, new Random(7));
         }
-        run.CheckIn(First, StationLocation, FormedAt.AddMinutes(30), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, StationLocation, FormedAt.AddMinutes(30)), hunt, new Random(7));
         return run;
     }
 
@@ -53,7 +53,7 @@ public class GroupHuntPlayTests
         ChallengeProgress[] progresses = [new(hunt.Id, First), new(hunt.Id, Second)];
         ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
 
-        _play.CheckIn(run, hunt, progresses, experiences, Second, StationLocation, FormedAt.AddMinutes(31), new Random(7));
+        _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
 
         progresses.Should().OnlyContain(progress => progress.IsSolved());
         experiences.Select(experience => experience.TotalXp).Should().Equal(200 + HuntXp, HuntXp);
@@ -66,9 +66,9 @@ public class GroupHuntPlayTests
         var run = new GroupHuntRun(hunt, [First, Second], FormedAt, new Random(7));
         ChallengeProgress[] progresses = [new(hunt.Id, First), new(hunt.Id, Second)];
         ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
-        run.CheckIn(First, StationLocation, FormedAt.AddMinutes(10), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, StationLocation, FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        _play.CheckIn(run, hunt, progresses, experiences, Second, StationLocation, FormedAt.AddMinutes(11), new Random(7));
+        _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(11)), new Random(7));
 
         progresses.Should().OnlyContain(progress => !progress.IsSolved());
         experiences.Select(experience => experience.TotalXp).Should().Equal(200, 0);
