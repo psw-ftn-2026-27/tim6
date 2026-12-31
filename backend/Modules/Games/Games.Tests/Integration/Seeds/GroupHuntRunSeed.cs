@@ -38,6 +38,15 @@ internal static class GroupHuntRunSeed
     // solved the hunt earlier with another group.
     public static readonly GroupHuntRun CityCenterGroupThatCompletedTheHunt;
 
+    // The members of LakeGroupWithOpenTeamOffer, who have never earned XP and are in no seeded team together.
+    public static readonly Guid LakeMemberWhoAccepted = Guid.Parse("00000000-0000-0000-0000-000000000401");
+    public static readonly Guid LakeMemberWhoHasNotAccepted = Guid.Parse("00000000-0000-0000-0000-000000000402");
+    public static readonly Guid LakeThirdMember = Guid.Parse("00000000-0000-0000-0000-000000000403");
+
+    // The group found all three stations and the ten minutes to stay a team have not run out; its offer
+    // is in TeamOfferSeed.
+    public static readonly GroupHuntRun LakeGroupWithOpenTeamOffer;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -84,9 +93,27 @@ internal static class GroupHuntRunSeed
             cityCenter.Stations[2].Location!, formedAt.AddDays(1).AddHours(2).AddMinutes(2)), cityCenter, new Random(1));
         CityCenterGroupThatCompletedTheHunt.CheckIn(new CheckInRequest(solvedEarlier,
             cityCenter.Stations[2].Location!, formedAt.AddDays(1).AddHours(2).AddMinutes(3)), cityCenter, new Random(1));
+
+        // The last station is found twenty minutes ahead, for the same reason as above, so the ten
+        // minutes to stay a team last for the whole test run.
+        var lake = GroupHuntSeed.PublishedLakeForUpToThree;
+        LakeGroupWithOpenTeamOffer = new(lake,
+            [LakeMemberWhoAccepted, LakeMemberWhoHasNotAccepted, LakeThirdMember], now.AddHours(-1), new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoAccepted,
+            lake.Stations[0].Location!, now.AddMinutes(-40)), lake, new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoHasNotAccepted,
+            lake.Stations[0].Location!, now.AddMinutes(-39)), lake, new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoAccepted,
+            lake.Stations[1].Location!, now.AddMinutes(-30)), lake, new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoHasNotAccepted,
+            lake.Stations[1].Location!, now.AddMinutes(-29)), lake, new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoAccepted,
+            lake.Stations[2].Location!, now.AddMinutes(19)), lake, new Random(1));
+        LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoHasNotAccepted,
+            lake.Stations[2].Location!, now.AddMinutes(20)), lake, new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
-        CityCenterGroupThatCompletedTheHunt];
+        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer];
 }
