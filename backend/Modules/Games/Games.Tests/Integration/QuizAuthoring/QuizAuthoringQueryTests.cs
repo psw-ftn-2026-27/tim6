@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.QuizAuthoring;
+using Games.Application.Quizzes;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;

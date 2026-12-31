@@ -164,6 +164,13 @@ internal sealed class LocationChallengeReadRepository : ILocationChallengeReadRe
         };
     }
 
+    public Task<int> SumPublishedXpAsync()
+    {
+        return _dbContext.LocationChallenges
+            .Where(challenge => challenge.Status == ChallengeStatus.Published)
+            .SumAsync(challenge => challenge.Xp);
+    }
+
     // Drafts included, so the administrator sees what is planned around a suggested spot.
     public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
     {

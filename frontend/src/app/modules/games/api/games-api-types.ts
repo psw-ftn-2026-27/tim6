@@ -117,6 +117,7 @@ export interface XpAwardDto {
   level: number;
   title: string;
   raisedLevel: boolean;
+  coins: number;
 }
 
 export interface ExplorerLevelDto {
@@ -125,6 +126,19 @@ export interface ExplorerLevelDto {
   title: string;
   levelThreshold: number;
   nextLevelThreshold: number | null;
+}
+
+export interface CoinBalanceDto {
+  balance: number;
+}
+
+export type CoinReasonKind = 'StartingBalance' | 'Challenge' | 'Plan' | 'ApprovedSpot';
+
+export interface CoinChangeDto {
+  amount: number;
+  reasonKind: CoinReasonKind;
+  reasonName: string | null;
+  occurredAt: string | null;
 }
 
 export interface PartiallySolvedQuizDto {
@@ -482,6 +496,61 @@ export type StationMoveDirection = 'Up' | 'Down';
 
 export interface MoveStationDto {
   direction: StationMoveDirection;
+}
+
+export interface StoryDetailsDto {
+  name: string;
+  xp: number;
+  releaseGapInDays: number;
+  finalText: string | null;
+}
+
+export interface StorySummaryDto {
+  id: string;
+  name: string;
+  status: ChallengeStatus;
+  episodeCount: number;
+}
+
+export interface EpisodeDto {
+  id: string;
+  number: number;
+  title: string | null;
+  storyPart: string | null;
+  location: LocationDto | null;
+  question: QuestionDto | null;
+  price: number | null;
+  missingParts: string[];
+  releaseDay: number;
+  releaseMoment: string | null;
+}
+
+export interface StoryDto {
+  id: string;
+  name: string;
+  xp: number;
+  releaseGapInDays: number;
+  finalText: string | null;
+  status: ChallengeStatus;
+  firstPublishedAt: string | null;
+  episodes: EpisodeDto[];
+  missingForPublishing: string[];
+  totalPrice: number;
+  availableCoins: number;
+}
+
+export interface EpisodeContentDto {
+  title: string | null;
+  storyPart: string | null;
+  location: LocationDto | null;
+  question: QuestionDto | null;
+  price: number | null;
+}
+
+export type EpisodeMoveDirection = 'Up' | 'Down';
+
+export interface MoveEpisodeDto {
+  direction: EpisodeMoveDirection;
 }
 
 export interface WaitingRoomHuntDto {

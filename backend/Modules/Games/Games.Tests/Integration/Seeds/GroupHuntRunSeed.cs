@@ -16,6 +16,11 @@ internal static class GroupHuntRunSeed
     public static readonly Guid MemberWaitingAtFirstStation = Guid.Parse("00000000-0000-0000-0000-000000000302");
     public static readonly Guid MemberNotYetAtFirstStation = Guid.Parse("00000000-0000-0000-0000-000000000303");
 
+    // The members of FortressGateGroupWaitingAtLastStation who have never earned XP; its third member
+    // is ExplorerExperienceSeed.ExplorerWhoSolvedFortressGateHuntEarlier.
+    public static readonly Guid MemberWaitingAtLastStation = Guid.Parse("00000000-0000-0000-0000-000000000306");
+    public static readonly Guid MemberNotYetAtLastStation = Guid.Parse("00000000-0000-0000-0000-000000000307");
+
     // WellKnownUsers.Explorer has no Identity user, so their email is unknown.
     public static readonly GroupHuntRun CityCenterGroupOfDemoExplorerAndExplorer = new(
         GroupHuntSeed.PublishedCityCenter,
@@ -28,10 +33,14 @@ internal static class GroupHuntRunSeed
     public static readonly GroupHuntRun DanubeParkGroupWaitingAtLastStation;
 
     // One member waits at the first station, so the other member's arrival there unlocks the second.
-    // It plays a hunt no other seeded run plays: two seeded runs holding the same clues of one station
-    // would share the clue instances, which EF stores for only one of them, and the deadline tests of
-    // the waiting rooms expect a single run of the bridge hunt.
+    // Two seeded runs holding the same clues of one station would share the clue instances, which EF
+    // stores for only one of them, so the other run of this hunt is at another station. The deadline
+    // tests of the waiting rooms expect a single run of the bridge hunt, so neither plays that one.
     public static readonly GroupHuntRun FortressGateGroupWaitingAtFirstStation;
+
+    // The group found the first two stations and one member waits at the last one, so another member's
+    // arrival there completes the hunt. One of the three had solved it earlier with another group.
+    public static readonly GroupHuntRun FortressGateGroupWaitingAtLastStation;
 
     // The group found all three stations a day, two hours and three minutes after it formed. Its
     // progresses are in ChallengeProgressSeed: one member was rewarded by this group, the other had
@@ -82,6 +91,20 @@ internal static class GroupHuntRunSeed
             [MemberWaitingAtFirstStation, MemberNotYetAtFirstStation], now.AddMinutes(-10), new Random(1));
         FortressGateGroupWaitingAtFirstStation.CheckIn(new CheckInRequest(MemberWaitingAtFirstStation,
             fortressGate.Stations[0].Location!, now.AddMinutes(30)), fortressGate, new Random(1));
+
+        FortressGateGroupWaitingAtLastStation = new(fortressGate,
+            [MemberWaitingAtLastStation, MemberNotYetAtLastStation, ExplorerExperienceSeed.ExplorerWhoSolvedFortressGateHuntEarlier],
+            now.AddHours(-1), new Random(1));
+        FortressGateGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberWaitingAtLastStation,
+            fortressGate.Stations[0].Location!, now.AddMinutes(-50)), fortressGate, new Random(1));
+        FortressGateGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberNotYetAtLastStation,
+            fortressGate.Stations[0].Location!, now.AddMinutes(-49)), fortressGate, new Random(1));
+        FortressGateGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberWaitingAtLastStation,
+            fortressGate.Stations[1].Location!, now.AddMinutes(-40)), fortressGate, new Random(1));
+        FortressGateGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberNotYetAtLastStation,
+            fortressGate.Stations[1].Location!, now.AddMinutes(-39)), fortressGate, new Random(1));
+        FortressGateGroupWaitingAtLastStation.CheckIn(new CheckInRequest(MemberWaitingAtLastStation,
+            fortressGate.Stations[2].Location!, now.AddMinutes(30)), fortressGate, new Random(1));
 
         var cityCenter = GroupHuntSeed.PublishedCityCenter;
 
@@ -140,5 +163,6 @@ internal static class GroupHuntRunSeed
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
-        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam];
+        FortressGateGroupWaitingAtLastStation, CityCenterGroupThatCompletedTheHunt,
+        LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam];
 }

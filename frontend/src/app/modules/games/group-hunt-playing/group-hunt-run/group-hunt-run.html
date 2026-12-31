@@ -12,7 +12,10 @@
       @if (run.xpAward) {
         <app-solved-panel [award]="run.xpAward" [earnedXp]="run.xpAward.awardedXp" />
       } @else {
-        <p>You had already solved this hunt with another group, so this group gives you no XP.</p>
+        <p>
+          You had already solved this hunt with another group, so this group gives you no XP and no
+          Game coins.
+        </p>
         <p><a class="button" routerLink="/games">Back to Games</a></p>
       }
       @if (teamOffer(); as offer) {

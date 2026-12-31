@@ -1,6 +1,8 @@
+using Games.Application.CoinAccounts;
 using Games.Application.ExplorerExperiences;
 using Games.Application.GamePlans;
 using Games.Domain.ChallengeProgresses;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
@@ -16,6 +18,7 @@ public sealed class ActivePlanSettlement
     private readonly IGamePlanRepository _planRepository;
     private readonly PlanSuggestionLoader _suggestionLoader;
     private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly CoinAccountLoader _accountLoader;
     private readonly PlanSettler _planSettler;
     private readonly IJobScheduler _jobs;
 
@@ -23,19 +26,23 @@ public sealed class ActivePlanSettlement
         IGamePlanRepository planRepository,
         PlanSuggestionLoader suggestionLoader,
         ExplorerExperienceLoader experienceLoader,
+        CoinAccountLoader accountLoader,
         PlanSettler planSettler,
         IJobScheduler jobs)
     {
         _planRepository = planRepository;
         _suggestionLoader = suggestionLoader;
         _experienceLoader = experienceLoader;
+        _accountLoader = accountLoader;
         _planSettler = planSettler;
         _jobs = jobs;
     }
 
     // The result is recorded in the progress but not saved yet, so its solving is added to what is read.
-    // The caller passes the experience it already awarded, so the explorer does not get a second one.
-    public async Task<List<Guid>> SettleAfterSolvingAsync(ChallengeProgress progress, ExplorerExperience experience)
+    // The caller passes the experience it already awarded and the coin account that earned with it, so
+    // the explorer does not get a second one of either.
+    public async Task<List<Guid>> SettleAfterSolvingAsync(ChallengeProgress progress, ExplorerExperience experience,
+        CoinAccount account)
     {
         var plan = await _planRepository.GetActiveByExplorerAsync(progress.TouristId);
         if (plan is null)
@@ -50,7 +57,7 @@ public sealed class ActivePlanSettlement
             solvedAt[progress.ChallengeId] = solved;
         }
 
-        _planSettler.Settle(plan, experience, publishedIds, solvedAt, DateTime.UtcNow, progress.ChallengeId);
+        _planSettler.Settle(plan, experience, account, publishedIds, solvedAt, DateTime.UtcNow, progress.ChallengeId);
         return EndedPlanIds([plan]);
     }
 
@@ -64,8 +71,9 @@ public sealed class ActivePlanSettlement
             publishedIds.Remove(challengeId);
             var solvedAt = await _suggestionLoader.LoadSolvedAtAsync(plan.ExplorerId);
             var experience = await _experienceLoader.LoadOrStartAsync(plan.ExplorerId);
+            var account = await _accountLoader.LoadOrStartAsync(experience);
 
-            _planSettler.Settle(plan, experience, publishedIds, solvedAt, DateTime.UtcNow, null);
+            _planSettler.Settle(plan, experience, account, publishedIds, solvedAt, DateTime.UtcNow, null);
         }
 
         return EndedPlanIds(plans);

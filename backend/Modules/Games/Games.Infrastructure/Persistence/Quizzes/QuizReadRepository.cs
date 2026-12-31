@@ -95,6 +95,13 @@ internal sealed class QuizReadRepository : IQuizReadRepository
             .ToListAsync();
     }
 
+    public Task<int> SumPublishedXpAsync()
+    {
+        return _dbContext.Quizzes
+            .Where(quiz => quiz.Status == ChallengeStatus.Published)
+            .SumAsync(quiz => quiz.Xp);
+    }
+
     // Drafts included, so the administrator sees what is planned around a suggested spot.
     public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
     {

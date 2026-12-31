@@ -16,6 +16,9 @@ internal static class ChallengeProgressConfiguration
         builder.ToTable("ChallengeProgresses");
         builder.HasIndex(progress => new { progress.ChallengeId, progress.TouristId }).IsUnique();
 
-        builder.OwnsOne(progress => progress.LastXpAward);
+        // An award stored before coins were introduced brought none, so its column starts from
+        // zero; a new award always writes its own number.
+        builder.OwnsOne(progress => progress.LastXpAward, award =>
+            award.Property(value => value.Coins).HasDefaultValue(0).ValueGeneratedNever());
     }
 }

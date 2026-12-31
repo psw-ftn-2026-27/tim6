@@ -5,6 +5,7 @@ import { Auth } from '../../../core/auth/auth';
 import { PageResult } from '../../../shared/api/page-result';
 import {
   AvailableLocationChallengeDto,
+  CoinBalanceDto,
   CompletedChallengeDto,
   ExplorerLevelDto,
   PartiallySolvedQuizDto,
@@ -36,6 +37,16 @@ export class GamesHome {
   // and the rest of the page stays.
   protected readonly level = httpResource<ExplorerLevelDto>(() =>
     this.isExplorer() ? '/api/games/explorer-experiences/mine' : undefined,
+  );
+
+  // The explorer's Game coins. Only explorers send the request.
+  protected readonly coins = httpResource<CoinBalanceDto>(() =>
+    this.isExplorer() ? '/api/games/coins/balance' : undefined,
+  );
+
+  // A failed request shows no balance, and the rest of the page stays.
+  protected readonly coinBalance = computed(() =>
+    this.coins.hasValue() ? this.coins.value().balance : null,
   );
 
   // The "Hidden spots" card opens only from this level; the server still checks it on suggesting.

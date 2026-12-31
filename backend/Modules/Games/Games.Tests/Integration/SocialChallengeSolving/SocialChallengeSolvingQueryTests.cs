@@ -40,7 +40,7 @@ public class SocialChallengeSolvingQueryTests : BaseIntegrationTest
             $"/api/games/social-challenges/{SocialChallengeSeed.PublishedRiversidePicnic.Id}/run-state", JsonOptions);
 
         state!.Status.Should().Be(SolvingStatus.Solved);
-        state.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", false));
+        state.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", false, award.Coins));
     }
 
     [Fact]

@@ -1,0 +1,106 @@
+<article class="card stack">
+  <h3>Episode {{ episode().number }}{{ episode().title ? ': ' + episode().title : '' }}</h3>
+
+  @if (missingLabels().length > 0) {
+    <div class="actions">
+      @for (label of missingLabels(); track label) {
+        <span class="badge badge--warning">{{ label }}</span>
+      }
+    </div>
+  }
+
+  <dl class="details">
+    <div>
+      <dt>Release</dt>
+      <dd>
+        @if (episode().releaseMoment; as releaseMoment) {
+          {{ releaseMoment | date: 'dd.MM.yyyy. HH:mm' }}
+        } @else if (episode().releaseDay === 0) {
+          Day 0, as soon as the story is published
+        } @else {
+          Day {{ episode().releaseDay }} after publishing
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Price</dt>
+      <dd>
+        @if (isFirst()) {
+          Free
+        } @else if (episode().price === null) {
+          Not set
+        } @else {
+          <app-coin-icon /> {{ episode().price }} Game coins
+        }
+      </dd>
+    </div>
+  </dl>
+
+  @if (episode().storyPart; as storyPart) {
+    <div>
+      <span class="meta">Story part</span>
+      <p class="text">{{ storyPart }}</p>
+    </div>
+  }
+
+  @if (episode().question; as question) {
+    <div>
+      <span class="meta">Question</span>
+      <p class="text">{{ question.text }}</p>
+      <ul class="options">
+        @for (option of question.options; track $index) {
+          <li>
+            {{ option.text }}
+            @if (option.isCorrect) {
+              <span class="badge badge--success">Correct</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (episode().location) {
+    <app-geographic-map [pins]="pins()" />
+  }
+
+  @if (editable()) {
+    @if (confirmingRemove()) {
+      <app-confirmation
+        [question]="'Delete episode ' + episode().number + '?'"
+        consequence="The episode will be permanently deleted."
+        confirmLabel="Delete"
+        pendingLabel="Deleting..."
+        [pending]="pending()"
+        [error]="confirmationError()"
+        (cancelled)="cancelRemove.emit()"
+        (confirmed)="confirmRemove.emit()"
+      />
+    } @else {
+      <div class="actions">
+        <button class="button" type="button" [disabled]="disabled()" (click)="edit.emit()">
+          Edit
+        </button>
+        <button class="button" type="button" [disabled]="disabled()" (click)="startRemove.emit()">
+          Delete
+        </button>
+        <button
+          class="button"
+          type="button"
+          [disabled]="disabled() || isFirst()"
+          (click)="move.emit('Up')"
+        >
+          Move up
+        </button>
+        <button
+          class="button"
+          type="button"
+          [disabled]="disabled() || isLast()"
+          (click)="move.emit('Down')"
+        >
+          Move down
+        </button>
+      </div>
+    }
+  }
+</article>

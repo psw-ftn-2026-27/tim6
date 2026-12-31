@@ -15,4 +15,6 @@ public interface IGroupHuntReadRepository
     Task<WaitingRoomHuntDto?> GetForWaitingRoomAsync(Guid id);
     // Only the name and the station photos, without clues or hidden points.
     Task<RunHuntDto?> GetForRunAsync(Guid id);
+    // The XP of all published ones together, zero when there is none.
+    Task<int> SumPublishedXpAsync();
 }

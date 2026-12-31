@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.SpotSuggestionReviewing;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
@@ -189,5 +190,22 @@ public class SpotSuggestionReviewingCommandTests : BaseIntegrationTest
             new RejectSpotSuggestionDto("Not a real spot."), JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Approving_a_pending_suggestion_gives_its_author_coins_named_after_the_spot()
+    {
+        var pending = SpotSuggestionSeed.LevelTenExplorersPendingCourtyard;
+
+        var response = await AdministratorClient().PostAsync($"/api/games/spot-suggestions/{pending.Id}/approve", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.CoinAccounts.Single(account => account.TouristId == pending.AuthorId).Changes
+            .Select(change => (change.Amount, change.Reason)).Should().BeEquivalentTo(new[]
+            {
+                (ExplorerExperienceSeed.ExperienceOfExplorerAtLevelTen.TotalXp, new CoinReason(CoinReasonKind.StartingBalance, null)),
+                (SuggestionReviewer.ApprovalXp, new CoinReason(CoinReasonKind.ApprovedSpot, pending.Name))
+            });
     }
 }

@@ -1,3 +1,4 @@
+using Games.Application.CoinAccounts;
 using Games.Application.ExplorerExperiences;
 using Games.Application.SpotBankEntries;
 using Games.Application.SpotSuggestions;
@@ -16,6 +17,7 @@ public sealed class SpotSuggestionReviewingService
     private readonly ISpotSuggestionRepository _suggestionRepository;
     private readonly ISpotBankEntryRepository _bankEntryRepository;
     private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly CoinAccountLoader _accountLoader;
     private readonly SuggestionReviewer _reviewer;
     private readonly INotificationApi _notificationApi;
     private readonly IUnitOfWork _unitOfWork;
@@ -24,6 +26,7 @@ public sealed class SpotSuggestionReviewingService
         ISpotSuggestionRepository suggestionRepository,
         ISpotBankEntryRepository bankEntryRepository,
         ExplorerExperienceLoader experienceLoader,
+        CoinAccountLoader accountLoader,
         SuggestionReviewer reviewer,
         INotificationApi notificationApi,
         IUnitOfWork unitOfWork)
@@ -31,6 +34,7 @@ public sealed class SpotSuggestionReviewingService
         _suggestionRepository = suggestionRepository;
         _bankEntryRepository = bankEntryRepository;
         _experienceLoader = experienceLoader;
+        _accountLoader = accountLoader;
         _reviewer = reviewer;
         _notificationApi = notificationApi;
         _unitOfWork = unitOfWork;
@@ -42,8 +46,9 @@ public sealed class SpotSuggestionReviewingService
     {
         var suggestion = await GetSuggestionAsync(suggestionId);
         var authorExperience = await _experienceLoader.LoadOrStartAsync(suggestion.AuthorId);
+        var authorAccount = await _accountLoader.LoadOrStartAsync(authorExperience);
 
-        var bankEntry = _reviewer.Approve(suggestion, authorExperience, DateTime.UtcNow);
+        var bankEntry = _reviewer.Approve(suggestion, authorExperience, authorAccount, DateTime.UtcNow);
         _bankEntryRepository.Add(bankEntry);
         await _unitOfWork.SaveChangesAsync();
 
@@ -76,7 +81,8 @@ public sealed class SpotSuggestionReviewingService
             RecipientId: suggestion.AuthorId,
             Type: ApprovedNotificationType,
             Title: "Spot suggestion approved",
-            Text: $"Your suggestion \"{suggestion.Name}\" was approved and you earned {SuggestionReviewer.ApprovalXp} XP.",
+            Text: $"Your suggestion \"{suggestion.Name}\" was approved and you earned "
+                + $"{suggestion.ApprovalAward!.Amount} XP and {suggestion.ApprovalAward.Coins} Game coins.",
             EntityId: suggestion.Id));
 
     private Task NotifyRejectedAsync(SpotSuggestion suggestion) => _notificationApi.SendAsync(

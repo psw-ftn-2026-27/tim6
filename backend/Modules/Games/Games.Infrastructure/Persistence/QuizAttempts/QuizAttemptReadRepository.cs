@@ -40,7 +40,8 @@ internal sealed class QuizAttemptReadRepository : IQuizAttemptReadRepository
     {
         return _dbContext.QuizAttempts
             .Where(attempt => attempt.Id == attemptId && attempt.XpAward != null)
-            .Select(attempt => new RecordedXpAwardDto(attempt.XpAward!.Amount, attempt.XpAward.TotalBefore, attempt.XpAward.TotalAfter))
+            .Select(attempt => new RecordedXpAwardDto(
+                attempt.XpAward!.Amount, attempt.XpAward.TotalBefore, attempt.XpAward.TotalAfter, attempt.XpAward.Coins))
             .FirstOrDefaultAsync();
     }
 
@@ -54,7 +55,8 @@ internal sealed class QuizAttemptReadRepository : IQuizAttemptReadRepository
                 plan => new { ChallengeId = plan.CompletedByChallengeId, plan.ExplorerId },
                 (attempt, plan) => plan)
             .Where(plan => plan.BonusAward != null)
-            .Select(plan => new RecordedXpAwardDto(plan.BonusAward!.Amount, plan.BonusAward.TotalBefore, plan.BonusAward.TotalAfter))
+            .Select(plan => new RecordedXpAwardDto(
+                plan.BonusAward!.Amount, plan.BonusAward.TotalBefore, plan.BonusAward.TotalAfter, plan.BonusAward.Coins))
             .FirstOrDefaultAsync();
     }
 }

@@ -12,4 +12,6 @@ public interface ISocialChallengeReadRepository
     // Every challenge that is not archived and has a location in an area that covers the circle
     // around the location, drafts included; the caller keeps those within the radius.
     Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters);
+    // The XP of all published ones together, zero when there is none.
+    Task<int> SumPublishedXpAsync();
 }
