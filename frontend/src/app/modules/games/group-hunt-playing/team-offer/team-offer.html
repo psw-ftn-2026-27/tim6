@@ -30,6 +30,9 @@
         </button>
       </div>
       <p class="meta">{{ timeLeft(offer().secondsLeft) }}</p>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
     }
     @case ('Waiting') {
       <p>You chose to stay a team. Waiting for the others, {{ timeLeft(offer().secondsLeft) }}.</p>
@@ -64,9 +67,5 @@
     @case ('Expired') {
       <p>The time to stay a team has run out.</p>
     }
-  }
-
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
   }
 </section>

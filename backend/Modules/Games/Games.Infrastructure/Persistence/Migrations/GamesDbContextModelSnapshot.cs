@@ -662,6 +662,55 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("Stories", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.TeamInvitations.TeamInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HuntId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<Guid[]>("InvitedIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<Guid>("InviterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaxGroupSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinGroupSize")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Active'");
+
+                    b.ToTable("TeamInvitations", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.TeamOffers.TeamOffer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -688,6 +737,10 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("TeamId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -1641,6 +1694,36 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Content")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.TeamInvitations.TeamInvitation", b =>
+                {
+                    b.OwnsMany("Games.Domain.TeamInvitations.InvitationResponse", "Responses", b1 =>
+                        {
+                            b1.Property<Guid>("TeamInvitationId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("IsGoing");
+
+                            b1.Property<DateTime>("RespondedAt");
+
+                            b1.Property<Guid>("TouristId");
+
+                            b1.HasKey("TeamInvitationId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TeamInvitations", "games");
+
+                            b1
+                                .ToJson("Responses")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TeamInvitationId");
+                        });
+
+                    b.Navigation("Responses");
                 });
 
             modelBuilder.Entity("Games.Domain.TeamOffers.TeamOffer", b =>

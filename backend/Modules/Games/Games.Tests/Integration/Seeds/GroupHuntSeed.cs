@@ -18,6 +18,16 @@ internal static class GroupHuntSeed
     public static readonly GroupHunt PublishedLakeForUpToThree;
     // Played only by the run whose team formed, see GroupHuntRunSeed.
     public static readonly GroupHunt PublishedVineyardForUpToThree;
+    // Larger than a team of two, so such a team cannot be invited to it; played only by the run of the
+    // explorer who plays a hunt, see GroupHuntRunSeed.
+    public static readonly GroupHunt PublishedTowerForThreeToFour;
+    // Played only by the run whose team formed while its third member has not accepted yet.
+    public static readonly GroupHunt PublishedOrchardForUpToThree;
+    // Published, retired, archived and deleted while a team played it, so it is not in All: the run of
+    // that team points to a hunt that no longer exists, see GroupHuntRunSeed.
+    public static readonly GroupHunt DeletedHarborForUpToThree;
+    // Played only by the run whose offer to stay a team one member accepted, see TeamOfferSeed.
+    public static readonly GroupHunt PublishedMillForUpToThree;
 
     static GroupHuntSeed()
     {
@@ -183,7 +193,75 @@ internal static class GroupHuntSeed
             [new Clue("Vidikovac.", null), new Clue("Klupa.", null), new Clue("Orah.", null)],
             new Clue("Kod vidikovca.", null)));
         PublishedVineyardForUpToThree.Publish();
+
+        PublishedTowerForThreeToFour = new("Kula u grupi", "Potraga oko kule.", "Pod kulom", 3, 4, 90);
+        PublishedTowerForThreeToFour.PlaceAt(new Location(45.1700, 19.9400));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1703, 19.9406), 20,
+            "/api/shared/images/kula-stanica-1.jpg",
+            [new Clue("Zid.", null), new Clue("Kapija.", null), new Clue("Toranj.", null), new Clue("Prozor.", null)],
+            new Clue("Kod zida.", null)));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1707, 19.9412), 20,
+            "/api/shared/images/kula-stanica-2.jpg",
+            [new Clue("Bunar.", null), new Clue("Kamen.", null), new Clue("Lanac.", null), new Clue("Vedro.", null)],
+            new Clue("Kod bunara.", null)));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1711, 19.9418), 20,
+            "/api/shared/images/kula-stanica-3.jpg",
+            [new Clue("Most.", null), new Clue("Jarak.", null), new Clue("Voda.", null), new Clue("Ograda.", null)],
+            new Clue("Kod mosta.", null)));
+        PublishedTowerForThreeToFour.Publish();
+
+        PublishedOrchardForUpToThree = new("Voćnjak u grupi", "Potraga kroz voćnjak.", "Kod kapije voćnjaka", 2, 3, 60);
+        PublishedOrchardForUpToThree.PlaceAt(new Location(45.1800, 19.9500));
+        PublishedOrchardForUpToThree.AddStation(new StationContent(new Location(45.1803, 19.9506), 20,
+            "/api/shared/images/vocnjak-stanica-1.jpg",
+            [new Clue("Jabuka.", null), new Clue("Kruška.", null), new Clue("Šljiva.", null)],
+            new Clue("Kod jabuke.", null)));
+        PublishedOrchardForUpToThree.AddStation(new StationContent(new Location(45.1807, 19.9512), 20,
+            "/api/shared/images/vocnjak-stanica-2.jpg",
+            [new Clue("Košnica.", null), new Clue("Pčela.", null), new Clue("Med.", null)],
+            new Clue("Kod košnice.", null)));
+        PublishedOrchardForUpToThree.AddStation(new StationContent(new Location(45.1811, 19.9518), 20,
+            "/api/shared/images/vocnjak-stanica-3.jpg",
+            [new Clue("Ljuljaška.", null), new Clue("Hlad.", null), new Clue("Klupa.", null)],
+            new Clue("Kod ljuljaške.", null)));
+        PublishedOrchardForUpToThree.Publish();
+
+        DeletedHarborForUpToThree = new("Luka u grupi", "Potraga kroz staru luku.", "Kod svetionika", 2, 3, 60);
+        DeletedHarborForUpToThree.PlaceAt(new Location(45.1600, 19.9700));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1603, 19.9706), 20,
+            "/api/shared/images/luka-stanica-1.jpg",
+            [new Clue("Sidro.", null), new Clue("Konop.", null), new Clue("Bova.", null)],
+            new Clue("Kod sidra.", null)));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1607, 19.9712), 20,
+            "/api/shared/images/luka-stanica-2.jpg",
+            [new Clue("Galeb.", null), new Clue("Mreža.", null), new Clue("Čamac.", null)],
+            new Clue("Kod čamca.", null)));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1611, 19.9718), 20,
+            "/api/shared/images/luka-stanica-3.jpg",
+            [new Clue("Kran.", null), new Clue("Sanduk.", null), new Clue("Lanac.", null)],
+            new Clue("Kod krana.", null)));
+        DeletedHarborForUpToThree.Publish();
+        DeletedHarborForUpToThree.Retire();
+        DeletedHarborForUpToThree.Archive();
+        DeletedHarborForUpToThree.Delete();
+
+        PublishedMillForUpToThree = new("Vodenica u grupi", "Potraga oko stare vodenice.", "Kod mosta", 2, 3, 60);
+        PublishedMillForUpToThree.PlaceAt(new Location(45.1400, 19.9900));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1403, 19.9906), 20,
+            "/api/shared/images/vodenica-stanica-1.jpg",
+            [new Clue("Točak.", null), new Clue("Brana.", null), new Clue("Žrvanj.", null)],
+            new Clue("Kod točka.", null)));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1407, 19.9912), 20,
+            "/api/shared/images/vodenica-stanica-2.jpg",
+            [new Clue("Vrba.", null), new Clue("Patka.", null), new Clue("Trska.", null)],
+            new Clue("Kod vrbe.", null)));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1411, 19.9918), 20,
+            "/api/shared/images/vodenica-stanica-3.jpg",
+            [new Clue("Ambar.", null), new Clue("Džak.", null), new Clue("Brašno.", null)],
+            new Clue("Kod ambara.", null)));
+        PublishedMillForUpToThree.Publish();
     }
 
-    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree];
+    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree, PublishedTowerForThreeToFour,
+        PublishedOrchardForUpToThree, PublishedMillForUpToThree];
 }

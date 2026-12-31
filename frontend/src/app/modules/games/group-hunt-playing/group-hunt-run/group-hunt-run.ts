@@ -63,24 +63,36 @@ export class GroupHuntRun {
   protected readonly run = computed(() =>
     this.runResource.hasValue() ? this.runResource.value() : null,
   );
+  // A run is never deleted, so for a member it is reported as missing once an administrator deleted its
+  // hunt; the server answers the same to an explorer who is not a member.
+  protected readonly runNotFound = computed(() => {
+    const error = this.runResource.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly runError = computed(() =>
-    this.runResource.error()
+    this.runResource.error() && !this.runNotFound()
       ? serverMessage(this.runResource.error(), 'The group could not be loaded.')
       : null,
   );
 
   protected readonly myId = computed(() => this.auth.user()?.id ?? null);
 
-  // Read only after the hunt is completed. A failed read, such as 404 for a run that is not
-  // successful, shows no section.
+  // Read only after the hunt is completed. A 404, for a run that is not successful, shows no section.
   protected readonly teamOfferResource = httpResource<TeamOfferDto>(() =>
     this.run()?.status === 'Succeeded'
       ? `/api/games/group-hunt-runs/${this.runId()}/team-offer`
       : undefined,
   );
+  // The offer read last, kept before every new read, so a read that fails for another reason does not
+  // hide the section; the next check reads it again.
+  private readonly lastTeamOffer = signal<TeamOfferDto | null>(null);
   protected readonly teamOffer = computed(() =>
-    this.teamOfferResource.hasValue() ? this.teamOfferResource.value() : null,
+    this.teamOfferResource.hasValue() ? this.teamOfferResource.value() : this.lastTeamOffer(),
   );
+  private readonly teamOfferNotFound = computed(() => {
+    const error = this.teamOfferResource.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly accepting = signal(false);
   protected readonly acceptError = signal<string | null>(null);
 
@@ -111,6 +123,11 @@ export class GroupHuntRun {
     );
   });
 
+  // How long the explorer's own arrival still waits for another member, or null while they do not wait.
+  protected readonly myWaitingSecondsLeft = computed(
+    () => this.run()?.members.find((member) => member.id === this.myId())?.waitingSecondsLeft ?? null,
+  );
+
   protected readonly checkingIn = signal(false);
   // A failed arrival belongs to the station it was sent at; once the group moves on, it is not shown.
   private readonly checkInFailure = signal<{ message: string; station: number } | null>(null);
@@ -127,6 +144,10 @@ export class GroupHuntRun {
     this.intervalId = setInterval(() => this.check(), 10_000);
     // Leaving the page stops the check.
     inject(DestroyRef).onDestroy(() => this.stopChecking());
+  }
+
+  protected minutesLeft(seconds: number): number {
+    return Math.ceil(seconds / 60);
   }
 
   // The duration as hours, minutes and seconds, computed from the two moments so that a hunt longer
@@ -188,9 +209,11 @@ export class GroupHuntRun {
     }
   }
 
-  // "Stay a team"; afterwards the page reads the offer again. A rejection (400) needs no message of
-  // its own, because the offer read afterwards shows why: the time ran out, five teams, or the team
-  // is gone. Any other failure, such as two first acceptances at once, asks to try again.
+  // "Stay a team"; afterwards the page reads the offer again. A rejection (400) shows the server's
+  // message, which asks to try again when another member accepted at the same moment; the offer section
+  // shows it only while the explorer can still accept, so a rejection whose reason the offer read
+  // afterwards already shows (the time ran out, five teams, the team is gone) is not repeated. Any other
+  // failure asks to try again.
   protected async acceptTeamOffer(): Promise<void> {
     if (this.accepting()) {
       return;
@@ -201,11 +224,13 @@ export class GroupHuntRun {
     try {
       await this.groupHuntPlaying.acceptTeamOffer(this.runId());
     } catch (failure) {
-      if (!(failure instanceof HttpErrorResponse && failure.status === 400)) {
-        this.acceptError.set('Try again.');
-      }
+      this.acceptError.set(
+        failure instanceof HttpErrorResponse && failure.status === 400
+          ? serverMessage(failure, 'Try again.')
+          : 'Try again.',
+      );
     } finally {
-      this.teamOfferResource.reload();
+      this.reloadTeamOffer();
       this.accepting.set(false);
     }
   }
@@ -218,6 +243,10 @@ export class GroupHuntRun {
   }
 
   private check(): void {
+    if (this.runNotFound()) {
+      this.stopChecking();
+      return;
+    }
     if (this.run()?.status === 'Succeeded') {
       this.checkTeamOffer();
       return;
@@ -230,14 +259,22 @@ export class GroupHuntRun {
   }
 
   // After the hunt the check serves the offer only: it stops once the ten minutes have run out or the
-  // offer cannot be read.
+  // offer is reported as missing (404). After any other failure it reads the offer again ten seconds
+  // later.
   private checkTeamOffer(): void {
-    if (this.teamOfferResource.error() || this.teamOffer()?.secondsLeft === 0) {
+    if (this.teamOfferNotFound() || this.teamOffer()?.secondsLeft === 0) {
       this.stopChecking();
       return;
     }
     if (this.teamOfferResource.isLoading()) {
       return;
+    }
+    this.reloadTeamOffer();
+  }
+
+  private reloadTeamOffer(): void {
+    if (this.teamOfferResource.hasValue()) {
+      this.lastTeamOffer.set(this.teamOfferResource.value());
     }
     this.teamOfferResource.reload();
   }

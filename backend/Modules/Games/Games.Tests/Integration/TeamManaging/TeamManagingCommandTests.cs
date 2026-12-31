@@ -1,9 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Games.Application.TeamInviting;
 using Games.Application.TeamManaging;
+using Games.Domain.TeamInvitations;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
+using Microsoft.EntityFrameworkCore;
 using Shared.Tests;
 using Xunit;
 
@@ -30,6 +33,51 @@ public class TeamManagingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         TeamExists(TeamOfTwoId).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Member_leaving_a_team_of_three_leaves_the_team_with_the_other_two()
+    {
+        var team = TeamSeed.ExplorerAndTwoLakeMembers;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/games/teams/{team.Id}/leave", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.Teams.AsNoTracking().Single(stored => stored.Id == team.Id).Members.Select(member => member.TouristId)
+            .Should().BeEquivalentTo([GroupHuntRunSeed.LakeMemberWhoAccepted, GroupHuntRunSeed.LakeThirdMember]);
+    }
+
+    [Fact]
+    public async Task Member_leaving_a_team_with_an_active_invitation_can_no_longer_go_on_it()
+    {
+        var invitation = TeamInvitationSeed.ActiveInvitationWithoutAnswers;
+        var client = Factory.CreateClientFor(TeamSeed.FreeInvitee, "explorer");
+
+        var response = await client.PostAsync($"/api/games/teams/{TeamSeed.TeamWithActiveInvitation.Id}/leave", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        var stored = context.TeamInvitations.AsNoTracking().Single(stored => stored.Id == invitation.Id);
+        stored.Responses.Should().ContainSingle(answer => answer.TouristId == TeamSeed.FreeInvitee && !answer.IsGoing);
+        stored.Status.Should().Be(TeamInvitationStatus.Active);
+    }
+
+    [Fact]
+    public async Task Member_leaving_a_team_of_two_ends_its_active_invitation_and_cancels_the_deadline()
+    {
+        var invitation = TeamInvitationSeed.ActiveInvitationOfTeamOfTwo;
+        var client = Factory.CreateClientFor(TeamSeed.InviteeInTeamOfTwo, "explorer");
+
+        var response = await client.PostAsync($"/api/games/teams/{TeamSeed.TeamOfTwoWithActiveInvitation.Id}/leave", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.TeamInvitations.Single(stored => stored.Id == invitation.Id).Status
+            .Should().Be(TeamInvitationStatus.EndedWithoutDeparture);
+        Factory.Jobs.Cancelled.Should().ContainSingle(job =>
+            job.JobName == TeamInvitationJobs.Deadline && job.EntityId == invitation.Id);
     }
 
     [Fact]

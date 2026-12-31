@@ -64,6 +64,35 @@ internal static class GroupHuntRunSeed
     // The group found all three stations long ago; its offer and team are in TeamOfferSeed.
     public static readonly GroupHuntRun VineyardGroupThatStayedATeam;
 
+    // A member of TeamSeed.TeamWithActiveInvitation who plays a hunt, and their partner in it.
+    public static readonly Guid InviteeWhoPlaysAHunt = Guid.Parse("00000000-0000-0000-0000-000000000613");
+    public static readonly Guid TowerPartnerOfInvitee = Guid.Parse("00000000-0000-0000-0000-000000000619");
+
+    // Formed ten minutes ago and in progress, so it keeps its members busy for the whole test run.
+    public static readonly GroupHuntRun TowerGroupOfInviteeWhoPlaysAHunt;
+
+    // The members of OrchardGroupWithTeamOfFirstTwo; the first two stayed a team, the third has not accepted.
+    public static readonly Guid OrchardFirstMember = Guid.Parse("00000000-0000-0000-0000-000000000701");
+    public static readonly Guid OrchardSecondMember = Guid.Parse("00000000-0000-0000-0000-000000000702");
+    public static readonly Guid OrchardThirdMember = Guid.Parse("00000000-0000-0000-0000-000000000703");
+
+    // The group found all three stations and the ten minutes to stay a team have not run out; its offer
+    // and team are in TeamOfferSeed.
+    public static readonly GroupHuntRun OrchardGroupWithTeamOfFirstTwo;
+
+    // The members of HarborGroupOfDeletedHunt, a team that set off half an hour ago on a hunt that was
+    // deleted afterwards; without the hunt the run stays in progress, see TeamInvitationSeed.
+    public static readonly Guid HarborInviter = Guid.Parse("00000000-0000-0000-0000-000000000711");
+    public static readonly Guid HarborInvitee = Guid.Parse("00000000-0000-0000-0000-000000000712");
+    public static readonly GroupHuntRun HarborGroupOfDeletedHunt;
+
+    // The members of MillGroupWithOfferAcceptedByOne, a group that completed its hunt; only the first
+    // accepted the offer to stay a team, so the other two accepting at the same moment would each form one.
+    public static readonly Guid MillFirstMember = Guid.Parse("00000000-0000-0000-0000-000000000721");
+    public static readonly Guid MillSecondMember = Guid.Parse("00000000-0000-0000-0000-000000000722");
+    public static readonly Guid MillThirdMember = Guid.Parse("00000000-0000-0000-0000-000000000723");
+    public static readonly GroupHuntRun MillGroupWithOfferAcceptedByOne;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -159,10 +188,51 @@ internal static class GroupHuntRunSeed
             vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(30)), vineyard, new Random(1));
         VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardSecondMemberInTeam,
             vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(31)), vineyard, new Random(1));
+
+        TowerGroupOfInviteeWhoPlaysAHunt = new(GroupHuntSeed.PublishedTowerForThreeToFour,
+            [InviteeWhoPlaysAHunt, TowerPartnerOfInvitee], now.AddMinutes(-10), new Random(1));
+
+        // The last station is found twenty minutes ahead, as for the lake group.
+        var orchard = GroupHuntSeed.PublishedOrchardForUpToThree;
+        OrchardGroupWithTeamOfFirstTwo = new(orchard,
+            [OrchardFirstMember, OrchardSecondMember, OrchardThirdMember], now.AddHours(-1), new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[0].Location!, now.AddMinutes(-40)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[0].Location!, now.AddMinutes(-39)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[1].Location!, now.AddMinutes(-30)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[1].Location!, now.AddMinutes(-29)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[2].Location!, now.AddMinutes(19)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[2].Location!, now.AddMinutes(20)), orchard, new Random(1));
+
+        HarborGroupOfDeletedHunt = new(GroupHuntSeed.DeletedHarborForUpToThree, [HarborInviter, HarborInvitee],
+            now.AddMinutes(-29), new Random(1));
+
+        var mill = GroupHuntSeed.PublishedMillForUpToThree;
+        MillGroupWithOfferAcceptedByOne = new(mill, [MillFirstMember, MillSecondMember, MillThirdMember],
+            now.AddHours(-1), new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[0].Location!, now.AddMinutes(-40)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[0].Location!, now.AddMinutes(-39)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[1].Location!, now.AddMinutes(-30)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[1].Location!, now.AddMinutes(-29)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[2].Location!, now.AddMinutes(19)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[2].Location!, now.AddMinutes(20)), mill, new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
         FortressGateGroupWaitingAtLastStation, CityCenterGroupThatCompletedTheHunt,
-        LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam];
+        LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam,
+        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo, HarborGroupOfDeletedHunt,
+        MillGroupWithOfferAcceptedByOne];
 }

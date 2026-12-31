@@ -1,7 +1,10 @@
 <div class="stack">
   <p><a routerLink="/games">Back to Games</a></p>
 
-  @if (runError()) {
+  @if (runNotFound()) {
+    <p>This group hunt no longer exists.</p>
+    <p><a class="button" routerLink="/games">Back to Games</a></p>
+  } @else if (runError()) {
     <p class="error">{{ runError() }}</p>
   } @else if (run(); as run) {
     <h1>{{ run.huntName }}</h1>
@@ -49,15 +52,23 @@
         <p class="error">{{ loadError() }}</p>
       }
 
-      <div>
+      <div class="actions">
         <button
           class="button button--primary"
           type="button"
           [disabled]="checkingIn() || explorerPosition() === null"
           (click)="checkIn()"
         >
-          I'm here
+          {{ myWaitingSecondsLeft() !== null ? "I'm still here" : "I'm here" }}
         </button>
+        @if (myWaitingSecondsLeft() !== null) {
+          <p class="notice notice--success" role="status">
+            You're at the right place! Waiting for one more member,
+            {{ minutesLeft(myWaitingSecondsLeft()!) }} min left.
+          </p>
+        } @else if (myArrivalExpired()) {
+          <p class="notice" role="status">Nobody arrived in time. Try again when you're together.</p>
+        }
       </div>
       @if (explorerPosition() === null) {
         <p>Click the map to set your position first.</p>

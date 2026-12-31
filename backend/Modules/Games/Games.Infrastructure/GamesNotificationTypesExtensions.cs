@@ -1,5 +1,6 @@
 using Games.Application.GroupHuntWaiting;
 using Games.Application.SpotSuggestionReviewing;
+using Games.Application.TeamInviting;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
 
@@ -21,6 +22,14 @@ internal static class GamesNotificationTypesExtensions
             GroupFormationRecorder.GroupFormedNotificationType,
             "Group hunt group formed",
             "Get notified when a group forms in the waiting room of a group hunt you are waiting for.");
+        services.AddNotificationType(
+            TeamInvitingService.InvitedNotificationType,
+            "Team invitation",
+            "Get notified when a member of your team invites it to a group hunt.");
+        services.AddNotificationType(
+            TeamDepartureRecorder.DepartedNotificationType,
+            "Team set off",
+            "Get notified when your team sets off on a group hunt you accepted.");
         return services;
     }
 }

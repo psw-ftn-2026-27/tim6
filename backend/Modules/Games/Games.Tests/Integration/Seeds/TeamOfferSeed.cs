@@ -13,6 +13,14 @@ internal static class TeamOfferSeed
     public static readonly TeamOffer VineyardOfferThatFormedATeam;
     public static readonly Team VineyardTeamThatOneMemberLeft;
 
+    // The offer of the orchard group, accepted by its first two members, who formed a team; the third
+    // member can still join it.
+    public static readonly TeamOffer OrchardOfferWithTeamOfFirstTwo;
+    public static readonly Team OrchardTeamOfFirstTwo;
+
+    // The offer of the mill group, accepted only by its first member; the other two have no team together.
+    public static readonly TeamOffer MillOfferAcceptedByFirstMember;
+
     static TeamOfferSeed()
     {
         var run = GroupHuntRunSeed.LakeGroupWithOpenTeamOffer;
@@ -29,7 +37,19 @@ internal static class TeamOfferSeed
         former.Accept(VineyardOfferThatFormedATeam, [VineyardTeamThatOneMemberLeft],
             GroupHuntRunSeed.VineyardMemberWhoLeftTheTeam, acceptedAt);
         VineyardTeamThatOneMemberLeft.Leave(GroupHuntRunSeed.VineyardMemberWhoLeftTheTeam);
+
+        var orchardRun = GroupHuntRunSeed.OrchardGroupWithTeamOfFirstTwo;
+        var orchardCompletedAt = orchardRun.CompletedAt!.Value;
+        OrchardOfferWithTeamOfFirstTwo = new(orchardRun, GroupHuntSeed.PublishedOrchardForUpToThree.Name);
+        former.Accept(OrchardOfferWithTeamOfFirstTwo, [], GroupHuntRunSeed.OrchardFirstMember, orchardCompletedAt);
+        OrchardTeamOfFirstTwo = former.Accept(OrchardOfferWithTeamOfFirstTwo, [],
+            GroupHuntRunSeed.OrchardSecondMember, orchardCompletedAt)!;
+
+        var millRun = GroupHuntRunSeed.MillGroupWithOfferAcceptedByOne;
+        MillOfferAcceptedByFirstMember = new(millRun, GroupHuntSeed.PublishedMillForUpToThree.Name);
+        MillOfferAcceptedByFirstMember.Accept(GroupHuntRunSeed.MillFirstMember, millRun.CompletedAt!.Value);
     }
 
-    public static TeamOffer[] All => [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam];
+    public static TeamOffer[] All =>
+        [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam, OrchardOfferWithTeamOfFirstTwo, MillOfferAcceptedByFirstMember];
 }
