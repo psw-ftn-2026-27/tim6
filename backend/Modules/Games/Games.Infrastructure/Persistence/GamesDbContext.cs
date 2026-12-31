@@ -12,6 +12,8 @@ using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
+using Games.Domain.TeamOffers;
+using Games.Domain.Teams;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
 using Games.Infrastructure.Persistence.GamePlans;
@@ -25,6 +27,8 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
+using Games.Infrastructure.Persistence.TeamOffers;
+using Games.Infrastructure.Persistence.Teams;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence;
@@ -46,6 +50,8 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<GroupHunt> GroupHunts => Set<GroupHunt>();
     public DbSet<HuntWaitingRoom> HuntWaitingRooms => Set<HuntWaitingRoom>();
     public DbSet<GroupHuntRun> GroupHuntRuns => Set<GroupHuntRun>();
+    public DbSet<TeamOffer> TeamOffers => Set<TeamOffer>();
+    public DbSet<Team> Teams => Set<Team>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -63,5 +69,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureGroupHunts();
         builder.ConfigureHuntWaitingRooms();
         builder.ConfigureGroupHuntRuns();
+        builder.ConfigureTeamOffers();
+        builder.ConfigureTeams();
     }
 }

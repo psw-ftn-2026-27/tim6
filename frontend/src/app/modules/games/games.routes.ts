@@ -22,6 +22,8 @@ import { SuggestSpot } from './spot-suggesting/suggest-spot/suggest-spot';
 import { SpotSuggestionDetail } from './spot-suggestion-reviewing/spot-suggestion-detail/spot-suggestion-detail';
 import { SpotSuggestionList } from './spot-suggestion-reviewing/spot-suggestion-list/spot-suggestion-list';
 import { SolveSocialChallenge } from './social-challenge-solving/solve-social-challenge/solve-social-challenge';
+import { TeamDetail } from './team-managing/team-detail/team-detail';
+import { TeamList } from './team-managing/team-list/team-list';
 import { roleGuard } from '../../core/auth/role-guard';
 
 export const gamesRoutes: Routes = [
@@ -48,4 +50,6 @@ export const gamesRoutes: Routes = [
   { path: 'group-hunts/:id', component: GroupHuntDetail, canActivate: [roleGuard('administrator')] },
   { path: 'group-hunts/:id/waiting-room', component: WaitingRoom, canActivate: [roleGuard('explorer')] },
   { path: 'group-hunt-runs/:runId', component: GroupHuntRun, canActivate: [roleGuard('explorer')] },
+  { path: 'teams', component: TeamList, canActivate: [roleGuard('explorer')] },
+  { path: 'teams/:teamId', component: TeamDetail, canActivate: [roleGuard('explorer')] },
 ];

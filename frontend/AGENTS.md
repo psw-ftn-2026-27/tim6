@@ -168,7 +168,8 @@ construct means adding a lesson, so treat it as a platform decision.
   `inject(DestroyRef).onDestroy(...)` and when the work it serves ends; a new check does not
   start while the previous one is pending. Used only when a card requires repetition
   (E22, G22, and Games' group hunt waiting room, group hunt game and game plan countdown);
-  the map README has the example.
+  the group hunt game's check goes on after the hunt, reading the offer "Stay a team" until
+  its ten minutes run out. The map README has the example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.

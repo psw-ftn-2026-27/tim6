@@ -543,3 +543,54 @@ export interface WaitingRoomDto {
   formationDeadline: string | null;
   formedGroup: FormedGroupDto | null;
 }
+
+export type TeamOfferState =
+  | 'CanAccept'
+  | 'Waiting'
+  | 'TeamFormed'
+  | 'NotInFormedTeam'
+  | 'AlreadyTogether'
+  | 'NobodyElseAccepted'
+  | 'HasFiveTeams'
+  | 'TeamNoLongerExists'
+  | 'Expired';
+
+export interface TeamOfferMemberDto {
+  id: string;
+  email: string;
+  isFollowed: boolean;
+  hasAccepted: boolean;
+}
+
+export interface TeamOfferDto {
+  runId: string;
+  state: TeamOfferState;
+  secondsLeft: number;
+  teamId: string | null;
+  teamName: string | null;
+  members: TeamOfferMemberDto[];
+}
+
+export interface TeamSummaryDto {
+  id: string;
+  name: string;
+  memberCount: number;
+  formedAt: string;
+}
+
+export interface TeamMemberDto {
+  id: string;
+  email: string;
+  isFollowed: boolean;
+}
+
+export interface TeamDto {
+  id: string;
+  name: string;
+  formedAt: string;
+  members: TeamMemberDto[];
+}
+
+export interface RenameTeamDto {
+  name: string;
+}
