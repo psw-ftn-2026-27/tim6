@@ -74,4 +74,14 @@ internal sealed class ChallengeProgressReadRepository : IChallengeProgressReadRe
                 progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter))
             .FirstOrDefaultAsync();
     }
+
+    public Task<RecordedXpAwardDto?> GetXpAwardOfSolutionAtAsync(Guid challengeId, Guid touristId, DateTime solvedAt)
+    {
+        return _dbContext.ChallengeProgresses
+            .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == touristId
+                && progress.SolvedAt == solvedAt && progress.LastXpAward != null)
+            .Select(progress => new RecordedXpAwardDto(
+                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter))
+            .FirstOrDefaultAsync();
+    }
 }

@@ -19,7 +19,7 @@ internal sealed class GroupHuntRunReadRepository : IGroupHuntRunReadRepository
             .AsNoTracking()
             .Where(run => run.HuntId == huntId && run.Members.Contains(touristId))
             .OrderByDescending(run => run.FormedAt)
-            .Select(run => new GroupHuntRunDto(run.FormedAt, run.Members.ToList()))
+            .Select(run => new GroupHuntRunDto(run.Id, run.FormedAt, run.Members.ToList()))
             .FirstOrDefaultAsync();
     }
 }

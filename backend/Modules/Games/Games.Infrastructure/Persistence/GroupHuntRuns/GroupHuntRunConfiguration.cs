@@ -16,5 +16,20 @@ internal static class GroupHuntRunConfiguration
         builder.ToTable("GroupHuntRuns");
         builder.PrimitiveCollection(run => run.Members);
         builder.HasIndex(run => run.HuntId);
+        builder.Property(run => run.Status).HasConversion<string>().HasMaxLength(20);
+
+        builder.OwnsMany(run => run.AssignedClues, assignedClues =>
+        {
+            assignedClues.ToJson();
+            assignedClues.OwnsOne(assigned => assigned.Clue);
+        });
+        builder.OwnsMany(run => run.Arrivals, arrivals =>
+        {
+            arrivals.ToJson();
+        });
+        builder.OwnsMany(run => run.FoundStations, foundStations =>
+        {
+            foundStations.ToJson();
+        });
     }
 }

@@ -84,7 +84,7 @@ public sealed class ChallengeMapQueries
     private async Task<IEnumerable<ChallengeOnMapDto>> GetGroupHuntsOnMapAsync(Guid touristId, Location? position,
         DateTime now)
     {
-        var hunts = await _huntReadRepository.GetPublishedForMapAsync();
+        var hunts = await _huntReadRepository.GetPublishedForMapAsync(touristId);
         var rooms = await _roomRepository.GetByHuntIdsAsync(hunts.Select(hunt => hunt.Id).ToList());
 
         return hunts.Select(hunt =>
@@ -94,9 +94,6 @@ public sealed class ChallengeMapQueries
         });
     }
 
-    // A group hunt is placed at its meeting point and its waiting room is entered within the
-    // activation radius; the server checks the other rules on joining. Until the game of the group
-    // hunt exists, nobody completes one, so it is never solved.
     private static ChallengeOnMapDto ToGroupHuntOnMap(GroupHuntOnMapDto hunt, Location? position, int waitingCount,
         bool isWaiting)
     {
@@ -108,9 +105,9 @@ public sealed class ChallengeMapQueries
             hunt.Xp,
             hunt.MeetingPoint,
             GroupHunt.ActivationRadius,
-            false,
+            hunt.IsSolved,
             position?.DistanceTo(meetingPoint),
-            Challenge.IsWithinRadius(meetingPoint, GroupHunt.ActivationRadius, position),
+            GroupHunt.CanBeActivated(meetingPoint, position, hunt.IsSolved),
             new GroupHuntOnMapSectionDto(hunt.Description, hunt.MeetingPointDescription, hunt.MinGroupSize,
                 hunt.MaxGroupSize, waitingCount, isWaiting));
     }

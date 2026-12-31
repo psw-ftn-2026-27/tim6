@@ -293,11 +293,13 @@ public class GroupHuntWaitingCommandTests : BaseIntegrationTest
         var handler = scope.ServiceProvider.GetServices<IJobHandler>()
             .Single(candidate => candidate.JobName == WaitingRoomJobs.Deadline);
         var hunt = GroupHuntSeed.PublishedDanubeParkWithoutWaitingRoom;
+        using var arrangeContext = Factory.CreateContext<GamesDbContext>();
+        var runCountBefore = arrangeContext.Set<GroupHuntRun>().Count(run => run.HuntId == hunt.Id);
 
         await handler.HandleAsync(hunt.Id, DateTime.UtcNow);
 
         using var assertContext = Factory.CreateContext<GamesDbContext>();
-        assertContext.Set<GroupHuntRun>().Where(run => run.HuntId == hunt.Id).Should().BeEmpty();
+        assertContext.Set<GroupHuntRun>().Count(run => run.HuntId == hunt.Id).Should().Be(runCountBefore);
         ReadRoom(hunt.Id).Should().BeNull();
     }
 

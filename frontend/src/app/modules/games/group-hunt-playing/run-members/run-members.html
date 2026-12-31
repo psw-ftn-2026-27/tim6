@@ -1,0 +1,17 @@
+<section class="card stack">
+  <h2>Your group</h2>
+  <ul>
+    @for (member of members(); track member.id) {
+      <li>
+        {{ member.email }} · {{ member.clueCount }} clues
+        @if (member.waitingSecondsLeft !== null && member.id === myId()) {
+          · You made it! Waiting for one more member, {{ timeLeft(member.waitingSecondsLeft) }}
+        } @else if (member.waitingSecondsLeft !== null) {
+          · waiting at the station, {{ timeLeft(member.waitingSecondsLeft) }}
+        } @else if (member.id === myId() && myArrivalExpired()) {
+          · nobody arrived in time
+        }
+      </li>
+    }
+  </ul>
+</section>

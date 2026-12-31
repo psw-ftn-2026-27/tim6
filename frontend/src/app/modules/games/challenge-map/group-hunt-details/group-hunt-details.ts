@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 import { ChallengeOnMapDto, GroupHuntOnMapSectionDto } from '../../api/games-api-types';
 
 // The group hunt selected on the map, shown below it. For a group hunt, canActivate means the
-// explorer is within 100 m of the meeting point; it only enables the button, the server checks
-// the rules on joining. The page joins and shows a refusal here.
+// explorer has not solved it and is within 100 m of the meeting point; it only enables the button,
+// the server checks the rules on joining. The page joins and shows a refusal here.
 @Component({
   imports: [RouterLink],
   selector: 'app-group-hunt-details',

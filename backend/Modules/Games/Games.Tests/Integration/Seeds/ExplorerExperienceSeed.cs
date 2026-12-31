@@ -12,9 +12,20 @@ internal static class ExplorerExperienceSeed
     public static readonly Guid ExplorerAtLevelTen = Guid.Parse("00000000-0000-0000-0000-000000000005");
     public static readonly Guid ExplorerAtLevelNine = Guid.Parse("00000000-0000-0000-0000-000000000006");
 
+    // The members of GroupHuntRunSeed.CityCenterGroupThatCompletedTheHunt: one was rewarded by that
+    // group, the other had solved the hunt earlier with another group.
+    public static readonly Guid ExplorerRewardedByCityCenterGroup = Guid.Parse("00000000-0000-0000-0000-000000000304");
+    public static readonly Guid ExplorerWhoSolvedCityCenterEarlier = Guid.Parse("00000000-0000-0000-0000-000000000305");
+
     public static readonly ExplorerExperience ExperienceOfExplorerWithRecordedTotalXp;
     public static readonly ExplorerExperience ExperienceOfExplorerAtLevelTen;
     public static readonly ExplorerExperience ExperienceOfExplorerAtLevelNine;
+    public static readonly ExplorerExperience ExperienceOfExplorerRewardedByCityCenterGroup;
+    public static readonly ExplorerExperience ExperienceOfExplorerWhoSolvedCityCenterEarlier;
+
+    // The awards for the city center group hunt, recorded in the two members' progresses.
+    public static readonly XpAward CityCenterGroupAward;
+    public static readonly XpAward CityCenterEarlierAward;
 
     // The awards the explorer got, in order, recorded in their quiz attempt and progresses: the quiz
     // leaves them at Level 1, the location challenge raises them to Level 2 and the social one does not.
@@ -31,7 +42,15 @@ internal static class ExplorerExperienceSeed
 
         ExperienceOfExplorerAtLevelTen = new(ExplorerAtLevelTen, 3300);
         ExperienceOfExplorerAtLevelNine = new(ExplorerAtLevelNine, 2600);
+
+        ExperienceOfExplorerRewardedByCityCenterGroup = new(ExplorerRewardedByCityCenterGroup, 0);
+        CityCenterGroupAward = ExperienceOfExplorerRewardedByCityCenterGroup.Award(GroupHuntSeed.PublishedCityCenter.Xp);
+
+        ExperienceOfExplorerWhoSolvedCityCenterEarlier = new(ExplorerWhoSolvedCityCenterEarlier, 0);
+        CityCenterEarlierAward = ExperienceOfExplorerWhoSolvedCityCenterEarlier.Award(GroupHuntSeed.PublishedCityCenter.Xp);
     }
 
-    public static ExplorerExperience[] All => [ExperienceOfExplorerWithRecordedTotalXp, ExperienceOfExplorerAtLevelTen, ExperienceOfExplorerAtLevelNine];
+    public static ExplorerExperience[] All =>
+        [ExperienceOfExplorerWithRecordedTotalXp, ExperienceOfExplorerAtLevelTen, ExperienceOfExplorerAtLevelNine,
+        ExperienceOfExplorerRewardedByCityCenterGroup, ExperienceOfExplorerWhoSolvedCityCenterEarlier];
 }

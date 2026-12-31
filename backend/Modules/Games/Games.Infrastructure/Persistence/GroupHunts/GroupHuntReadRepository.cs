@@ -1,6 +1,7 @@
 using Games.Application.ChallengeMap;
 using Games.Application.Challenges;
 using Games.Application.GroupHuntAuthoring;
+using Games.Application.GroupHuntPlaying;
 using Games.Application.GroupHunts;
 using Games.Application.GroupHuntWaiting;
 using Games.Domain.Challenges;
@@ -67,7 +68,7 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.Stations.OrderBy(station => station.Number).Select(ToStationDto).ToList());
     }
 
-    public Task<List<GroupHuntOnMapDto>> GetPublishedForMapAsync()
+    public Task<List<GroupHuntOnMapDto>> GetPublishedForMapAsync(Guid touristId)
     {
         return _dbContext.GroupHunts
             .Where(hunt => hunt.Status == ChallengeStatus.Published)
@@ -79,7 +80,9 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.MinGroupSize,
                 hunt.MaxGroupSize,
                 hunt.Xp,
-                new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude)))
+                new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude),
+                _dbContext.ChallengeProgresses.Any(progress =>
+                    progress.ChallengeId == hunt.Id && progress.TouristId == touristId && progress.SolvedAt != null)))
             .ToListAsync();
     }
 
@@ -96,6 +99,20 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.MeetingPointDescription,
                 hunt.MinGroupSize,
                 hunt.MaxGroupSize))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<RunHuntDto?> GetForRunAsync(Guid id)
+    {
+        return _dbContext.GroupHunts
+            .AsNoTracking()
+            .Where(hunt => hunt.Id == id)
+            .Select(hunt => new RunHuntDto(
+                hunt.Name,
+                hunt.Stations
+                    .OrderBy(station => station.Number)
+                    .Select(station => new RunStationDto(station.Number, station.Photo))
+                    .ToList()))
             .FirstOrDefaultAsync();
     }
 

@@ -1,0 +1,18 @@
+<section class="card stack">
+  <h2>Your clues</h2>
+  @if (clues().length === 0) {
+    <p>You have no clues for this station. Ask the others!</p>
+  } @else {
+    <ul>
+      @for (clue of clues(); track $index) {
+        <li>
+          @if (clue.photo) {
+            <img class="clue-photo" [src]="clue.photo" alt="Clue" />
+          } @else {
+            {{ clue.text }}
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

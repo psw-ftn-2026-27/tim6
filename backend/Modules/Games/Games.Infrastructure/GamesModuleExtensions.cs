@@ -6,6 +6,7 @@ using Games.Application.ExplorerExperiences;
 using Games.Application.GamePlanning;
 using Games.Application.GamePlans;
 using Games.Application.GroupHuntAuthoring;
+using Games.Application.GroupHuntPlaying;
 using Games.Application.GroupHuntPublishing;
 using Games.Application.GroupHuntRuns;
 using Games.Application.GroupHunts;
@@ -34,6 +35,7 @@ using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
+using Games.Domain.GroupHuntRuns;
 using Games.Domain.HuntWaitingRooms;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
@@ -135,6 +137,9 @@ public static class GamesModuleExtensions
         services.AddScoped<GroupFormationRecorder>();
         services.AddScoped<GroupHuntWaitingService>();
         services.AddScoped<GroupHuntWaitingQueries>();
+        services.AddScoped<GroupHuntPlay>();
+        services.AddScoped<GroupHuntPlayingService>();
+        services.AddScoped<GroupHuntPlayingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();

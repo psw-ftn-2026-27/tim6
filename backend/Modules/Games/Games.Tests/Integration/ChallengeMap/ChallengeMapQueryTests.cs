@@ -88,6 +88,34 @@ public class ChallengeMapQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Group_hunt_the_explorer_solved_is_marked_solved_and_its_waiting_room_cannot_be_entered_even_at_the_meeting_point()
+    {
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup, "explorer");
+        var hunt = GroupHuntSeed.PublishedCityCenter;
+
+        var challenges = await client.GetFromJsonAsync<List<ChallengeOnMapDto>>(FormattableString.Invariant(
+            $"/api/games/challenge-map?latitude={hunt.Location!.Latitude}&longitude={hunt.Location.Longitude}"), JsonOptions);
+
+        var solved = challenges!.Single(challenge => challenge.Id == hunt.Id);
+        solved.IsSolved.Should().BeTrue();
+        solved.CanActivate.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Explorer_at_the_meeting_point_of_an_unsolved_group_hunt_can_enter_its_waiting_room()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var hunt = GroupHuntSeed.PublishedCityCenter;
+
+        var challenges = await client.GetFromJsonAsync<List<ChallengeOnMapDto>>(FormattableString.Invariant(
+            $"/api/games/challenge-map?latitude={hunt.Location!.Latitude}&longitude={hunt.Location.Longitude}"), JsonOptions);
+
+        var unsolved = challenges!.Single(challenge => challenge.Id == hunt.Id);
+        unsolved.IsSolved.Should().BeFalse();
+        unsolved.CanActivate.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Explorer_near_an_unsolved_quiz_can_activate_it()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
