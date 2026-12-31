@@ -12,6 +12,7 @@ using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
+using Games.Domain.TeamInvitations;
 using Games.Domain.TeamOffers;
 using Games.Domain.Teams;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
@@ -27,6 +28,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
+using Games.Infrastructure.Persistence.TeamInvitations;
 using Games.Infrastructure.Persistence.TeamOffers;
 using Games.Infrastructure.Persistence.Teams;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +54,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<GroupHuntRun> GroupHuntRuns => Set<GroupHuntRun>();
     public DbSet<TeamOffer> TeamOffers => Set<TeamOffer>();
     public DbSet<Team> Teams => Set<Team>();
+    public DbSet<TeamInvitation> TeamInvitations => Set<TeamInvitation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -71,5 +74,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureGroupHuntRuns();
         builder.ConfigureTeamOffers();
         builder.ConfigureTeams();
+        builder.ConfigureTeamInvitations();
     }
 }

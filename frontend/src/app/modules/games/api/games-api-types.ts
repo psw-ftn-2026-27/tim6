@@ -594,3 +594,41 @@ export interface TeamDto {
 export interface RenameTeamDto {
   name: string;
 }
+
+export interface InviteTeamDto {
+  huntId: string;
+}
+
+export interface InvitableHuntDto {
+  id: string;
+  name: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+}
+
+export type TeamInvitationStatus = 'Active' | 'Departed' | 'EndedWithoutDeparture';
+
+export type NotFreeReason = 'PlayingHunt' | 'WaitingInRoom' | 'AcceptedAnotherInvitation' | 'SolvedHunt';
+
+export interface InvitationResponseDto {
+  touristId: string;
+  isGoing: boolean;
+}
+
+export interface TeamInvitationDto {
+  id: string;
+  huntId: string;
+  huntName: string;
+  huntAcceptsPlayers: boolean;
+  status: TeamInvitationStatus;
+  secondsLeft: number;
+  runId: string | null;
+  isInvited: boolean;
+  isInRun: boolean;
+  responses: InvitationResponseDto[];
+}
+
+export interface TeamInvitationStateDto {
+  invitation: TeamInvitationDto | null;
+  reasonNotFree: NotFreeReason | null;
+}

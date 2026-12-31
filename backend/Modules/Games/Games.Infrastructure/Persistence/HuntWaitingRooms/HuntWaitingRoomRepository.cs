@@ -32,6 +32,13 @@ internal sealed class HuntWaitingRoomRepository : IHuntWaitingRoomRepository
             .ToListAsync();
     }
 
+    public Task<List<HuntWaitingRoom>> GetWithAnyWaiterAsync(List<Guid> touristIds)
+    {
+        return _dbContext.HuntWaitingRooms
+            .Where(room => room.Waiters.Any(waiter => touristIds.Contains(waiter.TouristId)))
+            .ToListAsync();
+    }
+
     public void Add(HuntWaitingRoom room)
     {
         _dbContext.HuntWaitingRooms.Add(room);

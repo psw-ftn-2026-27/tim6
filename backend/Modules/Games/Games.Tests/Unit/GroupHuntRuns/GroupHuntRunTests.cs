@@ -203,6 +203,40 @@ public class GroupHuntRunTests
     }
 
     [Fact]
+    public void Run_in_progress_keeps_its_members_busy_shortly_before_three_hours_after_forming()
+    {
+        var run = CreateRun(CreatePublishedHunt());
+
+        var busy = run.KeepsMembersBusyAt(FormedAt.AddHours(3).AddSeconds(-1));
+
+        busy.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Run_in_progress_no_longer_keeps_its_members_busy_three_hours_after_forming()
+    {
+        var run = CreateRun(CreatePublishedHunt());
+
+        var busy = run.KeepsMembersBusyAt(FormedAt.AddHours(3));
+
+        busy.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Run_completed_successfully_no_longer_keeps_its_members_busy()
+    {
+        var hunt = CreatePublishedHunt();
+        var run = CreateRun(hunt);
+        FindStation(run, hunt, FormedAt.AddMinutes(10));
+        FindStation(run, hunt, FormedAt.AddMinutes(20));
+        FindStation(run, hunt, FormedAt.AddMinutes(30));
+
+        var busy = run.KeepsMembersBusyAt(FormedAt.AddMinutes(40));
+
+        busy.Should().BeFalse();
+    }
+
+    [Fact]
     public void Waiting_shows_only_the_valid_arrival_with_its_remaining_time()
     {
         var hunt = CreatePublishedHunt();

@@ -24,7 +24,56 @@ internal static class TeamSeed
     public static readonly Team DemoExplorerAndExplorer = new(
         new TeamName("Demo ekipa"), [GroupHuntRunSeed.IdentityDemoExplorer, WellKnownUsers.Explorer], FormedAt.AddDays(3));
 
+    // The members of the teams of TeamInvitationSeed; none of them plays a hunt or waits in a waiting room,
+    // except GroupHuntRunSeed.InviteeWhoPlaysAHunt.
+    public static readonly Guid MemberWhoInvites = Guid.Parse("00000000-0000-0000-0000-000000000601");
+    public static readonly Guid SecondMemberWithoutInvitation = Guid.Parse("00000000-0000-0000-0000-000000000602");
+    public static readonly Guid ThirdMemberWithoutInvitation = Guid.Parse("00000000-0000-0000-0000-000000000603");
+    public static readonly Guid InviterOfActiveInvitation = Guid.Parse("00000000-0000-0000-0000-000000000611");
+    public static readonly Guid FreeInvitee = Guid.Parse("00000000-0000-0000-0000-000000000612");
+    public static readonly Guid InviterOneAnswerFromSettingOff = Guid.Parse("00000000-0000-0000-0000-000000000621");
+    public static readonly Guid InviteeWhoAccepted = Guid.Parse("00000000-0000-0000-0000-000000000622");
+    public static readonly Guid LastInviteeBeforeSettingOff = Guid.Parse("00000000-0000-0000-0000-000000000623");
+    public static readonly Guid InviterOneDeclineFromEnding = Guid.Parse("00000000-0000-0000-0000-000000000631");
+    public static readonly Guid InviteeWhoDeclined = Guid.Parse("00000000-0000-0000-0000-000000000632");
+    public static readonly Guid LastInviteeBeforeEnding = Guid.Parse("00000000-0000-0000-0000-000000000633");
+    public static readonly Guid InviterOfExpiredInvitation = Guid.Parse("00000000-0000-0000-0000-000000000641");
+    public static readonly Guid InviteeWhoAcceptedBeforeTheDeadline = Guid.Parse("00000000-0000-0000-0000-000000000642");
+    public static readonly Guid InviteeWhoDidNotAnswer = Guid.Parse("00000000-0000-0000-0000-000000000643");
+    public static readonly Guid InviterInTeamOfTwo = Guid.Parse("00000000-0000-0000-0000-000000000651");
+    public static readonly Guid InviteeInTeamOfTwo = Guid.Parse("00000000-0000-0000-0000-000000000652");
+    public static readonly Guid FriendOfCityCenterSolver = Guid.Parse("00000000-0000-0000-0000-000000000661");
+
+    public static readonly Team TeamWithoutInvitation = new(
+        new TeamName("Team: Bez poziva"), [MemberWhoInvites, SecondMemberWithoutInvitation, ThirdMemberWithoutInvitation],
+        FormedAt.AddDays(4));
+
+    public static readonly Team TeamWithActiveInvitation = new(
+        new TeamName("Team: Aktivan poziv"), [InviterOfActiveInvitation, FreeInvitee, GroupHuntRunSeed.InviteeWhoPlaysAHunt],
+        FormedAt.AddDays(4));
+
+    public static readonly Team TeamOneAnswerFromSettingOff = new(
+        new TeamName("Team: Pred polazak"), [InviterOneAnswerFromSettingOff, InviteeWhoAccepted, LastInviteeBeforeSettingOff],
+        FormedAt.AddDays(4));
+
+    public static readonly Team TeamOneDeclineFromEnding = new(
+        new TeamName("Team: Pred kraj"), [InviterOneDeclineFromEnding, InviteeWhoDeclined, LastInviteeBeforeEnding],
+        FormedAt.AddDays(4));
+
+    public static readonly Team TeamWithExpiredInvitation = new(
+        new TeamName("Team: Istekao poziv"), [InviterOfExpiredInvitation, InviteeWhoAcceptedBeforeTheDeadline, InviteeWhoDidNotAnswer],
+        FormedAt.AddDays(4));
+
+    public static readonly Team TeamOfTwoWithActiveInvitation = new(
+        new TeamName("Team: Dvoje"), [InviterInTeamOfTwo, InviteeInTeamOfTwo], FormedAt.AddDays(4));
+
+    // Its first member solved the city center hunt, see ChallengeProgressSeed.
+    public static readonly Team TeamOfCityCenterSolver = new(
+        new TeamName("Team: Centar"), [ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup, FriendOfCityCenterSolver],
+        FormedAt.AddDays(4));
+
     public static Team[] All =>
         [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember, DemoExplorerAndExplorer,
-        TeamOfferSeed.VineyardTeamThatOneMemberLeft];
+        TeamOfferSeed.VineyardTeamThatOneMemberLeft, TeamWithoutInvitation, TeamWithActiveInvitation, TeamOneAnswerFromSettingOff,
+        TeamOneDeclineFromEnding, TeamWithExpiredInvitation, TeamOfTwoWithActiveInvitation, TeamOfCityCenterSolver];
 }

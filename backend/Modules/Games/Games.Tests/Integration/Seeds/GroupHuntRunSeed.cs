@@ -55,6 +55,13 @@ internal static class GroupHuntRunSeed
     // The group found all three stations long ago; its offer and team are in TeamOfferSeed.
     public static readonly GroupHuntRun VineyardGroupThatStayedATeam;
 
+    // A member of TeamSeed.TeamWithActiveInvitation who plays a hunt, and their partner in it.
+    public static readonly Guid InviteeWhoPlaysAHunt = Guid.Parse("00000000-0000-0000-0000-000000000613");
+    public static readonly Guid TowerPartnerOfInvitee = Guid.Parse("00000000-0000-0000-0000-000000000619");
+
+    // Formed ten minutes ago and in progress, so it keeps its members busy for the whole test run.
+    public static readonly GroupHuntRun TowerGroupOfInviteeWhoPlaysAHunt;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -136,9 +143,13 @@ internal static class GroupHuntRunSeed
             vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(30)), vineyard, new Random(1));
         VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardSecondMemberInTeam,
             vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(31)), vineyard, new Random(1));
+
+        TowerGroupOfInviteeWhoPlaysAHunt = new(GroupHuntSeed.PublishedTowerForThreeToFour,
+            [InviteeWhoPlaysAHunt, TowerPartnerOfInvitee], now.AddMinutes(-10), new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
-        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam];
+        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam,
+        TowerGroupOfInviteeWhoPlaysAHunt];
 }

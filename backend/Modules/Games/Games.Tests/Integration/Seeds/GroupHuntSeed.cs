@@ -18,6 +18,9 @@ internal static class GroupHuntSeed
     public static readonly GroupHunt PublishedLakeForUpToThree;
     // Played only by the run whose team formed, see GroupHuntRunSeed.
     public static readonly GroupHunt PublishedVineyardForUpToThree;
+    // Larger than a team of two, so such a team cannot be invited to it; played only by the run of the
+    // explorer who plays a hunt, see GroupHuntRunSeed.
+    public static readonly GroupHunt PublishedTowerForThreeToFour;
 
     static GroupHuntSeed()
     {
@@ -183,7 +186,23 @@ internal static class GroupHuntSeed
             [new Clue("Vidikovac.", null), new Clue("Klupa.", null), new Clue("Orah.", null)],
             new Clue("Kod vidikovca.", null)));
         PublishedVineyardForUpToThree.Publish();
+
+        PublishedTowerForThreeToFour = new("Kula u grupi", "Potraga oko kule.", "Pod kulom", 3, 4, 90);
+        PublishedTowerForThreeToFour.PlaceAt(new Location(45.1700, 19.9400));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1703, 19.9406), 20,
+            "/api/shared/images/kula-stanica-1.jpg",
+            [new Clue("Zid.", null), new Clue("Kapija.", null), new Clue("Toranj.", null), new Clue("Prozor.", null)],
+            new Clue("Kod zida.", null)));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1707, 19.9412), 20,
+            "/api/shared/images/kula-stanica-2.jpg",
+            [new Clue("Bunar.", null), new Clue("Kamen.", null), new Clue("Lanac.", null), new Clue("Vedro.", null)],
+            new Clue("Kod bunara.", null)));
+        PublishedTowerForThreeToFour.AddStation(new StationContent(new Location(45.1711, 19.9418), 20,
+            "/api/shared/images/kula-stanica-3.jpg",
+            [new Clue("Most.", null), new Clue("Jarak.", null), new Clue("Voda.", null), new Clue("Ograda.", null)],
+            new Clue("Kod mosta.", null)));
+        PublishedTowerForThreeToFour.Publish();
     }
 
-    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree];
+    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree, PublishedTowerForThreeToFour];
 }

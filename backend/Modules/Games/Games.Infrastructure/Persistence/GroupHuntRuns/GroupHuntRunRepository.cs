@@ -18,6 +18,14 @@ internal sealed class GroupHuntRunRepository : IGroupHuntRunRepository
         return _dbContext.GroupHuntRuns.FirstOrDefaultAsync(run => run.Id == id);
     }
 
+    public Task<List<GroupHuntRun>> GetInProgressWithAnyMemberAsync(List<Guid> touristIds)
+    {
+        return _dbContext.GroupHuntRuns
+            .Where(run => run.Status == GroupHuntRunStatus.InProgress
+                && run.Members.Any(memberId => touristIds.Contains(memberId)))
+            .ToListAsync();
+    }
+
     public void Add(GroupHuntRun run)
     {
         _dbContext.GroupHuntRuns.Add(run);

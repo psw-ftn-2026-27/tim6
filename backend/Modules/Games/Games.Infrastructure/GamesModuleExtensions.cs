@@ -32,6 +32,8 @@ using Games.Application.SpotSuggesting;
 using Games.Application.SpotSuggestionReviewing;
 using Games.Application.SpotSuggestions;
 using Games.Application.TeamForming;
+using Games.Application.TeamInvitations;
+using Games.Application.TeamInviting;
 using Games.Application.TeamManaging;
 using Games.Application.TeamOffers;
 using Games.Application.Teams;
@@ -43,6 +45,7 @@ using Games.Domain.GroupHuntRuns;
 using Games.Domain.HuntWaitingRooms;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
+using Games.Domain.TeamInvitations;
 using Games.Domain.TeamOffers;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
@@ -58,6 +61,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
+using Games.Infrastructure.Persistence.TeamInvitations;
 using Games.Infrastructure.Persistence.TeamOffers;
 using Games.Infrastructure.Persistence.Teams;
 using Microsoft.Extensions.Configuration;
@@ -103,6 +107,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ITeamOfferRepository, TeamOfferRepository>();
         services.AddScoped<ITeamRepository, TeamRepository>();
         services.AddScoped<ITeamReadRepository, TeamReadRepository>();
+        services.AddScoped<ITeamInvitationRepository, TeamInvitationRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -155,10 +160,16 @@ public static class GamesModuleExtensions
         services.AddScoped<TeamFormingQueries>();
         services.AddScoped<TeamManagingService>();
         services.AddScoped<TeamManagingQueries>();
+        services.AddScoped<TeamInviter>();
+        services.AddScoped<PlayerCommitmentsLoader>();
+        services.AddScoped<TeamDepartureRecorder>();
+        services.AddScoped<TeamInvitingService>();
+        services.AddScoped<TeamInvitingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();
         services.AddJobHandler<WaitingRoomDeadlineHandler>();
+        services.AddJobHandler<TeamInvitationDeadlineHandler>();
 
         return services;
     }
