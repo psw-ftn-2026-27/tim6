@@ -49,44 +49,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ChallengeProgresses", "games");
                 });
 
-            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinAccount", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TouristId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TouristId")
-                        .IsUnique();
-
-                    b.ToTable("CoinAccounts", "games");
-                });
-
-            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinChange", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Amount")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("CoinAccountId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CoinAccountId");
-
-                    b.ToTable("CoinChanges", "games");
-                });
-
             modelBuilder.Entity("Games.Domain.ExplorerExperiences.ExplorerExperience", b =>
                 {
                     b.Property<Guid>("Id")
@@ -603,60 +565,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SpotSuggestions", "games");
                 });
 
-            modelBuilder.Entity("Games.Domain.Stories.Episode", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Number")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("StoryId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StoryId");
-
-                    b.ToTable("StoryEpisodes", "games");
-                });
-
-            modelBuilder.Entity("Games.Domain.Stories.Story", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("FinalText")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("FirstPublishedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int>("ReleaseGapInDays")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<int>("Xp")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Stories", "games");
-                });
-
             modelBuilder.Entity("Games.Domain.ChallengeProgresses.ChallengeProgress", b =>
                 {
                     b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "LastXpAward", b1 =>
@@ -666,10 +574,6 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
-
-                            b1.Property<int>("Coins")
-                                .HasColumnType("integer")
-                                .HasDefaultValue(0);
 
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
@@ -688,39 +592,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("LastXpAward");
                 });
 
-            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinChange", b =>
-                {
-                    b.HasOne("Games.Domain.CoinAccounts.CoinAccount", null)
-                        .WithMany("Changes")
-                        .HasForeignKey("CoinAccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.OwnsOne("Games.Domain.CoinAccounts.CoinReason", "Reason", b1 =>
-                        {
-                            b1.Property<Guid>("CoinChangeId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("Kind")
-                                .IsRequired()
-                                .HasMaxLength(20)
-                                .HasColumnType("character varying(20)");
-
-                            b1.Property<string>("Name")
-                                .HasColumnType("text");
-
-                            b1.HasKey("CoinChangeId");
-
-                            b1.ToTable("CoinChanges", "games");
-
-                            b1.WithOwner()
-                                .HasForeignKey("CoinChangeId");
-                        });
-
-                    b.Navigation("Reason")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Games.Domain.GamePlans.GamePlan", b =>
                 {
                     b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "BonusAward", b1 =>
@@ -730,10 +601,6 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
-
-                            b1.Property<int>("Coins")
-                                .HasColumnType("integer")
-                                .HasDefaultValue(0);
 
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
@@ -1133,32 +1000,6 @@ namespace Games.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Games.Domain.QuizAttempts.QuizAttempt", b =>
                 {
-                    b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "XpAward", b1 =>
-                        {
-                            b1.Property<Guid>("QuizAttemptId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Amount")
-                                .HasColumnType("integer");
-
-                            b1.Property<int>("Coins")
-                                .HasColumnType("integer")
-                                .HasDefaultValue(0);
-
-                            b1.Property<int>("TotalAfter")
-                                .HasColumnType("integer");
-
-                            b1.Property<int>("TotalBefore")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("QuizAttemptId");
-
-                            b1.ToTable("QuizAttempts", "games");
-
-                            b1.WithOwner()
-                                .HasForeignKey("QuizAttemptId");
-                        });
-
                     b.OwnsMany("Games.Domain.Quizzes.SelectedAnswer", "Answers", b1 =>
                         {
                             b1.Property<Guid>("QuizAttemptId");
@@ -1177,6 +1018,28 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1
                                 .ToJson("Answers")
                                 .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuizAttemptId");
+                        });
+
+                    b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "XpAward", b1 =>
+                        {
+                            b1.Property<Guid>("QuizAttemptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalAfter")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("TotalBefore")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("QuizAttemptId");
+
+                            b1.ToTable("QuizAttempts", "games");
 
                             b1.WithOwner()
                                 .HasForeignKey("QuizAttemptId");
@@ -1293,25 +1156,6 @@ namespace Games.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Games.Domain.SocialChallenges.SocialChallenge", b =>
                 {
-                    b.OwnsOne("Games.Domain.SocialChallenges.DailyTimeWindow", "TimeWindow", b1 =>
-                        {
-                            b1.Property<Guid>("SocialChallengeId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<TimeOnly>("End")
-                                .HasColumnType("time without time zone");
-
-                            b1.Property<TimeOnly>("Start")
-                                .HasColumnType("time without time zone");
-
-                            b1.HasKey("SocialChallengeId");
-
-                            b1.ToTable("SocialChallenges", "games");
-
-                            b1.WithOwner()
-                                .HasForeignKey("SocialChallengeId");
-                        });
-
                     b.OwnsOne("Games.Domain.Challenges.Location", "Location", b1 =>
                         {
                             b1.Property<Guid>("SocialChallengeId")
@@ -1322,6 +1166,25 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                             b1.Property<double>("Longitude")
                                 .HasColumnType("double precision");
+
+                            b1.HasKey("SocialChallengeId");
+
+                            b1.ToTable("SocialChallenges", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SocialChallengeId");
+                        });
+
+                    b.OwnsOne("Games.Domain.SocialChallenges.DailyTimeWindow", "TimeWindow", b1 =>
+                        {
+                            b1.Property<Guid>("SocialChallengeId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<TimeOnly>("End")
+                                .HasColumnType("time without time zone");
+
+                            b1.Property<TimeOnly>("Start")
+                                .HasColumnType("time without time zone");
 
                             b1.HasKey("SocialChallengeId");
 
@@ -1406,10 +1269,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
 
-                            b1.Property<int>("Coins")
-                                .HasColumnType("integer")
-                                .HasDefaultValue(0);
-
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
 
@@ -1474,102 +1333,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Games.Domain.Stories.Episode", b =>
-                {
-                    b.HasOne("Games.Domain.Stories.Story", null)
-                        .WithMany("Episodes")
-                        .HasForeignKey("StoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.OwnsOne("Games.Domain.Stories.EpisodeContent", "Content", b1 =>
-                        {
-                            b1.Property<Guid>("EpisodeId");
-
-                            b1.Property<int?>("Price");
-
-                            b1.Property<string>("StoryPart");
-
-                            b1.Property<string>("Title");
-
-                            b1.HasKey("EpisodeId");
-
-                            b1.ToTable("StoryEpisodes", "games");
-
-                            b1
-                                .ToJson("Content")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("EpisodeId");
-
-                            b1.OwnsOne("Games.Domain.Challenges.Location", "Location", b2 =>
-                                {
-                                    b2.Property<Guid>("EpisodeContentEpisodeId");
-
-                                    b2.Property<double>("Latitude");
-
-                                    b2.Property<double>("Longitude");
-
-                                    b2.HasKey("EpisodeContentEpisodeId");
-
-                                    b2.ToTable("StoryEpisodes", "games");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("EpisodeContentEpisodeId");
-                                });
-
-                            b1.OwnsOne("Games.Domain.Quizzes.Question", "Question", b2 =>
-                                {
-                                    b2.Property<Guid>("EpisodeContentEpisodeId");
-
-                                    b2.Property<string>("Text")
-                                        .IsRequired();
-
-                                    b2.HasKey("EpisodeContentEpisodeId");
-
-                                    b2.ToTable("StoryEpisodes", "games");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("EpisodeContentEpisodeId");
-
-                                    b2.OwnsMany("Games.Domain.Quizzes.AnswerOption", "Options", b3 =>
-                                        {
-                                            b3.Property<Guid>("QuestionEpisodeContentEpisodeId");
-
-                                            b3.Property<int>("__synthesizedOrdinal")
-                                                .ValueGeneratedOnAdd();
-
-                                            b3.Property<bool>("IsCorrect");
-
-                                            b3.Property<string>("Text")
-                                                .IsRequired();
-
-                                            b3.HasKey("QuestionEpisodeContentEpisodeId", "__synthesizedOrdinal");
-
-                                            b3.ToTable("StoryEpisodes", "games");
-
-                                            b3.WithOwner()
-                                                .HasForeignKey("QuestionEpisodeContentEpisodeId");
-                                        });
-
-                                    b2.Navigation("Options");
-                                });
-
-                            b1.Navigation("Location");
-
-                            b1.Navigation("Question");
-                        });
-
-                    b.Navigation("Content")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinAccount", b =>
-                {
-                    b.Navigation("Changes");
-                });
-
             modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>
                 {
                     b.Navigation("Stations");
@@ -1593,11 +1356,6 @@ namespace Games.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Games.Domain.SocialChallenges.SocialChallengeRun", b =>
                 {
                     b.Navigation("Participants");
-                });
-
-            modelBuilder.Entity("Games.Domain.Stories.Story", b =>
-                {
-                    b.Navigation("Episodes");
                 });
 #pragma warning restore 612, 618
         }
