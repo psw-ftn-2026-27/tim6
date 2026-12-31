@@ -66,6 +66,7 @@ Cele primere imaju `core/job-reading/job-list/` (filteri i tabela) i
 | `<app-conversation-chat>` | Stranica prikazuje razgovor | primer: `modules/social/direct-conversation-messaging/` |
 | `Analytics` | Ključni korak funkcionalnosti se beleži u GA4 | [analytics](analytics/README.md) |
 | Handleri notifikacija | Notifikacija vodi na stranicu modula | [notifications](notifications/README.md) |
+| `provideNavigation` | Stranica modula dobija stavku u zaglavlju | [navigation](navigation/README.md) |
 
 ## Globalne klase
 

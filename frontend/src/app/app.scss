@@ -6,6 +6,11 @@ header {
   z-index: 10;
 }
 
+// The notification messages are placed against this row, not against an open section below it.
+.header-row {
+  position: relative;
+}
+
 .notification-stack {
   display: grid;
   gap: var(--space-2);
@@ -14,7 +19,7 @@ header {
   position: absolute;
   right: max(var(--space-3), calc((100vw - 70rem) / 2));
   top: calc(100% + var(--space-2));
-  width: min(26rem, calc(100vw - 2 * var(--space-3)));
+  width: min(26rem, calc(100% - 2 * var(--space-3)));
 }
 
 .notification-toast {
@@ -58,35 +63,92 @@ header {
   top: -0.4rem;
 }
 
-// On a narrow screen the links wrap onto a second row instead of leaving the window.
-nav {
+.main-nav {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-4);
   padding-block: var(--space-3);
 }
 
-nav a {
+nav a,
+.group-name {
   color: var(--color-text-muted);
   font-weight: 500;
   padding-block: var(--space-1);
   text-decoration: none;
 }
 
-nav a:hover {
+nav a:hover,
+.group-name:hover {
   color: var(--color-accent);
 }
 
-// The user menu: pushed to the right, separated from the module links by a line.
-.nav-user {
+.group-names {
+  display: flex;
+  gap: var(--space-4);
+}
+
+// A group name looks the same as a link and as a button that opens the group's items.
+.group-name {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  padding-inline: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+// The group of the current page.
+nav .group-name--current {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.group-name__icon {
+  font-size: var(--font-size-md);
+  vertical-align: text-bottom;
+}
+
+.group-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding-bottom: var(--space-3);
+}
+
+// The menu of a narrow screen: everything one below another.
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.menu .group-items {
+  flex-direction: column;
+  padding-bottom: 0;
+  padding-left: var(--space-4);
+}
+
+.menu__user {
   align-items: center;
-  border-left: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
   display: flex;
   gap: var(--space-3);
+  justify-content: space-between;
+  padding-top: var(--space-3);
+}
+
+// The user part of the row: pushed to the right, on a wide screen separated by a line.
+.nav-user {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
   margin-left: auto;
   min-width: 0;
-  padding-left: var(--space-4);
 }
 
 // A long email is shortened with an ellipsis; the full address is in the tooltip.
@@ -97,6 +159,25 @@ nav a:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+// Below this width the group names and the user do not fit in one row, so the "Menu" button
+// replaces them.
+@media (width < 60rem) {
+  .wide-only {
+    display: none;
+  }
+}
+
+@media (width >= 60rem) {
+  .narrow-only {
+    display: none;
+  }
+
+  .nav-user {
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--space-4);
+  }
 }
 
 footer {
