@@ -23,23 +23,14 @@
     </span>
   </div>
 
-  <p class="meta">
-    @switch (quiz().status) {
-      @case ('Draft') {
-        Explorers do not see it. It can be edited, deleted and published; publishing needs a
-        location.
-      }
-      @case ('Published') {
-        Explorers see it. It can no longer be edited; it can only be retired.
-      }
-      @case ('Retired') {
-        Explorers do not see it. It cannot be edited; it can be republished or archived.
-      }
-      @case ('Archived') {
-        Explorers do not see it. It can only be deleted.
-      }
-    }
-  </p>
+  @if (quiz().status === 'Published' || quiz().status === 'Retired') {
+    <p class="notice locked">
+      <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+      {{ statusDescription() }}
+    </p>
+  } @else {
+    <p class="meta">{{ statusDescription() }}</p>
+  }
 
   <dl class="details">
     <div>
@@ -76,12 +67,12 @@
     <p>
       @switch (confirming()) {
         @case ('publish') {
-          Are you sure you want to publish the quiz “{{ quiz().name }}”? A published quiz can
-          no longer be edited.
+          Are you sure you want to publish the quiz “{{ quiz().name }}”? After publishing,
+          the {{ lockedParts }}
         }
         @case ('republish') {
-          Are you sure you want to republish the quiz “{{ quiz().name }}”? A published quiz
-          can no longer be edited.
+          Are you sure you want to republish the quiz “{{ quiz().name }}”? The
+          {{ lockedParts }}
         }
         @case ('retire') {
           Are you sure you want to retire the quiz “{{ quiz().name }}”?
@@ -110,86 +101,87 @@
         Confirm
       </button>
     </div>
-  } @else if (!themeFormOpen()) {
-    <div class="actions">
-      @switch (quiz().status) {
-        @case ('Draft') {
-          <button class="button" type="button" [disabled]="pending()" (click)="edit.emit()">
-            Edit
-          </button>
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="startAction.emit('delete')"
-          >
-            Delete
-          </button>
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending() || !quiz().location"
-            (click)="startAction.emit('publish')"
-          >
-            Publish
-          </button>
-          @if (!quiz().location) {
-            <span class="meta">Publishing needs a location.</span>
+  } @else {
+    <!-- The closed theme form is only a button, in the same row as the others; the open one
+         replaces the row. One place for both, so the form keeps the values it was opened with. -->
+    <div [class.actions]="!themeFormOpen()">
+      @if (!themeFormOpen()) {
+        @switch (quiz().status) {
+          @case ('Draft') {
+            <button class="button" type="button" [disabled]="pending()" (click)="edit.emit()">
+              Edit
+            </button>
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="startAction.emit('delete')"
+            >
+              Delete
+            </button>
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending() || !quiz().location"
+              (click)="startAction.emit('publish')"
+            >
+              Publish
+            </button>
+            @if (!quiz().location) {
+              <span class="meta">Publishing needs a location.</span>
+            }
+          }
+          @case ('Published') {
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="startAction.emit('retire')"
+            >
+              Retire
+            </button>
+          }
+          @case ('Retired') {
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="startAction.emit('republish')"
+            >
+              Republish
+            </button>
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="startAction.emit('archive')"
+            >
+              Archive
+            </button>
+          }
+          @case ('Archived') {
+            <button
+              class="button"
+              type="button"
+              [disabled]="pending()"
+              (click)="startAction.emit('delete')"
+            >
+              Delete
+            </button>
           }
         }
-        @case ('Published') {
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="startAction.emit('retire')"
-          >
-            Retire
-          </button>
-        }
-        @case ('Retired') {
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="startAction.emit('republish')"
-          >
-            Republish
-          </button>
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="startAction.emit('archive')"
-          >
-            Archive
-          </button>
-        }
-        @case ('Archived') {
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="startAction.emit('delete')"
-          >
-            Delete
-          </button>
-        }
+      }
+      @if (quiz().status === 'Published' || quiz().status === 'Retired') {
+        <app-theme-and-duration-form
+          [challengeId]="quiz().id"
+          [themeAndDuration]="quiz().themeAndDuration"
+          [open]="themeFormOpen()"
+          [pending]="pending()"
+          (openForm)="openThemeForm.emit()"
+          (saveThemeAndDuration)="saveThemeAndDuration.emit($event)"
+          (cancelForm)="cancelThemeForm.emit()"
+        />
       }
     </div>
-  }
-
-  @if (
-    (quiz().status === 'Published' || quiz().status === 'Retired') && confirming() === null
-  ) {
-    <app-theme-and-duration-form
-      [challengeId]="quiz().id"
-      [themeAndDuration]="quiz().themeAndDuration"
-      [open]="themeFormOpen()"
-      [pending]="pending()"
-      (openForm)="openThemeForm.emit()"
-      (saveThemeAndDuration)="saveThemeAndDuration.emit($event)"
-      (cancelForm)="cancelThemeForm.emit()"
-    />
   }
 </article>

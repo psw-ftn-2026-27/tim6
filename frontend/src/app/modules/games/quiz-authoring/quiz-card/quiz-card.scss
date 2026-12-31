@@ -5,6 +5,13 @@
   justify-content: space-between;
 }
 
+// The lock stands beside the text, also when the text wraps.
+.locked {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
 .details {
   display: flex;
   flex-wrap: wrap;

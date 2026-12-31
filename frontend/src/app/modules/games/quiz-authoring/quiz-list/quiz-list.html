@@ -37,24 +37,19 @@
         <dl class="stack">
           <div>
             <dt>Draft</dt>
-            <dd>
-              Explorers do not see it. It can be edited, deleted and published; publishing needs a
-              location.
-            </dd>
+            <dd>{{ statusDescriptions.Draft }}</dd>
           </div>
           <div>
             <dt>Published</dt>
-            <dd>Explorers see it. It can no longer be edited; it can only be retired.</dd>
+            <dd>{{ statusDescriptions.Published }}</dd>
           </div>
           <div>
             <dt>Retired</dt>
-            <dd>
-              Explorers do not see it. It cannot be edited; it can be republished or archived.
-            </dd>
+            <dd>{{ statusDescriptions.Retired }}</dd>
           </div>
           <div>
             <dt>Archived</dt>
-            <dd>Explorers do not see it. It can only be deleted.</dd>
+            <dd>{{ statusDescriptions.Archived }}</dd>
           </div>
         </dl>
         <div class="actions">

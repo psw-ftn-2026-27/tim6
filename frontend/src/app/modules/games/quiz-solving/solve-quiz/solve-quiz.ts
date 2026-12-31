@@ -26,6 +26,9 @@ export class SolveQuiz {
   // The quiz id from the route /games/quizzes/:id/solve.
   readonly id = input.required<string>();
 
+  // The query parameter from; "plan" when the active plan opened this page, so the link leads back there.
+  readonly from = input<string>();
+
   // The page only reads the position; the explorer sets it on the challenge list's map.
   protected readonly position = httpResource<CoordinatesDto | null>(
     () => '/api/shared/positions/mine',
