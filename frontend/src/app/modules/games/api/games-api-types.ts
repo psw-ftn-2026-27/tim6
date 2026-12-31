@@ -619,6 +619,8 @@ export interface TeamInvitationDto {
   id: string;
   huntId: string;
   huntName: string;
+  // False once an administrator deleted the hunt; huntName is then empty.
+  huntExists: boolean;
   huntAcceptsPlayers: boolean;
   status: TeamInvitationStatus;
   secondsLeft: number;

@@ -69,6 +69,7 @@ public sealed class TeamInvitingQueries
             invitation.Id,
             invitation.HuntId,
             hunt?.Name ?? string.Empty,
+            hunt is not null,
             hunt?.AcceptsPlayers ?? false,
             invitation.Status,
             (int)Math.Ceiling(invitation.RemainingAt(now).TotalSeconds),

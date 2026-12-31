@@ -71,6 +71,12 @@ internal static class GroupHuntRunSeed
     // and team are in TeamOfferSeed.
     public static readonly GroupHuntRun OrchardGroupWithTeamOfFirstTwo;
 
+    // The members of HarborGroupOfDeletedHunt, a team that set off half an hour ago on a hunt that was
+    // deleted afterwards; without the hunt the run stays in progress, see TeamInvitationSeed.
+    public static readonly Guid HarborInviter = Guid.Parse("00000000-0000-0000-0000-000000000711");
+    public static readonly Guid HarborInvitee = Guid.Parse("00000000-0000-0000-0000-000000000712");
+    public static readonly GroupHuntRun HarborGroupOfDeletedHunt;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -172,10 +178,13 @@ internal static class GroupHuntRunSeed
             orchard.Stations[2].Location!, now.AddMinutes(19)), orchard, new Random(1));
         OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
             orchard.Stations[2].Location!, now.AddMinutes(20)), orchard, new Random(1));
+
+        HarborGroupOfDeletedHunt = new(GroupHuntSeed.DeletedHarborForUpToThree, [HarborInviter, HarborInvitee],
+            now.AddMinutes(-29), new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
         CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam,
-        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo];
+        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo, HarborGroupOfDeletedHunt];
 }

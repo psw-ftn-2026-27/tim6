@@ -72,9 +72,12 @@ internal static class TeamSeed
         new TeamName("Team: Centar"), [ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup, FriendOfCityCenterSolver],
         FormedAt.AddDays(4));
 
+    public static readonly Team TeamThatSetOffOnDeletedHunt = new(
+        new TeamName("Team: Luka"), [GroupHuntRunSeed.HarborInviter, GroupHuntRunSeed.HarborInvitee], FormedAt.AddDays(4));
+
     public static Team[] All =>
         [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember, DemoExplorerAndExplorer,
         TeamOfferSeed.VineyardTeamThatOneMemberLeft, TeamWithoutInvitation, TeamWithActiveInvitation, TeamOneAnswerFromSettingOff,
         TeamOneDeclineFromEnding, TeamWithExpiredInvitation, TeamOfTwoWithActiveInvitation, TeamOfCityCenterSolver,
-        TeamOfferSeed.OrchardTeamOfFirstTwo];
+        TeamOfferSeed.OrchardTeamOfFirstTwo, TeamThatSetOffOnDeletedHunt];
 }

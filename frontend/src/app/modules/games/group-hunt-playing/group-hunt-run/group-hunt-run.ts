@@ -63,8 +63,14 @@ export class GroupHuntRun {
   protected readonly run = computed(() =>
     this.runResource.hasValue() ? this.runResource.value() : null,
   );
+  // A run is never deleted, so for a member it is reported as missing once an administrator deleted its
+  // hunt; the server answers the same to an explorer who is not a member.
+  protected readonly runNotFound = computed(() => {
+    const error = this.runResource.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly runError = computed(() =>
-    this.runResource.error()
+    this.runResource.error() && !this.runNotFound()
       ? serverMessage(this.runResource.error(), 'The group could not be loaded.')
       : null,
   );
@@ -233,6 +239,10 @@ export class GroupHuntRun {
   }
 
   private check(): void {
+    if (this.runNotFound()) {
+      this.stopChecking();
+      return;
+    }
     if (this.run()?.status === 'Succeeded') {
       this.checkTeamOffer();
       return;

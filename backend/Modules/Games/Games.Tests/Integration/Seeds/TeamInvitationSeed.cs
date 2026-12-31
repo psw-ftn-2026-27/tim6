@@ -19,6 +19,9 @@ internal static class TeamInvitationSeed
     // The invitation of a team of two, which stops existing when a member leaves it.
     public static readonly TeamInvitation ActiveInvitationOfTeamOfTwo;
 
+    // Set off half an hour ago as HarborGroupOfDeletedHunt, on a hunt that was deleted afterwards.
+    public static readonly TeamInvitation InvitationThatSetOffOnDeletedHunt;
+
     static TeamInvitationSeed()
     {
         // Temporary, like the waiting rooms: the active invitations are sent just before the test run, so
@@ -43,9 +46,15 @@ internal static class TeamInvitationSeed
 
         ActiveInvitationOfTeamOfTwo = new(TeamSeed.TeamOfTwoWithActiveInvitation, vineyard, TeamSeed.InviterInTeamOfTwo,
             now.AddMinutes(-1));
+
+        InvitationThatSetOffOnDeletedHunt = new(TeamSeed.TeamThatSetOffOnDeletedHunt, GroupHuntSeed.DeletedHarborForUpToThree,
+            GroupHuntRunSeed.HarborInviter, now.AddMinutes(-30));
+        InvitationThatSetOffOnDeletedHunt.Accept(GroupHuntRunSeed.HarborInvitee, now.AddMinutes(-29));
+        InvitationThatSetOffOnDeletedHunt.CheckDeparture([], true, now.AddMinutes(-29));
+        InvitationThatSetOffOnDeletedHunt.RecordRun(GroupHuntRunSeed.HarborGroupOfDeletedHunt.Id);
     }
 
     public static TeamInvitation[] All =>
         [ActiveInvitationWithoutAnswers, InvitationOneAnswerFromSettingOff, InvitationOneDeclineFromEnding,
-        ExpiredInvitationWithEnoughAccepted, ActiveInvitationOfTeamOfTwo];
+        ExpiredInvitationWithEnoughAccepted, ActiveInvitationOfTeamOfTwo, InvitationThatSetOffOnDeletedHunt];
 }

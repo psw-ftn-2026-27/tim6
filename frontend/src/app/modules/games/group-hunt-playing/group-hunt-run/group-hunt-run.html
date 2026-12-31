@@ -1,7 +1,10 @@
 <div class="stack">
   <p><a routerLink="/games">Back to Games</a></p>
 
-  @if (runError()) {
+  @if (runNotFound()) {
+    <p>This group hunt no longer exists.</p>
+    <p><a class="button" routerLink="/games">Back to Games</a></p>
+  } @else if (runError()) {
     <p class="error">{{ runError() }}</p>
   } @else if (run(); as run) {
     <h1>{{ run.huntName }}</h1>

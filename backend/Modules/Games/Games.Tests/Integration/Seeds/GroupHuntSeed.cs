@@ -23,6 +23,9 @@ internal static class GroupHuntSeed
     public static readonly GroupHunt PublishedTowerForThreeToFour;
     // Played only by the run whose team formed while its third member has not accepted yet.
     public static readonly GroupHunt PublishedOrchardForUpToThree;
+    // Published, retired, archived and deleted while a team played it, so it is not in All: the run of
+    // that team points to a hunt that no longer exists, see GroupHuntRunSeed.
+    public static readonly GroupHunt DeletedHarborForUpToThree;
 
     static GroupHuntSeed()
     {
@@ -220,6 +223,25 @@ internal static class GroupHuntSeed
             [new Clue("Ljuljaška.", null), new Clue("Hlad.", null), new Clue("Klupa.", null)],
             new Clue("Kod ljuljaške.", null)));
         PublishedOrchardForUpToThree.Publish();
+
+        DeletedHarborForUpToThree = new("Luka u grupi", "Potraga kroz staru luku.", "Kod svetionika", 2, 3, 60);
+        DeletedHarborForUpToThree.PlaceAt(new Location(45.1600, 19.9700));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1603, 19.9706), 20,
+            "/api/shared/images/luka-stanica-1.jpg",
+            [new Clue("Sidro.", null), new Clue("Konop.", null), new Clue("Bova.", null)],
+            new Clue("Kod sidra.", null)));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1607, 19.9712), 20,
+            "/api/shared/images/luka-stanica-2.jpg",
+            [new Clue("Galeb.", null), new Clue("Mreža.", null), new Clue("Čamac.", null)],
+            new Clue("Kod čamca.", null)));
+        DeletedHarborForUpToThree.AddStation(new StationContent(new Location(45.1611, 19.9718), 20,
+            "/api/shared/images/luka-stanica-3.jpg",
+            [new Clue("Kran.", null), new Clue("Sanduk.", null), new Clue("Lanac.", null)],
+            new Clue("Kod krana.", null)));
+        DeletedHarborForUpToThree.Publish();
+        DeletedHarborForUpToThree.Retire();
+        DeletedHarborForUpToThree.Archive();
+        DeletedHarborForUpToThree.Delete();
     }
 
     public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree, PublishedTowerForThreeToFour,

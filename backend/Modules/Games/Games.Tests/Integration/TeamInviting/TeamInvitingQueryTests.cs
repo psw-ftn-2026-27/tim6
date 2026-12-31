@@ -42,6 +42,7 @@ public class TeamInvitingQueryTests : BaseIntegrationTest
         state.Invitation!.Id.Should().Be(invitation.Id);
         state.Invitation.Status.Should().Be(TeamInvitationStatus.Active);
         state.Invitation.IsInvited.Should().BeTrue();
+        state.Invitation.HuntExists.Should().BeTrue();
         state.Invitation.Responses.Should().Equal(new InvitationResponseDto(TeamSeed.InviterOfActiveInvitation, true));
     }
 
@@ -53,6 +54,20 @@ public class TeamInvitingQueryTests : BaseIntegrationTest
         var state = await client.GetFromJsonAsync<TeamInvitationStateDto>($"/api/games/teams/{ActiveTeamId}/invitation", JsonOptions);
 
         state!.ReasonNotFree.Should().Be(NotFreeReason.PlayingHunt);
+    }
+
+    [Fact]
+    public async Task Invitation_that_set_off_on_a_deleted_hunt_says_the_hunt_no_longer_exists_and_the_reader_is_free()
+    {
+        var team = TeamSeed.TeamThatSetOffOnDeletedHunt;
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.HarborInvitee, "explorer");
+
+        var state = await client.GetFromJsonAsync<TeamInvitationStateDto>($"/api/games/teams/{team.Id}/invitation", JsonOptions);
+
+        state!.ReasonNotFree.Should().BeNull();
+        state.Invitation!.Id.Should().Be(TeamInvitationSeed.InvitationThatSetOffOnDeletedHunt.Id);
+        state.Invitation.Status.Should().Be(TeamInvitationStatus.Departed);
+        state.Invitation.HuntExists.Should().BeFalse();
     }
 
     [Fact]

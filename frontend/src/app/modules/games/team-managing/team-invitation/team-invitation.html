@@ -1,14 +1,18 @@
 @if (invitation(); as invitation) {
   <section class="card stack">
     <h2>Team invitation</h2>
-    <p><strong>{{ invitation.huntName }}</strong></p>
+    @if (invitation.huntExists) {
+      <p><strong>{{ invitation.huntName }}</strong></p>
+    }
 
     @switch (invitation.status) {
       @case ('Active') {
         <p class="meta">{{ timeLeft(invitation.secondsLeft) }}</p>
       }
       @case ('Departed') {
-        @if (invitation.isInRun) {
+        @if (!invitation.huntExists) {
+          <p>This group hunt no longer exists.</p>
+        } @else if (invitation.isInRun) {
           <p>You're off!</p>
           <p>
             <a class="button button--primary" [routerLink]="['/games/group-hunt-runs', invitation.runId]">

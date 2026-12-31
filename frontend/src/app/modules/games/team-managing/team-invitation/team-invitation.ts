@@ -16,7 +16,8 @@ const REASONS: Record<NotFreeReason, string> = {
 
 // The section of the team page about inviting the team: the active or the last invitation with every
 // member's answer, "Going" and "Can't go" for an invited member who has not answered, and why the
-// explorer cannot go or invite now. The state and the reason come from the server.
+// explorer cannot go or invite now. The state and the reason come from the server. Once the hunt of an
+// invitation that set off is deleted, the section says so instead of leading to the game.
 @Component({
   imports: [RouterLink],
   selector: 'app-team-invitation',

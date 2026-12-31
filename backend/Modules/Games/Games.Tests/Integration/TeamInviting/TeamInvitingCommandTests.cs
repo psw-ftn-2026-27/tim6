@@ -45,6 +45,21 @@ public class TeamInvitingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Member_of_a_run_whose_hunt_was_deleted_is_free_and_invites_the_team_again()
+    {
+        var team = TeamSeed.TeamThatSetOffOnDeletedHunt;
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.HarborInviter, "explorer");
+
+        var response = await client.PostAsJsonAsync($"/api/games/teams/{team.Id}/invitation", new InviteTeamDto(VineyardId));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.TeamInvitations.AsNoTracking()
+            .Should().ContainSingle(invitation => invitation.TeamId == team.Id && invitation.Status == TeamInvitationStatus.Active)
+            .Which.HuntId.Should().Be(VineyardId);
+    }
+
+    [Fact]
     public async Task Inviting_the_team_stores_an_active_invitation_where_the_inviter_goes_schedules_its_deadline_and_notifies_the_other_members()
     {
         var team = TeamSeed.TeamWithoutInvitation;
