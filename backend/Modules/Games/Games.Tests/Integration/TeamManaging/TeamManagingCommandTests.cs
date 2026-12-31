@@ -36,6 +36,20 @@ public class TeamManagingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Member_leaving_a_team_of_three_leaves_the_team_with_the_other_two()
+    {
+        var team = TeamSeed.ExplorerAndTwoLakeMembers;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/games/teams/{team.Id}/leave", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.Teams.AsNoTracking().Single(stored => stored.Id == team.Id).Members.Select(member => member.TouristId)
+            .Should().BeEquivalentTo([GroupHuntRunSeed.LakeMemberWhoAccepted, GroupHuntRunSeed.LakeThirdMember]);
+    }
+
+    [Fact]
     public async Task Member_leaving_a_team_with_an_active_invitation_can_no_longer_go_on_it()
     {
         var invitation = TeamInvitationSeed.ActiveInvitationWithoutAnswers;

@@ -37,6 +37,24 @@ public class TeamFormingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Third_member_who_accepts_after_the_team_formed_joins_it_and_no_other_team_forms()
+    {
+        var team = TeamOfferSeed.OrchardTeamOfFirstTwo;
+        var teamsBefore = CountTeams();
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.OrchardThirdMember, "explorer");
+
+        var response = await client.PostAsync(
+            $"/api/games/group-hunt-runs/{GroupHuntRunSeed.OrchardGroupWithTeamOfFirstTwo.Id}/team-offer/accept", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        CountTeams().Should().Be(teamsBefore);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.Teams.AsNoTracking().Single(stored => stored.Id == team.Id).Members.Select(member => member.TouristId)
+            .Should().BeEquivalentTo([
+                GroupHuntRunSeed.OrchardFirstMember, GroupHuntRunSeed.OrchardSecondMember, GroupHuntRunSeed.OrchardThirdMember]);
+    }
+
+    [Fact]
     public async Task Explorer_who_did_not_play_the_hunt_is_rejected_and_no_team_forms()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

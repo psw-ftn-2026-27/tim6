@@ -13,6 +13,11 @@ internal static class TeamOfferSeed
     public static readonly TeamOffer VineyardOfferThatFormedATeam;
     public static readonly Team VineyardTeamThatOneMemberLeft;
 
+    // The offer of the orchard group, accepted by its first two members, who formed a team; the third
+    // member can still join it.
+    public static readonly TeamOffer OrchardOfferWithTeamOfFirstTwo;
+    public static readonly Team OrchardTeamOfFirstTwo;
+
     static TeamOfferSeed()
     {
         var run = GroupHuntRunSeed.LakeGroupWithOpenTeamOffer;
@@ -29,7 +34,14 @@ internal static class TeamOfferSeed
         former.Accept(VineyardOfferThatFormedATeam, [VineyardTeamThatOneMemberLeft],
             GroupHuntRunSeed.VineyardMemberWhoLeftTheTeam, acceptedAt);
         VineyardTeamThatOneMemberLeft.Leave(GroupHuntRunSeed.VineyardMemberWhoLeftTheTeam);
+
+        var orchardRun = GroupHuntRunSeed.OrchardGroupWithTeamOfFirstTwo;
+        var orchardCompletedAt = orchardRun.CompletedAt!.Value;
+        OrchardOfferWithTeamOfFirstTwo = new(orchardRun, GroupHuntSeed.PublishedOrchardForUpToThree.Name);
+        former.Accept(OrchardOfferWithTeamOfFirstTwo, [], GroupHuntRunSeed.OrchardFirstMember, orchardCompletedAt);
+        OrchardTeamOfFirstTwo = former.Accept(OrchardOfferWithTeamOfFirstTwo, [],
+            GroupHuntRunSeed.OrchardSecondMember, orchardCompletedAt)!;
     }
 
-    public static TeamOffer[] All => [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam];
+    public static TeamOffer[] All => [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam, OrchardOfferWithTeamOfFirstTwo];
 }

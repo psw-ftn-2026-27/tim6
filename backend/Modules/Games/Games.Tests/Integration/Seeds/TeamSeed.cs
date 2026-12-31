@@ -75,5 +75,6 @@ internal static class TeamSeed
     public static Team[] All =>
         [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember, DemoExplorerAndExplorer,
         TeamOfferSeed.VineyardTeamThatOneMemberLeft, TeamWithoutInvitation, TeamWithActiveInvitation, TeamOneAnswerFromSettingOff,
-        TeamOneDeclineFromEnding, TeamWithExpiredInvitation, TeamOfTwoWithActiveInvitation, TeamOfCityCenterSolver];
+        TeamOneDeclineFromEnding, TeamWithExpiredInvitation, TeamOfTwoWithActiveInvitation, TeamOfCityCenterSolver,
+        TeamOfferSeed.OrchardTeamOfFirstTwo];
 }

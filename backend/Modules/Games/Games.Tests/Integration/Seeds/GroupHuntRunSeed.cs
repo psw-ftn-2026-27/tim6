@@ -62,6 +62,15 @@ internal static class GroupHuntRunSeed
     // Formed ten minutes ago and in progress, so it keeps its members busy for the whole test run.
     public static readonly GroupHuntRun TowerGroupOfInviteeWhoPlaysAHunt;
 
+    // The members of OrchardGroupWithTeamOfFirstTwo; the first two stayed a team, the third has not accepted.
+    public static readonly Guid OrchardFirstMember = Guid.Parse("00000000-0000-0000-0000-000000000701");
+    public static readonly Guid OrchardSecondMember = Guid.Parse("00000000-0000-0000-0000-000000000702");
+    public static readonly Guid OrchardThirdMember = Guid.Parse("00000000-0000-0000-0000-000000000703");
+
+    // The group found all three stations and the ten minutes to stay a team have not run out; its offer
+    // and team are in TeamOfferSeed.
+    public static readonly GroupHuntRun OrchardGroupWithTeamOfFirstTwo;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -146,10 +155,27 @@ internal static class GroupHuntRunSeed
 
         TowerGroupOfInviteeWhoPlaysAHunt = new(GroupHuntSeed.PublishedTowerForThreeToFour,
             [InviteeWhoPlaysAHunt, TowerPartnerOfInvitee], now.AddMinutes(-10), new Random(1));
+
+        // The last station is found twenty minutes ahead, as for the lake group.
+        var orchard = GroupHuntSeed.PublishedOrchardForUpToThree;
+        OrchardGroupWithTeamOfFirstTwo = new(orchard,
+            [OrchardFirstMember, OrchardSecondMember, OrchardThirdMember], now.AddHours(-1), new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[0].Location!, now.AddMinutes(-40)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[0].Location!, now.AddMinutes(-39)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[1].Location!, now.AddMinutes(-30)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[1].Location!, now.AddMinutes(-29)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardFirstMember,
+            orchard.Stations[2].Location!, now.AddMinutes(19)), orchard, new Random(1));
+        OrchardGroupWithTeamOfFirstTwo.CheckIn(new CheckInRequest(OrchardSecondMember,
+            orchard.Stations[2].Location!, now.AddMinutes(20)), orchard, new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
         CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam,
-        TowerGroupOfInviteeWhoPlaysAHunt];
+        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo];
 }
