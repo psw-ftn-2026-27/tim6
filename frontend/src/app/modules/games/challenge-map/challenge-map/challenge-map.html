@@ -43,7 +43,7 @@
     <ul class="results">
       @for (challenge of searchResults(); track challenge.id) {
         <li>
-          <button class="button" type="button" (click)="onPinSelected(challenge.id)">
+          <button class="button" type="button" (click)="onResultSelected(challenge)">
             {{ challenge.name }}
           </button>
         </li>
@@ -56,9 +56,32 @@
     [simulatorEnabled]="true"
     [explorerPosition]="explorerPosition()"
     [circle]="activationCircle()"
+    [center]="mapCenter()"
+    [keepView]="true"
     (explorerMoved)="onExplorerMoved($event)"
     (pinSelected)="onPinSelected($event)"
   />
+
+  <ul class="legend" aria-label="Map legend">
+    <li>
+      <span class="material-symbols-outlined" aria-hidden="true">{{ kindIcons.Quiz }}</span>
+      Quiz
+    </li>
+    <li>
+      <span class="material-symbols-outlined" aria-hidden="true">{{
+        kindIcons.SocialChallenge
+      }}</span>
+      Social challenge
+    </li>
+    <li>
+      <span class="material-symbols-outlined" aria-hidden="true">{{ kindIcons.GroupHunt }}</span>
+      Group hunt
+    </li>
+    <li class="solved">
+      <span class="material-symbols-outlined" aria-hidden="true">check</span>
+      Solved
+    </li>
+  </ul>
 
   @if (moveError()) {
     <p class="error">{{ moveError() }}</p>

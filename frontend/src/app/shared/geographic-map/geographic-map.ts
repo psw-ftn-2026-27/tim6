@@ -21,9 +21,12 @@ export interface MapCoordinate {
 }
 
 // A pin with an id reports that id when clicked; a pin without one behaves like the map
-// under it.
+// under it. A pin with an icon (a material-symbols name) or done is drawn as a round badge with
+// that icon; done makes the badge green and adds a check mark. Without both it is a plain drop.
 export interface MapPin extends MapCoordinate {
   id?: string;
+  icon?: string;
+  done?: boolean;
 }
 
 // A circle drawn around a center, with the radius in meters.
@@ -77,6 +80,9 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   readonly circle = input<MapCircle | null>(null);
   // Points of a walking route along the streets, in order; null draws nothing.
   readonly route = input<readonly MapCoordinate[] | null>(null);
+  // With true, the view fits the content only the first time there is any; afterwards only a
+  // new center moves it.
+  readonly keepView = input(false);
 
   readonly pathLengthKm = output<number | null>();
   readonly routeLengthKm = output<number | null>();
@@ -105,6 +111,8 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
   // Counts route requests, so an outcome of an older request can be recognised and ignored.
   private routeRequest = 0;
   private lastBounds: MapBounds | null = null;
+  // Whether the view has already been fitted to some content; read only with keepView.
+  private contentFitted = false;
 
   ngAfterViewInit(): void {
     // One world, not repeated copies side by side: panning stops at the world's edges.
@@ -178,10 +186,11 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     const contentChanged = changes['pins'] || changes['path'] || changes['route'] || changes['circle'];
-    if (contentChanged) {
+    const fits = contentChanged && this.mayFit();
+    if (fits) {
       this.fitContent();
     }
-    if (changes['center'] || (contentChanged && this.center() !== null)) {
+    if (changes['center'] || (fits && this.center() !== null)) {
       this.centerOnPoint();
     }
   }
@@ -196,7 +205,7 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     this.pinLayer?.clearLayers();
     for (const pin of this.pins()) {
       const marker = L.marker([pin.latitude, pin.longitude], {
-        icon: this.createIcon('geographic-map__pin-icon'),
+        icon: this.createPinIcon(pin),
       }).addTo(this.pinLayer!);
 
       // A marker that listens to clicks keeps them to itself, so the map's click handler does
@@ -376,7 +385,24 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
     return lengthInMeters / 1000;
   }
 
+  private hasContent(): boolean {
+    return (
+      this.pins().length > 0 ||
+      (this.path() ?? []).length > 0 ||
+      (this.route() ?? []).length > 0 ||
+      this.circle() !== null
+    );
+  }
+
+  private mayFit(): boolean {
+    return !this.keepView() || (!this.contentFitted && this.hasContent());
+  }
+
   private fitContent(): void {
+    if (this.hasContent()) {
+      this.contentFitted = true;
+    }
+
     const coordinates = [
       ...this.pins().map((pin) => L.latLng(pin.latitude, pin.longitude)),
       ...(this.path() ?? []).map((point) => L.latLng(point.latitude, point.longitude)),
@@ -438,6 +464,36 @@ export class GeographicMap implements AfterViewInit, OnChanges, OnDestroy {
         icon: this.createIcon('geographic-map__selected-icon'),
       }).addTo(this.map!);
     }
+  }
+
+  private createPinIcon(pin: MapPin): L.DivIcon {
+    if (pin.icon === undefined && !pin.done) {
+      return this.createIcon('geographic-map__pin-icon');
+    }
+
+    // Built as elements, not as an HTML string, so the icon's name is only ever text.
+    const badge = document.createElement('span');
+    badge.className = 'geographic-map__badge';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.append(this.createSymbol('geographic-map__symbol', pin.icon ?? 'location_on'));
+    if (pin.done) {
+      badge.classList.add('geographic-map__badge--done');
+      badge.append(this.createSymbol('geographic-map__check', 'check'));
+    }
+
+    return L.divIcon({
+      className: 'geographic-map__badge-icon',
+      html: badge,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+    });
+  }
+
+  private createSymbol(className: string, name: string): HTMLElement {
+    const symbol = document.createElement('span');
+    symbol.className = `material-symbols-outlined ${className}`;
+    symbol.textContent = name;
+    return symbol;
   }
 
   private createIcon(className: string): L.DivIcon {
