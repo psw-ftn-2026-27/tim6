@@ -73,6 +73,36 @@ public class TeamManagingCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
+    private string ReadTeamName(Guid teamId)
+    {
+        using var context = Factory.CreateContext<GamesDbContext>();
+        return context.Teams.Single(team => team.Id == teamId).Name.Value;
+    }
+
+    [Fact]
+    public async Task Member_renaming_the_team_stores_the_new_name()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.PutAsJsonAsync($"/api/games/teams/{TeamOfTwoId}/name",
+            new RenameTeamDto("Naša ekipa"), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        ReadTeamName(TeamOfTwoId).Should().Be("Naša ekipa");
+    }
+
+    [Fact]
+    public async Task Explorer_who_is_not_a_member_cannot_rename_the_team_and_its_name_stays()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.LakeThirdMember, "explorer");
+
+        var response = await client.PutAsJsonAsync($"/api/games/teams/{TeamOfTwoId}/name",
+            new RenameTeamDto("Naša ekipa"), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ReadTeamName(TeamOfTwoId).Should().Be(TeamSeed.ExplorerAndSecondExplorer.Name.Value);
+    }
+
     [Fact]
     public async Task Anonymous_user_cannot_rename_a_team()
     {
