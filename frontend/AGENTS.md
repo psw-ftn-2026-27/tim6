@@ -169,8 +169,9 @@ construct means adding a lesson, so treat it as a platform decision.
   start while the previous one is pending. Used only when a card requires repetition
   (E22, G22, and Games' group hunt waiting room, group hunt game and game plan countdown);
   the group hunt game's check goes on after the hunt, reading the offer "Stay a team" until
-  its ten minutes run out; Games' team page checks its invitation only while it is active,
-  until it sets off or ends. The map README has the example.
+  its ten minutes run out; Games' team page checks its invitation for as long as it is open,
+  also when there is none, so an invitation sent meanwhile appears. The map README has the
+  example.
 - Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.

@@ -79,7 +79,11 @@
     @if (canInvite()) {
       <form class="card stack" (submit)="invite($event)">
         <h2>Invite the team</h2>
-        @if (hunts().length === 0) {
+        @if (huntsResource.isLoading()) {
+          <p>Loading the group hunts...</p>
+        } @else if (huntsResource.error()) {
+          <p class="error">Could not load the group hunts.</p>
+        } @else if (hunts().length === 0) {
           <p class="meta">There is no group hunt to invite the team to.</p>
         } @else {
           <div class="field">

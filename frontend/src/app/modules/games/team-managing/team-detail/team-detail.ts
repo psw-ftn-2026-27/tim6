@@ -15,8 +15,8 @@ const NAME_MESSAGE = 'Name is required.';
 // One team: its name and members, with whether the explorer follows each of them and a link to their
 // profile (P7). A member renames the team in a form on this page and leaves it after confirming. While
 // the team has no active invitation, a member who is free to go invites it to a group hunt; an invited
-// member answers the active invitation, and every ten seconds the page reads it again until it sets off
-// or ends.
+// member answers the active invitation. While the page is open it reads the invitation every ten
+// seconds, also when there is none, so an invitation sent meanwhile appears without a reload.
 @Component({
   imports: [Confirmation, DatePipe, FormField, RouterLink, TeamInvitation],
   selector: 'app-team-detail',
@@ -51,9 +51,16 @@ export class TeamDetail {
   protected readonly invitationResource = httpResource<TeamInvitationStateDto>(
     () => `/api/games/teams/${this.teamId()}/invitation`,
   );
+  // The state read last, kept before every new read, so a read that fails for another reason than 404
+  // does not hide the invitation; the next check reads it again.
+  private readonly lastInvitationState = signal<TeamInvitationStateDto | null>(null);
   protected readonly invitationState = computed(() =>
-    this.invitationResource.hasValue() ? this.invitationResource.value() : null,
+    this.invitationResource.hasValue() ? this.invitationResource.value() : this.lastInvitationState(),
   );
+  private readonly invitationNotFound = computed(() => {
+    const error = this.invitationResource.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly huntsResource = httpResource<InvitableHuntDto[]>(
     () => `/api/games/teams/${this.teamId()}/invitable-hunts`,
   );
@@ -77,7 +84,7 @@ export class TeamDetail {
   private intervalId: number | null = null;
 
   constructor() {
-    this.startChecking();
+    this.intervalId = setInterval(() => this.checkInvitation(), 10_000);
     // Leaving the page stops the check.
     inject(DestroyRef).onDestroy(() => this.stopChecking());
   }
@@ -146,8 +153,7 @@ export class TeamDetail {
     }
   }
 
-  // "Invite the team"; afterwards the page reads the invitation again and checks it until it sets off
-  // or ends.
+  // "Invite the team"; afterwards the page reads the invitation again.
   protected async invite(event: Event): Promise<void> {
     event.preventDefault();
     if (!this.inviteForm().valid() || this.inviting()) {
@@ -159,11 +165,10 @@ export class TeamDetail {
     try {
       await this.teamManaging.invite(this.teamId(), { huntId: this.inviteForm().value().huntId });
       this.inviteForm().reset({ huntId: '' });
-      this.startChecking();
     } catch (failure) {
       this.inviteError.set(this.commandMessage(failure));
     } finally {
-      this.invitationResource.reload();
+      this.reloadInvitation();
       this.inviting.set(false);
     }
   }
@@ -185,7 +190,7 @@ export class TeamDetail {
     } catch (failure) {
       this.answerError.set(this.commandMessage(failure));
     } finally {
-      this.invitationResource.reload();
+      this.reloadInvitation();
       this.inviting.set(false);
     }
   }
@@ -198,11 +203,6 @@ export class TeamDetail {
       : 'Try again.';
   }
 
-  private startChecking(): void {
-    if (this.intervalId === null) {
-      this.intervalId = setInterval(() => this.checkInvitation(), 10_000);
-    }
-  }
 
   private stopChecking(): void {
     if (this.intervalId !== null) {
@@ -211,15 +211,23 @@ export class TeamDetail {
     }
   }
 
-  // The check serves an active invitation only: it stops once there is none, it set off or ended, or it
-  // cannot be read. While the previous read is pending, this check is skipped.
+  // The check runs while the page is open and stops only when the invitation is reported as missing
+  // (404), because the explorer is no longer in the team. After any other failure it reads the
+  // invitation again ten seconds later. While the previous read is pending, this check is skipped.
   private checkInvitation(): void {
+    if (this.invitationNotFound()) {
+      this.stopChecking();
+      return;
+    }
     if (this.invitationResource.isLoading()) {
       return;
     }
-    if (this.invitationResource.error() || this.invitationState()?.invitation?.status !== 'Active') {
-      this.stopChecking();
-      return;
+    this.reloadInvitation();
+  }
+
+  private reloadInvitation(): void {
+    if (this.invitationResource.hasValue()) {
+      this.lastInvitationState.set(this.invitationResource.value());
     }
     this.invitationResource.reload();
   }
