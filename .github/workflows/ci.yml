@@ -109,6 +109,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Pada samo kada je pokvarena sama provera izgleda, ne zbog odstupanja u kodu.
+      - name: Test style check
+        run: node --test "../scripts/style-check/*.test.mjs"
+
       - name: Build
         run: npm run build
 
