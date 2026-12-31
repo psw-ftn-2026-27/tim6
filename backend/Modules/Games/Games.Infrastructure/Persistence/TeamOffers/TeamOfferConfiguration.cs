@@ -17,6 +17,8 @@ internal static class TeamOfferConfiguration
         // One offer per run, so a second first acceptance at the same moment fails.
         builder.HasIndex(offer => offer.RunId).IsUnique();
         builder.Property(offer => offer.HuntName).HasMaxLength(200);
+        // Of two requests that loaded the same offer, only the first is saved.
+        builder.Property(offer => offer.Version).IsConcurrencyToken();
         builder.PrimitiveCollection(offer => offer.RunMembers);
         builder.Ignore(offer => offer.ClosesAt);
 

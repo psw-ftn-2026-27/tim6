@@ -15,6 +15,7 @@ using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
 using Games.Domain.Stories;
 using Games.Domain.StoryPlays;
+using Games.Domain.TeamInvitations;
 using Games.Domain.TeamOffers;
 using Games.Domain.Teams;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
@@ -33,6 +34,7 @@ using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
 using Games.Infrastructure.Persistence.Stories;
 using Games.Infrastructure.Persistence.StoryPlays;
+using Games.Infrastructure.Persistence.TeamInvitations;
 using Games.Infrastructure.Persistence.TeamOffers;
 using Games.Infrastructure.Persistence.Teams;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +65,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<StoryPlay> StoryPlays => Set<StoryPlay>();
     public DbSet<TeamOffer> TeamOffers => Set<TeamOffer>();
     public DbSet<Team> Teams => Set<Team>();
+    public DbSet<TeamInvitation> TeamInvitations => Set<TeamInvitation>();
 
     // Another request changed the same data first, or added the same row first. The whole save is
     // rejected, so nothing of it is stored, and the explorer is asked to try again.
@@ -100,5 +103,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureStoryPlays();
         builder.ConfigureTeamOffers();
         builder.ConfigureTeams();
+        builder.ConfigureTeamInvitations();
     }
 }

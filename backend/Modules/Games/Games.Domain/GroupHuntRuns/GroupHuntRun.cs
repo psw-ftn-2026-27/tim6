@@ -10,6 +10,10 @@ namespace Games.Domain.GroupHuntRuns;
 // receive it and only read its stations.
 public sealed class GroupHuntRun : AggregateRoot
 {
+    // How long after forming a run in progress keeps its members from going on another hunt. A run has no
+    // way to give up, so a group that went home would otherwise keep its members busy forever.
+    public static readonly TimeSpan MaxDuration = TimeSpan.FromHours(3);
+
     private readonly List<Guid> _members = [];
     private readonly List<AssignedClue> _assignedClues = [];
     private readonly List<Arrival> _arrivals = [];
@@ -94,6 +98,14 @@ public sealed class GroupHuntRun : AggregateRoot
     public List<Arrival> WaitingArrivals(DateTime now)
     {
         return _arrivals.Where(arrival => arrival.IsValidAt(now)).ToList();
+    }
+
+    // The only place of the rule that playing a hunt keeps the members busy, used when a team is invited,
+    // when an invitation is accepted and when it sets off. A run may still be completed later, but it no
+    // longer keeps its members busy (team invitation P5, P8).
+    public bool KeepsMembersBusyAt(DateTime now)
+    {
+        return Status == GroupHuntRunStatus.InProgress && now < FormedAt + MaxDuration;
     }
 
     // P1: the clues are shuffled and dealt in turn, so every clue goes to exactly one member and two

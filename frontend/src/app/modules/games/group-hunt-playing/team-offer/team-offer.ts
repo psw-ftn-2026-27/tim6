@@ -15,6 +15,7 @@ export class TeamOffer {
   // The signed-in explorer, whose row has no follow status and no profile link.
   readonly myId = input.required<string | null>();
   readonly pending = input.required<boolean>();
+  // The refusal of the last acceptance, shown only while the explorer can still accept.
   readonly error = input.required<string | null>();
   readonly accept = output();
 

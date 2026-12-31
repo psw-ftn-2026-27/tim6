@@ -4,6 +4,7 @@ using Games.Application.GroupHuntAuthoring;
 using Games.Application.GroupHuntPlaying;
 using Games.Application.GroupHunts;
 using Games.Application.GroupHuntWaiting;
+using Games.Application.TeamInviting;
 using Games.Domain.Challenges;
 using Games.Domain.GroupHunts;
 using Microsoft.EntityFrameworkCore;
@@ -113,6 +114,29 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                     .OrderBy(station => station.Number)
                     .Select(station => new RunStationDto(station.Number, station.Photo))
                     .ToList()))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<List<InvitableHuntDto>> GetInvitableAsync(Guid touristId, int teamSize)
+    {
+        return _dbContext.GroupHunts
+            .AsNoTracking()
+            .Where(hunt => hunt.Status == ChallengeStatus.Published
+                && hunt.MinGroupSize <= teamSize
+                && !_dbContext.ChallengeProgresses.Any(progress =>
+                    progress.ChallengeId == hunt.Id && progress.TouristId == touristId && progress.SolvedAt != null))
+            .OrderBy(hunt => hunt.Name)
+            .ThenBy(hunt => hunt.Id)
+            .Select(hunt => new InvitableHuntDto(hunt.Id, hunt.Name, hunt.MinGroupSize, hunt.MaxGroupSize))
+            .ToListAsync();
+    }
+
+    public Task<InvitationHuntDto?> GetForInvitationAsync(Guid id)
+    {
+        return _dbContext.GroupHunts
+            .AsNoTracking()
+            .Where(hunt => hunt.Id == id)
+            .Select(hunt => new InvitationHuntDto(hunt.Name, hunt.Status == ChallengeStatus.Published))
             .FirstOrDefaultAsync();
     }
 

@@ -1,0 +1,91 @@
+@if (invitation(); as invitation) {
+  <section class="card stack">
+    <h2>Team invitation</h2>
+    @if (invitation.huntExists) {
+      <p><strong>{{ invitation.huntName }}</strong></p>
+    }
+
+    @switch (invitation.status) {
+      @case ('Active') {
+        <p class="meta">{{ timeLeft(invitation.secondsLeft) }}</p>
+      }
+      @case ('Departed') {
+        @if (!invitation.huntExists) {
+          <p>This group hunt no longer exists.</p>
+        } @else if (invitation.isInRun) {
+          <p>You're off!</p>
+          <p>
+            <a class="button button--primary" [routerLink]="['/games/group-hunt-runs', invitation.runId]">
+              Go to the game
+            </a>
+          </p>
+        } @else if (invitation.isInvited && myResponse() === null) {
+          <p>The invitation is full.</p>
+        } @else {
+          <p>The team set off.</p>
+        }
+      }
+      @case ('EndedWithoutDeparture') {
+        <p>The invitation ended without setting off.</p>
+        @if (invitation.huntAcceptsPlayers) {
+          <p>
+            <a routerLink="/games/challenge-map" [queryParams]="{ select: invitation.huntId }">
+              View the hunt on the map
+            </a>
+          </p>
+        }
+      }
+    }
+
+    <ul class="members">
+      @for (member of members(); track member.id) {
+        <li>
+          {{ member.email }}
+          @if (member.id === myId()) {
+            (you)
+          }
+          · {{ answerOf(member.id) }}
+        </li>
+      }
+    </ul>
+
+    @if (canAnswer()) {
+      <div class="actions">
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="pending() || reason() !== null"
+          (click)="accept.emit()"
+        >
+          @if (reason()) {
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          }
+          Going
+        </button>
+        <button class="button" type="button" [disabled]="pending()" (click)="decline.emit()">
+          Can't go
+        </button>
+      </div>
+      @if (reason()) {
+        <p class="meta">{{ reason() }}</p>
+      }
+    }
+
+    @if (canAnswer() && error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </section>
+}
+
+@if (!isActive() && reason()) {
+  <section class="card stack">
+    <h2>Invite the team</h2>
+    <div>
+      <button class="button" type="button" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        Invite the team
+      </button>
+    </div>
+    <p class="meta">{{ reason() }}</p>
+  </section>
+}

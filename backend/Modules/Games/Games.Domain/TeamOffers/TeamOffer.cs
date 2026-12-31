@@ -26,6 +26,9 @@ public sealed class TeamOffer : AggregateRoot
     public Guid? TeamId { get; private set; }
     // The outcome of the last acceptance: everyone who accepted is already together in one team (P3).
     public bool AcceptorsAlreadyTogether { get; private set; }
+    // Raised with every new acceptance. Of two requests that loaded the same offer, only the first is
+    // saved, so two acceptances at the same moment cannot form two teams.
+    public int Version { get; private set; }
 
     public DateTime ClosesAt => HuntCompletedAt + Window;
 
@@ -88,6 +91,7 @@ public sealed class TeamOffer : AggregateRoot
 
         _acceptances.Add(new Acceptance(touristId, now));
         AcceptorsAlreadyTogether = false;
+        Version++;
         return true;
     }
 
