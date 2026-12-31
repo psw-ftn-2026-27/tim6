@@ -1,0 +1,202 @@
+{
+  "1": {
+    "diff": "backend/Modules/Games/Games.Domain/GroupHuntRuns/GroupHuntRun.cs | 1 -\n 1 file changed, 1 deletion(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "2": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInviter.cs | 4 ----\n 1 file changed, 4 deletions(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "3": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInviter.cs | 1 -\n 1 file changed, 1 deletion(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "4": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInviter.cs | 4 +---\n 1 file changed, 1 insertion(+), 3 deletions(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "5": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInviter.cs | 1 -\n 1 file changed, 1 deletion(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "6": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInvitation.cs | 1 -\n 1 file changed, 1 deletion(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "7": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamOffers/TeamOffer.cs | 4 ----\n 1 file changed, 4 deletions(-)",
+    "exit": 1,
+    "summary": [],
+    "build_error": true,
+    "failed": [],
+    "clean_after": true
+  },
+  "8": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamOffers/TeamOffer.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "exit": 1,
+    "summary": [
+      [
+        "Failed!",
+        "1",
+        "955"
+      ]
+    ],
+    "build_error": false,
+    "failed": [
+      "Games.Tests.Unit.TeamOffers.TeamOfferTests.Member_accepting_exactly_ten_minutes_after_the_last_station_is_recorded"
+    ],
+    "clean_after": true
+  },
+  "9": {
+    "diff": "backend/Modules/Games/Games.Domain/GroupHuntRuns/Arrival.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "exit": 1,
+    "summary": [
+      [
+        "Failed!",
+        "1",
+        "955"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "10": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamInvitations/TeamInvitation.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "exit": 1,
+    "summary": [
+      [
+        "Failed!",
+        "1",
+        "955"
+      ]
+    ],
+    "build_error": false,
+    "failed": [
+      "Games.Tests.Unit.TeamInvitations.TeamInvitationTests.Answer_when_the_fifteen_minutes_run_out_is_rejected"
+    ],
+    "clean_after": true
+  },
+  "11": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamOffers/TeamFormer.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "exit": 1,
+    "summary": [
+      [
+        "Failed!",
+        "1",
+        "955"
+      ]
+    ],
+    "build_error": false,
+    "failed": [
+      "Games.Tests.Unit.TeamOffers.TeamFormerTests.Explorer_who_has_five_teams_cannot_accept"
+    ],
+    "clean_after": true
+  },
+  "12": {
+    "diff": ".../Modules/Games/Games.Domain/HuntWaitingRooms/HuntWaitingRoom.cs   | 5 -----\n 1 file changed, 5 deletions(-)",
+    "exit": 1,
+    "summary": [
+      [
+        "Failed!",
+        "3",
+        "953"
+      ]
+    ],
+    "build_error": false,
+    "failed": [
+      "Games.Tests.Integration.GroupHuntWaiting.GroupHuntWaitingCommandTests.Leaving_below_the_smallest_group_cancels_the_deadline_and_its_job",
+      "Games.Tests.Unit.HuntWaitingRooms.HuntWaitingRoomTests.Deadline_of_waiters_who_left_does_not_form_a_group_of_those_who_came_just_before_it_would_expire",
+      "Games.Tests.Unit.HuntWaitingRooms.HuntWaitingRoomTests.Waiter_who_leaves_below_the_smallest_group_cancels_the_running_deadline_and_the_room_reports_it"
+    ],
+    "clean_after": true
+  },
+  "7b": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamOffers/TeamOffer.cs | 7 +------\n 1 file changed, 1 insertion(+), 6 deletions(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  },
+  "7c": {
+    "diff": "backend/Modules/Games/Games.Domain/TeamOffers/TeamOffer.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "exit": 0,
+    "summary": [
+      [
+        "Passed!",
+        "0",
+        "956"
+      ]
+    ],
+    "build_error": false,
+    "failed": [],
+    "clean_after": true
+  }
+}
