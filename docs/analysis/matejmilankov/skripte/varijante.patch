@@ -1,0 +1,34 @@
+diff --git a/backend/Shared/Shared.Infrastructure/ModuleDbContextExtensions.cs b/backend/Shared/Shared.Infrastructure/ModuleDbContextExtensions.cs
+index d310273..b0df44e 100644
+--- a/backend/Shared/Shared.Infrastructure/ModuleDbContextExtensions.cs
++++ b/backend/Shared/Shared.Infrastructure/ModuleDbContextExtensions.cs
+@@ -12,6 +12,6 @@ public static class ModuleDbContextExtensions
+     {
+         return services.AddDbContext<TContext>(options => options.UseNpgsql(
+             configuration.GetConnectionString("Database"),
+-            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", schema)));
++            npgsql => { npgsql.MigrationsHistoryTable("__EFMigrationsHistory", schema); if (Environment.GetEnvironmentVariable("SPLIT") == "1") npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery); }));
+     }
+ }
+diff --git a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Products/ProductReadRepository.cs b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Products/ProductReadRepository.cs
+index d61c382..e669114 100644
+--- a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Products/ProductReadRepository.cs
++++ b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Products/ProductReadRepository.cs
+@@ -107,6 +107,17 @@ internal sealed class ProductReadRepository : IProductReadRepository
+                     .Max(discount => (int?)discount.Percentage)
+             });
+ 
++        if (Environment.GetEnvironmentVariable("VARIANT") == "1")
++        {
++            var best = _dbContext.Discounts
++                .Where(d => !d.IsEndedEarly && d.Period.Start <= today && today <= d.Period.End)
++                .SelectMany(d => d.ProductIds, (d, productId) => new { productId, d.Percentage })
++                .GroupBy(x => x.productId)
++                .Select(g => new { ProductId = g.Key, Percentage = g.Max(x => x.Percentage) });
++            inOffer = _dbContext.Products.AsNoTracking().Where(p => p.IsInOffer)
++                .LeftJoin(best, p => p.Id, b => b.ProductId, (p, b) => new { p.Id, p.EntityId, p.Name, p.Price, p.GroupPriceScale, DiscountPercentage = b!.Percentage });
++        }
++
+         if (onlyDiscounted)
+         {
+             inOffer = inOffer.Where(product => product.DiscountPercentage != null);

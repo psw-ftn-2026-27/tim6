@@ -1,0 +1,967 @@
+2026-12-30 17:48:07.958 UTC [123] LOG:  duration: 0.034 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Result  (cost=0.00..0.01 rows=1 width=32) (actual time=0.014..0.023 rows=1 loops=1)
+2026-12-30 17:48:07.979 UTC [123] LOG:  duration: 5.261 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=335.64..335.68 rows=16 width=142) (actual time=4.875..4.897 rows=172 loops=1)
+	  Sort Key: (CASE WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,e,p}'::"char"[])) THEN 0 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") THEN 1 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'r'::"char") THEN 2 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'm'::"char") THEN 3 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END <> 'a'::"char")) THEN 4 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") THEN 5 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'a'::"char")) THEN 6 ELSE NULL::integer END)
+	  Sort Method: quicksort  Memory: 51kB
+	  Buffers: shared hit=514
+	  ->  Nested Loop  (cost=80.56..335.32 rows=16 width=142) (actual time=1.866..4.595 rows=172 loops=1)
+	        Buffers: shared hit=511
+	        ->  Hash Left Join  (cost=80.42..333.38 rows=16 width=207) (actual time=1.789..4.339 rows=172 loops=1)
+	              Hash Cond: (elemtyp.typrelid = elemcls.oid)
+	              Filter: ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") AND (cls.relkind = 'c'::"char")) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'p'::"char") AND (typ.typname = ANY ('{record,void,unknown}'::name[]))) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") AND ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'p'::"char") AND (elemtyp.typname = ANY ('{record,void}'::name[]))) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'c'::"char") AND (elemcls.relkind = 'c'::"char")))))
+	              Rows Removed by Filter: 471
+	              Buffers: shared hit=507
+	              ->  Nested Loop Left Join  (cost=55.82..307.03 rows=645 width=276) (actual time=1.359..3.537 rows=643 loops=1)
+	                    Buffers: shared hit=493
+	                    ->  Hash Left Join  (cost=55.53..212.16 rows=645 width=216) (actual time=1.295..2.897 rows=643 loops=1)
+	                          Hash Cond: (CASE WHEN (proc.proname = 'array_recv'::name) THEN typ.typelem WHEN (typ.typtype = 'r'::"char") THEN pg_range.rngsubtype WHEN (typ.typtype = 'm'::"char") THEN (SubPlan 1) WHEN (typ.typtype = 'd'::"char") THEN typ.typbasetype ELSE NULL::oid END = elemtyp.oid)
+	                          Buffers: shared hit=293
+	                          ->  Hash Left Join  (cost=26.02..145.46 rows=645 width=151) (actual time=0.602..1.892 rows=643 loops=1)
+	                                Hash Cond: (typ.oid = pg_range.rngtypid)
+	                                Buffers: shared hit=266
+	                                ->  Nested Loop Left Join  (cost=24.89..142.62 rows=645 width=147) (actual time=0.488..1.632 rows=643 loops=1)
+	                                      Buffers: shared hit=265
+	                                      ->  Hash Left Join  (cost=24.60..47.75 rows=645 width=87) (actual time=0.435..0.900 rows=643 loops=1)
+	                                            Hash Cond: (typ.typrelid = cls.oid)
+	                                            Buffers: shared hit=29
+	                                            ->  Seq Scan on pg_type typ  (cost=0.00..21.45 rows=645 width=90) (actual time=0.011..0.098 rows=643 loops=1)
+	                                                  Buffers: shared hit=15
+	                                            ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.293..0.294 rows=469 loops=1)
+	                                                  Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                                                  Buffers: shared hit=14
+	                                                  ->  Seq Scan on pg_class cls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.010..0.190 rows=469 loops=1)
+	                                                        Buffers: shared hit=14
+	                                      ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=643)
+	                                            Cache Key: typ.typreceive
+	                                            Cache Mode: logical
+	                                            Hits: 564  Misses: 79  Evictions: 0  Overflows: 0  Memory Usage: 13kB
+	                                            Buffers: shared hit=236
+	                                            ->  Index Scan using pg_proc_oid_index on pg_proc proc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.003..0.003 rows=1 loops=79)
+	                                                  Index Cond: (oid = (typ.typreceive)::oid)
+	                                                  Buffers: shared hit=236
+	                                ->  Hash  (cost=1.06..1.06 rows=6 width=8) (actual time=0.038..0.039 rows=6 loops=1)
+	                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+	                                      Buffers: shared hit=1
+	                                      ->  Seq Scan on pg_range  (cost=0.00..1.06 rows=6 width=8) (actual time=0.019..0.020 rows=6 loops=1)
+	                                            Buffers: shared hit=1
+	                          ->  Hash  (cost=21.45..21.45 rows=645 width=77) (actual time=0.643..0.644 rows=643 loops=1)
+	                                Buckets: 1024  Batches: 1  Memory Usage: 79kB
+	                                Buffers: shared hit=15
+	                                ->  Seq Scan on pg_type elemtyp  (cost=0.00..21.45 rows=645 width=77) (actual time=0.006..0.326 rows=643 loops=1)
+	                                      Buffers: shared hit=15
+	                          SubPlan 1
+	                            ->  Seq Scan on pg_range pg_range_1  (cost=0.00..1.07 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=12)
+	                                  Filter: (rngmultitypid = typ.oid)
+	                                  Rows Removed by Filter: 5
+	                                  Buffers: shared hit=12
+	                    ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=643)
+	                          Cache Key: elemtyp.typreceive
+	                          Cache Mode: logical
+	                          Hits: 575  Misses: 68  Evictions: 0  Overflows: 0  Memory Usage: 11kB
+	                          Buffers: shared hit=200
+	                          ->  Index Scan using pg_proc_oid_index on pg_proc elemproc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.002..0.002 rows=1 loops=68)
+	                                Index Cond: (oid = (elemtyp.typreceive)::oid)
+	                                Buffers: shared hit=200
+	              ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.278..0.279 rows=469 loops=1)
+	                    Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                    Buffers: shared hit=14
+	                    ->  Seq Scan on pg_class elemcls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.016..0.173 rows=469 loops=1)
+	                          Buffers: shared hit=14
+	        ->  Memoize  (cost=0.14..0.18 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=172)
+	              Cache Key: typ.typnamespace
+	              Cache Mode: logical
+	              Hits: 170  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+	              Buffers: shared hit=4
+	              ->  Index Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.17 rows=1 width=68) (actual time=0.031..0.031 rows=1 loops=2)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Buffers: shared hit=4
+2026-12-30 17:48:07.983 UTC [123] LOG:  duration: 0.215 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=45.74..45.76 rows=6 width=74) (actual time=0.205..0.209 rows=0 loops=1)
+	  Sort Key: typ.oid, att.attnum
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=22
+	  ->  Nested Loop  (cost=20.31..45.67 rows=6 width=74) (actual time=0.127..0.130 rows=0 loops=1)
+	        Join Filter: (cls.oid = att.attrelid)
+	        Buffers: shared hit=16
+	        ->  Nested Loop  (cost=20.03..43.75 rows=1 width=12) (actual time=0.126..0.129 rows=0 loops=1)
+	              Buffers: shared hit=16
+	              ->  Hash Join  (cost=19.90..43.55 rows=1 width=16) (actual time=0.126..0.128 rows=0 loops=1)
+	                    Hash Cond: (typ.typrelid = cls.oid)
+	                    Buffers: shared hit=16
+	                    ->  Seq Scan on pg_type typ  (cost=0.00..23.06 rows=225 width=12) (actual time=0.020..0.021 rows=1 loops=1)
+	                          Filter: (typtype = 'c'::"char")
+	                          Rows Removed by Filter: 15
+	                          Buffers: shared hit=2
+	                    ->  Hash  (cost=19.89..19.89 rows=1 width=4) (actual time=0.088..0.089 rows=0 loops=1)
+	                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+	                          Buffers: shared hit=14
+	                          ->  Seq Scan on pg_class cls  (cost=0.00..19.89 rows=1 width=4) (actual time=0.088..0.088 rows=0 loops=1)
+	                                Filter: (relkind = 'c'::"char")
+	                                Rows Removed by Filter: 469
+	                                Buffers: shared hit=14
+	              ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.19 rows=1 width=4) (never executed)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Heap Fetches: 0
+	        ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute att  (cost=0.28..1.84 rows=6 width=74) (never executed)
+	              Index Cond: ((attrelid = typ.typrelid) AND (attnum > 0))
+	              Filter: (NOT attisdropped)
+2026-12-30 17:48:07.985 UTC [123] LOG:  duration: 0.079 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=8.50..8.50 rows=1 width=72) (actual time=0.074..0.076 rows=0 loops=1)
+	  Sort Key: typ.oid, pg_enum.enumsortorder
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=3
+	  ->  Nested Loop  (cost=0.41..8.49 rows=1 width=72) (actual time=0.008..0.009 rows=0 loops=1)
+	        ->  Nested Loop  (cost=0.28..8.32 rows=1 width=76) (actual time=0.008..0.008 rows=0 loops=1)
+	              ->  Seq Scan on pg_enum  (cost=0.00..0.00 rows=1 width=72) (actual time=0.007..0.008 rows=0 loops=1)
+	              ->  Index Scan using pg_type_oid_index on pg_type typ  (cost=0.28..8.29 rows=1 width=8) (never executed)
+	                    Index Cond: (oid = pg_enum.enumtypid)
+	        ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.16 rows=1 width=4) (never executed)
+	              Index Cond: (oid = typ.typnamespace)
+	              Heap Fetches: 0
+2026-12-30 17:48:11.932 UTC [123] LOG:  duration: 2814.699 ms  plan:
+	Query Text: SELECT w0."Id", w0."UserId", p."Id", p."EntityId", p."Name", p."OwnerId", p."PaidAt", p."Price", p."WalletId", s."Id", s."Amount", s."ProductNames", s."ReceivedAt", s."WalletId", t."Id", t."AdministratorId", t."Amount", t."CancellationReason", t."CancelledAt", t."CreatedAt", t."IsCancelled", t."Type", t."WalletId"
+	FROM (
+	    SELECT w."Id", w."UserId"
+	    FROM payment."Wallets" AS w
+	    WHERE w."UserId" = $1
+	    LIMIT 1
+	) AS w0
+	LEFT JOIN payment."Payments" AS p ON w0."Id" = p."WalletId"
+	LEFT JOIN payment."SaleIncomes" AS s ON w0."Id" = s."WalletId"
+	LEFT JOIN payment."Transactions" AS t ON w0."Id" = t."WalletId"
+	ORDER BY w0."Id", p."Id", s."Id"
+	Query Parameters: $1 = '09456c33-aad7-9f55-64f1-8302f8eef81a'
+	Sort  (cost=241.51..243.53 rows=805 width=299) (actual time=360.191..457.052 rows=125000 loops=1)
+	  Sort Key: w."Id", p."Id", s."Id"
+	  Sort Method: external merge  Disk: 35528kB
+	  Buffers: shared hit=11 read=8, temp read=4441 written=4450
+	  ->  Nested Loop Left Join  (cost=9.51..202.66 rows=805 width=299) (actual time=20.391..66.745 rows=125000 loops=1)
+	        Buffers: shared hit=8 read=8
+	        ->  Nested Loop Left Join  (cost=5.04..142.94 rows=160 width=194) (actual time=0.427..2.204 rows=2500 loops=1)
+	              Buffers: shared hit=6 read=5
+	              ->  Nested Loop Left Join  (cost=0.58..100.85 rows=40 width=111) (actual time=0.347..0.728 rows=50 loops=1)
+	                    Buffers: shared hit=4 read=2
+	                    ->  Limit  (cost=0.29..8.31 rows=1 width=32) (actual time=0.252..0.256 rows=1 loops=1)
+	                          Buffers: shared hit=1 read=2
+	                          ->  Index Scan using "IX_Wallets_UserId" on "Wallets" w  (cost=0.29..8.31 rows=1 width=32) (actual time=0.250..0.251 rows=1 loops=1)
+	                                Index Cond: ("UserId" = '09456c33-aad7-9f55-64f1-8302f8eef81a'::uuid)
+	                                Buffers: shared hit=1 read=2
+	                    ->  Index Scan using "IX_SaleIncomes_WalletId" on "SaleIncomes" s  (cost=0.29..92.14 rows=40 width=79) (actual time=0.070..0.367 rows=50 loops=1)
+	                          Index Cond: ("WalletId" = w."Id")
+	                          Buffers: shared hit=3
+	              ->  Memoize  (cost=4.46..20.06 rows=4 width=83) (actual time=0.003..0.011 rows=50 loops=50)
+	                    Cache Key: w."Id"
+	                    Cache Mode: logical
+	                    Hits: 49  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 6kB
+	                    Buffers: shared hit=2 read=3
+	                    ->  Bitmap Heap Scan on "Payments" p  (cost=4.45..20.05 rows=4 width=83) (actual time=0.066..0.150 rows=50 loops=1)
+	                          Recheck Cond: (w."Id" = "WalletId")
+	                          Heap Blocks: exact=2
+	                          Buffers: shared hit=2 read=3
+	                          ->  Bitmap Index Scan on "IX_Payments_WalletId"  (cost=0.00..4.45 rows=4 width=0) (actual time=0.039..0.039 rows=50 loops=1)
+	                                Index Cond: ("WalletId" = w."Id")
+	                                Buffers: shared hit=2 read=1
+	        ->  Memoize  (cost=4.47..23.95 rows=5 width=105) (actual time=0.008..0.012 rows=50 loops=2500)
+	              Cache Key: w."Id"
+	              Cache Mode: logical
+	              Hits: 2499  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 6kB
+	              Buffers: shared hit=2 read=3
+	              ->  Bitmap Heap Scan on "Transactions" t  (cost=4.46..23.94 rows=5 width=105) (actual time=19.849..19.960 rows=50 loops=1)
+	                    Recheck Cond: (w."Id" = "WalletId")
+	                    Heap Blocks: exact=2
+	                    Buffers: shared hit=2 read=3
+	                    ->  Bitmap Index Scan on "IX_Transactions_WalletId"  (cost=0.00..4.46 rows=5 width=0) (actual time=19.328..19.328 rows=50 loops=1)
+	                          Index Cond: ("WalletId" = w."Id")
+	                          Buffers: shared hit=2 read=1
+2026-12-30 17:48:12.451 UTC [123] LOG:  duration: 18.490 ms  plan:
+	Query Text: SELECT c."Id", c."UserId", c."Items"
+	FROM payment."Carts" AS c
+	WHERE c."UserId" = $1
+	LIMIT 1
+	Query Parameters: $1 = '09456c33-aad7-9f55-64f1-8302f8eef81a'
+	Limit  (cost=0.41..8.43 rows=1 width=436) (actual time=0.331..0.336 rows=1 loops=1)
+	  Buffers: shared hit=3 read=1
+	  ->  Index Scan using "IX_Carts_UserId" on "Carts" c  (cost=0.41..8.43 rows=1 width=436) (actual time=0.329..0.331 rows=1 loops=1)
+	        Index Cond: ("UserId" = '09456c33-aad7-9f55-64f1-8302f8eef81a'::uuid)
+	        Buffers: shared hit=3 read=1
+2026-12-30 17:48:12.658 UTC [123] LOG:  duration: 0.412 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."FirstOfferedOn", p."IsInOffer", p."Name", p."OwnerId", p."Price", p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."EntityId" = ANY ($1)
+	Query Parameters: $1 = '{ffb86a82-1c05-7f5b-45c7-38b3fe5801e5,78787ca5-9d7a-4b84-1c36-7e0270eddddb,7330cb01-ed35-cc20-de7e-ef941b2b2ea5}'
+	Bitmap Heap Scan on "Products" p  (cost=12.88..23.74 rows=3 width=239) (actual time=0.163..0.382 rows=3 loops=1)
+	  Recheck Cond: ("EntityId" = ANY ('{ffb86a82-1c05-7f5b-45c7-38b3fe5801e5,78787ca5-9d7a-4b84-1c36-7e0270eddddb,7330cb01-ed35-cc20-de7e-ef941b2b2ea5}'::uuid[]))
+	  Heap Blocks: exact=3
+	  Buffers: shared hit=6 read=1
+	  ->  Bitmap Index Scan on "IX_Products_EntityId"  (cost=0.00..12.88 rows=3 width=0) (actual time=0.134..0.135 rows=3 loops=1)
+	        Index Cond: ("EntityId" = ANY ('{ffb86a82-1c05-7f5b-45c7-38b3fe5801e5,78787ca5-9d7a-4b84-1c36-7e0270eddddb,7330cb01-ed35-cc20-de7e-ef941b2b2ea5}'::uuid[]))
+	        Buffers: shared hit=3 read=1
+2026-12-30 17:48:15.423 UTC [124] LOG:  duration: 0.040 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Result  (cost=0.00..0.01 rows=1 width=32) (actual time=0.016..0.027 rows=1 loops=1)
+2026-12-30 17:48:15.442 UTC [124] LOG:  duration: 4.029 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=335.64..335.68 rows=16 width=142) (actual time=3.674..3.696 rows=172 loops=1)
+	  Sort Key: (CASE WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,e,p}'::"char"[])) THEN 0 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") THEN 1 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'r'::"char") THEN 2 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'm'::"char") THEN 3 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END <> 'a'::"char")) THEN 4 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") THEN 5 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'a'::"char")) THEN 6 ELSE NULL::integer END)
+	  Sort Method: quicksort  Memory: 51kB
+	  Buffers: shared hit=514
+	  ->  Nested Loop  (cost=80.56..335.32 rows=16 width=142) (actual time=1.052..3.505 rows=172 loops=1)
+	        Buffers: shared hit=511
+	        ->  Hash Left Join  (cost=80.42..333.38 rows=16 width=207) (actual time=1.031..3.293 rows=172 loops=1)
+	              Hash Cond: (elemtyp.typrelid = elemcls.oid)
+	              Filter: ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") AND (cls.relkind = 'c'::"char")) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'p'::"char") AND (typ.typname = ANY ('{record,void,unknown}'::name[]))) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") AND ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'p'::"char") AND (elemtyp.typname = ANY ('{record,void}'::name[]))) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'c'::"char") AND (elemcls.relkind = 'c'::"char")))))
+	              Rows Removed by Filter: 471
+	              Buffers: shared hit=507
+	              ->  Nested Loop Left Join  (cost=55.82..307.03 rows=645 width=276) (actual time=0.801..2.761 rows=643 loops=1)
+	                    Buffers: shared hit=493
+	                    ->  Hash Left Join  (cost=55.53..212.16 rows=645 width=216) (actual time=0.785..2.180 rows=643 loops=1)
+	                          Hash Cond: (CASE WHEN (proc.proname = 'array_recv'::name) THEN typ.typelem WHEN (typ.typtype = 'r'::"char") THEN pg_range.rngsubtype WHEN (typ.typtype = 'm'::"char") THEN (SubPlan 1) WHEN (typ.typtype = 'd'::"char") THEN typ.typbasetype ELSE NULL::oid END = elemtyp.oid)
+	                          Buffers: shared hit=293
+	                          ->  Hash Left Join  (cost=26.02..145.46 rows=645 width=151) (actual time=0.355..1.476 rows=643 loops=1)
+	                                Hash Cond: (typ.oid = pg_range.rngtypid)
+	                                Buffers: shared hit=266
+	                                ->  Nested Loop Left Join  (cost=24.89..142.62 rows=645 width=147) (actual time=0.307..1.273 rows=643 loops=1)
+	                                      Buffers: shared hit=265
+	                                      ->  Hash Left Join  (cost=24.60..47.75 rows=645 width=87) (actual time=0.271..0.628 rows=643 loops=1)
+	                                            Hash Cond: (typ.typrelid = cls.oid)
+	                                            Buffers: shared hit=29
+	                                            ->  Seq Scan on pg_type typ  (cost=0.00..21.45 rows=645 width=90) (actual time=0.013..0.098 rows=643 loops=1)
+	                                                  Buffers: shared hit=15
+	                                            ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.226..0.226 rows=469 loops=1)
+	                                                  Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                                                  Buffers: shared hit=14
+	                                                  ->  Seq Scan on pg_class cls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.008..0.127 rows=469 loops=1)
+	                                                        Buffers: shared hit=14
+	                                      ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=643)
+	                                            Cache Key: typ.typreceive
+	                                            Cache Mode: logical
+	                                            Hits: 564  Misses: 79  Evictions: 0  Overflows: 0  Memory Usage: 13kB
+	                                            Buffers: shared hit=236
+	                                            ->  Index Scan using pg_proc_oid_index on pg_proc proc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.003..0.003 rows=1 loops=79)
+	                                                  Index Cond: (oid = (typ.typreceive)::oid)
+	                                                  Buffers: shared hit=236
+	                                ->  Hash  (cost=1.06..1.06 rows=6 width=8) (actual time=0.020..0.020 rows=6 loops=1)
+	                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+	                                      Buffers: shared hit=1
+	                                      ->  Seq Scan on pg_range  (cost=0.00..1.06 rows=6 width=8) (actual time=0.011..0.012 rows=6 loops=1)
+	                                            Buffers: shared hit=1
+	                          ->  Hash  (cost=21.45..21.45 rows=645 width=77) (actual time=0.375..0.376 rows=643 loops=1)
+	                                Buckets: 1024  Batches: 1  Memory Usage: 79kB
+	                                Buffers: shared hit=15
+	                                ->  Seq Scan on pg_type elemtyp  (cost=0.00..21.45 rows=645 width=77) (actual time=0.002..0.176 rows=643 loops=1)
+	                                      Buffers: shared hit=15
+	                          SubPlan 1
+	                            ->  Seq Scan on pg_range pg_range_1  (cost=0.00..1.07 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=12)
+	                                  Filter: (rngmultitypid = typ.oid)
+	                                  Rows Removed by Filter: 5
+	                                  Buffers: shared hit=12
+	                    ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.000..0.000 rows=1 loops=643)
+	                          Cache Key: elemtyp.typreceive
+	                          Cache Mode: logical
+	                          Hits: 575  Misses: 68  Evictions: 0  Overflows: 0  Memory Usage: 11kB
+	                          Buffers: shared hit=200
+	                          ->  Index Scan using pg_proc_oid_index on pg_proc elemproc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=68)
+	                                Index Cond: (oid = (elemtyp.typreceive)::oid)
+	                                Buffers: shared hit=200
+	              ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.199..0.199 rows=469 loops=1)
+	                    Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                    Buffers: shared hit=14
+	                    ->  Seq Scan on pg_class elemcls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.005..0.106 rows=469 loops=1)
+	                          Buffers: shared hit=14
+	        ->  Memoize  (cost=0.14..0.18 rows=1 width=68) (actual time=0.000..0.000 rows=1 loops=172)
+	              Cache Key: typ.typnamespace
+	              Cache Mode: logical
+	              Hits: 170  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+	              Buffers: shared hit=4
+	              ->  Index Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.17 rows=1 width=68) (actual time=0.008..0.008 rows=1 loops=2)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Buffers: shared hit=4
+2026-12-30 17:48:15.448 UTC [124] LOG:  duration: 0.218 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=45.74..45.76 rows=6 width=74) (actual time=0.210..0.213 rows=0 loops=1)
+	  Sort Key: typ.oid, att.attnum
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=22
+	  ->  Nested Loop  (cost=20.31..45.67 rows=6 width=74) (actual time=0.124..0.127 rows=0 loops=1)
+	        Join Filter: (cls.oid = att.attrelid)
+	        Buffers: shared hit=16
+	        ->  Nested Loop  (cost=20.03..43.75 rows=1 width=12) (actual time=0.123..0.126 rows=0 loops=1)
+	              Buffers: shared hit=16
+	              ->  Hash Join  (cost=19.90..43.55 rows=1 width=16) (actual time=0.123..0.125 rows=0 loops=1)
+	                    Hash Cond: (typ.typrelid = cls.oid)
+	                    Buffers: shared hit=16
+	                    ->  Seq Scan on pg_type typ  (cost=0.00..23.06 rows=225 width=12) (actual time=0.018..0.018 rows=1 loops=1)
+	                          Filter: (typtype = 'c'::"char")
+	                          Rows Removed by Filter: 15
+	                          Buffers: shared hit=2
+	                    ->  Hash  (cost=19.89..19.89 rows=1 width=4) (actual time=0.091..0.091 rows=0 loops=1)
+	                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+	                          Buffers: shared hit=14
+	                          ->  Seq Scan on pg_class cls  (cost=0.00..19.89 rows=1 width=4) (actual time=0.090..0.090 rows=0 loops=1)
+	                                Filter: (relkind = 'c'::"char")
+	                                Rows Removed by Filter: 469
+	                                Buffers: shared hit=14
+	              ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.19 rows=1 width=4) (never executed)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Heap Fetches: 0
+	        ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute att  (cost=0.28..1.84 rows=6 width=74) (never executed)
+	              Index Cond: ((attrelid = typ.typrelid) AND (attnum > 0))
+	              Filter: (NOT attisdropped)
+2026-12-30 17:48:15.452 UTC [124] LOG:  duration: 0.058 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=8.50..8.50 rows=1 width=72) (actual time=0.050..0.052 rows=0 loops=1)
+	  Sort Key: typ.oid, pg_enum.enumsortorder
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=3
+	  ->  Nested Loop  (cost=0.41..8.49 rows=1 width=72) (actual time=0.008..0.009 rows=0 loops=1)
+	        ->  Nested Loop  (cost=0.28..8.32 rows=1 width=76) (actual time=0.007..0.008 rows=0 loops=1)
+	              ->  Seq Scan on pg_enum  (cost=0.00..0.00 rows=1 width=72) (actual time=0.006..0.007 rows=0 loops=1)
+	              ->  Index Scan using pg_type_oid_index on pg_type typ  (cost=0.28..8.29 rows=1 width=8) (never executed)
+	                    Index Cond: (oid = pg_enum.enumtypid)
+	        ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.16 rows=1 width=4) (never executed)
+	              Index Cond: (oid = typ.typnamespace)
+	              Heap Fetches: 0
+2026-12-30 17:48:16.876 UTC [124] LOG:  duration: 0.158 ms  plan:
+	Query Text: SELECT d."Id", d."IsEndedEarly", d."OwnerId", d."Percentage", d."ProductIds", d."Period_End", d."Period_Start", d."Tiers"
+	FROM payment."Discounts" AS d
+	WHERE d."Id" = $1
+	LIMIT 1
+	Query Parameters: $1 = 'b2c422bc-f92a-4031-1250-776e13f81498'
+	Limit  (cost=0.28..8.29 rows=1 width=178) (actual time=0.135..0.137 rows=1 loops=1)
+	  Buffers: shared hit=3
+	  ->  Index Scan using "PK_Discounts" on "Discounts" d  (cost=0.28..8.29 rows=1 width=178) (actual time=0.130..0.131 rows=1 loops=1)
+	        Index Cond: ("Id" = 'b2c422bc-f92a-4031-1250-776e13f81498'::uuid)
+	        Buffers: shared hit=3
+2026-12-30 17:48:17.113 UTC [124] LOG:  duration: 0.381 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."FirstOfferedOn", p."IsInOffer", p."Name", p."OwnerId", p."Price", p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."Id" = ANY ($1)
+	Query Parameters: $1 = '{78fea5e9-d153-10d5-12c2-6b95c11e1ff1,2e1d9317-b801-e760-2945-4d3bd0d1f0e9,d39ea296-1aa8-bbcc-478a-8ad6271cc3df,a46e9658-231d-e953-c25d-f580c444149b,4fac6339-760f-7434-4a58-661c60bd0839}'
+	Bitmap Heap Scan on "Products" p  (cost=21.46..39.01 rows=5 width=239) (actual time=0.323..0.327 rows=5 loops=1)
+	  Recheck Cond: ("Id" = ANY ('{78fea5e9-d153-10d5-12c2-6b95c11e1ff1,2e1d9317-b801-e760-2945-4d3bd0d1f0e9,d39ea296-1aa8-bbcc-478a-8ad6271cc3df,a46e9658-231d-e953-c25d-f580c444149b,4fac6339-760f-7434-4a58-661c60bd0839}'::uuid[]))
+	  Heap Blocks: exact=1
+	  Buffers: shared hit=6 read=5
+	  ->  Bitmap Index Scan on "PK_Products"  (cost=0.00..21.46 rows=5 width=0) (actual time=0.290..0.291 rows=5 loops=1)
+	        Index Cond: ("Id" = ANY ('{78fea5e9-d153-10d5-12c2-6b95c11e1ff1,2e1d9317-b801-e760-2945-4d3bd0d1f0e9,d39ea296-1aa8-bbcc-478a-8ad6271cc3df,a46e9658-231d-e953-c25d-f580c444149b,4fac6339-760f-7434-4a58-661c60bd0839}'::uuid[]))
+	        Buffers: shared hit=5 read=5
+2026-12-30 17:48:17.906 UTC [124] LOG:  duration: 422.336 ms  plan:
+	Query Text: SELECT c."Id", c."UserId", c."Items"
+	FROM payment."Carts" AS c
+	WHERE EXISTS (
+	    SELECT 1
+	    FROM ROWS FROM (jsonb_to_recordset(c."Items") AS (
+	        "EntityId" uuid,
+	        "Name" text,
+	        "Price" integer,
+	        "PriceWhenAdded" integer
+	    )) WITH ORDINALITY AS i
+	    WHERE i."EntityId" = ANY ($1))
+	Query Parameters: $1 = '{c63c58f7-b57c-ec21-b38e-62d5653051d3,87857dfb-5926-6067-e4e4-477ec2f2f9c3,e6bc384a-5777-26fc-958c-9915d9d609a2,8f4d4869-f66d-c882-a58d-71f72e8f56fc,821592cb-16fc-14bf-6346-6972bce8d2f3}'
+	Seq Scan on "Carts" c  (cost=0.00..26671.69 rows=22082 width=436) (actual time=388.574..421.806 rows=50 loops=1)
+	  Filter: EXISTS(SubPlan 1)
+	  Rows Removed by Filter: 49950
+	  Buffers: shared hit=11351 read=415
+	  SubPlan 1
+	    ->  Function Scan on jsonb_to_recordset i  (cost=0.00..1.63 rows=5 width=0) (actual time=0.007..0.007 rows=0 loops=50000)
+	          Filter: ("EntityId" = ANY ('{c63c58f7-b57c-ec21-b38e-62d5653051d3,87857dfb-5926-6067-e4e4-477ec2f2f9c3,e6bc384a-5777-26fc-958c-9915d9d609a2,8f4d4869-f66d-c882-a58d-71f72e8f56fc,821592cb-16fc-14bf-6346-6972bce8d2f3}'::uuid[]))
+	          Rows Removed by Filter: 3
+2026-12-30 17:48:17.928 UTC [124] LOG:  duration: 0.490 ms  plan:
+	Query Text: UPDATE payment."Carts" SET "Items" = $1
+	WHERE "Id" = $2
+	Query Parameters: $1 = '[{"Name": "Tura 1045", "Price": 100, "EntityId": "f0126c58-78d3-ab5e-2c3c-907a75b060db", "PriceWhenAdded": 100}, {"Name": "Tura 5045", "Price": 100, "EntityId": "3a35f73b-b3d7-cf7b-98de-c4baf985cdf7", "PriceWhenAdded": 100}, {"Name": "Tura 544", "Price": 100, "EntityId": "42356483-7436-348c-cdcf-59bbd1010599", "PriceWhenAdded": 100}, {"Name": "Tura 1", "Price": 89, "EntityId": "c63c58f7-b57c-ec21-b38e-62d5653051d3", "PriceWhenAdded": 100}]', $2 = '02ae2f1a-5e5a-2312-8031-79672b4d6897'
+	Update on "Carts"  (cost=0.41..8.43 rows=0 width=0) (actual time=0.487..0.488 rows=0 loops=1)
+	  Buffers: shared hit=20 dirtied=1
+	  ->  Index Scan using "PK_Carts" on "Carts"  (cost=0.41..8.43 rows=1 width=38) (actual time=0.064..0.066 rows=1 loops=1)
+	        Index Cond: ("Id" = '02ae2f1a-5e5a-2312-8031-79672b4d6897'::uuid)
+	        Buffers: shared hit=4
+2026-12-30 17:48:17.929 UTC [124] LOG:  duration: 0.072 ms  plan:
+	Query Text: UPDATE payment."Carts" SET "Items" = $1
+	WHERE "Id" = $2
+	Query Parameters: $1 = '[{"Name": "Tura 1042", "Price": 100, "EntityId": "25debc73-dc9f-abb2-0a8a-030038c0176d", "PriceWhenAdded": 100}, {"Name": "Tura 5042", "Price": 100, "EntityId": "01556c71-ad94-35b7-e433-850afeb9ddc3", "PriceWhenAdded": 100}, {"Name": "Tura 541", "Price": 100, "EntityId": "d13c2b32-9645-3e1e-4ba3-9609ed1ac70a", "PriceWhenAdded": 100}, {"Name": "Tura 1", "Price": 89, "EntityId": "c63c58f7-b57c-ec21-b38e-62d5653051d3", "PriceWhenAdded": 100}]', $2 = '101f25c6-80e4-dc6f-e60b-51b0b69d2c02'
+	Update on "Carts"  (cost=0.41..8.43 rows=0 width=0) (actual time=0.071..0.071 rows=0 loops=1)
+	  Buffers: shared hit=18
+	  ->  Index Scan using "PK_Carts" on "Carts"  (cost=0.41..8.43 rows=1 width=38) (actual time=0.028..0.029 rows=1 loops=1)
+	        Index Cond: ("Id" = '101f25c6-80e4-dc6f-e60b-51b0b69d2c02'::uuid)
+	        Buffers: shared hit=4
+# Izostavljeno 48 istovetnih planova za UPDATE payment."Carts".

@@ -1,0 +1,763 @@
+2026-12-30 17:46:50.312 UTC [112] LOG:  duration: 0.042 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Result  (cost=0.00..0.01 rows=1 width=32) (actual time=0.016..0.028 rows=1 loops=1)
+2026-12-30 17:46:50.332 UTC [112] LOG:  duration: 5.120 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=335.64..335.68 rows=16 width=142) (actual time=4.576..4.618 rows=172 loops=1)
+	  Sort Key: (CASE WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,e,p}'::"char"[])) THEN 0 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") THEN 1 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'r'::"char") THEN 2 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'm'::"char") THEN 3 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END <> 'a'::"char")) THEN 4 WHEN (CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") THEN 5 WHEN ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'd'::"char") AND (CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'a'::"char")) THEN 6 ELSE NULL::integer END)
+	  Sort Method: quicksort  Memory: 51kB
+	  Buffers: shared hit=514
+	  ->  Nested Loop  (cost=80.56..335.32 rows=16 width=142) (actual time=1.557..4.441 rows=172 loops=1)
+	        Buffers: shared hit=511
+	        ->  Hash Left Join  (cost=80.42..333.38 rows=16 width=207) (actual time=1.508..4.199 rows=172 loops=1)
+	              Hash Cond: (elemtyp.typrelid = elemcls.oid)
+	              Filter: ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'c'::"char") AND (cls.relkind = 'c'::"char")) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'p'::"char") AND (typ.typname = ANY ('{record,void,unknown}'::name[]))) OR ((CASE WHEN (proc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE typ.typtype END = 'a'::"char") AND ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = ANY ('{b,r,m,e,d}'::"char"[])) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'p'::"char") AND (elemtyp.typname = ANY ('{record,void}'::name[]))) OR ((CASE WHEN (elemproc.proname = 'array_recv'::name) THEN 'a'::"char" ELSE elemtyp.typtype END = 'c'::"char") AND (elemcls.relkind = 'c'::"char")))))
+	              Rows Removed by Filter: 471
+	              Buffers: shared hit=507
+	              ->  Nested Loop Left Join  (cost=55.82..307.03 rows=645 width=276) (actual time=1.229..3.603 rows=643 loops=1)
+	                    Buffers: shared hit=493
+	                    ->  Hash Left Join  (cost=55.53..212.16 rows=645 width=216) (actual time=1.208..2.717 rows=643 loops=1)
+	                          Hash Cond: (CASE WHEN (proc.proname = 'array_recv'::name) THEN typ.typelem WHEN (typ.typtype = 'r'::"char") THEN pg_range.rngsubtype WHEN (typ.typtype = 'm'::"char") THEN (SubPlan 1) WHEN (typ.typtype = 'd'::"char") THEN typ.typbasetype ELSE NULL::oid END = elemtyp.oid)
+	                          Buffers: shared hit=293
+	                          ->  Hash Left Join  (cost=26.02..145.46 rows=645 width=151) (actual time=0.565..1.795 rows=643 loops=1)
+	                                Hash Cond: (typ.oid = pg_range.rngtypid)
+	                                Buffers: shared hit=266
+	                                ->  Nested Loop Left Join  (cost=24.89..142.62 rows=645 width=147) (actual time=0.515..1.590 rows=643 loops=1)
+	                                      Buffers: shared hit=265
+	                                      ->  Hash Left Join  (cost=24.60..47.75 rows=645 width=87) (actual time=0.401..0.831 rows=643 loops=1)
+	                                            Hash Cond: (typ.typrelid = cls.oid)
+	                                            Buffers: shared hit=29
+	                                            ->  Seq Scan on pg_type typ  (cost=0.00..21.45 rows=645 width=90) (actual time=0.010..0.112 rows=643 loops=1)
+	                                                  Buffers: shared hit=15
+	                                            ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.258..0.260 rows=469 loops=1)
+	                                                  Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                                                  Buffers: shared hit=14
+	                                                  ->  Seq Scan on pg_class cls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.013..0.159 rows=469 loops=1)
+	                                                        Buffers: shared hit=14
+	                                      ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.001..0.001 rows=1 loops=643)
+	                                            Cache Key: typ.typreceive
+	                                            Cache Mode: logical
+	                                            Hits: 564  Misses: 79  Evictions: 0  Overflows: 0  Memory Usage: 13kB
+	                                            Buffers: shared hit=236
+	                                            ->  Index Scan using pg_proc_oid_index on pg_proc proc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.003..0.003 rows=1 loops=79)
+	                                                  Index Cond: (oid = (typ.typreceive)::oid)
+	                                                  Buffers: shared hit=236
+	                                ->  Hash  (cost=1.06..1.06 rows=6 width=8) (actual time=0.024..0.025 rows=6 loops=1)
+	                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+	                                      Buffers: shared hit=1
+	                                      ->  Seq Scan on pg_range  (cost=0.00..1.06 rows=6 width=8) (actual time=0.014..0.015 rows=6 loops=1)
+	                                            Buffers: shared hit=1
+	                          ->  Hash  (cost=21.45..21.45 rows=645 width=77) (actual time=0.587..0.588 rows=643 loops=1)
+	                                Buckets: 1024  Batches: 1  Memory Usage: 79kB
+	                                Buffers: shared hit=15
+	                                ->  Seq Scan on pg_type elemtyp  (cost=0.00..21.45 rows=645 width=77) (actual time=0.004..0.202 rows=643 loops=1)
+	                                      Buffers: shared hit=15
+	                          SubPlan 1
+	                            ->  Seq Scan on pg_range pg_range_1  (cost=0.00..1.07 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=12)
+	                                  Filter: (rngmultitypid = typ.oid)
+	                                  Rows Removed by Filter: 5
+	                                  Buffers: shared hit=12
+	                    ->  Memoize  (cost=0.29..1.00 rows=1 width=68) (actual time=0.000..0.000 rows=1 loops=643)
+	                          Cache Key: elemtyp.typreceive
+	                          Cache Mode: logical
+	                          Hits: 575  Misses: 68  Evictions: 0  Overflows: 0  Memory Usage: 11kB
+	                          Buffers: shared hit=200
+	                          ->  Index Scan using pg_proc_oid_index on pg_proc elemproc  (cost=0.28..0.99 rows=1 width=68) (actual time=0.002..0.002 rows=1 loops=68)
+	                                Index Cond: (oid = (elemtyp.typreceive)::oid)
+	                                Buffers: shared hit=200
+	              ->  Hash  (cost=18.71..18.71 rows=471 width=5) (actual time=0.243..0.244 rows=469 loops=1)
+	                    Buckets: 1024  Batches: 1  Memory Usage: 27kB
+	                    Buffers: shared hit=14
+	                    ->  Seq Scan on pg_class elemcls  (cost=0.00..18.71 rows=471 width=5) (actual time=0.007..0.110 rows=469 loops=1)
+	                          Buffers: shared hit=14
+	        ->  Memoize  (cost=0.14..0.18 rows=1 width=68) (actual time=0.000..0.000 rows=1 loops=172)
+	              Cache Key: typ.typnamespace
+	              Cache Mode: logical
+	              Hits: 170  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+	              Buffers: shared hit=4
+	              ->  Index Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.17 rows=1 width=68) (actual time=0.021..0.021 rows=1 loops=2)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Buffers: shared hit=4
+2026-12-30 17:46:50.337 UTC [112] LOG:  duration: 0.248 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=45.74..45.76 rows=6 width=74) (actual time=0.238..0.241 rows=0 loops=1)
+	  Sort Key: typ.oid, att.attnum
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=22
+	  ->  Nested Loop  (cost=20.31..45.67 rows=6 width=74) (actual time=0.151..0.153 rows=0 loops=1)
+	        Join Filter: (cls.oid = att.attrelid)
+	        Buffers: shared hit=16
+	        ->  Nested Loop  (cost=20.03..43.75 rows=1 width=12) (actual time=0.150..0.152 rows=0 loops=1)
+	              Buffers: shared hit=16
+	              ->  Hash Join  (cost=19.90..43.55 rows=1 width=16) (actual time=0.150..0.152 rows=0 loops=1)
+	                    Hash Cond: (typ.typrelid = cls.oid)
+	                    Buffers: shared hit=16
+	                    ->  Seq Scan on pg_type typ  (cost=0.00..23.06 rows=225 width=12) (actual time=0.023..0.023 rows=1 loops=1)
+	                          Filter: (typtype = 'c'::"char")
+	                          Rows Removed by Filter: 15
+	                          Buffers: shared hit=2
+	                    ->  Hash  (cost=19.89..19.89 rows=1 width=4) (actual time=0.101..0.102 rows=0 loops=1)
+	                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+	                          Buffers: shared hit=14
+	                          ->  Seq Scan on pg_class cls  (cost=0.00..19.89 rows=1 width=4) (actual time=0.101..0.101 rows=0 loops=1)
+	                                Filter: (relkind = 'c'::"char")
+	                                Rows Removed by Filter: 469
+	                                Buffers: shared hit=14
+	              ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.19 rows=1 width=4) (never executed)
+	                    Index Cond: (oid = typ.typnamespace)
+	                    Heap Fetches: 0
+	        ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute att  (cost=0.28..1.84 rows=6 width=74) (never executed)
+	              Index Cond: ((attrelid = typ.typrelid) AND (attnum > 0))
+	              Filter: (NOT attisdropped)
+2026-12-30 17:46:50.339 UTC [112] LOG:  duration: 0.057 ms  plan:
+	Query Text: SELECT version();
+	
+	SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid
+	FROM (
+	    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a
+	    -- We first do this for the type (innerest-most subquery), and then for its element type
+	    -- This also returns the array element, range subtype and domain base type as elemtypoid
+	    SELECT
+	        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,
+	        elemtyp.oid AS elemtypoid, elemtyp.typname AS elemtypname, elemcls.relkind AS elemrelkind,
+	        CASE WHEN elemproc.proname='array_recv' THEN 'a' ELSE elemtyp.typtype END AS elemtyptype
+	        , typ.typcategory
+	    FROM (
+	        SELECT typ.oid, typnamespace, typname, typrelid, typnotnull, relkind, typelem AS elemoid,
+	            CASE WHEN proc.proname='array_recv' THEN 'a' ELSE typ.typtype END AS typtype,
+	            CASE
+	                WHEN proc.proname='array_recv' THEN typ.typelem
+	                WHEN typ.typtype='r' THEN rngsubtype
+	                WHEN typ.typtype='m' THEN (SELECT rngtypid FROM pg_range WHERE rngmultitypid = typ.oid)
+	                WHEN typ.typtype='d' THEN typ.typbasetype
+	            END AS elemtypoid
+	            , typ.typcategory
+	        FROM pg_type AS typ
+	        LEFT JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	        LEFT JOIN pg_proc AS proc ON proc.oid = typ.typreceive
+	        LEFT JOIN pg_range ON (pg_range.rngtypid = typ.oid)
+	    ) AS typ
+	    LEFT JOIN pg_type AS elemtyp ON elemtyp.oid = elemtypoid
+	    LEFT JOIN pg_class AS elemcls ON (elemcls.oid = elemtyp.typrelid)
+	    LEFT JOIN pg_proc AS elemproc ON elemproc.oid = elemtyp.typreceive
+	) AS t
+	JOIN pg_namespace AS ns ON (ns.oid = typnamespace)
+	WHERE
+	    
+	    (typtype IN ('b', 'r', 'm', 'e', 'd') OR -- Base, range, multirange, enum, domain
+	    (typtype = 'c' AND relkind='c') OR -- User-defined free-standing composites (not table composites) by default
+	    (typtype = 'p' AND typname IN ('record', 'void', 'unknown')) OR -- Some special supported pseudo-types
+	    (typtype = 'a' AND (  -- Array of...
+	        elemtyptype IN ('b', 'r', 'm', 'e', 'd') OR -- Array of base, range, multirange, enum, domain
+	        (elemtyptype = 'p' AND elemtypname IN ('record', 'void')) OR -- Arrays of special supported pseudo-types
+	        (elemtyptype = 'c' AND elemrelkind='c') -- Array of user-defined free-standing composites (not table composites) by default
+	    )))
+	ORDER BY CASE
+	       WHEN typtype IN ('b', 'e', 'p') THEN 0           -- First base types, enums, pseudo-types
+	       WHEN typtype = 'c' THEN 1                        -- Composites after (fields loaded later in 2nd pass)
+	       WHEN typtype = 'r' THEN 2                        -- Ranges after
+	       WHEN typtype = 'm' THEN 3                        -- Multiranges after
+	       WHEN typtype = 'd' AND elemtyptype <> 'a' THEN 4 -- Domains over non-arrays after
+	       WHEN typtype = 'a' THEN 5                        -- Arrays after
+	       WHEN typtype = 'd' AND elemtyptype = 'a' THEN 6  -- Domains over arrays last
+	END;
+	
+	-- Load field definitions for (free-standing) composite types
+	SELECT typ.oid, att.attname, att.atttypid
+	FROM pg_type AS typ
+	JOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)
+	JOIN pg_class AS cls ON (cls.oid = typ.typrelid)
+	JOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)
+	WHERE
+	  (typ.typtype = 'c' AND cls.relkind='c') AND
+	  
+	  attnum > 0 AND     -- Don't load system attributes
+	  NOT attisdropped
+	ORDER BY typ.oid, att.attnum;
+	
+	-- Load enum fields
+	SELECT typ.oid, enumlabel
+	FROM pg_enum
+	JOIN pg_type AS typ ON typ.oid = enumtypid
+	JOIN pg_namespace AS ns ON ns.oid = typ.typnamespace
+	
+	ORDER BY oid, enumsortorder;
+	
+	Sort  (cost=8.50..8.50 rows=1 width=72) (actual time=0.052..0.053 rows=0 loops=1)
+	  Sort Key: typ.oid, pg_enum.enumsortorder
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=3
+	  ->  Nested Loop  (cost=0.41..8.49 rows=1 width=72) (actual time=0.006..0.007 rows=0 loops=1)
+	        ->  Nested Loop  (cost=0.28..8.32 rows=1 width=76) (actual time=0.005..0.006 rows=0 loops=1)
+	              ->  Seq Scan on pg_enum  (cost=0.00..0.00 rows=1 width=72) (actual time=0.005..0.005 rows=0 loops=1)
+	              ->  Index Scan using pg_type_oid_index on pg_type typ  (cost=0.28..8.29 rows=1 width=8) (never executed)
+	                    Index Cond: (oid = pg_enum.enumtypid)
+	        ->  Index Only Scan using pg_namespace_oid_index on pg_namespace ns  (cost=0.13..0.16 rows=1 width=4) (never executed)
+	              Index Cond: (oid = typ.typnamespace)
+	              Heap Fetches: 0
+2026-12-30 17:46:51.164 UTC [112] LOG:  duration: 5.051 ms  plan:
+	Query Text: SELECT count(*)::int
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	Aggregate  (cost=298.75..298.76 rows=1 width=4) (actual time=5.026..5.029 rows=1 loops=1)
+	  Buffers: shared hit=175
+	  ->  Seq Scan on "Products" p  (cost=0.00..275.00 rows=9500 width=0) (actual time=0.048..4.109 rows=9500 loops=1)
+	        Filter: "IsInOffer"
+	        Rows Removed by Filter: 500
+	        Buffers: shared hit=175
+2026-12-30 17:46:51.656 UTC [112] LOG:  duration: 13.034 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."Name", p."Price", (p."Price" * (100 - (
+	    SELECT max(d."Percentage")
+	    FROM payment."Discounts" AS d
+	    WHERE p."Id" = ANY (d."ProductIds") AND NOT (d."IsEndedEarly") AND d."Period_Start" <= $1 AND $1 <= d."Period_End"))) / 100, (
+	    SELECT max(d0."Percentage")
+	    FROM payment."Discounts" AS d0
+	    WHERE p."Id" = ANY (d0."ProductIds") AND NOT (d0."IsEndedEarly") AND d0."Period_Start" <= $1 AND $1 <= d0."Period_End"), p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	ORDER BY p."Name", p."Id"
+	LIMIT $2 OFFSET $3
+	Query Parameters: $1 = '2026-12-30', $2 = '20', $3 = '0'
+	Limit  (cost=527.79..2300.59 rows=20 width=226) (actual time=5.884..12.964 rows=20 loops=1)
+	  Buffers: shared hit=1101
+	  ->  Result  (cost=527.79..842607.79 rows=9500 width=226) (actual time=5.880..12.954 rows=20 loops=1)
+	        Buffers: shared hit=1101
+	        ->  Sort  (cost=527.79..551.54 rows=9500 width=218) (actual time=5.303..5.309 rows=20 loops=1)
+	              Sort Key: p."Name", p."Id"
+	              Sort Method: top-N heapsort  Memory: 30kB
+	              Buffers: shared hit=181
+	              ->  Seq Scan on "Products" p  (cost=0.00..275.00 rows=9500 width=218) (actual time=0.014..2.002 rows=9500 loops=1)
+	                    Filter: "IsInOffer"
+	                    Rows Removed by Filter: 500
+	                    Buffers: shared hit=175
+	        SubPlan 1
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.193..0.193 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d  (cost=0.00..44.25 rows=20 width=4) (actual time=0.175..0.191 rows=0 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 1000
+	                      Buffers: shared hit=460
+	        SubPlan 2
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.186..0.186 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d0  (cost=0.00..44.25 rows=20 width=4) (actual time=0.168..0.185 rows=0 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 1000
+	                      Buffers: shared hit=460
+2026-12-30 17:46:51.827 UTC [113] LOG:  duration: 2.853 ms  plan:
+	Query Text: SELECT count(*)::int
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	Aggregate  (cost=298.75..298.76 rows=1 width=4) (actual time=2.841..2.844 rows=1 loops=1)
+	  Buffers: shared hit=175
+	  ->  Seq Scan on "Products" p  (cost=0.00..275.00 rows=9500 width=0) (actual time=0.021..2.018 rows=9500 loops=1)
+	        Filter: "IsInOffer"
+	        Rows Removed by Filter: 500
+	        Buffers: shared hit=175
+2026-12-30 17:46:53.397 UTC [113] LOG:  duration: 1479.892 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."Name", p."Price", (p."Price" * (100 - (
+	    SELECT max(d."Percentage")
+	    FROM payment."Discounts" AS d
+	    WHERE p."Id" = ANY (d."ProductIds") AND NOT (d."IsEndedEarly") AND d."Period_Start" <= $1 AND $1 <= d."Period_End"))) / 100, (
+	    SELECT max(d0."Percentage")
+	    FROM payment."Discounts" AS d0
+	    WHERE p."Id" = ANY (d0."ProductIds") AND NOT (d0."IsEndedEarly") AND d0."Period_Start" <= $1 AND $1 <= d0."Period_End"), p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	ORDER BY p."Name", p."Id"
+	LIMIT $2 OFFSET $3
+	Query Parameters: $1 = '2026-12-30', $2 = '20', $3 = '7980'
+	Limit  (cost=708249.85..710022.65 rows=20 width=226) (actual time=1477.494..1479.764 rows=20 loops=1)
+	  Buffers: shared hit=368181
+	  ->  Result  (cost=902.65..842982.65 rows=9500 width=226) (actual time=18.639..1077.347 rows=8000 loops=1)
+	        Buffers: shared hit=368181
+	        ->  Sort  (cost=902.65..926.40 rows=9500 width=218) (actual time=17.783..22.429 rows=8000 loops=1)
+	              Sort Key: p."Name", p."Id"
+	              Sort Method: quicksort  Memory: 1834kB
+	              Buffers: shared hit=181
+	              ->  Seq Scan on "Products" p  (cost=0.00..275.00 rows=9500 width=218) (actual time=0.029..1.566 rows=9500 loops=1)
+	                    Filter: "IsInOffer"
+	                    Rows Removed by Filter: 500
+	                    Buffers: shared hit=175
+	        SubPlan 1
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.065..0.065 rows=1 loops=8000)
+	                Buffers: shared hit=184000
+	                ->  Seq Scan on "Discounts" d  (cost=0.00..44.25 rows=20 width=4) (actual time=0.058..0.064 rows=0 loops=8000)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 1000
+	                      Buffers: shared hit=184000
+	        SubPlan 2
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.065..0.065 rows=1 loops=8000)
+	                Buffers: shared hit=184000
+	                ->  Seq Scan on "Discounts" d0  (cost=0.00..44.25 rows=20 width=4) (actual time=0.058..0.064 rows=0 loops=8000)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 1000
+	                      Buffers: shared hit=184000
+	JIT:
+	  Functions: 22
+	  Options: Inlining true, Optimization true, Expressions true, Deforming true
+	  Timing: Generation 2.709 ms (Deform 1.236 ms), Inlining 89.656 ms, Optimization 162.114 ms, Emission 150.370 ms, Total 404.848 ms
+2026-12-30 17:46:54.944 UTC [114] LOG:  duration: 1243.293 ms  plan:
+	Query Text: SELECT count(*)::int
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer" AND (
+	    SELECT max(d."Percentage")
+	    FROM payment."Discounts" AS d
+	    WHERE p."Id" = ANY (d."ProductIds") AND NOT (d."IsEndedEarly") AND d."Period_Start" <= $1 AND $1 <= d."Period_End") IS NOT NULL
+	Query Parameters: $1 = '2026-12-30'
+	Aggregate  (cost=443398.63..443398.64 rows=1 width=4) (actual time=1243.278..1243.281 rows=1 loops=1)
+	  Buffers: shared hit=218675
+	  ->  Seq Scan on "Products" p  (cost=0.00..443375.00 rows=9452 width=0) (actual time=21.888..1242.917 rows=1425 loops=1)
+	        Filter: ("IsInOffer" AND ((SubPlan 1) IS NOT NULL))
+	        Rows Removed by Filter: 8575
+	        Buffers: shared hit=218675
+	        SubPlan 1
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.127..0.127 rows=1 loops=9500)
+	                Buffers: shared hit=218500
+	                ->  Seq Scan on "Discounts" d  (cost=0.00..44.25 rows=20 width=4) (actual time=0.114..0.126 rows=0 loops=9500)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 1000
+	                      Buffers: shared hit=218500
+	JIT:
+	  Functions: 11
+	  Options: Inlining false, Optimization false, Expressions true, Deforming true
+	  Timing: Generation 1.562 ms (Deform 0.454 ms), Inlining 0.000 ms, Optimization 0.850 ms, Emission 20.741 ms, Total 23.154 ms
+2026-12-30 17:46:56.251 UTC [114] LOG:  duration: 1260.520 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."Name", p."Price", (p."Price" * (100 - (
+	    SELECT max(d0."Percentage")
+	    FROM payment."Discounts" AS d0
+	    WHERE p."Id" = ANY (d0."ProductIds") AND NOT (d0."IsEndedEarly") AND d0."Period_Start" <= $1 AND $1 <= d0."Period_End"))) / 100, (
+	    SELECT max(d1."Percentage")
+	    FROM payment."Discounts" AS d1
+	    WHERE p."Id" = ANY (d1."ProductIds") AND NOT (d1."IsEndedEarly") AND d1."Period_Start" <= $1 AND $1 <= d1."Period_End"), p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer" AND (
+	    SELECT max(d."Percentage")
+	    FROM payment."Discounts" AS d
+	    WHERE p."Id" = ANY (d."ProductIds") AND NOT (d."IsEndedEarly") AND d."Period_Start" <= $1 AND $1 <= d."Period_End") IS NOT NULL
+	ORDER BY p."Name", p."Id"
+	LIMIT $2 OFFSET $3
+	Query Parameters: $1 = '2026-12-30', $2 = '20', $3 = '0'
+	Limit  (cost=443626.51..445399.31 rows=20 width=226) (actual time=1255.137..1260.374 rows=20 loops=1)
+	  Buffers: shared hit=219601
+	  ->  Result  (cost=443626.51..1281451.79 rows=9452 width=226) (actual time=1224.610..1229.837 rows=20 loops=1)
+	        Buffers: shared hit=219601
+	        ->  Sort  (cost=443626.51..443650.14 rows=9452 width=218) (actual time=1223.984..1224.000 rows=20 loops=1)
+	              Sort Key: p."Name", p."Id"
+	              Sort Method: top-N heapsort  Memory: 30kB
+	              Buffers: shared hit=218681
+	              ->  Seq Scan on "Products" p  (cost=0.00..443375.00 rows=9452 width=218) (actual time=0.298..1222.616 rows=1425 loops=1)
+	                    Filter: ("IsInOffer" AND ((SubPlan 3) IS NOT NULL))
+	                    Rows Removed by Filter: 8575
+	                    Buffers: shared hit=218675
+	                    SubPlan 3
+	                      ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.127..0.127 rows=1 loops=9500)
+	                            Buffers: shared hit=218500
+	                            ->  Seq Scan on "Discounts" d  (cost=0.00..44.25 rows=20 width=4) (actual time=0.112..0.126 rows=0 loops=9500)
+	                                  Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                                  Rows Removed by Filter: 1000
+	                                  Buffers: shared hit=218500
+	        SubPlan 1
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.126..0.127 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d0  (cost=0.00..44.25 rows=20 width=4) (actual time=0.040..0.123 rows=1 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 999
+	                      Buffers: shared hit=460
+	        SubPlan 2
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.145..0.145 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d1  (cost=0.00..44.25 rows=20 width=4) (actual time=0.049..0.142 rows=1 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 999
+	                      Buffers: shared hit=460
+	JIT:
+	  Functions: 29
+	  Options: Inlining false, Optimization false, Expressions true, Deforming true
+	  Timing: Generation 2.544 ms (Deform 1.257 ms), Inlining 0.000 ms, Optimization 0.909 ms, Emission 29.912 ms, Total 33.364 ms
+2026-12-30 17:46:56.332 UTC [115] LOG:  duration: 2.718 ms  plan:
+	Query Text: SELECT count(*)::int
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	Aggregate  (cost=298.75..298.76 rows=1 width=4) (actual time=2.707..2.709 rows=1 loops=1)
+	  Buffers: shared hit=175
+	  ->  Seq Scan on "Products" p  (cost=0.00..275.00 rows=9500 width=0) (actual time=0.024..1.908 rows=9500 loops=1)
+	        Filter: "IsInOffer"
+	        Rows Removed by Filter: 500
+	        Buffers: shared hit=175
+2026-12-30 17:46:58.949 UTC [115] LOG:  duration: 2522.704 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."Name", p."Price", (p."Price" * (100 - (
+	    SELECT max(d1."Percentage")
+	    FROM payment."Discounts" AS d1
+	    WHERE p."Id" = ANY (d1."ProductIds") AND NOT (d1."IsEndedEarly") AND d1."Period_Start" <= $1 AND $1 <= d1."Period_End"))) / 100, (
+	    SELECT max(d2."Percentage")
+	    FROM payment."Discounts" AS d2
+	    WHERE p."Id" = ANY (d2."ProductIds") AND NOT (d2."IsEndedEarly") AND d2."Period_Start" <= $1 AND $1 <= d2."Period_End"), p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."IsInOffer"
+	ORDER BY (
+	    SELECT max(d."Percentage")
+	    FROM payment."Discounts" AS d
+	    WHERE p."Id" = ANY (d."ProductIds") AND NOT (d."IsEndedEarly") AND d."Period_Start" <= $1 AND $1 <= d."Period_End") IS NULL, (
+	    SELECT max(d0."Percentage")
+	    FROM payment."Discounts" AS d0
+	    WHERE p."Id" = ANY (d0."ProductIds") AND NOT (d0."IsEndedEarly") AND d0."Period_Start" <= $1 AND $1 <= d0."Period_End") DESC, p."Name", p."Id"
+	LIMIT $2 OFFSET $3
+	Query Parameters: $1 = '2026-12-30', $2 = '20', $3 = '0'
+	Limit  (cost=842417.79..845962.99 rows=20 width=231) (actual time=2517.368..2522.559 rows=20 loops=1)
+	  Buffers: shared hit=438109
+	  ->  Result  (cost=842417.79..2526387.79 rows=9500 width=231) (actual time=2001.175..2006.355 rows=20 loops=1)
+	        Buffers: shared hit=438109
+	        ->  Sort  (cost=842417.79..842441.54 rows=9500 width=223) (actual time=2000.829..2000.847 rows=20 loops=1)
+	              Sort Key: (((SubPlan 3) IS NULL)), ((SubPlan 4)) DESC, p."Name", p."Id"
+	              Sort Method: top-N heapsort  Memory: 31kB
+	              Buffers: shared hit=437189
+	              ->  Seq Scan on "Products" p  (cost=0.00..842165.00 rows=9500 width=223) (actual time=0.383..1991.946 rows=9500 loops=1)
+	                    Filter: "IsInOffer"
+	                    Rows Removed by Filter: 500
+	                    Buffers: shared hit=437175
+	                    SubPlan 3
+	                      ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.104..0.104 rows=1 loops=9500)
+	                            Buffers: shared hit=218500
+	                            ->  Seq Scan on "Discounts" d  (cost=0.00..44.25 rows=20 width=4) (actual time=0.092..0.103 rows=0 loops=9500)
+	                                  Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                                  Rows Removed by Filter: 1000
+	                                  Buffers: shared hit=218500
+	                    SubPlan 4
+	                      ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.103..0.103 rows=1 loops=9500)
+	                            Buffers: shared hit=218500
+	                            ->  Seq Scan on "Discounts" d0  (cost=0.00..44.25 rows=20 width=4) (actual time=0.091..0.102 rows=0 loops=9500)
+	                                  Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                                  Rows Removed by Filter: 1000
+	                                  Buffers: shared hit=218500
+	        SubPlan 1
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.107..0.107 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d1  (cost=0.00..44.25 rows=20 width=4) (actual time=0.039..0.104 rows=1 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 999
+	                      Buffers: shared hit=460
+	        SubPlan 2
+	          ->  Aggregate  (cost=44.30..44.31 rows=1 width=4) (actual time=0.158..0.158 rows=1 loops=20)
+	                Buffers: shared hit=460
+	                ->  Seq Scan on "Discounts" d2  (cost=0.00..44.25 rows=20 width=4) (actual time=0.032..0.156 rows=1 loops=20)
+	                      Filter: ((NOT "IsEndedEarly") AND ("Period_Start" <= '2026-12-30'::date) AND ('2026-12-30'::date <= "Period_End") AND (p."Id" = ANY ("ProductIds")))
+	                      Rows Removed by Filter: 999
+	                      Buffers: shared hit=460
+	JIT:
+	  Functions: 36
+	  Options: Inlining true, Optimization true, Expressions true, Deforming true
+	  Timing: Generation 10.266 ms (Deform 2.951 ms), Inlining 91.718 ms, Optimization 239.741 ms, Emission 184.830 ms, Total 526.556 ms
+2026-12-30 17:46:59.229 UTC [116] LOG:  duration: 0.882 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."FirstOfferedOn", p."IsInOffer", p."Name", p."OwnerId", p."Price", p."GroupPriceScale"
+	FROM payment."Products" AS p
+	WHERE p."EntityId" = ANY ($1)
+	Query Parameters: $1 = '{c63c58f7-b57c-ec21-b38e-62d5653051d3,87857dfb-5926-6067-e4e4-477ec2f2f9c3,e6bc384a-5777-26fc-958c-9915d9d609a2,8f4d4869-f66d-c882-a58d-71f72e8f56fc,821592cb-16fc-14bf-6346-6972bce8d2f3,4e0ab682-0fbf-311b-4871-ad5a402f2680,dc0d258e-a801-312f-3d47-d35b2bf3605f,4ef39142-8c4e-040d-0219-f6683e883d03,8eaae7c2-f39b-d02f-22c0-3ee965a6db44,79efb251-a273-5173-a195-939eddaba059,da242954-0aef-6374-1bf7-645bd9c1a165,7a99d361-d7f0-a0cb-3dbd-f1b55d59fda3,d70eadbf-77ae-1f01-36d8-e6d4872047fc,db87c29f-e160-d1d5-1893-59c9038b7317,94de5bce-4e6a-e746-6e23-1c604606cf85,98f2dc5f-03fa-4bd5-1449-c2e41ec8f2e8,104ed1ce-9daf-f8fc-31ce-f0c2ddeb0b7e,8a68b986-020c-e09c-2515-3df45be53cf8,2ac2b939-6fb8-f047-356c-e1394d6e44af,43cfc82d-2034-dc61-a080-84da2cfe55c9,15a6a0c1-3bfc-2a6c-2e92-cfe835444f90,b14d6680-6a09-d75d-614c-2eeb38064f08,bbbdf993-e6b0-68b6-54f4-b227ccdd3439,94359f05-c5f7-54b9-8d7e-2bf2e9a02287,ae834d62-cf5b-7041-ee2b-946aedf35ada,6941bec5-9693-ec7b-0d38-63a93411921a,9d520fd3-6434-16dc-bb31-b9cc0c008b24,29d2aad9-9a94-3298-49a5-484b4bb1b277,2729bc52-94e1-ee55-7d3f-cc70ce3ce3a4,4c85dc9c-bfcc-ab1b-a252-2e12144a84de,c70cb835-87fd-1601-1f2f-991dc401532d,0e4510c6-4bc4-47c4-13d5-f1df0ff6f7ce,2cf5f27e-2772-c3e0-970d-81bb1a308914,9c8f9a0b-d69a-5c5c-68db-f38a78bc9298,e08ea58f-e942-4b94-eac3-51b0bdd0a2b9,ee866180-c040-0ac2-5b37-477808a2ec3f,940a539f-829e-4618-53fb-6df23a1d2048,7f64cfe8-0bb8-94bc-ebda-4c3f6f59d1fa,e683608a-b7bf-5b59-d11d-3c037ed3a128,b32a90bc-936b-f84c-4421-29fa435aae43,b2f72a2f-cef0-6911-2234-5d849aad92ee,a3bb7893-f00a-9115-7ca9-de8d536e9452,521c9b31-c8ba-831f-0f19-da2e9e4453b0,ce288885-a759-2281-c731-c757647e3d05,993a2e6c-0bfe-98f2-24df-879bcb307407,4b9b4029-c26f-b09f-db63-c27e640c001d,626c832c-2472-5956-2388-7ff54c5f85e4,30fc9c33-352f-7137-e735-a20b4786aad1,e740582d-a20b-0007-21be-fd065451b356,6dea9370-43e4-f7d8-d2b4-f537060cc7dd,fa0cbd09-b453-95ac-4bc0-57d769f3270a,02b8c7a9-b23d-253b-6b40-b827c903db49,900ae5fa-f487-d89d-f8e7-3113556382b6,593cc870-3c67-75d9-29d6-839b37cb1e85,da76e25c-b353-afaf-da4c-3fcff58902ba,7d453ff8-d53a-3ce2-7156-703a1a11191c,32753590-ea4e-a568-adee-f8e6d46ad739,0672328e-f0b4-cd1c-3f64-230affe957bb,b30e7fbf-9dcc-dc1c-0a20-e909fd630483,7b5d6059-8e4c-22a8-6317-64d4d54e297b,d9ed9b70-ca64-7b07-335d-9bada14eec0a,6b417924-5df1-a2f8-4c69-df3797f6cf52,7d82b904-d596-0e40-6015-42a82d216e2f,ed432f2e-9a0d-8916-e80d-26e95067cd6e,36d0adff-59ff-d45f-7d98-864c7a5df5da,4c177eb8-970f-d55f-a59e-cba08aae7347,e7853464-19eb-6f9d-d84c-c3bac3c90f9b,b61a5996-c79d-853f-0488-db3acc65c712,7e1633d9-c712-c400-c03f-1a88b66d0b29,2c49052c-510f-eb91-fb9c-97c8a4b1ca4d,8ce48488-0f1a-4939-50a6-be64df1cecca,bb0eb909-498a-b312-027b-6c15c288ce46,1e36fe90-11ae-9872-a621-f629e7792aab,08281167-3599-1bcc-4944-49d26da4f490,57ed65ed-4b3e-b6bd-68c3-394e857f9fa3,1f1eec19-b725-10d2-4b9a-ac9fb02f5087,116b3ac6-412e-ca70-7d5a-e54df85aead1,ccbce741-7a45-4778-d8d9-b4e591cdbfad,3f0cd683-bd6e-bb70-a754-24d5c7842bf3,4df4008d-cb5f-7c5f-942e-e7ef30151302,6904fa2e-d0c6-f782-f875-8593868b609b,55c0a0e4-5a9a-8fff-9fc7-1659ee65bb59,6ea1737e-8f66-8cbe-d430-6bb023260693,789f959d-b6f5-45d3-1d56-7238741d3cd7,5d593a01-89af-6359-f8db-1f600b1b60a0,40a524dc-3e52-2565-eb53-59843f2dac71,688c8652-6418-6f85-bc8e-2ac6d6b46e06,2c4cd611-070c-286e-be1f-8ccaf257acf0,9245b5e3-b8c4-d84d-4993-26094d0169d0,0877a735-2697-bce2-bc0c-58be21cab70b,cbe1b10a-f6db-6ef3-9d0b-1c7ffaa6d705,7e20aa22-d3fc-0435-66e5-551e468ebc6d,d5d8ea09-f3fe-4a8d-43ec-9e97ebbdce45,3fe20ac0-2c7c-40a6-65e6-ccc5658ebb62,8604cc5e-480c-c33f-adcb-137cb2f36974,4fdb9fcb-ba7e-29c5-ddf0-8a8196061644,7f8b3a00-d78f-6774-7d0d-1f125b5b0ed8,e9666e17-a52a-4335-8c1d-40e24c7f9a75,9db914fb-9740-01b9-7419-d3d811684ce7,7e1018d8-4f68-3278-c114-a6c22ff7ba4c}'
+	Bitmap Heap Scan on "Products" p  (cost=65.89..223.16 rows=100 width=239) (actual time=0.524..0.560 rows=100 loops=1)
+	  Recheck Cond: ("EntityId" = ANY ('{c63c58f7-b57c-ec21-b38e-62d5653051d3,87857dfb-5926-6067-e4e4-477ec2f2f9c3,e6bc384a-5777-26fc-958c-9915d9d609a2,8f4d4869-f66d-c882-a58d-71f72e8f56fc,821592cb-16fc-14bf-6346-6972bce8d2f3,4e0ab682-0fbf-311b-4871-ad5a402f2680,dc0d258e-a801-312f-3d47-d35b2bf3605f,4ef39142-8c4e-040d-0219-f6683e883d03,8eaae7c2-f39b-d02f-22c0-3ee965a6db44,79efb251-a273-5173-a195-939eddaba059,da242954-0aef-6374-1bf7-645bd9c1a165,7a99d361-d7f0-a0cb-3dbd-f1b55d59fda3,d70eadbf-77ae-1f01-36d8-e6d4872047fc,db87c29f-e160-d1d5-1893-59c9038b7317,94de5bce-4e6a-e746-6e23-1c604606cf85,98f2dc5f-03fa-4bd5-1449-c2e41ec8f2e8,104ed1ce-9daf-f8fc-31ce-f0c2ddeb0b7e,8a68b986-020c-e09c-2515-3df45be53cf8,2ac2b939-6fb8-f047-356c-e1394d6e44af,43cfc82d-2034-dc61-a080-84da2cfe55c9,15a6a0c1-3bfc-2a6c-2e92-cfe835444f90,b14d6680-6a09-d75d-614c-2eeb38064f08,bbbdf993-e6b0-68b6-54f4-b227ccdd3439,94359f05-c5f7-54b9-8d7e-2bf2e9a02287,ae834d62-cf5b-7041-ee2b-946aedf35ada,6941bec5-9693-ec7b-0d38-63a93411921a,9d520fd3-6434-16dc-bb31-b9cc0c008b24,29d2aad9-9a94-3298-49a5-484b4bb1b277,2729bc52-94e1-ee55-7d3f-cc70ce3ce3a4,4c85dc9c-bfcc-ab1b-a252-2e12144a84de,c70cb835-87fd-1601-1f2f-991dc401532d,0e4510c6-4bc4-47c4-13d5-f1df0ff6f7ce,2cf5f27e-2772-c3e0-970d-81bb1a308914,9c8f9a0b-d69a-5c5c-68db-f38a78bc9298,e08ea58f-e942-4b94-eac3-51b0bdd0a2b9,ee866180-c040-0ac2-5b37-477808a2ec3f,940a539f-829e-4618-53fb-6df23a1d2048,7f64cfe8-0bb8-94bc-ebda-4c3f6f59d1fa,e683608a-b7bf-5b59-d11d-3c037ed3a128,b32a90bc-936b-f84c-4421-29fa435aae43,b2f72a2f-cef0-6911-2234-5d849aad92ee,a3bb7893-f00a-9115-7ca9-de8d536e9452,521c9b31-c8ba-831f-0f19-da2e9e4453b0,ce288885-a759-2281-c731-c757647e3d05,993a2e6c-0bfe-98f2-24df-879bcb307407,4b9b4029-c26f-b09f-db63-c27e640c001d,626c832c-2472-5956-2388-7ff54c5f85e4,30fc9c33-352f-7137-e735-a20b4786aad1,e740582d-a20b-0007-21be-fd065451b356,6dea9370-43e4-f7d8-d2b4-f537060cc7dd,fa0cbd09-b453-95ac-4bc0-57d769f3270a,02b8c7a9-b23d-253b-6b40-b827c903db49,900ae5fa-f487-d89d-f8e7-3113556382b6,593cc870-3c67-75d9-29d6-839b37cb1e85,da76e25c-b353-afaf-da4c-3fcff58902ba,7d453ff8-d53a-3ce2-7156-703a1a11191c,32753590-ea4e-a568-adee-f8e6d46ad739,0672328e-f0b4-cd1c-3f64-230affe957bb,b30e7fbf-9dcc-dc1c-0a20-e909fd630483,7b5d6059-8e4c-22a8-6317-64d4d54e297b,d9ed9b70-ca64-7b07-335d-9bada14eec0a,6b417924-5df1-a2f8-4c69-df3797f6cf52,7d82b904-d596-0e40-6015-42a82d216e2f,ed432f2e-9a0d-8916-e80d-26e95067cd6e,36d0adff-59ff-d45f-7d98-864c7a5df5da,4c177eb8-970f-d55f-a59e-cba08aae7347,e7853464-19eb-6f9d-d84c-c3bac3c90f9b,b61a5996-c79d-853f-0488-db3acc65c712,7e1633d9-c712-c400-c03f-1a88b66d0b29,2c49052c-510f-eb91-fb9c-97c8a4b1ca4d,8ce48488-0f1a-4939-50a6-be64df1cecca,bb0eb909-498a-b312-027b-6c15c288ce46,1e36fe90-11ae-9872-a621-f629e7792aab,08281167-3599-1bcc-4944-49d26da4f490,57ed65ed-4b3e-b6bd-68c3-394e857f9fa3,1f1eec19-b725-10d2-4b9a-ac9fb02f5087,116b3ac6-412e-ca70-7d5a-e54df85aead1,ccbce741-7a45-4778-d8d9-b4e591cdbfad,3f0cd683-bd6e-bb70-a754-24d5c7842bf3,4df4008d-cb5f-7c5f-942e-e7ef30151302,6904fa2e-d0c6-f782-f875-8593868b609b,55c0a0e4-5a9a-8fff-9fc7-1659ee65bb59,6ea1737e-8f66-8cbe-d430-6bb023260693,789f959d-b6f5-45d3-1d56-7238741d3cd7,5d593a01-89af-6359-f8db-1f600b1b60a0,40a524dc-3e52-2565-eb53-59843f2dac71,688c8652-6418-6f85-bc8e-2ac6d6b46e06,2c4cd611-070c-286e-be1f-8ccaf257acf0,9245b5e3-b8c4-d84d-4993-26094d0169d0,0877a735-2697-bce2-bc0c-58be21cab70b,cbe1b10a-f6db-6ef3-9d0b-1c7ffaa6d705,7e20aa22-d3fc-0435-66e5-551e468ebc6d,d5d8ea09-f3fe-4a8d-43ec-9e97ebbdce45,3fe20ac0-2c7c-40a6-65e6-ccc5658ebb62,8604cc5e-480c-c33f-adcb-137cb2f36974,4fdb9fcb-ba7e-29c5-ddf0-8a8196061644,7f8b3a00-d78f-6774-7d0d-1f125b5b0ed8,e9666e17-a52a-4335-8c1d-40e24c7f9a75,9db914fb-9740-01b9-7419-d3d811684ce7,7e1018d8-4f68-3278-c114-a6c22ff7ba4c}'::uuid[]))
+	  Heap Blocks: exact=2
+	  Buffers: shared hit=78
+	  ->  Bitmap Index Scan on "IX_Products_EntityId"  (cost=0.00..65.61 rows=100 width=0) (actual time=0.492..0.494 rows=100 loops=1)
+	        Index Cond: ("EntityId" = ANY ('{c63c58f7-b57c-ec21-b38e-62d5653051d3,87857dfb-5926-6067-e4e4-477ec2f2f9c3,e6bc384a-5777-26fc-958c-9915d9d609a2,8f4d4869-f66d-c882-a58d-71f72e8f56fc,821592cb-16fc-14bf-6346-6972bce8d2f3,4e0ab682-0fbf-311b-4871-ad5a402f2680,dc0d258e-a801-312f-3d47-d35b2bf3605f,4ef39142-8c4e-040d-0219-f6683e883d03,8eaae7c2-f39b-d02f-22c0-3ee965a6db44,79efb251-a273-5173-a195-939eddaba059,da242954-0aef-6374-1bf7-645bd9c1a165,7a99d361-d7f0-a0cb-3dbd-f1b55d59fda3,d70eadbf-77ae-1f01-36d8-e6d4872047fc,db87c29f-e160-d1d5-1893-59c9038b7317,94de5bce-4e6a-e746-6e23-1c604606cf85,98f2dc5f-03fa-4bd5-1449-c2e41ec8f2e8,104ed1ce-9daf-f8fc-31ce-f0c2ddeb0b7e,8a68b986-020c-e09c-2515-3df45be53cf8,2ac2b939-6fb8-f047-356c-e1394d6e44af,43cfc82d-2034-dc61-a080-84da2cfe55c9,15a6a0c1-3bfc-2a6c-2e92-cfe835444f90,b14d6680-6a09-d75d-614c-2eeb38064f08,bbbdf993-e6b0-68b6-54f4-b227ccdd3439,94359f05-c5f7-54b9-8d7e-2bf2e9a02287,ae834d62-cf5b-7041-ee2b-946aedf35ada,6941bec5-9693-ec7b-0d38-63a93411921a,9d520fd3-6434-16dc-bb31-b9cc0c008b24,29d2aad9-9a94-3298-49a5-484b4bb1b277,2729bc52-94e1-ee55-7d3f-cc70ce3ce3a4,4c85dc9c-bfcc-ab1b-a252-2e12144a84de,c70cb835-87fd-1601-1f2f-991dc401532d,0e4510c6-4bc4-47c4-13d5-f1df0ff6f7ce,2cf5f27e-2772-c3e0-970d-81bb1a308914,9c8f9a0b-d69a-5c5c-68db-f38a78bc9298,e08ea58f-e942-4b94-eac3-51b0bdd0a2b9,ee866180-c040-0ac2-5b37-477808a2ec3f,940a539f-829e-4618-53fb-6df23a1d2048,7f64cfe8-0bb8-94bc-ebda-4c3f6f59d1fa,e683608a-b7bf-5b59-d11d-3c037ed3a128,b32a90bc-936b-f84c-4421-29fa435aae43,b2f72a2f-cef0-6911-2234-5d849aad92ee,a3bb7893-f00a-9115-7ca9-de8d536e9452,521c9b31-c8ba-831f-0f19-da2e9e4453b0,ce288885-a759-2281-c731-c757647e3d05,993a2e6c-0bfe-98f2-24df-879bcb307407,4b9b4029-c26f-b09f-db63-c27e640c001d,626c832c-2472-5956-2388-7ff54c5f85e4,30fc9c33-352f-7137-e735-a20b4786aad1,e740582d-a20b-0007-21be-fd065451b356,6dea9370-43e4-f7d8-d2b4-f537060cc7dd,fa0cbd09-b453-95ac-4bc0-57d769f3270a,02b8c7a9-b23d-253b-6b40-b827c903db49,900ae5fa-f487-d89d-f8e7-3113556382b6,593cc870-3c67-75d9-29d6-839b37cb1e85,da76e25c-b353-afaf-da4c-3fcff58902ba,7d453ff8-d53a-3ce2-7156-703a1a11191c,32753590-ea4e-a568-adee-f8e6d46ad739,0672328e-f0b4-cd1c-3f64-230affe957bb,b30e7fbf-9dcc-dc1c-0a20-e909fd630483,7b5d6059-8e4c-22a8-6317-64d4d54e297b,d9ed9b70-ca64-7b07-335d-9bada14eec0a,6b417924-5df1-a2f8-4c69-df3797f6cf52,7d82b904-d596-0e40-6015-42a82d216e2f,ed432f2e-9a0d-8916-e80d-26e95067cd6e,36d0adff-59ff-d45f-7d98-864c7a5df5da,4c177eb8-970f-d55f-a59e-cba08aae7347,e7853464-19eb-6f9d-d84c-c3bac3c90f9b,b61a5996-c79d-853f-0488-db3acc65c712,7e1633d9-c712-c400-c03f-1a88b66d0b29,2c49052c-510f-eb91-fb9c-97c8a4b1ca4d,8ce48488-0f1a-4939-50a6-be64df1cecca,bb0eb909-498a-b312-027b-6c15c288ce46,1e36fe90-11ae-9872-a621-f629e7792aab,08281167-3599-1bcc-4944-49d26da4f490,57ed65ed-4b3e-b6bd-68c3-394e857f9fa3,1f1eec19-b725-10d2-4b9a-ac9fb02f5087,116b3ac6-412e-ca70-7d5a-e54df85aead1,ccbce741-7a45-4778-d8d9-b4e591cdbfad,3f0cd683-bd6e-bb70-a754-24d5c7842bf3,4df4008d-cb5f-7c5f-942e-e7ef30151302,6904fa2e-d0c6-f782-f875-8593868b609b,55c0a0e4-5a9a-8fff-9fc7-1659ee65bb59,6ea1737e-8f66-8cbe-d430-6bb023260693,789f959d-b6f5-45d3-1d56-7238741d3cd7,5d593a01-89af-6359-f8db-1f600b1b60a0,40a524dc-3e52-2565-eb53-59843f2dac71,688c8652-6418-6f85-bc8e-2ac6d6b46e06,2c4cd611-070c-286e-be1f-8ccaf257acf0,9245b5e3-b8c4-d84d-4993-26094d0169d0,0877a735-2697-bce2-bc0c-58be21cab70b,cbe1b10a-f6db-6ef3-9d0b-1c7ffaa6d705,7e20aa22-d3fc-0435-66e5-551e468ebc6d,d5d8ea09-f3fe-4a8d-43ec-9e97ebbdce45,3fe20ac0-2c7c-40a6-65e6-ccc5658ebb62,8604cc5e-480c-c33f-adcb-137cb2f36974,4fdb9fcb-ba7e-29c5-ddf0-8a8196061644,7f8b3a00-d78f-6774-7d0d-1f125b5b0ed8,e9666e17-a52a-4335-8c1d-40e24c7f9a75,9db914fb-9740-01b9-7419-d3d811684ce7,7e1018d8-4f68-3278-c114-a6c22ff7ba4c}'::uuid[]))
+	        Buffers: shared hit=76
+2026-12-30 17:46:59.549 UTC [116] LOG:  duration: 2.580 ms  plan:
+	Query Text: SELECT d."Id", d."IsEndedEarly", d."OwnerId", d."Percentage", d."ProductIds", d."Period_End", d."Period_Start", d."Tiers"
+	FROM payment."Discounts" AS d
+	WHERE d."ProductIds" && $1
+	Query Parameters: $1 = '{78fea5e9-d153-10d5-12c2-6b95c11e1ff1,2e1d9317-b801-e760-2945-4d3bd0d1f0e9,d39ea296-1aa8-bbcc-478a-8ad6271cc3df,a46e9658-231d-e953-c25d-f580c444149b,4fac6339-760f-7434-4a58-661c60bd0839,9c5a6e83-7a3f-0372-18e3-5b0e25e3ef94,b203d93d-c570-6f5a-b65a-93b4dd143e6c,2579ebce-9672-821e-60b6-3d8fb1e169ac,af8147f1-b40a-8ba4-ae39-91d0fea600a0,ad573a1a-466c-e294-5c62-67437368703f,b101c289-321e-3173-c8a8-b55538abd5b5,ce4a9ac3-608e-1039-1060-41090b281ccc,35588da9-37dc-5006-2983-882e74a2c427,6c47760a-ef1e-36cc-e87c-2fd01c5dac1c,6ca1feca-0859-c475-962c-559826f7680c,77f7de47-387a-4c33-338c-2839f4582736,82a7044f-b65d-6897-f42e-5f8da360b868,649b005c-15a9-9efc-159c-2d88e1443f38,941bca4a-b7cf-33c1-314f-c2b87bf7e3df,82047e95-2ef7-3688-e860-8ab757d09b1a,336431db-7a16-17dd-7679-86e3219c729e,3fdcf403-c0f2-8f12-0223-c3dcdee9d2db,07d3f8ae-6482-d0de-ea3e-72332b91ab6f,e449f731-e54c-2d38-eef5-bfb15de3cda9,a3a5fdc8-860f-5b29-9532-3d65c0123f93,7a59fee8-1d88-a717-5d4a-ec5e7ba12c4f,027cd9e3-aeb2-c7eb-6393-cc1f3171a7fc,6f519da6-bd6c-7037-7aa7-8452a6f6656d,60dc9454-9387-b1c9-6e12-2b0ab2002728,2a9acd0c-76ee-3acc-c5c3-f5e93bcb7088,b9f3e761-886e-74ee-2d7e-4992a8ad354a,33f96f14-0124-220c-7055-c2e77520b88e,17aaa2d6-9ce4-3825-4a60-c94602ebf9f1,ebee1945-a9d2-1371-06a0-14a199d5407b,88c67f7e-dc01-4892-ed32-0f516b47c307,a85fcfb1-b5bf-4ed4-a287-065f67c643a3,97ca0b85-b42c-0ccf-42c0-d5ee1b0fdbdd,332c4bcc-c9f9-0518-9afe-dc3e38034172,24d3a365-9dc8-75cb-b708-52a24eb6a527,003c3384-63fe-d13c-b602-6539790a3372,f03653af-01c1-dcb6-2c12-ddcb0b9f7766,f9750d7b-8af2-4b10-4631-d4d72877ae93,d653bb53-1d59-e13a-563f-f5c9f9a389cb,f4e71b9e-8d8c-96d7-bcbb-db4494871706,508a3f1b-50e5-8e88-7fd3-a78583e5456e,da326b41-7c9d-cb8e-28c8-ffddf4643b2e,97ec67dc-e169-603a-8646-64abb517c67d,9cb4861b-9e93-eadb-8c97-051c5d16d2c4,a95fdfa2-c432-0a6f-9558-cc6c64b18f41,c78910e6-f024-5caa-7b3e-7ae0805de3a9,006eadd7-cb1e-77ae-36b9-bf36f4e72f53,92ba64bc-7691-52ee-3f37-a0c0cb443b2d,4cc90693-7be9-8799-ad5e-2346c4839bb0,81ccd807-9d27-ad06-5582-b383e81fbd76,622868bf-dec1-dce4-40bf-dff41ac96998,967dc0b6-1376-f35e-56b3-49e73bd63b46,7a0f2328-d8a4-aa95-e4e1-1829b459ec84,bbdf0a0b-8e32-83aa-713a-306316d54311,42861ffd-d0bc-87d6-e2f7-5e121147f57d,1637749d-ab58-fa3b-726b-511586a06094,63f81ba8-8021-84e8-bfac-38abdd1b7511,76e2dc73-a23d-b464-2d26-4a5dbc8a5b84,fd3e99bb-4a93-5fe0-6159-3d35d3612e4e,cb148971-f6e8-b13e-c23a-4fd75400a71e,df3efa6b-0050-f2c4-ded0-12032c66c4a5,b12a2ec6-1d2a-1a0e-f2fe-cf9081dc05f0,f07c89f8-fff3-e200-ef9a-aa8fe2468aa5,8f1d0300-f2bd-919b-4006-bea64f174a38,62d9afc0-d805-9d5f-46f6-bc6047c0a099,287c0f08-1876-bfed-c5ea-08ad687e4911,c2ef2669-e6cf-ad86-29f2-c14c408425d9,22f8f291-5ae7-9ad0-d4eb-38b2e90bba90,c178d9a2-ae1a-a288-c61a-8a2f5aafaee8,330344ac-715b-e98e-ef91-0fe6143fd914,f7829965-75f3-d60c-ed89-71fc0cf5f293,81f755e6-e060-d0dd-5744-c00915a1bcc3,55f9b7ba-c2c4-35df-1f0a-5cf70865f1fb,f3f20082-a776-5dbc-59f5-40c4270fa94a,0310cfe7-596b-4aa8-2faf-16940ce0eca6,4af1dc96-ff06-5438-dff8-6bda9563aebb,0a26aa95-57d6-99ed-01b3-d38f7535b53c,279afb46-b008-5ccb-235e-cd09d2754b34,50c25de5-32bf-625f-3fd2-7ed332045d78,b2597859-9196-6081-70b1-973a31835f79,090fff5a-9a73-c984-84c3-273cca0bffe5,f3c94284-d20c-33bd-846f-4b06f87a4700,6862fdff-b07a-68fc-ff0b-b0cf4545d9da,133d6b05-9cee-7095-1268-49b44a5d6f31,d6e2a2e5-4472-e0cb-2670-37929dff3ea1,f9178342-608d-4b4d-2b29-d0960f8af502,474a9754-f21d-6b2f-d445-7f4a70b2d090,1e91ad43-848a-931e-b737-bce4ce4b784c,3895f14f-40a6-0994-5364-14d78db59764,4108a69d-0922-4e57-a06c-9c104e5dfe3e,1295ea60-c4cd-564a-9cf4-94e41c518f3f,947c43b4-3058-e21f-9f3e-ef11b745374a,87c9e5f5-e384-8909-aafb-b947c3e8e57c,f87a5027-7733-a57e-4a8a-9bac12c421fd,7cf2e5d8-33a8-5f81-bdbb-2217f6bc9b52,c52d8b6f-711b-33d5-1712-5c039d9ed22e}'
+	Seq Scan on "Discounts" d  (cost=0.00..35.50 rows=57 width=178) (actual time=0.035..2.551 rows=20 loops=1)
+	  Filter: ("ProductIds" && '{78fea5e9-d153-10d5-12c2-6b95c11e1ff1,2e1d9317-b801-e760-2945-4d3bd0d1f0e9,d39ea296-1aa8-bbcc-478a-8ad6271cc3df,a46e9658-231d-e953-c25d-f580c444149b,4fac6339-760f-7434-4a58-661c60bd0839,9c5a6e83-7a3f-0372-18e3-5b0e25e3ef94,b203d93d-c570-6f5a-b65a-93b4dd143e6c,2579ebce-9672-821e-60b6-3d8fb1e169ac,af8147f1-b40a-8ba4-ae39-91d0fea600a0,ad573a1a-466c-e294-5c62-67437368703f,b101c289-321e-3173-c8a8-b55538abd5b5,ce4a9ac3-608e-1039-1060-41090b281ccc,35588da9-37dc-5006-2983-882e74a2c427,6c47760a-ef1e-36cc-e87c-2fd01c5dac1c,6ca1feca-0859-c475-962c-559826f7680c,77f7de47-387a-4c33-338c-2839f4582736,82a7044f-b65d-6897-f42e-5f8da360b868,649b005c-15a9-9efc-159c-2d88e1443f38,941bca4a-b7cf-33c1-314f-c2b87bf7e3df,82047e95-2ef7-3688-e860-8ab757d09b1a,336431db-7a16-17dd-7679-86e3219c729e,3fdcf403-c0f2-8f12-0223-c3dcdee9d2db,07d3f8ae-6482-d0de-ea3e-72332b91ab6f,e449f731-e54c-2d38-eef5-bfb15de3cda9,a3a5fdc8-860f-5b29-9532-3d65c0123f93,7a59fee8-1d88-a717-5d4a-ec5e7ba12c4f,027cd9e3-aeb2-c7eb-6393-cc1f3171a7fc,6f519da6-bd6c-7037-7aa7-8452a6f6656d,60dc9454-9387-b1c9-6e12-2b0ab2002728,2a9acd0c-76ee-3acc-c5c3-f5e93bcb7088,b9f3e761-886e-74ee-2d7e-4992a8ad354a,33f96f14-0124-220c-7055-c2e77520b88e,17aaa2d6-9ce4-3825-4a60-c94602ebf9f1,ebee1945-a9d2-1371-06a0-14a199d5407b,88c67f7e-dc01-4892-ed32-0f516b47c307,a85fcfb1-b5bf-4ed4-a287-065f67c643a3,97ca0b85-b42c-0ccf-42c0-d5ee1b0fdbdd,332c4bcc-c9f9-0518-9afe-dc3e38034172,24d3a365-9dc8-75cb-b708-52a24eb6a527,003c3384-63fe-d13c-b602-6539790a3372,f03653af-01c1-dcb6-2c12-ddcb0b9f7766,f9750d7b-8af2-4b10-4631-d4d72877ae93,d653bb53-1d59-e13a-563f-f5c9f9a389cb,f4e71b9e-8d8c-96d7-bcbb-db4494871706,508a3f1b-50e5-8e88-7fd3-a78583e5456e,da326b41-7c9d-cb8e-28c8-ffddf4643b2e,97ec67dc-e169-603a-8646-64abb517c67d,9cb4861b-9e93-eadb-8c97-051c5d16d2c4,a95fdfa2-c432-0a6f-9558-cc6c64b18f41,c78910e6-f024-5caa-7b3e-7ae0805de3a9,006eadd7-cb1e-77ae-36b9-bf36f4e72f53,92ba64bc-7691-52ee-3f37-a0c0cb443b2d,4cc90693-7be9-8799-ad5e-2346c4839bb0,81ccd807-9d27-ad06-5582-b383e81fbd76,622868bf-dec1-dce4-40bf-dff41ac96998,967dc0b6-1376-f35e-56b3-49e73bd63b46,7a0f2328-d8a4-aa95-e4e1-1829b459ec84,bbdf0a0b-8e32-83aa-713a-306316d54311,42861ffd-d0bc-87d6-e2f7-5e121147f57d,1637749d-ab58-fa3b-726b-511586a06094,63f81ba8-8021-84e8-bfac-38abdd1b7511,76e2dc73-a23d-b464-2d26-4a5dbc8a5b84,fd3e99bb-4a93-5fe0-6159-3d35d3612e4e,cb148971-f6e8-b13e-c23a-4fd75400a71e,df3efa6b-0050-f2c4-ded0-12032c66c4a5,b12a2ec6-1d2a-1a0e-f2fe-cf9081dc05f0,f07c89f8-fff3-e200-ef9a-aa8fe2468aa5,8f1d0300-f2bd-919b-4006-bea64f174a38,62d9afc0-d805-9d5f-46f6-bc6047c0a099,287c0f08-1876-bfed-c5ea-08ad687e4911,c2ef2669-e6cf-ad86-29f2-c14c408425d9,22f8f291-5ae7-9ad0-d4eb-38b2e90bba90,c178d9a2-ae1a-a288-c61a-8a2f5aafaee8,330344ac-715b-e98e-ef91-0fe6143fd914,f7829965-75f3-d60c-ed89-71fc0cf5f293,81f755e6-e060-d0dd-5744-c00915a1bcc3,55f9b7ba-c2c4-35df-1f0a-5cf70865f1fb,f3f20082-a776-5dbc-59f5-40c4270fa94a,0310cfe7-596b-4aa8-2faf-16940ce0eca6,4af1dc96-ff06-5438-dff8-6bda9563aebb,0a26aa95-57d6-99ed-01b3-d38f7535b53c,279afb46-b008-5ccb-235e-cd09d2754b34,50c25de5-32bf-625f-3fd2-7ed332045d78,b2597859-9196-6081-70b1-973a31835f79,090fff5a-9a73-c984-84c3-273cca0bffe5,f3c94284-d20c-33bd-846f-4b06f87a4700,6862fdff-b07a-68fc-ff0b-b0cf4545d9da,133d6b05-9cee-7095-1268-49b44a5d6f31,d6e2a2e5-4472-e0cb-2670-37929dff3ea1,f9178342-608d-4b4d-2b29-d0960f8af502,474a9754-f21d-6b2f-d445-7f4a70b2d090,1e91ad43-848a-931e-b737-bce4ce4b784c,3895f14f-40a6-0994-5364-14d78db59764,4108a69d-0922-4e57-a06c-9c104e5dfe3e,1295ea60-c4cd-564a-9cf4-94e41c518f3f,947c43b4-3058-e21f-9f3e-ef11b745374a,87c9e5f5-e384-8909-aafb-b947c3e8e57c,f87a5027-7733-a57e-4a8a-9bac12c421fd,7cf2e5d8-33a8-5f81-bdbb-2217f6bc9b52,c52d8b6f-711b-33d5-1712-5c039d9ed22e}'::uuid[])
+	  Rows Removed by Filter: 980
+	  Buffers: shared hit=23
+2026-12-30 17:46:59.919 UTC [117] LOG:  duration: 88.223 ms  plan:
+	Query Text: SELECT p1."EntityId", p0."Name", p1."SaleCount", p1."Earnings"
+	FROM (
+	    SELECT p."EntityId", count(*)::int AS "SaleCount", COALESCE(sum(p."PriceAfterCoupon"), 0)::int AS "Earnings"
+	    FROM payment."PurchaseTokens" AS p
+	    WHERE p."OwnerId" = $1
+	    GROUP BY p."EntityId"
+	) AS p1
+	INNER JOIN payment."Products" AS p0 ON p1."EntityId" = p0."EntityId"
+	ORDER BY p1."SaleCount" DESC, p0."Name", p1."EntityId"
+	Query Parameters: $1 = '24c9e15e-52af-c47c-225b-757e7bee1f9d'
+	Sort  (cost=6639.50..6649.42 rows=3971 width=42) (actual time=88.189..88.195 rows=20 loops=1)
+	  Sort Key: ((count(*))::integer) DESC, p0."Name", p."EntityId"
+	  Sort Method: quicksort  Memory: 26kB
+	  Buffers: shared hit=203 read=3433 dirtied=3 written=121
+	  ->  Hash Join  (cost=6100.86..6402.12 rows=3971 width=42) (actual time=85.560..87.962 rows=20 loops=1)
+	        Hash Cond: (p0."EntityId" = p."EntityId")
+	        Buffers: shared hit=194 read=3433 dirtied=3 written=121
+	        ->  Seq Scan on "Products" p0  (cost=0.00..275.00 rows=10000 width=34) (actual time=0.054..1.266 rows=10000 loops=1)
+	              Buffers: shared hit=175
+	        ->  Hash  (cost=6051.22..6051.22 rows=3971 width=24) (actual time=85.443..85.445 rows=20 loops=1)
+	              Buckets: 4096  Batches: 1  Memory Usage: 34kB
+	              Buffers: shared hit=19 read=3433 dirtied=3 written=121
+	              ->  HashAggregate  (cost=5991.66..6051.22 rows=3971 width=24) (actual time=85.359..85.397 rows=20 loops=1)
+	                    Group Key: p."EntityId"
+	                    Batches: 1  Memory Usage: 217kB
+	                    Buffers: shared hit=19 read=3433 dirtied=3 written=121
+	                    ->  Seq Scan on "PurchaseTokens" p  (cost=0.00..5954.18 rows=4998 width=20) (actual time=0.134..83.967 rows=5000 loops=1)
+	                          Filter: ("OwnerId" = '24c9e15e-52af-c47c-225b-757e7bee1f9d'::uuid)
+	                          Rows Removed by Filter: 195000
+	                          Buffers: shared hit=19 read=3433 dirtied=3 written=121
+2026-12-30 17:46:59.963 UTC [117] LOG:  duration: 23.378 ms  plan:
+	Query Text: SELECT count(*)::int
+	FROM (
+	    SELECT DISTINCT p."UserId"
+	    FROM payment."PurchaseTokens" AS p
+	    WHERE p."OwnerId" = $1
+	) AS p0
+	Query Parameters: $1 = '24c9e15e-52af-c47c-225b-757e7bee1f9d'
+	Aggregate  (cost=6073.64..6073.65 rows=1 width=4) (actual time=23.365..23.367 rows=1 loops=1)
+	  Buffers: shared hit=3452
+	  ->  HashAggregate  (cost=5966.67..6014.21 rows=4754 width=16) (actual time=22.400..22.998 rows=5000 loops=1)
+	        Group Key: p."UserId"
+	        Batches: 1  Memory Usage: 465kB
+	        Buffers: shared hit=3452
+	        ->  Seq Scan on "PurchaseTokens" p  (cost=0.00..5954.18 rows=4998 width=16) (actual time=0.013..21.225 rows=5000 loops=1)
+	              Filter: ("OwnerId" = '24c9e15e-52af-c47c-225b-757e7bee1f9d'::uuid)
+	              Rows Removed by Filter: 195000
+	              Buffers: shared hit=3452
+2026-12-30 17:47:00.006 UTC [117] LOG:  duration: 20.827 ms  plan:
+	Query Text: SELECT p."Id", p."EntityId", p."Name", p."Price"
+	FROM payment."Products" AS p
+	WHERE p."OwnerId" = $1 AND p."IsInOffer" AND NOT EXISTS (
+	    SELECT 1
+	    FROM payment."PurchaseTokens" AS p0
+	    WHERE p0."OwnerId" = $1 AND p0."EntityId" = p."EntityId")
+	ORDER BY p."Name", p."Id"
+	Query Parameters: $1 = '24c9e15e-52af-c47c-225b-757e7bee1f9d'
+	Sort  (cost=6295.49..6295.51 rows=10 width=54) (actual time=20.816..20.823 rows=0 loops=1)
+	  Sort Key: p."Name", p."Id"
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=3627
+	  ->  Hash Right Anti Join  (cost=300.24..6295.32 rows=10 width=54) (actual time=20.796..20.802 rows=0 loops=1)
+	        Hash Cond: (p0."EntityId" = p."EntityId")
+	        Buffers: shared hit=3627
+	        ->  Seq Scan on "PurchaseTokens" p0  (cost=0.00..5954.18 rows=4998 width=16) (actual time=0.011..18.887 rows=5000 loops=1)
+	              Filter: ("OwnerId" = '24c9e15e-52af-c47c-225b-757e7bee1f9d'::uuid)
+	              Rows Removed by Filter: 195000
+	              Buffers: shared hit=3452
+	        ->  Hash  (cost=300.00..300.00 rows=19 width=54) (actual time=1.293..1.296 rows=20 loops=1)
+	              Buckets: 1024  Batches: 1  Memory Usage: 10kB
+	              Buffers: shared hit=175
+	              ->  Seq Scan on "Products" p  (cost=0.00..300.00 rows=19 width=54) (actual time=0.017..1.262 rows=20 loops=1)
+	                    Filter: ("IsInOffer" AND ("OwnerId" = '24c9e15e-52af-c47c-225b-757e7bee1f9d'::uuid))
+	                    Rows Removed by Filter: 9980
+	                    Buffers: shared hit=175

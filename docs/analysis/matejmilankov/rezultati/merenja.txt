@@ -1,0 +1,37 @@
+# ponuda i korpa
+scenario                                   n    p50ms    maxms  cmds     rows affected  allocMB
+offer p1 by name                          20     25.7     59.9     2       23        0      0.1
+offer p400 by name                         3   2011.2   2055.4     2       23        0      0.1
+offer p1 onlyDiscounted                    3   2334.4   2658.3     2       23        0      0.1
+offer p1 orderByDiscount                   3   2489.4   2494.3     2       23        0      0.1
+current prices 100 ids                    20     18.1     38.8     2      122        0      0.5
+sales overview 5000 sales                 20     93.0    110.5     3       24        0      0.1
+cart GET 5t/4p/0s                         20     10.2     22.5     3       27        0      0.1
+cart GET 20t/20p/0s                       20     21.1     33.5     3      407        0      0.5
+cart GET 50t/50p/0s                       20     66.5     73.8     3     2507        0      2.7
+cart GET 100t/100p/0s                     14    185.0    226.4     3    10007        0     10.3
+cart GET 50t/50p/50s                       3   2072.8   2145.9     3   125007        0    129.0
+cart add product                          20     16.6     25.1     5        7        1      0.1
+
+# kupovina i zajednicka kupovina (poslednji scenario prekinut, vidi sledece)
+scenario                                   n    p50ms    maxms  cmds     rows affected  allocMB
+purchase small author                     20     47.2     73.0     5      226        4      0.5
+purchase author 0t/0p/5000s                7    272.4    748.5     5     5026        4     13.8
+purchase author 5t/5p/5000s                3   2524.2   2605.4     5   125026        4    137.9
+purchase author 10t/10p/5000s              3   8952.5   9222.9     5   500026        4    524.2
+group GET 5 x 5t/4p/0s                    20     24.5     35.5     6      112        0      0.3
+group COMPLETE 5 x 5t/4p/0s               20     36.8     43.6     7      312       12      0.8
+group GET 5 x 20t/20p/20s                  4    746.6    804.1     6    40012        0     41.7
+group COMPLETE 5 x 20t/20p/20s             4    650.9    710.5     7    40212       12     42.4
+group GET 5 small, author 10/10/5000      20     20.1     35.2     6      112        0      0.3
+
+# ponovljen poslednji scenario
+scenario                                   n    p50ms    maxms  cmds     rows affected  allocMB
+group COMPLETE 5 small, author 10/10/5000   3   9473.9   9589.0     7   500112       12    525.0
+
+# poslovi za popuste
+scenario                                   n    p50ms    maxms  cmds     rows affected  allocMB
+job start few carts                        6    433.9    478.6     4       59       50      2.0
+job start 5k carts                         3   2067.7   2130.7     8     5009     5000    158.8
+job start 25k carts                        3  10720.6  10735.3    28    25009    25000    786.0
+job end 5k carts                           3   2056.5   2305.9     8     5009     5000    158.6
