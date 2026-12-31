@@ -1,0 +1,25 @@
+<form class="card stack" (submit)="save.emit($event)">
+  <h3>{{ isNew() ? 'New station' : 'Edit station' }}</h3>
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  <app-station-fields
+    [fields]="fields()"
+    [maxGroupSize]="maxGroupSize()"
+    [disabled]="pending()"
+    (locationSelected)="locationSelected.emit($event)"
+    (filesSelected)="filesSelected.emit($event)"
+    (imageRemoved)="imageRemoved.emit($event)"
+    (clueAdded)="clueAdded.emit()"
+    (clueRemoved)="clueRemoved.emit($event)"
+  />
+
+  <div class="actions">
+    <button class="button button--primary" type="submit" [disabled]="saveDisabled()">Save</button>
+    <button class="button" type="button" [disabled]="pending()" (click)="cancelStation.emit()">
+      Cancel
+    </button>
+  </div>
+</form>

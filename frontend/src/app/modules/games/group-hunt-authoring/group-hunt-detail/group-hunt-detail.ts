@@ -18,7 +18,6 @@ import { GroupHuntOverview } from '../group-hunt-overview/group-hunt-overview';
 import { StationCard } from '../station-card/station-card';
 import {
   PhotoSlot,
-  StationFields,
   StationInput,
   cluesIncomplete,
   emptySlot,
@@ -27,6 +26,7 @@ import {
   toStationInput,
   uploadPending,
 } from '../station-fields/station-fields';
+import { StationForm } from '../station-form/station-form';
 import { GroupHuntAuthoring } from '../group-hunt-authoring';
 
 // The section open on the page: the basic data or one station. At most one is open at a time.
@@ -36,7 +36,7 @@ type OpenSection = 'details' | 'station' | null;
 // here, one section at a time, and it can be published; otherwise the page is read-only.
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [GroupHuntDetailsFields, GroupHuntOverview, RouterLink, StationCard, StationFields],
+  imports: [GroupHuntDetailsFields, GroupHuntOverview, RouterLink, StationCard, StationForm],
   selector: 'app-group-hunt-detail',
   styleUrl: './group-hunt-detail.scss',
   templateUrl: './group-hunt-detail.html',

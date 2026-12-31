@@ -52,34 +52,23 @@
       }
     </div>
 
-    @if (section() === 'station') {
-      <form class="card stack" (submit)="saveStation($event)">
-        <h3>{{ editingStationId() === null ? 'New station' : 'Edit station' }}</h3>
-
-        @if (formError()) {
-          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
-        }
-
-        <app-station-fields
-          [fields]="stationForm"
-          [maxGroupSize]="hunt.value().maxGroupSize"
-          [disabled]="pending()"
-          (locationSelected)="selectStationLocation($event)"
-          (filesSelected)="uploadFiles($event.key, $event.files)"
-          (imageRemoved)="removeImage($event.key, $event.reference)"
-          (clueAdded)="addClue()"
-          (clueRemoved)="removeClue($event)"
-        />
-
-        <div class="actions">
-          <button class="button button--primary" type="submit" [disabled]="stationSaveDisabled()">
-            Save
-          </button>
-          <button class="button" type="button" [disabled]="pending()" (click)="cancelSection()">
-            Cancel
-          </button>
-        </div>
-      </form>
+    <!-- A new station is entered below "Add station"; a saved one is edited in place of its card. -->
+    @if (section() === 'station' && editingStationId() === null) {
+      <app-station-form
+        [fields]="stationForm"
+        [maxGroupSize]="hunt.value().maxGroupSize"
+        [isNew]="true"
+        [error]="formError()"
+        [pending]="pending()"
+        [saveDisabled]="stationSaveDisabled()"
+        (save)="saveStation($event)"
+        (cancelStation)="cancelSection()"
+        (locationSelected)="selectStationLocation($event)"
+        (filesSelected)="uploadFiles($event.key, $event.files)"
+        (imageRemoved)="removeImage($event.key, $event.reference)"
+        (clueAdded)="addClue()"
+        (clueRemoved)="removeClue($event)"
+      />
     }
 
     @for (
@@ -88,17 +77,35 @@
       let first = $first;
       let last = $last
     ) {
-      <app-station-card
-        [station]="station"
-        [editable]="editable()"
-        [isFirst]="first"
-        [isLast]="last"
-        [disabled]="busy()"
-        [error]="stationErrorId() === station.id ? stationError() : null"
-        (edit)="openStation(station)"
-        (remove)="removeStation(station.id)"
-        (move)="moveStation(station.id, $event)"
-      />
+      @if (section() === 'station' && editingStationId() === station.id) {
+        <app-station-form
+          [fields]="stationForm"
+          [maxGroupSize]="hunt.value().maxGroupSize"
+          [isNew]="false"
+          [error]="formError()"
+          [pending]="pending()"
+          [saveDisabled]="stationSaveDisabled()"
+          (save)="saveStation($event)"
+          (cancelStation)="cancelSection()"
+          (locationSelected)="selectStationLocation($event)"
+          (filesSelected)="uploadFiles($event.key, $event.files)"
+          (imageRemoved)="removeImage($event.key, $event.reference)"
+          (clueAdded)="addClue()"
+          (clueRemoved)="removeClue($event)"
+        />
+      } @else {
+        <app-station-card
+          [station]="station"
+          [editable]="editable()"
+          [isFirst]="first"
+          [isLast]="last"
+          [disabled]="busy()"
+          [error]="stationErrorId() === station.id ? stationError() : null"
+          (edit)="openStation(station)"
+          (remove)="removeStation(station.id)"
+          (move)="moveStation(station.id, $event)"
+        />
+      }
     } @empty {
       <p class="meta">The hunt has no stations yet; a hunt needs at least 3 to be published.</p>
     }
