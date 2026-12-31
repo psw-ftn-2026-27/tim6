@@ -17,6 +17,8 @@ internal static class CoinAccountConfiguration
         builder.ToTable("CoinAccounts");
         // One account per tourist, even when two awards arrive at the same moment (P4).
         builder.HasIndex(account => account.TouristId).IsUnique();
+        // Of two requests that loaded the same account, only the first is saved.
+        builder.Property(account => account.Version).IsConcurrencyToken();
 
         builder.HasMany(account => account.Changes)
             .WithOne()

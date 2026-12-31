@@ -11,6 +11,9 @@ public sealed class CoinAccount : AggregateRoot
     private readonly List<CoinChange> _changes = [];
 
     public Guid TouristId { get; private set; }
+    // Raised with every change. Changes are only added, so without it two requests that loaded the same
+    // account at the same moment would both be saved.
+    public int Version { get; private set; }
     public IReadOnlyList<CoinChange> Changes => _changes;
 
     private CoinAccount() { }
@@ -48,5 +51,6 @@ public sealed class CoinAccount : AggregateRoot
         }
 
         _changes.Add(new CoinChange(amount, reason, occurredAt));
+        Version++;
     }
 }
