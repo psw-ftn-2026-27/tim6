@@ -3,6 +3,7 @@ using Games.Domain.Challenges;
 using Games.Domain.GroupHuntRuns;
 using Games.Domain.GroupHunts;
 using Games.Domain.TeamOffers;
+using Games.Domain.Teams;
 using Shared.Domain.Exceptions;
 using Xunit;
 
@@ -64,6 +65,117 @@ public class TeamOfferTests
         var accept = () => offer.Accept(Guid.NewGuid(), completedAt.AddMinutes(1));
 
         accept.Should().Throw<DomainException>();
+    }
+
+    // Luka and Mila both accepted a minute after the hunt, so a team of the two formed.
+    private static (TeamOffer Offer, Team Team, DateTime CompletedAt) CreateOfferWithFormedTeam()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+        var former = new TeamFormer();
+        former.Accept(offer, [], Luka, completedAt.AddMinutes(1));
+        var team = former.Accept(offer, [], Mila, completedAt.AddMinutes(1))!;
+        return (offer, team, completedAt);
+    }
+
+    private static List<Guid> MemberIds(Team team)
+    {
+        return team.Members.Select(member => member.TouristId).ToList();
+    }
+
+    [Fact]
+    public void Member_who_has_not_accepted_can_accept_while_the_ten_minutes_last()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+
+        var state = offer.StateFor(Mila, 0, null, completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.CanAccept);
+    }
+
+    [Fact]
+    public void Member_who_has_not_accepted_and_has_five_teams_sees_that_they_have_five()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+
+        var state = offer.StateFor(Mila, Team.MaxTeamsPerTourist, null, completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.HasFiveTeams);
+    }
+
+    [Fact]
+    public void Member_who_has_not_accepted_sees_that_the_time_ran_out_after_ten_minutes()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+
+        var state = offer.StateFor(Mila, 0, null, completedAt.AddMinutes(11));
+
+        state.Should().Be(TeamOfferState.Expired);
+    }
+
+    [Fact]
+    public void Member_who_accepted_alone_waits_while_the_ten_minutes_last()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+        offer.Accept(Luka, completedAt.AddMinutes(1));
+
+        var state = offer.StateFor(Luka, 0, null, completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.Waiting);
+    }
+
+    [Fact]
+    public void Member_who_accepted_alone_sees_that_nobody_else_accepted_after_ten_minutes()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+        offer.Accept(Luka, completedAt.AddMinutes(1));
+
+        var state = offer.StateFor(Luka, 0, null, completedAt.AddMinutes(11));
+
+        state.Should().Be(TeamOfferState.NobodyElseAccepted);
+    }
+
+    [Fact]
+    public void Member_who_accepted_sees_that_everyone_who_accepted_is_already_together()
+    {
+        var (offer, completedAt) = CreateOfferAfterCompletedRun();
+        var together = new Team(new TeamName("Stara ekipa"), [Luka, Mila], completedAt.AddDays(-1));
+        var former = new TeamFormer();
+        former.Accept(offer, [together], Luka, completedAt.AddMinutes(1));
+        former.Accept(offer, [together], Mila, completedAt.AddMinutes(2));
+
+        var state = offer.StateFor(Luka, 1, null, completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.AlreadyTogether);
+    }
+
+    [Fact]
+    public void Member_of_the_team_that_formed_sees_the_team()
+    {
+        var (offer, team, completedAt) = CreateOfferWithFormedTeam();
+
+        var state = offer.StateFor(Luka, 1, MemberIds(team), completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.TeamFormed);
+    }
+
+    [Fact]
+    public void Member_who_accepted_but_is_no_longer_in_the_team_that_formed_is_told_so()
+    {
+        var (offer, _, completedAt) = CreateOfferWithFormedTeam();
+
+        var state = offer.StateFor(Luka, 0, [Mila, Guid.NewGuid()], completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.NotInFormedTeam);
+    }
+
+    [Fact]
+    public void Member_sees_that_the_team_that_formed_no_longer_exists()
+    {
+        var (offer, _, completedAt) = CreateOfferWithFormedTeam();
+
+        var state = offer.StateFor(Luka, 0, null, completedAt.AddMinutes(5));
+
+        state.Should().Be(TeamOfferState.TeamNoLongerExists);
     }
 
     [Fact]

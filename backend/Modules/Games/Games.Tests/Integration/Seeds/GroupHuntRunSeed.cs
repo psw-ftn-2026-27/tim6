@@ -47,6 +47,14 @@ internal static class GroupHuntRunSeed
     // is in TeamOfferSeed.
     public static readonly GroupHuntRun LakeGroupWithOpenTeamOffer;
 
+    // The members of VineyardGroupThatStayedATeam; all three accepted, and the last one later left the team.
+    public static readonly Guid VineyardMemberInTeam = Guid.Parse("00000000-0000-0000-0000-000000000501");
+    public static readonly Guid VineyardSecondMemberInTeam = Guid.Parse("00000000-0000-0000-0000-000000000502");
+    public static readonly Guid VineyardMemberWhoLeftTheTeam = Guid.Parse("00000000-0000-0000-0000-000000000503");
+
+    // The group found all three stations long ago; its offer and team are in TeamOfferSeed.
+    public static readonly GroupHuntRun VineyardGroupThatStayedATeam;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -111,9 +119,26 @@ internal static class GroupHuntRunSeed
             lake.Stations[2].Location!, now.AddMinutes(19)), lake, new Random(1));
         LakeGroupWithOpenTeamOffer.CheckIn(new CheckInRequest(LakeMemberWhoHasNotAccepted,
             lake.Stations[2].Location!, now.AddMinutes(20)), lake, new Random(1));
+
+        var vineyard = GroupHuntSeed.PublishedVineyardForUpToThree;
+        var vineyardFormedAt = new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc);
+        VineyardGroupThatStayedATeam = new(vineyard,
+            [VineyardMemberInTeam, VineyardSecondMemberInTeam, VineyardMemberWhoLeftTheTeam], vineyardFormedAt, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardMemberInTeam,
+            vineyard.Stations[0].Location!, vineyardFormedAt.AddMinutes(10)), vineyard, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardSecondMemberInTeam,
+            vineyard.Stations[0].Location!, vineyardFormedAt.AddMinutes(11)), vineyard, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardMemberInTeam,
+            vineyard.Stations[1].Location!, vineyardFormedAt.AddMinutes(20)), vineyard, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardSecondMemberInTeam,
+            vineyard.Stations[1].Location!, vineyardFormedAt.AddMinutes(21)), vineyard, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardMemberInTeam,
+            vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(30)), vineyard, new Random(1));
+        VineyardGroupThatStayedATeam.CheckIn(new CheckInRequest(VineyardSecondMemberInTeam,
+            vineyard.Stations[2].Location!, vineyardFormedAt.AddMinutes(31)), vineyard, new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
-        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer];
+        CityCenterGroupThatCompletedTheHunt, LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam];
 }

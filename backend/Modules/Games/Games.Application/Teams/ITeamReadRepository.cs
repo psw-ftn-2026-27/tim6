@@ -10,5 +10,5 @@ public interface ITeamReadRepository
     Task<TeamWithMemberIdsDto?> GetForMemberAsync(Guid teamId, Guid touristId);
     Task<int> CountWithMemberAsync(Guid touristId);
     // Null when the team no longer exists.
-    Task<string?> GetNameAsync(Guid teamId);
+    Task<TeamWithMemberIdsDto?> GetAsync(Guid teamId);
 }

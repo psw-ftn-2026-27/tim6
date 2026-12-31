@@ -102,23 +102,26 @@ public sealed class TeamOffer : AggregateRoot
     }
 
     // The state is decided here, so the page and the command cannot disagree about it. The number of the
-    // explorer's teams and whether the formed team still exists come from the team aggregates.
-    public TeamOfferState StateFor(Guid touristId, int teamCountOfTourist, bool formedTeamExists, DateTime now)
+    // explorer's teams and the current members of the formed team come from the team aggregates; the
+    // members are null when the formed team no longer exists, or when no team formed.
+    public TeamOfferState StateFor(Guid touristId, int teamCountOfTourist, IReadOnlyCollection<Guid>? formedTeamMemberIds,
+        DateTime now)
     {
-        if (TeamId is not null && !formedTeamExists)
+        if (TeamId is not null && formedTeamMemberIds is null)
         {
             return TeamOfferState.TeamNoLongerExists;
         }
         return HasAccepted(touristId)
-            ? StateOfAcceptor(now)
+            ? StateOfAcceptor(touristId, formedTeamMemberIds, now)
             : StateOfOtherMember(teamCountOfTourist, now);
     }
 
-    private TeamOfferState StateOfAcceptor(DateTime now)
+    // An acceptor who left the formed team, or was left out of it for having five teams, is not in it.
+    private TeamOfferState StateOfAcceptor(Guid touristId, IReadOnlyCollection<Guid>? formedTeamMemberIds, DateTime now)
     {
-        if (TeamId is not null)
+        if (formedTeamMemberIds is not null)
         {
-            return TeamOfferState.TeamFormed;
+            return formedTeamMemberIds.Contains(touristId) ? TeamOfferState.TeamFormed : TeamOfferState.NotInFormedTeam;
         }
         if (AcceptorsAlreadyTogether)
         {

@@ -34,6 +34,33 @@ public class TeamFormingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Member_of_the_team_that_formed_gets_its_name_and_id()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.VineyardMemberInTeam, "explorer");
+        var team = TeamOfferSeed.VineyardTeamThatOneMemberLeft;
+
+        var offer = await client.GetFromJsonAsync<TeamOfferDto>(
+            $"/api/games/group-hunt-runs/{GroupHuntRunSeed.VineyardGroupThatStayedATeam.Id}/team-offer", JsonOptions);
+
+        offer!.State.Should().Be(TeamOfferState.TeamFormed);
+        offer.TeamId.Should().Be(team.Id);
+        offer.TeamName.Should().Be(team.Name.Value);
+    }
+
+    [Fact]
+    public async Task Member_who_left_the_team_that_formed_gets_neither_its_name_nor_its_id()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.VineyardMemberWhoLeftTheTeam, "explorer");
+
+        var offer = await client.GetFromJsonAsync<TeamOfferDto>(
+            $"/api/games/group-hunt-runs/{GroupHuntRunSeed.VineyardGroupThatStayedATeam.Id}/team-offer", JsonOptions);
+
+        offer!.State.Should().Be(TeamOfferState.NotInFormedTeam);
+        offer.TeamId.Should().BeNull();
+        offer.TeamName.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Offer_is_reported_as_missing_to_an_explorer_who_did_not_play_the_hunt()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

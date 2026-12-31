@@ -548,6 +548,7 @@ export type TeamOfferState =
   | 'CanAccept'
   | 'Waiting'
   | 'TeamFormed'
+  | 'NotInFormedTeam'
   | 'AlreadyTogether'
   | 'NobodyElseAccepted'
   | 'HasFiveTeams'

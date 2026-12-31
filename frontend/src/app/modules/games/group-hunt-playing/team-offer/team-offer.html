@@ -40,6 +40,9 @@
         <a [routerLink]="['/games/teams', offer().teamId]">Open team</a>
       </p>
     }
+    @case ('NotInFormedTeam') {
+      <p>You are not in the team from this hunt.</p>
+    }
     @case ('AlreadyTogether') {
       <p>You are already together in a team.</p>
     }

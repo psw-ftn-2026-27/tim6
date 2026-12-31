@@ -25,6 +25,22 @@ public class TeamManagingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Member_sees_the_name_of_the_team_and_its_members_with_whether_they_follow_them()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var team = TeamSeed.DemoExplorerAndExplorer;
+
+        var shown = await client.GetFromJsonAsync<TeamDto>($"/api/games/teams/{team.Id}", JsonOptions);
+
+        shown!.Name.Should().Be(team.Name.Value);
+        shown.Members.Should().BeEquivalentTo(new[]
+        {
+            new TeamMemberDto(GroupHuntRunSeed.IdentityDemoExplorer, GroupHuntRunSeed.IdentityDemoExplorerEmail, false),
+            new TeamMemberDto(WellKnownUsers.Explorer, "Explorer", false)
+        });
+    }
+
+    [Fact]
     public async Task Team_is_reported_as_missing_to_an_explorer_who_is_not_its_member()
     {
         var client = Factory.CreateClientFor(GroupHuntRunSeed.LakeThirdMember, "explorer");

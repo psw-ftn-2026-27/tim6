@@ -1,5 +1,6 @@
 using Games.Application.TeamManaging;
 using Games.Application.Teams;
+using Games.Domain.Teams;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence.Teams;
@@ -25,28 +26,29 @@ internal sealed class TeamReadRepository : ITeamReadRepository
 
     public Task<TeamWithMemberIdsDto?> GetForMemberAsync(Guid teamId, Guid touristId)
     {
-        return _dbContext.Teams
+        return ToTeamWithMemberIds(_dbContext.Teams
+                .Where(team => team.Id == teamId && team.Members.Any(member => member.TouristId == touristId)))
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<TeamWithMemberIdsDto?> GetAsync(Guid teamId)
+    {
+        return ToTeamWithMemberIds(_dbContext.Teams.Where(team => team.Id == teamId)).FirstOrDefaultAsync();
+    }
+
+    private static IQueryable<TeamWithMemberIdsDto> ToTeamWithMemberIds(IQueryable<Team> teams)
+    {
+        return teams
             .AsNoTracking()
-            .Where(team => team.Id == teamId && team.Members.Any(member => member.TouristId == touristId))
             .Select(team => new TeamWithMemberIdsDto(
                 team.Id,
                 team.Name.Value,
                 team.FormedAt,
-                team.Members.OrderBy(member => member.JoinedAt).Select(member => member.TouristId).ToList()))
-            .FirstOrDefaultAsync();
+                team.Members.OrderBy(member => member.JoinedAt).Select(member => member.TouristId).ToList()));
     }
 
     public Task<int> CountWithMemberAsync(Guid touristId)
     {
         return _dbContext.Teams.CountAsync(team => team.Members.Any(member => member.TouristId == touristId));
-    }
-
-    public Task<string?> GetNameAsync(Guid teamId)
-    {
-        return _dbContext.Teams
-            .AsNoTracking()
-            .Where(team => team.Id == teamId)
-            .Select(team => team.Name.Value)
-            .FirstOrDefaultAsync();
     }
 }

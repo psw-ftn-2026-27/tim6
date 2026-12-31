@@ -48,18 +48,19 @@ public sealed class TeamFormingQueries
         {
             throw new NotFoundException($"Group hunt run {runId} does not exist.");
         }
-        var teamName = offer.TeamId is { } teamId ? await _teamReadRepository.GetNameAsync(teamId) : null;
+        var formedTeam = offer.TeamId is { } teamId ? await _teamReadRepository.GetAsync(teamId) : null;
         var teamCount = await _teamReadRepository.CountWithMemberAsync(touristId);
         var now = DateTime.UtcNow;
 
-        var state = offer.StateFor(touristId, teamCount, teamName is not null, now);
+        var state = offer.StateFor(touristId, teamCount, formedTeam?.MemberIds, now);
+        // The name and the link only for a member of the team, so nobody is led to a team they are not in.
         var inTeam = state == TeamOfferState.TeamFormed;
         return new TeamOfferDto(
             runId,
             state,
             (int)Math.Ceiling(offer.RemainingAt(now).TotalSeconds),
-            inTeam ? offer.TeamId : null,
-            inTeam ? teamName : null,
+            inTeam ? formedTeam?.Id : null,
+            inTeam ? formedTeam?.Name : null,
             await ToMembersAsync(offer, touristId));
     }
 

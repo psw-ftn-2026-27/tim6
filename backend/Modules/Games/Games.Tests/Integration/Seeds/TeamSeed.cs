@@ -20,5 +20,11 @@ internal static class TeamSeed
         new TeamName("Most i jezero"), [WellKnownUsers.SecondExplorer, GroupHuntRunSeed.LakeMemberWhoHasNotAccepted],
         FormedAt.AddDays(2));
 
-    public static Team[] All => [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember];
+    // The demo explorer is known to Identity, so their email is shown.
+    public static readonly Team DemoExplorerAndExplorer = new(
+        new TeamName("Demo ekipa"), [GroupHuntRunSeed.IdentityDemoExplorer, WellKnownUsers.Explorer], FormedAt.AddDays(3));
+
+    public static Team[] All =>
+        [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember, DemoExplorerAndExplorer,
+        TeamOfferSeed.VineyardTeamThatOneMemberLeft];
 }
