@@ -81,7 +81,8 @@ public sealed class SpotSuggestionReviewingService
             RecipientId: suggestion.AuthorId,
             Type: ApprovedNotificationType,
             Title: "Spot suggestion approved",
-            Text: $"Your suggestion \"{suggestion.Name}\" was approved and you earned {SuggestionReviewer.ApprovalXp} XP.",
+            Text: $"Your suggestion \"{suggestion.Name}\" was approved and you earned "
+                + $"{suggestion.ApprovalAward!.Amount} XP and {suggestion.ApprovalAward.Coins} Game coins.",
             EntityId: suggestion.Id));
 
     private Task NotifyRejectedAsync(SpotSuggestion suggestion) => _notificationApi.SendAsync(

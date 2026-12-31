@@ -15,6 +15,8 @@ using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
 using Games.Domain.Stories;
 using Games.Domain.StoryPlays;
+using Games.Domain.TeamOffers;
+using Games.Domain.Teams;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.CoinAccounts;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
@@ -31,7 +33,11 @@ using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
 using Games.Infrastructure.Persistence.Stories;
 using Games.Infrastructure.Persistence.StoryPlays;
+using Games.Infrastructure.Persistence.TeamOffers;
+using Games.Infrastructure.Persistence.Teams;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Shared.Domain.Exceptions;
 
 namespace Games.Infrastructure.Persistence;
 
@@ -55,6 +61,23 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<CoinAccount> CoinAccounts => Set<CoinAccount>();
     public DbSet<Story> Stories => Set<Story>();
     public DbSet<StoryPlay> StoryPlays => Set<StoryPlay>();
+    public DbSet<TeamOffer> TeamOffers => Set<TeamOffer>();
+    public DbSet<Team> Teams => Set<Team>();
+
+    // Another request changed the same data first, or added the same row first. The whole save is
+    // rejected, so nothing of it is stored, and the explorer is asked to try again.
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception is DbUpdateConcurrencyException
+            || exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new DomainException("Something changed at the same moment, so nothing was saved. Please try again.");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -75,5 +98,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureCoinAccounts();
         builder.ConfigureStories();
         builder.ConfigureStoryPlays();
+        builder.ConfigureTeamOffers();
+        builder.ConfigureTeams();
     }
 }

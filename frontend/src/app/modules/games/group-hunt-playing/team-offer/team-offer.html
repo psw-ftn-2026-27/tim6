@@ -1,0 +1,72 @@
+<section class="card stack">
+  <h2>Your group</h2>
+  <ul class="members">
+    @for (member of offer().members; track member.id) {
+      <li>
+        <span [attr.aria-label]="member.hasAccepted ? 'Chose to stay a team' : 'Not yet'">
+          {{ member.hasAccepted ? '✔' : '…' }}
+        </span>
+        {{ member.email }}
+        @if (member.id === myId()) {
+          (you)
+        } @else {
+          · {{ member.isFollowed ? 'Following' : 'Not following' }} ·
+          <a [routerLink]="['/social/people', member.id]">Profile</a>
+        }
+      </li>
+    }
+  </ul>
+
+  @switch (offer().state) {
+    @case ('CanAccept') {
+      <div>
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="pending()"
+          (click)="accept.emit()"
+        >
+          Stay a team
+        </button>
+      </div>
+      <p class="meta">{{ timeLeft(offer().secondsLeft) }}</p>
+    }
+    @case ('Waiting') {
+      <p>You chose to stay a team. Waiting for the others, {{ timeLeft(offer().secondsLeft) }}.</p>
+    }
+    @case ('TeamFormed') {
+      <p>
+        <strong>{{ offer().teamName }}</strong> ·
+        <a [routerLink]="['/games/teams', offer().teamId]">Open team</a>
+      </p>
+    }
+    @case ('NotInFormedTeam') {
+      <p>You are not in the team from this hunt.</p>
+    }
+    @case ('AlreadyTogether') {
+      <p>You are already together in a team.</p>
+    }
+    @case ('NobodyElseAccepted') {
+      <p>Nobody else chose to stay a team.</p>
+    }
+    @case ('HasFiveTeams') {
+      <div>
+        <button class="button" type="button" disabled>
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          Stay a team
+        </button>
+      </div>
+      <p class="meta">You are in 5 teams already. Leave one to make a new one.</p>
+    }
+    @case ('TeamNoLongerExists') {
+      <p>The team from this hunt no longer exists.</p>
+    }
+    @case ('Expired') {
+      <p>The time to stay a team has run out.</p>
+    }
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+</section>

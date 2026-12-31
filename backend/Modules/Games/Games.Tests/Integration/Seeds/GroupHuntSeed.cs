@@ -14,6 +14,10 @@ internal static class GroupHuntSeed
     public static readonly GroupHunt PublishedDanubeParkWithoutWaitingRoom;
     public static readonly GroupHunt RetiredRiverIslandForUpToThree;
     public static readonly GroupHunt PublishedFortressGateForUpToFour;
+    // Played only by the run whose team offer is open, see GroupHuntRunSeed.
+    public static readonly GroupHunt PublishedLakeForUpToThree;
+    // Played only by the run whose team formed, see GroupHuntRunSeed.
+    public static readonly GroupHunt PublishedVineyardForUpToThree;
 
     static GroupHuntSeed()
     {
@@ -147,7 +151,39 @@ internal static class GroupHuntSeed
             [new Clue("Sat.", null), new Clue("Stepenik.", null), new Clue("Kazaljka.", null), new Clue("Zvono.", null)],
             new Clue("Kod tornja.", null)));
         PublishedFortressGateForUpToFour.Publish();
+
+        PublishedLakeForUpToThree = new("Jezero u grupi", "Potraga oko jezera.", "Kod pristana na jezeru", 2, 3, 50);
+        PublishedLakeForUpToThree.PlaceAt(new Location(45.2600, 19.8300));
+        PublishedLakeForUpToThree.AddStation(new StationContent(new Location(45.2603, 19.8306), 20,
+            "/api/shared/images/jezero-stanica-1.jpg",
+            [new Clue("Trska.", null), new Clue("Čamac.", null), new Clue("Pecaroš.", null)],
+            new Clue("Kod pristana.", null)));
+        PublishedLakeForUpToThree.AddStation(new StationContent(new Location(45.2607, 19.8312), 20,
+            "/api/shared/images/jezero-stanica-2.jpg",
+            [new Clue("Vrba.", null), new Clue("Klupa.", null), new Clue("Patke.", null)],
+            new Clue("Kod staze.", null)));
+        PublishedLakeForUpToThree.AddStation(new StationContent(new Location(45.2611, 19.8318), 20,
+            "/api/shared/images/jezero-stanica-3.jpg",
+            [new Clue("Kula.", null), new Clue("Ograda.", null), new Clue("Tabla.", null)],
+            new Clue("Kod osmatračnice.", null)));
+        PublishedLakeForUpToThree.Publish();
+
+        PublishedVineyardForUpToThree = new("Vinogradi u grupi", "Potraga kroz vinograde.", "Kod podruma", 2, 3, 50);
+        PublishedVineyardForUpToThree.PlaceAt(new Location(45.1600, 19.9300));
+        PublishedVineyardForUpToThree.AddStation(new StationContent(new Location(45.1603, 19.9306), 20,
+            "/api/shared/images/vinograd-stanica-1.jpg",
+            [new Clue("Bure.", null), new Clue("Loza.", null), new Clue("Presa.", null)],
+            new Clue("Kod podruma.", null)));
+        PublishedVineyardForUpToThree.AddStation(new StationContent(new Location(45.1607, 19.9312), 20,
+            "/api/shared/images/vinograd-stanica-2.jpg",
+            [new Clue("Kapela.", null), new Clue("Krst.", null), new Clue("Stazica.", null)],
+            new Clue("Kod kapele.", null)));
+        PublishedVineyardForUpToThree.AddStation(new StationContent(new Location(45.1611, 19.9318), 20,
+            "/api/shared/images/vinograd-stanica-3.jpg",
+            [new Clue("Vidikovac.", null), new Clue("Klupa.", null), new Clue("Orah.", null)],
+            new Clue("Kod vidikovca.", null)));
+        PublishedVineyardForUpToThree.Publish();
     }
 
-    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour];
+    public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree];
 }
