@@ -1,0 +1,44 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games">Back to Games</a></p>
+
+  <h1>Stories</h1>
+
+  @if (stories.hasValue()) {
+    @if (stories.value().length === 0) {
+      <app-empty-state icon="auto_stories" message="There are no stories yet." />
+    } @else {
+      <div class="grid">
+        @for (story of stories.value(); track story.id) {
+          <article class="card stack">
+            <h2>{{ story.name }}</h2>
+            @switch (story.state) {
+              @case ('NotStarted') {
+                <span class="badge badge--accent">Available</span>
+                <p>{{ story.episodeCount }} episodes</p>
+              }
+              @case ('Started') {
+                <span class="badge badge--warning">In progress</span>
+                <p>{{ story.solvedEpisodeCount }}/{{ story.episodeCount }} episodes solved</p>
+              }
+              @case ('Finished') {
+                <span class="badge badge--success">Completed</span>
+                <p>{{ story.solvedEpisodeCount }}/{{ story.episodeCount }} episodes solved</p>
+              }
+            }
+            <div class="actions">
+              <a
+                class="button"
+                [class.button--primary]="story.state === 'Started'"
+                [routerLink]="['/games/stories', story.id, 'play']"
+              >
+                {{ story.state === 'Started' ? 'Continue' : 'Open' }}
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
+  }
+</div>

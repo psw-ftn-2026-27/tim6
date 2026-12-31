@@ -36,6 +36,8 @@ using Games.Application.SpotSuggestions;
 using Games.Application.Stories;
 using Games.Application.StoryAuthoring;
 using Games.Application.StoryEpisodeAuthoring;
+using Games.Application.StoryPlaying;
+using Games.Application.StoryPlays;
 using Games.Application.StoryPublishing;
 using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
@@ -45,6 +47,7 @@ using Games.Domain.GroupHuntRuns;
 using Games.Domain.HuntWaitingRooms;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
+using Games.Domain.StoryPlays;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.CoinAccounts;
@@ -61,6 +64,7 @@ using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
 using Games.Infrastructure.Persistence.Stories;
+using Games.Infrastructure.Persistence.StoryPlays;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -105,6 +109,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ICoinAccountReadRepository, CoinAccountReadRepository>();
         services.AddScoped<IStoryRepository, StoryRepository>();
         services.AddScoped<IStoryReadRepository, StoryReadRepository>();
+        services.AddScoped<IStoryPlayRepository, StoryPlayRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -158,6 +163,9 @@ public static class GamesModuleExtensions
         services.AddScoped<StoryAuthoringQueries>();
         services.AddScoped<StoryEpisodeAuthoringService>();
         services.AddScoped<StoryPublishingService>();
+        services.AddScoped<StoryProgression>();
+        services.AddScoped<StoryPlayingService>();
+        services.AddScoped<StoryPlayingQueries>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();

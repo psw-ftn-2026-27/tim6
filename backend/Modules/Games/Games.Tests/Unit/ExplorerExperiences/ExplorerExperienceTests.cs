@@ -19,6 +19,18 @@ public class ExplorerExperienceTests
     }
 
     [Fact]
+    public void Award_marked_to_bring_no_coins_has_its_xp_and_zero_coins()
+    {
+        var experience = new ExplorerExperience(Guid.NewGuid(), 120);
+
+        var award = experience.AwardWithoutCoins(30);
+
+        experience.TotalXp.Should().Be(150);
+        award.Amount.Should().Be(30);
+        award.Coins.Should().Be(0);
+    }
+
+    [Fact]
     public void Total_xp_cannot_start_from_a_negative_amount()
     {
         var creation = () => new ExplorerExperience(Guid.NewGuid(), -1);

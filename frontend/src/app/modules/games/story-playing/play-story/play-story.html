@@ -1,0 +1,91 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games/stories/available">Back to stories</a></p>
+
+  @if (story(); as story) {
+    <h1>{{ story.name }}</h1>
+
+    @if (balance() !== null) {
+      <p class="balance">
+        <app-coin-icon />
+        Game coins: {{ balance() }}
+      </p>
+    } @else if (balanceError(); as message) {
+      <p class="error">{{ message }}</p>
+    }
+
+    @if (actionError(); as message) {
+      <p class="notice notice--danger" role="alert">{{ message }}</p>
+    }
+
+    @if (story.state === 'NotStarted') {
+      <div class="actions">
+        <span>{{ story.episodes.length }} episodes</span>
+        <button class="button button--primary" type="button" [disabled]="busy()" (click)="start()">
+          Start story
+        </button>
+      </div>
+    }
+
+    <app-episode-path
+      [episodes]="story.episodes"
+      [finished]="story.state === 'Finished'"
+      [selectedId]="selectedEpisode()?.id ?? null"
+      [balance]="balance()"
+      [disabled]="busy()"
+      [confirmingId]="confirmingId()"
+      [pending]="pending()"
+      [confirmationError]="confirmationError()"
+      (episodeSelected)="selectEpisode($event)"
+      (finalTextSelected)="selectFinalText()"
+      (startUnlock)="startUnlock($event)"
+      (cancelUnlock)="cancelUnlock()"
+      (confirmUnlock)="unlock($event)"
+    />
+
+    @if (selectedEpisode(); as episode) {
+      <section class="card stack">
+        <h2>{{ episode.number }}. {{ episode.title }}</h2>
+        <p class="text">{{ episode.storyPart }}</p>
+
+        <!-- Only the current episode depends on the position, so only there a click moves it. -->
+        <app-geographic-map
+          [pins]="pins()"
+          [simulatorEnabled]="episode.state === 'Unlocked'"
+          [explorerPosition]="explorerPosition()"
+          (explorerMoved)="onExplorerMoved($event)"
+        />
+
+        @if (episode.state === 'Unlocked') {
+          @if (moveError(); as message) {
+            <p class="error">{{ message }}</p>
+          } @else if (positionError(); as message) {
+            <p class="error">{{ message }}</p>
+          } @else if (!position.isLoading() && explorerPosition() === null) {
+            <p class="meta">Click on the map to set your position.</p>
+          }
+
+          @if (metersToGo() > 0) {
+            <p role="status">Come {{ metersToGo() }} m closer to see the question.</p>
+          }
+
+          @if (episode.question; as question) {
+            <app-episode-question
+              [question]="question"
+              [disabled]="busy()"
+              [error]="answerError()"
+              (answered)="answer(episode.id, $event)"
+            />
+          }
+        }
+      </section>
+    } @else if (story.state === 'Finished') {
+      <section class="card stack">
+        <h2>The end</h2>
+        <p class="text">{{ story.finalText }}</p>
+        <app-xp-award-line [award]="story.xpAward" />
+      </section>
+    }
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
+  }
+</div>

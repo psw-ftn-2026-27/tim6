@@ -27,6 +27,17 @@ public class CoinsQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_who_spent_coins_gets_the_balance_of_the_account_and_not_their_total_xp()
+    {
+        var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerAtLastEpisodeOfPainter, "explorer");
+
+        var balance = await client.GetFromJsonAsync<CoinBalanceDto>("/api/games/coins/balance", JsonOptions);
+
+        // They started with 120 coins, as much as their total XP, and paid 15 and 25 for two episodes.
+        balance.Should().Be(new CoinBalanceDto(80));
+    }
+
+    [Fact]
     public async Task Explorer_with_a_recorded_total_xp_but_no_account_gets_that_xp_as_the_balance_and_no_account_is_stored()
     {
         var explorerId = ExplorerExperienceSeed.ExplorerAtLevelTen;

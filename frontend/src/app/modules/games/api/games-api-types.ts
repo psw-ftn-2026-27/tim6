@@ -132,7 +132,8 @@ export interface CoinBalanceDto {
   balance: number;
 }
 
-export type CoinReasonKind = 'StartingBalance' | 'Challenge' | 'Plan' | 'ApprovedSpot';
+export type CoinReasonKind =
+  'StartingBalance' | 'Challenge' | 'Plan' | 'ApprovedSpot' | 'UnlockedEpisode';
 
 export interface CoinChangeDto {
   amount: number;
@@ -551,6 +552,45 @@ export type EpisodeMoveDirection = 'Up' | 'Down';
 
 export interface MoveEpisodeDto {
   direction: EpisodeMoveDirection;
+}
+
+export type StoryPlayState = 'NotStarted' | 'Started' | 'Finished';
+
+export interface AvailableStoryDto {
+  id: string;
+  name: string;
+  episodeCount: number;
+  solvedEpisodeCount: number;
+  state: StoryPlayState;
+}
+
+export type EpisodePlayState = 'Locked' | 'Unlocked' | 'Solved';
+
+export interface EpisodeForPlayingDto {
+  id: string;
+  number: number;
+  title: string;
+  price: number | null;
+  releaseMoment: string;
+  state: EpisodePlayState;
+  storyPart: string | null;
+  location: LocationDto | null;
+  metersToGo: number | null;
+  question: QuestionForSolvingDto | null;
+}
+
+export interface StoryForPlayingDto {
+  id: string;
+  name: string;
+  state: StoryPlayState;
+  episodes: EpisodeForPlayingDto[];
+  finalText: string | null;
+  xpAward: XpAwardDto | null;
+}
+
+export interface SolveEpisodeDto {
+  position: LocationDto;
+  optionIndex: number;
 }
 
 export interface WaitingRoomHuntDto {

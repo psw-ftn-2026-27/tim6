@@ -35,6 +35,23 @@ public sealed class CoinAccount : AggregateRoot
         Record(award.Coins, reason, moment);
     }
 
+    // The balance never goes below zero, and a rejected spending leaves no change (P3 and P4 of playing
+    // stories).
+    public void Spend(int amount, CoinReason reason, DateTime moment)
+    {
+        if (amount <= 0)
+        {
+            throw new DomainException("Only a positive amount of coins can be spent.");
+        }
+        var balance = Balance();
+        if (balance < amount)
+        {
+            throw new DomainException($"You need {amount - balance} more coins.");
+        }
+
+        Record(-amount, reason, moment);
+    }
+
     public int Balance()
     {
         return _changes.Sum(change => change.Amount);
