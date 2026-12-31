@@ -26,6 +26,8 @@ import { SolveSocialChallenge } from './social-challenge-solving/solve-social-ch
 import { CreateStory } from './story-authoring/create-story/create-story';
 import { StoryDetail } from './story-authoring/story-detail/story-detail';
 import { StoryList } from './story-authoring/story-list/story-list';
+import { TeamDetail } from './team-managing/team-detail/team-detail';
+import { TeamList } from './team-managing/team-list/team-list';
 import { roleGuard } from '../../core/auth/role-guard';
 
 export const gamesRoutes: Routes = [
@@ -56,4 +58,6 @@ export const gamesRoutes: Routes = [
   { path: 'stories', component: StoryList, canActivate: [roleGuard('administrator')] },
   { path: 'stories/create', component: CreateStory, canActivate: [roleGuard('administrator')] },
   { path: 'stories/:id', component: StoryDetail, canActivate: [roleGuard('administrator')] },
+  { path: 'teams', component: TeamList, canActivate: [roleGuard('explorer')] },
+  { path: 'teams/:teamId', component: TeamDetail, canActivate: [roleGuard('explorer')] },
 ];

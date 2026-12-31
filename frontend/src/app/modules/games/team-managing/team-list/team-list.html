@@ -1,0 +1,27 @@
+<div class="stack">
+  <p><a routerLink="/games">Back to Games</a></p>
+  <h1>My teams</h1>
+
+  @if (teams.hasValue()) {
+    @if (teams.value().length === 0) {
+      <app-empty-state
+        icon="groups"
+        message="You have no teams yet. A team forms at the end of a group hunt."
+        [action]="{ label: 'Open the challenge map', link: '/games/challenge-map' }"
+      />
+    } @else {
+      <ul class="stack teams">
+        @for (team of teams.value(); track team.id) {
+          <li class="card">
+            <a [routerLink]="['/games/teams', team.id]">{{ team.name }}</a>
+            <p class="meta">
+              {{ team.memberCount }} members · formed {{ team.formedAt | date: 'dd.MM.yyyy.' }}
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="teams.reload()" />
+  }
+</div>

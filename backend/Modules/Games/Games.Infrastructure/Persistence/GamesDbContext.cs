@@ -14,6 +14,8 @@ using Games.Domain.SocialChallenges;
 using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
 using Games.Domain.Stories;
+using Games.Domain.TeamOffers;
+using Games.Domain.Teams;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.CoinAccounts;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
@@ -29,6 +31,8 @@ using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
 using Games.Infrastructure.Persistence.Stories;
+using Games.Infrastructure.Persistence.TeamOffers;
+using Games.Infrastructure.Persistence.Teams;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence;
@@ -52,6 +56,8 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<GroupHuntRun> GroupHuntRuns => Set<GroupHuntRun>();
     public DbSet<CoinAccount> CoinAccounts => Set<CoinAccount>();
     public DbSet<Story> Stories => Set<Story>();
+    public DbSet<TeamOffer> TeamOffers => Set<TeamOffer>();
+    public DbSet<Team> Teams => Set<Team>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -71,5 +77,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureGroupHuntRuns();
         builder.ConfigureCoinAccounts();
         builder.ConfigureStories();
+        builder.ConfigureTeamOffers();
+        builder.ConfigureTeams();
     }
 }

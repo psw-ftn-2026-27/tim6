@@ -14,4 +14,9 @@ export class GroupHuntPlaying {
   async checkIn(runId: string, position: LocationDto): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/${runId}/check-in`, position));
   }
+
+  // "Stay a team"; the page reads the offer again afterwards to see whether a team formed.
+  async acceptTeamOffer(runId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${runId}/team-offer/accept`, null));
+  }
 }

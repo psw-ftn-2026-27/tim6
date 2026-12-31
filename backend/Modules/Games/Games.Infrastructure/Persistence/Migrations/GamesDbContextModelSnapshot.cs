@@ -565,6 +565,79 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SpotSuggestions", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.TeamOffers.TeamOffer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AcceptorsAlreadyTogether")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("HuntCompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HuntName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<Guid[]>("RunMembers")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<Guid?>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunId")
+                        .IsUnique();
+
+                    b.ToTable("TeamOffers", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.Teams.Team", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FormedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Teams", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.Teams.TeamMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId");
+
+                    b.HasIndex("TeamId", "TouristId")
+                        .IsUnique();
+
+                    b.ToTable("TeamMembers", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.ChallengeProgresses.ChallengeProgress", b =>
                 {
                     b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "LastXpAward", b1 =>
@@ -1333,6 +1406,68 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Games.Domain.TeamOffers.TeamOffer", b =>
+                {
+                    b.OwnsMany("Games.Domain.TeamOffers.Acceptance", "Acceptances", b1 =>
+                        {
+                            b1.Property<Guid>("TeamOfferId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("AcceptedAt");
+
+                            b1.Property<Guid>("TouristId");
+
+                            b1.HasKey("TeamOfferId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TeamOffers", "games");
+
+                            b1
+                                .ToJson("Acceptances")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TeamOfferId");
+                        });
+
+                    b.Navigation("Acceptances");
+                });
+
+            modelBuilder.Entity("Games.Domain.Teams.Team", b =>
+                {
+                    b.OwnsOne("Games.Domain.Teams.TeamName", "Name", b1 =>
+                        {
+                            b1.Property<Guid>("TeamId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("Name");
+
+                            b1.HasKey("TeamId");
+
+                            b1.ToTable("Teams", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TeamId");
+                        });
+
+                    b.Navigation("Name")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.Teams.TeamMember", b =>
+                {
+                    b.HasOne("Games.Domain.Teams.Team", null)
+                        .WithMany("Members")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>
                 {
                     b.Navigation("Stations");
@@ -1356,6 +1491,11 @@ namespace Games.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Games.Domain.SocialChallenges.SocialChallengeRun", b =>
                 {
                     b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("Games.Domain.Teams.Team", b =>
+                {
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }
