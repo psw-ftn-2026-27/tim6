@@ -71,7 +71,7 @@
       }
     }
 
-    @if (error()) {
+    @if (canAnswer() && error()) {
       <p class="error">{{ error() }}</p>
     }
   </section>

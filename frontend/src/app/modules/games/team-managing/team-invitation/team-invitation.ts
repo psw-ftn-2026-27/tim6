@@ -30,6 +30,7 @@ export class TeamInvitation {
   // The signed-in explorer, whose row is marked "(you)".
   readonly myId = input.required<string | null>();
   readonly pending = input.required<boolean>();
+  // The refusal of the last answer, shown only while the explorer can still answer.
   readonly error = input.required<string | null>();
   readonly accept = output();
   readonly decline = output();

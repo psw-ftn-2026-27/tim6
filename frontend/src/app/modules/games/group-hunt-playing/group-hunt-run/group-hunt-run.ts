@@ -209,9 +209,11 @@ export class GroupHuntRun {
     }
   }
 
-  // "Stay a team"; afterwards the page reads the offer again. A rejection (400) needs no message of
-  // its own, because the offer read afterwards shows why: the time ran out, five teams, or the team
-  // is gone. Any other failure, such as two first acceptances at once, asks to try again.
+  // "Stay a team"; afterwards the page reads the offer again. A rejection (400) shows the server's
+  // message, which asks to try again when another member accepted at the same moment; the offer section
+  // shows it only while the explorer can still accept, so a rejection whose reason the offer read
+  // afterwards already shows (the time ran out, five teams, the team is gone) is not repeated. Any other
+  // failure asks to try again.
   protected async acceptTeamOffer(): Promise<void> {
     if (this.accepting()) {
       return;
@@ -222,9 +224,11 @@ export class GroupHuntRun {
     try {
       await this.groupHuntPlaying.acceptTeamOffer(this.runId());
     } catch (failure) {
-      if (!(failure instanceof HttpErrorResponse && failure.status === 400)) {
-        this.acceptError.set('Try again.');
-      }
+      this.acceptError.set(
+        failure instanceof HttpErrorResponse && failure.status === 400
+          ? serverMessage(failure, 'Try again.')
+          : 'Try again.',
+      );
     } finally {
       this.reloadTeamOffer();
       this.accepting.set(false);
