@@ -1,5 +1,6 @@
 using Games.Application;
 using Games.Domain.ChallengeProgresses;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlans;
 using Games.Domain.GroupHuntRuns;
@@ -13,6 +14,7 @@ using Games.Domain.SocialChallenges;
 using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
+using Games.Infrastructure.Persistence.CoinAccounts;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
 using Games.Infrastructure.Persistence.GamePlans;
 using Games.Infrastructure.Persistence.GroupHuntRuns;
@@ -46,6 +48,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<GroupHunt> GroupHunts => Set<GroupHunt>();
     public DbSet<HuntWaitingRoom> HuntWaitingRooms => Set<HuntWaitingRoom>();
     public DbSet<GroupHuntRun> GroupHuntRuns => Set<GroupHuntRun>();
+    public DbSet<CoinAccount> CoinAccounts => Set<CoinAccount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -63,5 +66,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureGroupHunts();
         builder.ConfigureHuntWaitingRooms();
         builder.ConfigureGroupHuntRuns();
+        builder.ConfigureCoinAccounts();
     }
 }

@@ -40,7 +40,7 @@ internal sealed class GamePlanReadRepository : IGamePlanReadRepository
             .Where(plan => plan.ExplorerId == explorerId && plan.CompletedByChallengeId == challengeId
                 && plan.BonusAward != null)
             .Select(plan => new RecordedXpAwardDto(
-                plan.BonusAward!.Amount, plan.BonusAward.TotalBefore, plan.BonusAward.TotalAfter))
+                plan.BonusAward!.Amount, plan.BonusAward.TotalBefore, plan.BonusAward.TotalAfter, plan.BonusAward.Coins))
             .FirstOrDefaultAsync();
     }
 

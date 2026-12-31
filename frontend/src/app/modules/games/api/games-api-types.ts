@@ -117,6 +117,7 @@ export interface XpAwardDto {
   level: number;
   title: string;
   raisedLevel: boolean;
+  coins: number;
 }
 
 export interface ExplorerLevelDto {
@@ -125,6 +126,19 @@ export interface ExplorerLevelDto {
   title: string;
   levelThreshold: number;
   nextLevelThreshold: number | null;
+}
+
+export interface CoinBalanceDto {
+  balance: number;
+}
+
+export type CoinReasonKind = 'StartingBalance' | 'Challenge' | 'Plan' | 'ApprovedSpot';
+
+export interface CoinChangeDto {
+  amount: number;
+  reasonKind: CoinReasonKind;
+  reasonName: string | null;
+  occurredAt: string | null;
 }
 
 export interface PartiallySolvedQuizDto {

@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+svg {
+  height: 1em;
+  width: 1em;
+}
+
+// The tokens have no gold, so it is a lighter shade of the warning colour, which is the edge.
+.coin {
+  fill: hsl(from var(--color-warning) calc(h + 10) s 55%);
+  stroke: var(--color-warning);
+  stroke-width: 2;
+}
+
+.star {
+  fill: var(--color-warning);
+}

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
@@ -266,5 +267,27 @@ public class LocationChallengeSolvingCommandTests : BaseIntegrationTest
         plan.Status.Should().Be(GamePlanStatus.Succeeded);
         plan.BonusAward!.Amount.Should().Be(PlanSettler.BonusXp);
         plan.CompletedByChallengeId.Should().Be(challenge.Id);
+    }
+
+    [Fact]
+    public async Task Completing_a_location_challenge_that_also_completes_a_plan_stores_the_coins_of_both_on_one_account()
+    {
+        var explorerId = GamePlanSeed.ExplorerOneLocationChallengeFromFinishingAPlan;
+        var challenge = LocationChallengeSeed.PublishedBridgeViews;
+        var lastPoint = challenge.HiddenPoints[1];
+        var client = Factory.CreateClientFor(explorerId, "explorer");
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+
+        var response = await client.PostAsJsonAsync($"/api/games/location-challenges/{challenge.Id}/check-location", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var account = assertContext.CoinAccounts.Where(stored => stored.TouristId == explorerId)
+            .Should().ContainSingle().Subject;
+        account.Changes.Select(change => (change.Amount, change.Reason)).Should().BeEquivalentTo(new[]
+        {
+            (challenge.Xp, new CoinReason(CoinReasonKind.Challenge, challenge.Name)),
+            (PlanSettler.BonusXp, new CoinReason(CoinReasonKind.Plan, null))
+        });
     }
 }

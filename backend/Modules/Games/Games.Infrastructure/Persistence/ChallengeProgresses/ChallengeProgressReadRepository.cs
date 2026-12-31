@@ -71,7 +71,8 @@ internal sealed class ChallengeProgressReadRepository : IChallengeProgressReadRe
             .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == touristId
                 && progress.LastXpAward != null)
             .Select(progress => new RecordedXpAwardDto(
-                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter))
+                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter,
+                progress.LastXpAward.Coins))
             .FirstOrDefaultAsync();
     }
 
@@ -81,7 +82,8 @@ internal sealed class ChallengeProgressReadRepository : IChallengeProgressReadRe
             .Where(progress => progress.ChallengeId == challengeId && progress.TouristId == touristId
                 && progress.SolvedAt == solvedAt && progress.LastXpAward != null)
             .Select(progress => new RecordedXpAwardDto(
-                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter))
+                progress.LastXpAward!.Amount, progress.LastXpAward.TotalBefore, progress.LastXpAward.TotalAfter,
+                progress.LastXpAward.Coins))
             .FirstOrDefaultAsync();
     }
 }

@@ -19,7 +19,10 @@ internal static class SpotSuggestionConfiguration
         builder.Property(suggestion => suggestion.Status).HasConversion<string>().HasMaxLength(20);
 
         builder.OwnsOne(suggestion => suggestion.Location);
-        builder.OwnsOne(suggestion => suggestion.ApprovalAward);
+        // An award stored before coins were introduced brought none, so its column starts from
+        // zero; a new award always writes its own number.
+        builder.OwnsOne(suggestion => suggestion.ApprovalAward, award =>
+            award.Property(value => value.Coins).HasDefaultValue(0).ValueGeneratedNever());
         builder.PrimitiveCollection(suggestion => suggestion.Photos)
             .HasField("_photos");
         builder.OwnsMany(suggestion => suggestion.Clues, clues =>

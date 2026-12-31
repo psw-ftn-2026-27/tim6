@@ -17,4 +17,17 @@
       <p class="meta">Max level</p>
     }
   </div>
+
+  @if (coinBalance() !== null) {
+    <div>
+      <p class="coins">
+        <app-coin-icon />
+        Game coins: {{ coinBalance() }}
+      </p>
+      @if (coinBalance() === 0) {
+        <p class="meta">Solve challenges to earn Game coins.</p>
+      }
+    </div>
+  }
+  <p><a routerLink="/games/coins">Coin history</a></p>
 </section>

@@ -1,0 +1,92 @@
+<div class="stack">
+  <p><a class="button" routerLink="/games">Back to Games</a></p>
+
+  <h1>Coin history</h1>
+
+  @if (balance.hasValue()) {
+    <p class="balance">
+      <app-coin-icon />
+      Game coins: {{ balance.value().balance }}
+    </p>
+  }
+  <p class="meta">
+    Game coins are used only in Games. They are not Explorer coins and cannot buy tours. Spending
+    them does not lower your XP or level.
+  </p>
+
+  @if (displayedChanges(); as result) {
+    <div class="list-refresh" [class.list-refresh--loading]="changes.isLoading()">
+      <div class="list-refresh__status" role="status">
+        @if (changes.isLoading()) {
+          <span class="list-refresh__label">Loading...</span>
+        }
+      </div>
+      <div class="list-refresh__content stack">
+        @if (result.totalCount === 0) {
+          <app-empty-state
+            icon="history"
+            message="There are no changes yet. Solve challenges to earn Game coins."
+          />
+        } @else {
+          @if (result.items.length === 0) {
+            <p>Nothing on this page.</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Game coins</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (change of result.items; track $index) {
+                    <tr>
+                      <!-- A negative amount already carries its minus sign. -->
+                      <td class="table__cell--nowrap">
+                        {{ change.amount > 0 ? '+' : '' }}{{ change.amount }} <app-coin-icon />
+                      </td>
+                      <td>
+                        @switch (change.reasonKind) {
+                          @case ('StartingBalance') {
+                            Starting balance
+                          }
+                          @case ('Challenge') {
+                            {{ change.reasonName }}
+                          }
+                          @case ('Plan') {
+                            Plan completed
+                          }
+                          @case ('ApprovedSpot') {
+                            Approved spot: {{ change.reasonName }}
+                          }
+                        }
+                      </td>
+                      <!-- Only the starting balance has no time. -->
+                      <td class="table__cell--nowrap">
+                        {{ change.occurredAt ? (change.occurredAt | date: 'dd.MM.yyyy. HH:mm') : '-' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <app-pagination
+            [result]="result"
+            [page]="page()"
+            [pageSize]="pageSize"
+            singular="change"
+            plural="changes"
+            [disabled]="changes.isLoading()"
+            (pageChanged)="changePage($event)"
+          />
+        }
+      </div>
+    </div>
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
+  }
+</div>

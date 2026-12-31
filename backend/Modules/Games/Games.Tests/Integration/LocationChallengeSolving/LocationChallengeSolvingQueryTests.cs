@@ -193,6 +193,6 @@ public class LocationChallengeSolvingQueryTests : BaseIntegrationTest
             $"/api/games/location-challenges/{challenge.Id}/attempt", JsonOptions);
 
         attempt!.Id.Should().Be(LocationChallengeAttemptSeed.ExplorerWithRecordedTotalXpsCompletedSquareStatues.Id);
-        attempt.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", true));
+        attempt.XpAward.Should().Be(new XpAwardDto(award.Amount, award.TotalAfter, 2, "Wanderer", true, award.Coins));
     }
 }

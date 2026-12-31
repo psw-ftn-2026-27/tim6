@@ -70,8 +70,8 @@ public sealed class QuizSolvingQueries
         var bonus = await _attemptReadRepository.GetPlanBonusAsync(attemptId);
         return result with
         {
-            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter),
-            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter)
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter, award.Coins),
+            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter, bonus.Coins)
         };
     }
 }

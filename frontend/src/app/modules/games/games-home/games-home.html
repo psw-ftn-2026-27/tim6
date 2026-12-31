@@ -37,7 +37,7 @@
     <p>Solve challenges around the city, earn XP and level up.</p>
 
     @if (level.hasValue()) {
-      <app-level-summary [level]="level.value()" />
+      <app-level-summary [level]="level.value()" [coinBalance]="coinBalance()" />
     }
 
     @if (inProgress().length > 0) {

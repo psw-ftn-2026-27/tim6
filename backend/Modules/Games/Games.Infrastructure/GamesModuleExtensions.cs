@@ -1,6 +1,8 @@
 using Games.Application;
 using Games.Application.ChallengeMap;
 using Games.Application.ChallengeProgresses;
+using Games.Application.CoinAccounts;
+using Games.Application.Coins;
 using Games.Application.CompletedChallenges;
 using Games.Application.ExplorerExperiences;
 using Games.Application.GamePlanning;
@@ -41,6 +43,7 @@ using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.SpotSuggestions;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
+using Games.Infrastructure.Persistence.CoinAccounts;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
 using Games.Infrastructure.Persistence.GamePlans;
 using Games.Infrastructure.Persistence.GroupHuntRuns;
@@ -93,6 +96,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IHuntWaitingRoomRepository, HuntWaitingRoomRepository>();
         services.AddScoped<IGroupHuntRunRepository, GroupHuntRunRepository>();
         services.AddScoped<IGroupHuntRunReadRepository, GroupHuntRunReadRepository>();
+        services.AddScoped<ICoinAccountRepository, CoinAccountRepository>();
+        services.AddScoped<ICoinAccountReadRepository, CoinAccountReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -115,6 +120,8 @@ public static class GamesModuleExtensions
         services.AddScoped<ExperienceAwarding>();
         services.AddScoped<ExplorerExperienceLoader>();
         services.AddScoped<ExplorerExperiencesQueries>();
+        services.AddScoped<CoinAccountLoader>();
+        services.AddScoped<CoinsQueries>();
         services.AddScoped<SpotSuggester>();
         services.AddScoped<SpotSuggestingService>();
         services.AddScoped<SpotSuggestingQueries>();

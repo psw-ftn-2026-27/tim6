@@ -1,0 +1,5 @@
+// A custom element is inline by default, so the page's stack spacing did not reach it.
+:host {
+  display: block;
+  margin-top: var(--space-5);
+}

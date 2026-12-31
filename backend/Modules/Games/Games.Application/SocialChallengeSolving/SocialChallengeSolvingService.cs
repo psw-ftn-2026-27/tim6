@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.CoinAccounts;
 using Games.Application.ExplorerExperiences;
 using Games.Application.SocialChallenges;
 using Games.Domain.ChallengeProgresses;
@@ -15,6 +16,7 @@ public sealed class SocialChallengeSolvingService
     private readonly ISocialChallengeRepository _challengeRepository;
     private readonly IChallengeProgressRepository _progressRepository;
     private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly CoinAccountLoader _accountLoader;
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -22,12 +24,14 @@ public sealed class SocialChallengeSolvingService
         ISocialChallengeRepository challengeRepository,
         IChallengeProgressRepository progressRepository,
         ExplorerExperienceLoader experienceLoader,
+        CoinAccountLoader accountLoader,
         ExperienceAwarding experienceAwarding,
         IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _progressRepository = progressRepository;
         _experienceLoader = experienceLoader;
+        _accountLoader = accountLoader;
         _experienceAwarding = experienceAwarding;
         _unitOfWork = unitOfWork;
     }
@@ -58,7 +62,8 @@ public sealed class SocialChallengeSolvingService
                 _progressRepository.Add(progress);
             }
             var experience = await _experienceLoader.LoadOrStartAsync(solverId);
-            _experienceAwarding.Award(progress, experience, challenge.Xp, true, now);
+            var account = await _accountLoader.LoadOrStartAsync(experience);
+            _experienceAwarding.Award(progress, experience, account, challenge.Name, challenge.Xp, true, now);
         }
         await _unitOfWork.SaveChangesAsync();
     }

@@ -55,7 +55,7 @@ public class GroupHuntPlayingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Completed_run_shows_every_found_station_its_duration_and_the_xp_the_group_gave_the_member()
+    public async Task Completed_run_shows_every_found_station_its_duration_and_the_xp_and_coins_the_group_gave_the_member()
     {
         var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup, "explorer");
         var run = GroupHuntRunSeed.CityCenterGroupThatCompletedTheHunt;
@@ -66,7 +66,7 @@ public class GroupHuntPlayingQueryTests : BaseIntegrationTest
 
         state!.FoundStations.Select(found => found.Number).Should().Equal(1, 2, 3);
         state.Duration.Should().Be(new TimeSpan(1, 2, 3, 0));
-        state.XpAward.Should().Be(XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter));
+        state.XpAward.Should().Be(XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter, award.Coins));
     }
 
     [Fact]

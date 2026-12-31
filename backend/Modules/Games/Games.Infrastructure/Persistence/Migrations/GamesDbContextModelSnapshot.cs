@@ -49,6 +49,44 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ChallengeProgresses", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId")
+                        .IsUnique();
+
+                    b.ToTable("CoinAccounts", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CoinAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoinAccountId");
+
+                    b.ToTable("CoinChanges", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.ExplorerExperiences.ExplorerExperience", b =>
                 {
                     b.Property<Guid>("Id")
@@ -575,6 +613,10 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
 
+                            b1.Property<int>("Coins")
+                                .HasColumnType("integer")
+                                .HasDefaultValue(0);
+
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
 
@@ -592,6 +634,39 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("LastXpAward");
                 });
 
+            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinChange", b =>
+                {
+                    b.HasOne("Games.Domain.CoinAccounts.CoinAccount", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("CoinAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Games.Domain.CoinAccounts.CoinReason", "Reason", b1 =>
+                        {
+                            b1.Property<Guid>("CoinChangeId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<string>("Name")
+                                .HasColumnType("text");
+
+                            b1.HasKey("CoinChangeId");
+
+                            b1.ToTable("CoinChanges", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CoinChangeId");
+                        });
+
+                    b.Navigation("Reason")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Games.Domain.GamePlans.GamePlan", b =>
                 {
                     b.OwnsOne("Games.Domain.ExplorerExperiences.XpAward", "BonusAward", b1 =>
@@ -601,6 +676,10 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
+
+                            b1.Property<int>("Coins")
+                                .HasColumnType("integer")
+                                .HasDefaultValue(0);
 
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
@@ -1008,6 +1087,10 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
 
+                            b1.Property<int>("Coins")
+                                .HasColumnType("integer")
+                                .HasDefaultValue(0);
+
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
 
@@ -1269,6 +1352,10 @@ namespace Games.Infrastructure.Persistence.Migrations
                             b1.Property<int>("Amount")
                                 .HasColumnType("integer");
 
+                            b1.Property<int>("Coins")
+                                .HasColumnType("integer")
+                                .HasDefaultValue(0);
+
                             b1.Property<int>("TotalAfter")
                                 .HasColumnType("integer");
 
@@ -1331,6 +1418,11 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Location")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.CoinAccounts.CoinAccount", b =>
+                {
+                    b.Navigation("Changes");
                 });
 
             modelBuilder.Entity("Games.Domain.GroupHunts.GroupHunt", b =>

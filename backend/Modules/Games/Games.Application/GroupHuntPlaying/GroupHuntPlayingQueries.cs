@@ -70,7 +70,7 @@ public sealed class GroupHuntPlayingQueries
                     hunt.Stations.Single(station => station.Number == found.Number).Photo,
                     found.FoundAt))
                 .ToList(),
-            award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter));
+            award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter, award.Coins));
     }
 
     private async Task<List<RunMemberDto>> ToMembersAsync(GroupHuntRun run, DateTime now)

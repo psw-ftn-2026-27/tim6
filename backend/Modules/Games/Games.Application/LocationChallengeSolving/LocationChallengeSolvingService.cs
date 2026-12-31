@@ -1,5 +1,6 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.CoinAccounts;
 using Games.Application.ExplorerExperiences;
 using Games.Application.GamePlanning;
 using Games.Application.LocationChallengeAttempts;
@@ -19,6 +20,7 @@ public sealed class LocationChallengeSolvingService
     private readonly ILocationChallengeAttemptRepository _attemptRepository;
     private readonly IChallengeProgressRepository _progressRepository;
     private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly CoinAccountLoader _accountLoader;
     private readonly LocationChallengeSolver _solver;
     private readonly ExperienceAwarding _experienceAwarding;
     private readonly ActivePlanSettlement _planSettlement;
@@ -29,6 +31,7 @@ public sealed class LocationChallengeSolvingService
         ILocationChallengeAttemptRepository attemptRepository,
         IChallengeProgressRepository progressRepository,
         ExplorerExperienceLoader experienceLoader,
+        CoinAccountLoader accountLoader,
         LocationChallengeSolver solver,
         ExperienceAwarding experienceAwarding,
         ActivePlanSettlement planSettlement,
@@ -38,6 +41,7 @@ public sealed class LocationChallengeSolvingService
         _attemptRepository = attemptRepository;
         _progressRepository = progressRepository;
         _experienceLoader = experienceLoader;
+        _accountLoader = accountLoader;
         _solver = solver;
         _experienceAwarding = experienceAwarding;
         _planSettlement = planSettlement;
@@ -83,8 +87,9 @@ public sealed class LocationChallengeSolvingService
                 _progressRepository.Add(progress);
             }
             var experience = await _experienceLoader.LoadOrStartAsync(explorerId);
-            _experienceAwarding.Award(progress, experience, challenge.Xp, true, completedAt);
-            endedPlanIds = await _planSettlement.SettleAfterSolvingAsync(progress, experience);
+            var account = await _accountLoader.LoadOrStartAsync(experience);
+            _experienceAwarding.Award(progress, experience, account, challenge.Name, challenge.Xp, true, completedAt);
+            endedPlanIds = await _planSettlement.SettleAfterSolvingAsync(progress, experience, account);
         }
         await _unitOfWork.SaveChangesAsync();
 

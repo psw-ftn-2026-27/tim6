@@ -1,10 +1,12 @@
 using Games.Application.ChallengeProgresses;
 using Games.Application.Challenges;
+using Games.Application.CoinAccounts;
 using Games.Application.ExplorerExperiences;
 using Games.Application.GroupHuntRuns;
 using Games.Application.GroupHunts;
 using Games.Domain.ChallengeProgresses;
 using Games.Domain.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GroupHuntRuns;
 using Shared.Domain.Exceptions;
@@ -17,6 +19,7 @@ public sealed class GroupHuntPlayingService
     private readonly IGroupHuntRepository _huntRepository;
     private readonly IChallengeProgressRepository _progressRepository;
     private readonly ExplorerExperienceLoader _experienceLoader;
+    private readonly CoinAccountLoader _accountLoader;
     private readonly GroupHuntPlay _play;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -25,6 +28,7 @@ public sealed class GroupHuntPlayingService
         IGroupHuntRepository huntRepository,
         IChallengeProgressRepository progressRepository,
         ExplorerExperienceLoader experienceLoader,
+        CoinAccountLoader accountLoader,
         GroupHuntPlay play,
         IUnitOfWork unitOfWork)
     {
@@ -32,13 +36,14 @@ public sealed class GroupHuntPlayingService
         _huntRepository = huntRepository;
         _progressRepository = progressRepository;
         _experienceLoader = experienceLoader;
+        _accountLoader = accountLoader;
         _play = play;
         _unitOfWork = unitOfWork;
     }
 
-    // "I'm here". The progress and experience of every member (at most six) are always loaded, so the
-    // service does not branch on whether the check-in completes the hunt; GroupHuntPlay decides (P9).
-    // The run, the progresses and the experiences are saved together.
+    // "I'm here". The progress, experience and coin account of every member (at most six) are always
+    // loaded, so the service does not branch on whether the check-in completes the hunt; GroupHuntPlay
+    // decides (P9). The run, the progresses, the experiences and the accounts are saved together.
     public async Task CheckInAsync(Guid runId, Guid touristId, LocationDto position)
     {
         var run = await _runRepository.GetByIdAsync(runId)
@@ -47,14 +52,17 @@ public sealed class GroupHuntPlayingService
             ?? throw new NotFoundException($"Group hunt {run.HuntId} does not exist.");
         var progresses = new List<ChallengeProgress>();
         var experiences = new List<ExplorerExperience>();
+        var accounts = new List<CoinAccount>();
         foreach (var memberId in run.Members)
         {
             progresses.Add(await LoadOrStartProgressAsync(hunt.Id, memberId));
-            experiences.Add(await _experienceLoader.LoadOrStartAsync(memberId));
+            var experience = await _experienceLoader.LoadOrStartAsync(memberId);
+            experiences.Add(experience);
+            accounts.Add(await _accountLoader.LoadOrStartAsync(experience));
         }
 
         var request = new CheckInRequest(touristId, new Location(position.Latitude, position.Longitude), DateTime.UtcNow);
-        _play.CheckIn(run, hunt, progresses, experiences, request, Random.Shared);
+        _play.CheckIn(run, hunt, progresses, experiences, accounts, request, Random.Shared);
         await _unitOfWork.SaveChangesAsync();
     }
 
