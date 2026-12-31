@@ -26,6 +26,8 @@ internal static class GroupHuntSeed
     // Published, retired, archived and deleted while a team played it, so it is not in All: the run of
     // that team points to a hunt that no longer exists, see GroupHuntRunSeed.
     public static readonly GroupHunt DeletedHarborForUpToThree;
+    // Played only by the run whose offer to stay a team one member accepted, see TeamOfferSeed.
+    public static readonly GroupHunt PublishedMillForUpToThree;
 
     static GroupHuntSeed()
     {
@@ -242,8 +244,24 @@ internal static class GroupHuntSeed
         DeletedHarborForUpToThree.Retire();
         DeletedHarborForUpToThree.Archive();
         DeletedHarborForUpToThree.Delete();
+
+        PublishedMillForUpToThree = new("Vodenica u grupi", "Potraga oko stare vodenice.", "Kod mosta", 2, 3, 60);
+        PublishedMillForUpToThree.PlaceAt(new Location(45.1400, 19.9900));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1403, 19.9906), 20,
+            "/api/shared/images/vodenica-stanica-1.jpg",
+            [new Clue("Točak.", null), new Clue("Brana.", null), new Clue("Žrvanj.", null)],
+            new Clue("Kod točka.", null)));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1407, 19.9912), 20,
+            "/api/shared/images/vodenica-stanica-2.jpg",
+            [new Clue("Vrba.", null), new Clue("Patka.", null), new Clue("Trska.", null)],
+            new Clue("Kod vrbe.", null)));
+        PublishedMillForUpToThree.AddStation(new StationContent(new Location(45.1411, 19.9918), 20,
+            "/api/shared/images/vodenica-stanica-3.jpg",
+            [new Clue("Ambar.", null), new Clue("Džak.", null), new Clue("Brašno.", null)],
+            new Clue("Kod ambara.", null)));
+        PublishedMillForUpToThree.Publish();
     }
 
     public static GroupHunt[] All => [DraftWithoutStationsOldTown, CompleteDraftFortress, DraftWithTwoStationsRiverside, PublishedCityCenter, RetiredParks, PublishedBridgeForUpToThree, PublishedDanubeParkWithoutWaitingRoom, RetiredRiverIslandForUpToThree, PublishedFortressGateForUpToFour, PublishedLakeForUpToThree, PublishedVineyardForUpToThree, PublishedTowerForThreeToFour,
-        PublishedOrchardForUpToThree];
+        PublishedOrchardForUpToThree, PublishedMillForUpToThree];
 }

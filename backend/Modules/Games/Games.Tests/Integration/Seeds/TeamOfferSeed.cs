@@ -18,6 +18,9 @@ internal static class TeamOfferSeed
     public static readonly TeamOffer OrchardOfferWithTeamOfFirstTwo;
     public static readonly Team OrchardTeamOfFirstTwo;
 
+    // The offer of the mill group, accepted only by its first member; the other two have no team together.
+    public static readonly TeamOffer MillOfferAcceptedByFirstMember;
+
     static TeamOfferSeed()
     {
         var run = GroupHuntRunSeed.LakeGroupWithOpenTeamOffer;
@@ -41,7 +44,12 @@ internal static class TeamOfferSeed
         former.Accept(OrchardOfferWithTeamOfFirstTwo, [], GroupHuntRunSeed.OrchardFirstMember, orchardCompletedAt);
         OrchardTeamOfFirstTwo = former.Accept(OrchardOfferWithTeamOfFirstTwo, [],
             GroupHuntRunSeed.OrchardSecondMember, orchardCompletedAt)!;
+
+        var millRun = GroupHuntRunSeed.MillGroupWithOfferAcceptedByOne;
+        MillOfferAcceptedByFirstMember = new(millRun, GroupHuntSeed.PublishedMillForUpToThree.Name);
+        MillOfferAcceptedByFirstMember.Accept(GroupHuntRunSeed.MillFirstMember, millRun.CompletedAt!.Value);
     }
 
-    public static TeamOffer[] All => [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam, OrchardOfferWithTeamOfFirstTwo];
+    public static TeamOffer[] All =>
+        [LakeOfferAcceptedByOneMember, VineyardOfferThatFormedATeam, OrchardOfferWithTeamOfFirstTwo, MillOfferAcceptedByFirstMember];
 }

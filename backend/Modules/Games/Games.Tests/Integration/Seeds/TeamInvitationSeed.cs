@@ -22,6 +22,9 @@ internal static class TeamInvitationSeed
     // Set off half an hour ago as HarborGroupOfDeletedHunt, on a hunt that was deleted afterwards.
     public static readonly TeamInvitation InvitationThatSetOffOnDeletedHunt;
 
+    // The inviter and one member go, so either last "Going" fills the largest group of three alone.
+    public static readonly TeamInvitation InvitationOfTeamOfFourOneAnswerFromFull;
+
     static TeamInvitationSeed()
     {
         // Temporary, like the waiting rooms: the active invitations are sent just before the test run, so
@@ -52,9 +55,14 @@ internal static class TeamInvitationSeed
         InvitationThatSetOffOnDeletedHunt.Accept(GroupHuntRunSeed.HarborInvitee, now.AddMinutes(-29));
         InvitationThatSetOffOnDeletedHunt.CheckDeparture([], true, now.AddMinutes(-29));
         InvitationThatSetOffOnDeletedHunt.RecordRun(GroupHuntRunSeed.HarborGroupOfDeletedHunt.Id);
+
+        InvitationOfTeamOfFourOneAnswerFromFull = new(TeamSeed.TeamOfFourTwoAnswersFromFull, vineyard,
+            TeamSeed.InviterTwoAnswersFromFull, now.AddMinutes(-2));
+        InvitationOfTeamOfFourOneAnswerFromFull.Accept(TeamSeed.InviteeWhoAcceptedInTeamOfFour, now.AddMinutes(-1));
     }
 
     public static TeamInvitation[] All =>
         [ActiveInvitationWithoutAnswers, InvitationOneAnswerFromSettingOff, InvitationOneDeclineFromEnding,
-        ExpiredInvitationWithEnoughAccepted, ActiveInvitationOfTeamOfTwo, InvitationThatSetOffOnDeletedHunt];
+        ExpiredInvitationWithEnoughAccepted, ActiveInvitationOfTeamOfTwo, InvitationThatSetOffOnDeletedHunt,
+        InvitationOfTeamOfFourOneAnswerFromFull];
 }

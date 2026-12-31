@@ -30,6 +30,10 @@ public sealed class TeamInvitation : AggregateRoot
     public TeamInvitationStatus Status { get; private set; }
     // The run the invitation set off as, or null while it has not (P7).
     public Guid? RunId { get; private set; }
+    // Raised with every change: an answer, setting off, ending, recording the run, a withdrawal and a
+    // cancellation. Of two requests that loaded the same invitation, only the first is saved, so two
+    // answers at the same moment can neither lose one nor set off twice.
+    public int Version { get; private set; }
 
     public DateTime ExpiresAt => SentAt + ValidFor;
 
@@ -112,6 +116,7 @@ public sealed class TeamInvitation : AggregateRoot
             return DepartureOutcome.Unchanged;
         }
 
+        Version++;
         if (!huntAcceptsPlayers || free.Count < MinGroupSize)
         {
             Status = TeamInvitationStatus.EndedWithoutDeparture;
@@ -129,6 +134,7 @@ public sealed class TeamInvitation : AggregateRoot
             throw new DomainException("A run is recorded only once, for an invitation that set off.");
         }
         RunId = runId;
+        Version++;
     }
 
     // P2: a member who leaves the team can't go, even after accepting and even as the inviter; the only
@@ -142,6 +148,7 @@ public sealed class TeamInvitation : AggregateRoot
         }
         _responses.RemoveAll(response => response.TouristId == touristId);
         _responses.Add(new InvitationResponse(touristId, false, now));
+        Version++;
     }
 
     // The team stopped existing, so its invitation ends without setting off.
@@ -150,6 +157,7 @@ public sealed class TeamInvitation : AggregateRoot
         if (Status == TeamInvitationStatus.Active)
         {
             Status = TeamInvitationStatus.EndedWithoutDeparture;
+            Version++;
         }
     }
 
@@ -177,5 +185,6 @@ public sealed class TeamInvitation : AggregateRoot
             throw new DomainException("The invitation has already been answered.");
         }
         _responses.Add(new InvitationResponse(touristId, isGoing, now));
+        Version++;
     }
 }

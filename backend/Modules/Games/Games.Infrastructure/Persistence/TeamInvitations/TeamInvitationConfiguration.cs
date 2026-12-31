@@ -19,6 +19,8 @@ internal static class TeamInvitationConfiguration
             .IsUnique()
             .HasFilter("\"Status\" = 'Active'");
         builder.Property(invitation => invitation.Status).HasConversion<string>().HasMaxLength(30);
+        // Of two requests that loaded the same invitation, only the first is saved.
+        builder.Property(invitation => invitation.Version).IsConcurrencyToken();
         builder.PrimitiveCollection(invitation => invitation.InvitedIds);
         builder.Ignore(invitation => invitation.ExpiresAt);
 

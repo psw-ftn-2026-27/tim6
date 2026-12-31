@@ -43,6 +43,10 @@ internal static class TeamSeed
     public static readonly Guid InviterInTeamOfTwo = Guid.Parse("00000000-0000-0000-0000-000000000651");
     public static readonly Guid InviteeInTeamOfTwo = Guid.Parse("00000000-0000-0000-0000-000000000652");
     public static readonly Guid FriendOfCityCenterSolver = Guid.Parse("00000000-0000-0000-0000-000000000661");
+    public static readonly Guid InviterTwoAnswersFromFull = Guid.Parse("00000000-0000-0000-0000-000000000671");
+    public static readonly Guid InviteeWhoAcceptedInTeamOfFour = Guid.Parse("00000000-0000-0000-0000-000000000672");
+    public static readonly Guid FirstLastInviteeInTeamOfFour = Guid.Parse("00000000-0000-0000-0000-000000000673");
+    public static readonly Guid SecondLastInviteeInTeamOfFour = Guid.Parse("00000000-0000-0000-0000-000000000674");
 
     public static readonly Team TeamWithoutInvitation = new(
         new TeamName("Team: Bez poziva"), [MemberWhoInvites, SecondMemberWithoutInvitation, ThirdMemberWithoutInvitation],
@@ -72,6 +76,12 @@ internal static class TeamSeed
         new TeamName("Team: Centar"), [ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup, FriendOfCityCenterSolver],
         FormedAt.AddDays(4));
 
+    // Larger than the largest group of its invitation, so either of its last two members fills it alone.
+    public static readonly Team TeamOfFourTwoAnswersFromFull = new(
+        new TeamName("Team: Četvoro"),
+        [InviterTwoAnswersFromFull, InviteeWhoAcceptedInTeamOfFour, FirstLastInviteeInTeamOfFour, SecondLastInviteeInTeamOfFour],
+        FormedAt.AddDays(4));
+
     public static readonly Team TeamThatSetOffOnDeletedHunt = new(
         new TeamName("Team: Luka"), [GroupHuntRunSeed.HarborInviter, GroupHuntRunSeed.HarborInvitee], FormedAt.AddDays(4));
 
@@ -79,5 +89,5 @@ internal static class TeamSeed
         [ExplorerAndSecondExplorer, ExplorerAndTwoLakeMembers, SecondExplorerAndLakeMember, DemoExplorerAndExplorer,
         TeamOfferSeed.VineyardTeamThatOneMemberLeft, TeamWithoutInvitation, TeamWithActiveInvitation, TeamOneAnswerFromSettingOff,
         TeamOneDeclineFromEnding, TeamWithExpiredInvitation, TeamOfTwoWithActiveInvitation, TeamOfCityCenterSolver,
-        TeamOfferSeed.OrchardTeamOfFirstTwo, TeamThatSetOffOnDeletedHunt];
+        TeamOfferSeed.OrchardTeamOfFirstTwo, TeamThatSetOffOnDeletedHunt, TeamOfFourTwoAnswersFromFull];
 }

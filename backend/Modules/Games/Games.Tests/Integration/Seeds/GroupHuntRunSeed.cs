@@ -86,6 +86,13 @@ internal static class GroupHuntRunSeed
     public static readonly Guid HarborInvitee = Guid.Parse("00000000-0000-0000-0000-000000000712");
     public static readonly GroupHuntRun HarborGroupOfDeletedHunt;
 
+    // The members of MillGroupWithOfferAcceptedByOne, a group that completed its hunt; only the first
+    // accepted the offer to stay a team, so the other two accepting at the same moment would each form one.
+    public static readonly Guid MillFirstMember = Guid.Parse("00000000-0000-0000-0000-000000000721");
+    public static readonly Guid MillSecondMember = Guid.Parse("00000000-0000-0000-0000-000000000722");
+    public static readonly Guid MillThirdMember = Guid.Parse("00000000-0000-0000-0000-000000000723");
+    public static readonly GroupHuntRun MillGroupWithOfferAcceptedByOne;
+
     static GroupHuntRunSeed()
     {
         // Temporary, like the waiting rooms: the arrival at the last station is half an hour ahead, so
@@ -204,11 +211,28 @@ internal static class GroupHuntRunSeed
 
         HarborGroupOfDeletedHunt = new(GroupHuntSeed.DeletedHarborForUpToThree, [HarborInviter, HarborInvitee],
             now.AddMinutes(-29), new Random(1));
+
+        var mill = GroupHuntSeed.PublishedMillForUpToThree;
+        MillGroupWithOfferAcceptedByOne = new(mill, [MillFirstMember, MillSecondMember, MillThirdMember],
+            now.AddHours(-1), new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[0].Location!, now.AddMinutes(-40)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[0].Location!, now.AddMinutes(-39)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[1].Location!, now.AddMinutes(-30)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[1].Location!, now.AddMinutes(-29)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillFirstMember,
+            mill.Stations[2].Location!, now.AddMinutes(19)), mill, new Random(1));
+        MillGroupWithOfferAcceptedByOne.CheckIn(new CheckInRequest(MillSecondMember,
+            mill.Stations[2].Location!, now.AddMinutes(20)), mill, new Random(1));
     }
 
     public static GroupHuntRun[] All =>
         [CityCenterGroupOfDemoExplorerAndExplorer, DanubeParkGroupWaitingAtLastStation, FortressGateGroupWaitingAtFirstStation,
         FortressGateGroupWaitingAtLastStation, CityCenterGroupThatCompletedTheHunt,
         LakeGroupWithOpenTeamOffer, VineyardGroupThatStayedATeam,
-        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo, HarborGroupOfDeletedHunt];
+        TowerGroupOfInviteeWhoPlaysAHunt, OrchardGroupWithTeamOfFirstTwo, HarborGroupOfDeletedHunt,
+        MillGroupWithOfferAcceptedByOne];
 }
