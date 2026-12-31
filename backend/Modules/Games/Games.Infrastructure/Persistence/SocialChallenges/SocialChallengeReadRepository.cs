@@ -55,6 +55,13 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
             .ToListAsync();
     }
 
+    public Task<int> SumPublishedXpAsync()
+    {
+        return _dbContext.SocialChallenges
+            .Where(challenge => challenge.Status == ChallengeStatus.Published)
+            .SumAsync(challenge => challenge.Xp);
+    }
+
     // Drafts included, so the administrator sees what is planned around a suggested spot.
     public Task<List<NearbyChallengeDto>> GetAroundAsync(Location location, double radiusInMeters)
     {

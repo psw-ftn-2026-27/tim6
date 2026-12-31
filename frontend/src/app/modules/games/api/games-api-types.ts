@@ -498,6 +498,61 @@ export interface MoveStationDto {
   direction: StationMoveDirection;
 }
 
+export interface StoryDetailsDto {
+  name: string;
+  xp: number;
+  releaseGapInDays: number;
+  finalText: string | null;
+}
+
+export interface StorySummaryDto {
+  id: string;
+  name: string;
+  status: ChallengeStatus;
+  episodeCount: number;
+}
+
+export interface EpisodeDto {
+  id: string;
+  number: number;
+  title: string | null;
+  storyPart: string | null;
+  location: LocationDto | null;
+  question: QuestionDto | null;
+  price: number | null;
+  missingParts: string[];
+  releaseDay: number;
+  releaseMoment: string | null;
+}
+
+export interface StoryDto {
+  id: string;
+  name: string;
+  xp: number;
+  releaseGapInDays: number;
+  finalText: string | null;
+  status: ChallengeStatus;
+  firstPublishedAt: string | null;
+  episodes: EpisodeDto[];
+  missingForPublishing: string[];
+  totalPrice: number;
+  availableCoins: number;
+}
+
+export interface EpisodeContentDto {
+  title: string | null;
+  storyPart: string | null;
+  location: LocationDto | null;
+  question: QuestionDto | null;
+  price: number | null;
+}
+
+export type EpisodeMoveDirection = 'Up' | 'Down';
+
+export interface MoveEpisodeDto {
+  direction: EpisodeMoveDirection;
+}
+
 export interface WaitingRoomHuntDto {
   id: string;
   name: string;

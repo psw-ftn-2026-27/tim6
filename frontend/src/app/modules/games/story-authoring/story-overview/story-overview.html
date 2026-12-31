@@ -1,0 +1,128 @@
+<section class="card stack">
+  <div class="header">
+    <h1>{{ story().name }}</h1>
+    <span
+      class="badge"
+      [class.badge--success]="story().status === 'Published'"
+      [class.badge--warning]="story().status === 'Retired'"
+      [class.badge--archived]="story().status === 'Archived'"
+    >
+      {{ story().status }}
+    </span>
+  </div>
+
+  <dl class="details">
+    <div>
+      <dt>XP</dt>
+      <dd>{{ story().xp }}</dd>
+    </div>
+    <div>
+      <dt>Days between episodes</dt>
+      <dd>{{ story().releaseGapInDays }}</dd>
+    </div>
+    @if (story().firstPublishedAt; as firstPublishedAt) {
+      <div>
+        <dt>First published</dt>
+        <dd>{{ firstPublishedAt | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div>
+    <span class="meta">Final text</span>
+    <p class="text">{{ story().finalText ?? 'Not set' }}</p>
+  </div>
+
+  @if (story().status !== 'Draft') {
+    <p class="meta">Only a draft can be changed.</p>
+  }
+
+  @if (confirmation(); as confirmation) {
+    <app-confirmation
+      [question]="confirmation.verb + ' “' + story().name + '”?'"
+      [consequence]="confirmation.consequence"
+      [confirmLabel]="confirmation.verb"
+      [pendingLabel]="confirmation.pendingLabel"
+      [irreversible]="confirmation.irreversible"
+      [pending]="pending()"
+      [error]="confirmationError()"
+      (cancelled)="cancelAction.emit()"
+      (confirmed)="confirmAction.emit(confirmation.action)"
+    />
+  } @else {
+    <div class="actions">
+      @switch (story().status) {
+        @case ('Draft') {
+          <button class="button" type="button" [disabled]="disabled()" (click)="editDetails.emit()">
+            Edit details
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="disabled()"
+            (click)="startAction.emit('delete')"
+          >
+            Delete
+          </button>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="disabled() || story().missingForPublishing.length > 0"
+            (click)="startAction.emit('publish')"
+          >
+            Publish
+          </button>
+        }
+        @case ('Published') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="disabled()"
+            (click)="startAction.emit('retire')"
+          >
+            Retire
+          </button>
+        }
+        @case ('Retired') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="disabled()"
+            (click)="startAction.emit('republish')"
+          >
+            Republish
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="disabled()"
+            (click)="startAction.emit('archive')"
+          >
+            Archive
+          </button>
+        }
+        @case ('Archived') {
+          <button
+            class="button"
+            type="button"
+            [disabled]="disabled()"
+            (click)="startAction.emit('delete')"
+          >
+            Delete
+          </button>
+        }
+      }
+    </div>
+
+    @if (story().status === 'Draft' && story().missingForPublishing.length > 0) {
+      <div class="meta">
+        Before the story can be published:
+        <ul class="missing">
+          @for (sentence of story().missingForPublishing; track $index) {
+            <li>{{ sentence }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</section>

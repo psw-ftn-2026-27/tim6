@@ -116,6 +116,13 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
             .FirstOrDefaultAsync();
     }
 
+    public Task<int> SumPublishedXpAsync()
+    {
+        return _dbContext.GroupHunts
+            .Where(hunt => hunt.Status == ChallengeStatus.Published)
+            .SumAsync(hunt => hunt.Xp);
+    }
+
     private static StationDto ToStationDto(Station station)
     {
         return new StationDto(

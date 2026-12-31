@@ -13,6 +13,7 @@ using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 using Games.Domain.SpotBankEntries;
 using Games.Domain.SpotSuggestions;
+using Games.Domain.Stories;
 using Games.Infrastructure.Persistence.ChallengeProgresses;
 using Games.Infrastructure.Persistence.CoinAccounts;
 using Games.Infrastructure.Persistence.ExplorerExperiences;
@@ -27,6 +28,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
+using Games.Infrastructure.Persistence.Stories;
 using Microsoft.EntityFrameworkCore;
 
 namespace Games.Infrastructure.Persistence;
@@ -49,6 +51,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<HuntWaitingRoom> HuntWaitingRooms => Set<HuntWaitingRoom>();
     public DbSet<GroupHuntRun> GroupHuntRuns => Set<GroupHuntRun>();
     public DbSet<CoinAccount> CoinAccounts => Set<CoinAccount>();
+    public DbSet<Story> Stories => Set<Story>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -67,5 +70,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureHuntWaitingRooms();
         builder.ConfigureGroupHuntRuns();
         builder.ConfigureCoinAccounts();
+        builder.ConfigureStories();
     }
 }

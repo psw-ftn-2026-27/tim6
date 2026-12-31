@@ -33,6 +33,10 @@ using Games.Application.SpotBankEntries;
 using Games.Application.SpotSuggesting;
 using Games.Application.SpotSuggestionReviewing;
 using Games.Application.SpotSuggestions;
+using Games.Application.Stories;
+using Games.Application.StoryAuthoring;
+using Games.Application.StoryEpisodeAuthoring;
+using Games.Application.StoryPublishing;
 using Games.Contracts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
@@ -56,6 +60,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Games.Infrastructure.Persistence.SpotBankEntries;
 using Games.Infrastructure.Persistence.SpotSuggestions;
+using Games.Infrastructure.Persistence.Stories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -98,6 +103,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IGroupHuntRunReadRepository, GroupHuntRunReadRepository>();
         services.AddScoped<ICoinAccountRepository, CoinAccountRepository>();
         services.AddScoped<ICoinAccountReadRepository, CoinAccountReadRepository>();
+        services.AddScoped<IStoryRepository, StoryRepository>();
+        services.AddScoped<IStoryReadRepository, StoryReadRepository>();
 
         services.AddScoped<SocialChallengeAuthoringService>();
         services.AddScoped<SocialChallengeAuthoringQueries>();
@@ -147,6 +154,10 @@ public static class GamesModuleExtensions
         services.AddScoped<GroupHuntPlay>();
         services.AddScoped<GroupHuntPlayingService>();
         services.AddScoped<GroupHuntPlayingQueries>();
+        services.AddScoped<StoryAuthoringService>();
+        services.AddScoped<StoryAuthoringQueries>();
+        services.AddScoped<StoryEpisodeAuthoringService>();
+        services.AddScoped<StoryPublishingService>();
         services.AddScoped<IGamesApi, GamesApi>();
 
         services.AddGamesNotificationTypes();

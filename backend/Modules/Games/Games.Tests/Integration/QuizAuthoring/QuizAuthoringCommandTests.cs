@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.QuizAuthoring;
+using Games.Application.Quizzes;
 using Games.Domain.Challenges;
 using Games.Domain.Quizzes;
 using Games.Infrastructure.Persistence;

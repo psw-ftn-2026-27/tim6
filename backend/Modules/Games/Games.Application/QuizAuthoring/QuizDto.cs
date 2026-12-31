@@ -1,4 +1,5 @@
 using Games.Application.Challenges;
+using Games.Application.Quizzes;
 using Games.Domain.Challenges;
 
 namespace Games.Application.QuizAuthoring;
