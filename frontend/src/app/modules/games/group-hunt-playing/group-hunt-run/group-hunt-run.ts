@@ -117,6 +117,11 @@ export class GroupHuntRun {
     );
   });
 
+  // How long the explorer's own arrival still waits for another member, or null while they do not wait.
+  protected readonly myWaitingSecondsLeft = computed(
+    () => this.run()?.members.find((member) => member.id === this.myId())?.waitingSecondsLeft ?? null,
+  );
+
   protected readonly checkingIn = signal(false);
   // A failed arrival belongs to the station it was sent at; once the group moves on, it is not shown.
   private readonly checkInFailure = signal<{ message: string; station: number } | null>(null);
@@ -133,6 +138,10 @@ export class GroupHuntRun {
     this.intervalId = setInterval(() => this.check(), 10_000);
     // Leaving the page stops the check.
     inject(DestroyRef).onDestroy(() => this.stopChecking());
+  }
+
+  protected minutesLeft(seconds: number): number {
+    return Math.ceil(seconds / 60);
   }
 
   // The duration as hours, minutes and seconds, computed from the two moments so that a hunt longer
