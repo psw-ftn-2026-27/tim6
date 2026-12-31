@@ -1,5 +1,6 @@
 using Payment.Application.Carts;
 using Payment.Application.Coupons;
+using Payment.Application.Discounts;
 using Payment.Application.GiftCards;
 using Payment.Application.Products;
 using Payment.Application.Wallets;
@@ -16,6 +17,7 @@ public sealed class CartQueries
     private readonly ICartRepository _cartRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IProductRepository _productRepository;
+    private readonly IDiscountRepository _discountRepository;
     private readonly ICouponRepository _couponRepository;
     private readonly IGiftCardRepository _giftCardRepository;
     private readonly CartCheckout _cartCheckout;
@@ -24,6 +26,7 @@ public sealed class CartQueries
         ICartRepository cartRepository,
         IWalletRepository walletRepository,
         IProductRepository productRepository,
+        IDiscountRepository discountRepository,
         ICouponRepository couponRepository,
         IGiftCardRepository giftCardRepository,
         CartCheckout cartCheckout)
@@ -31,6 +34,7 @@ public sealed class CartQueries
         _cartRepository = cartRepository;
         _walletRepository = walletRepository;
         _productRepository = productRepository;
+        _discountRepository = discountRepository;
         _couponRepository = couponRepository;
         _giftCardRepository = giftCardRepository;
         _cartCheckout = cartCheckout;
@@ -48,9 +52,10 @@ public sealed class CartQueries
         }
 
         var products = await _productRepository.GetByEntityIdsAsync(cart.Items.Select(item => item.EntityId).ToList());
+        var discounts = await _discountRepository.GetByAnyProductAsync(products.Select(product => product.Id).ToList());
         var coupon = await GetCouponAsync(couponCode);
         var giftCard = await GetGiftCardAsync(giftCardId);
-        var cartPrice = _cartCheckout.CalculatePrice(cart, products, coupon, giftCard, DateTime.UtcNow);
+        var cartPrice = _cartCheckout.CalculatePrice(cart, products, discounts, coupon, giftCard, DateTime.UtcNow);
         return ToDto(cart, products, walletBalance, cartPrice);
     }
 
@@ -68,15 +73,17 @@ public sealed class CartQueries
                 item.Name,
                 cartItem.PriceWhenAdded,
                 item.OriginalPrice,
-                cartItem.IsPriceChanged,
+                item.OriginalPrice != cartItem.PriceWhenAdded,
                 products.Any(product => product.EntityId == item.EntityId && product.IsInOffer),
                 item.CouponDiscount,
-                item.PriceAfterCoupon);
+                item.PriceAfterCoupon,
+                item.TierPercentage,
+                item.RemainingSeats);
         }).ToList();
 
         return new CartDto(
             items,
-            cart.TotalPrice(),
+            cartPrice.Items.Sum(item => item.OriginalPrice),
             walletBalance,
             cartPrice.TotalAfterCoupon,
             cartPrice.GiftCardCoverage,

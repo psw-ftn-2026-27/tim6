@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import {
   ImageUpload,
   ImageUploadError,
@@ -11,11 +12,12 @@ import {
 import { ImageUploading } from '../../../../shared/image-uploading/image-uploading';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { StoryReferenceOptionsDto, StoryReferenceType } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { StoryAuthoring } from '../story-authoring';
 
 @Component({
   host: { '(window:pagehide)': 'onPageHide()' },
-  imports: [FormField, ImageUpload],
+  imports: [FormField, ImageUpload, SocialMenu],
   selector: 'app-create-story',
   styleUrl: './create-story.scss',
   templateUrl: './create-story.html',
@@ -24,6 +26,7 @@ export class CreateStory {
   private readonly storyAuthoring = inject(StoryAuthoring);
   private readonly imageUploading = inject(ImageUploading);
   private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
 
   protected readonly options = httpResource<StoryReferenceOptionsDto>(
     () => '/api/social/stories/reference-options',

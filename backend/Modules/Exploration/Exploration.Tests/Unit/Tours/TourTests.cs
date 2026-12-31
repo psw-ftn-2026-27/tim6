@@ -1,3 +1,4 @@
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using FluentAssertions;
 using Shared.Domain.Exceptions;
@@ -47,6 +48,15 @@ public class TourTests
         tour.Status.Should().Be(TourStatus.Draft);
         tour.PublishedAt.Should().BeNull();
         tour.TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Tour_cannot_come_from_both_a_questionnaire_and_a_demand_zone()
+    {
+        var creation = () => new Tour(WellKnownUsers.Explorer, "Stari grad", "Opis ture.", TourDifficulty.Easy, ["istorija"],
+            new RecommendedGroupSize(2, 6), Guid.NewGuid(), new DemandZone(new Location(45.2480, 19.8530)));
+
+        creation.Should().Throw<DomainException>();
     }
 
     [Theory]

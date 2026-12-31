@@ -1,3 +1,4 @@
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using Shared.Tests;
 
@@ -9,6 +10,7 @@ internal static class TourSeed
     public static readonly Tour CityStroll = new(WellKnownUsers.Explorer, "Šetnja centrom", "Kratak opis gradske šetnje.", TourDifficulty.Moderate, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour SecondExplorersTrail = new(WellKnownUsers.SecondExplorer, "Tuđa staza", "Kratak opis staze drugog autora.", TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(2, 6));
     public static readonly Tour DraftFortressViewsFromFortressToursWishes = new(WellKnownUsers.Explorer, "Vidikovci tvrđave", "Kratak opis ture po vidikovcima tvrđave.", TourDifficulty.Moderate, ["tvrđava", "istorija", "pogled"], new RecommendedGroupSize(2, 6), QuestionnaireSeed.ClosedFortressToursWishesWithFiveAnswers.Id);
+    public static readonly Tour DraftOldTownFromNoviSadCenterZone = new(WellKnownUsers.Explorer, "Stari grad", "Kratak opis ture po starom gradu.", TourDifficulty.Easy, ["istorija"], new RecommendedGroupSize(2, 6), null, new DemandZone(new Location(45.2480, 19.8530)));
     public static readonly Tour PublishableRiverside;
     public static readonly Tour PublishedVineyards;
     public static readonly Tour PublishedMonasteries;
@@ -17,6 +19,7 @@ internal static class TourSeed
     public static readonly Tour PublishedPalicWithoutPreview;
     public static readonly Tour PublishedKovilMissingFromOffer;
     public static readonly Tour PublishedForestTrailWithUntrimmedTag;
+    public static readonly Tour PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone;
 
     static TourSeed()
     {
@@ -70,7 +73,13 @@ internal static class TourSeed
         PublishedForestTrailWithUntrimmedTag.AddKeyPoint("Izletište Stražilovo", "Polazna tačka staze, kod planinarskog doma.", "/api/shared/images/strazilovo.jpg", null, new Location(45.1660, 19.9030), true, new TourLength(0));
         PublishedForestTrailWithUntrimmedTag.AddKeyPoint("Brankov grob", "Kraj staze, na vrhu brda.", "/api/shared/images/brankov-grob.jpg", null, new Location(45.1600, 19.9100), false, new TourLength(1.9));
         PublishedForestTrailWithUntrimmedTag.Publish(new TourPrice(false, 250));
+
+        PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone = new(WellKnownUsers.Explorer, "Stari grad uz Dunav", "Tura vodi od Dunavske ulice kroz stari deo Novog Sada do keja, uz priču o zanatlijama i trgovcima koji su gradili ovaj deo grada.", TourDifficulty.Easy, ["istorija", "grad"], new RecommendedGroupSize(2, 8));
+        PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone.AddTransportTime(TransportMode.Walking, 60);
+        PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone.AddKeyPoint("Dunavska ulica", "Polazna tačka ture, na kraju Dunavske ulice.", "/api/shared/images/dunavska-ulica.jpg", null, new Location(45.25224, 19.85955), true, new TourLength(0));
+        PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone.AddKeyPoint("Kej", "Kraj ture, na keju uz Dunav.", "/api/shared/images/kej.jpg", null, new Location(45.2390, 19.8590), false, new TourLength(1.6));
+        PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone.Publish(new TourPrice(true, null));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, DraftFortressViewsFromFortressToursWishes, DraftOldTownFromNoviSadCenterZone, PublishableRiverside, PublishedVineyards, PublishedMonasteries, ArchivedSalashes, PublishedFortressUndergroundWithPreview, PublishedPalicWithoutPreview, PublishedKovilMissingFromOffer, PublishedForestTrailWithUntrimmedTag, PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone];
 }

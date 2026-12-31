@@ -24,25 +24,42 @@ internal sealed class DiscountReadRepository : IDiscountReadRepository
             .ThenBy(discount => discount.Id);
 
         var totalCount = await owned.CountAsync();
-        var items = await owned
+        // Nested JSON collections lose their order when projected in a query over many rows,
+        // so the tiers are read as stored and mapped to DTOs after the query.
+        var discounts = await owned
+            .AsNoTracking()
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(discount => new DiscountDto(
+            .Select(discount => new
+            {
                 discount.Id,
-                _dbContext.Products
+                Products = _dbContext.Products
                     .Where(product => discount.ProductIds.Contains(product.Id))
                     .OrderBy(product => product.Name)
                     .Select(product => new ProductDto(product.Id, product.EntityId, product.Name, product.Price))
                     .ToList(),
                 discount.Percentage,
+                discount.Tiers,
                 discount.Period.Start,
                 discount.Period.End,
-                discount.IsEndedEarly || discount.Period.End < today
+                Status = discount.IsEndedEarly || discount.Period.End < today
                     ? DiscountStatus.Ended
                     : today < discount.Period.Start
                         ? DiscountStatus.Scheduled
-                        : DiscountStatus.Active))
+                        : DiscountStatus.Active
+            })
             .ToListAsync();
+
+        var items = discounts
+            .Select(discount => new DiscountDto(
+                discount.Id,
+                discount.Products,
+                discount.Percentage,
+                DiscountTiersDto.From(discount.Tiers),
+                discount.Start,
+                discount.End,
+                discount.Status))
+            .ToList();
 
         return new PageResult<DiscountDto>(items, totalCount);
     }

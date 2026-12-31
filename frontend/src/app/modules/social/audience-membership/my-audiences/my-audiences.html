@@ -1,5 +1,7 @@
+<app-social-menu topic="audience" page="followed-authors" [user]="auth.user()" />
+
 <div class="stack">
-  <h1>My audiences</h1>
+  <h1>Authors I follow</h1>
   <p class="meta">Follow the authors whose tours you enjoyed.</p>
 
   <!-- Always on the page, so a screen reader announces the message when it appears. -->
@@ -28,6 +30,10 @@
           <p>
             Join the audience of {{ offer.authorEmail ?? offer.authorId }} and be the first to hear
             about new tours.
+          </p>
+          <p class="meta">
+            The author will see your email, which of their tours you completed, and how many members
+            read an announcement and then took the tour.
           </p>
           <div class="actions">
             <button

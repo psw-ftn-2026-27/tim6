@@ -1,6 +1,7 @@
 using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using FluentAssertions;
+using Shared.Domain.Exceptions;
 using Xunit;
 
 namespace Exploration.Tests.Unit.LocationSearches;
@@ -19,6 +20,13 @@ public class DemandAnalyzerTests
 
     private static LocationSearch CreateSearch(List<TourDifficulty> difficulties, List<string> tags, PriceRange priceRange) =>
         new(NoviSad, new SearchRadius(1), new SearchFilters(difficulties, tags, priceRange), 0);
+
+    private static PublishedKeyPoint Visible(Location location) => new(location, true);
+
+    private static PublishedKeyPoint Hidden(Location location) => new(location, false);
+
+    private static DateTime MomentInPeriod(int hoursAfterStart) =>
+        PeriodIncludingToday.StartsAt.AddHours(hoursAfterStart);
 
     [Theory]
     [InlineData(9, 0, false)]
@@ -96,5 +104,90 @@ public class DemandAnalyzerTests
         details.Weeks.Select(week => week.WeekStart).Should().Equal(period.Weeks());
         details.Weeks[^1].SearchCount.Should().Be(2);
         details.Weeks.SkipLast(1).Should().OnlyContain(week => week.SearchCount == 0);
+    }
+
+    [Fact]
+    public void Zone_is_covered_by_a_tour_published_in_the_period_with_a_key_point_in_the_zone()
+    {
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade), Visible(NoviSad)]);
+
+        var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
+
+        zones.Should().Contain(new DemandZone(NoviSad));
+    }
+
+    [Fact]
+    public void Key_point_hidden_until_purchase_does_not_cover_its_zone()
+    {
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade), Hidden(NoviSad)]);
+
+        var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
+
+        zones.Should().NotContain(new DemandZone(NoviSad));
+    }
+
+    [Fact]
+    public void Tour_published_before_the_period_covers_no_zone()
+    {
+        var tour = new TourPublication(PeriodIncludingToday.StartsAt.AddTicks(-1), [Visible(NoviSad)]);
+
+        var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
+
+        zones.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Tour_with_key_points_outside_the_zone_does_not_cover_it()
+    {
+        var tour = new TourPublication(MomentInPeriod(1), [Visible(Belgrade)]);
+
+        var zones = _analyzer.FindCoveredZones([tour], PeriodIncludingToday);
+
+        zones.Should().NotContain(new DemandZone(NoviSad));
+    }
+
+    [Fact]
+    public void Searches_before_and_after_are_counted_from_the_earliest_publication_in_the_period()
+    {
+        var tours = new List<TourPublication>
+        {
+            new(MomentInPeriod(30), [Visible(NoviSad)]),
+            new(MomentInPeriod(10), [Visible(NoviSad)]),
+            new(PeriodIncludingToday.StartsAt.AddHours(-1), [Visible(NoviSad)])
+        };
+        var searches = new List<SearchMoment>
+        {
+            new(NoviSad, MomentInPeriod(5)),
+            new(NoviSad, MomentInPeriod(20)),
+            new(NoviSad, MomentInPeriod(40))
+        };
+
+        var coverage = _analyzer.DescribeCoverage(new DemandZone(NoviSad), tours, searches, PeriodIncludingToday);
+
+        coverage.FirstPublishedAt.Should().Be(MomentInPeriod(10));
+        coverage.SearchCountBefore.Should().Be(1);
+        coverage.SearchCountAfter.Should().Be(2);
+    }
+
+    [Fact]
+    public void Search_at_the_moment_of_publication_counts_as_after()
+    {
+        var tour = new TourPublication(MomentInPeriod(10), [Visible(NoviSad)]);
+        var search = new SearchMoment(NoviSad, MomentInPeriod(10));
+
+        var coverage = _analyzer.DescribeCoverage(new DemandZone(NoviSad), [tour], [search], PeriodIncludingToday);
+
+        coverage.SearchCountBefore.Should().Be(0);
+        coverage.SearchCountAfter.Should().Be(1);
+    }
+
+    [Fact]
+    public void Coverage_of_a_zone_without_a_publication_in_the_period_is_rejected()
+    {
+        var tour = new TourPublication(MomentInPeriod(10), [Visible(Belgrade)]);
+
+        var describe = () => _analyzer.DescribeCoverage(new DemandZone(NoviSad), [tour], [], PeriodIncludingToday);
+
+        describe.Should().Throw<DomainException>();
     }
 }

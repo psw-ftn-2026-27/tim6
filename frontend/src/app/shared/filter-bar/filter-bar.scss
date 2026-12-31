@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+// A fieldset disables all its controls at once; its default frame is removed. The button is
+// level with the fields rather than with their labels.
+.filter-bar {
+  align-items: flex-end;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.filter-bar .field {
+  max-width: 100%;
+}
+
+.filter-bar input:disabled,
+.filter-bar select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

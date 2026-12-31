@@ -1,6 +1,10 @@
 <article class="card stack">
   <div class="card-heading">
-    <strong>-{{ discount().percentage }}%</strong>
+    @if (discount().tiers; as tiers) {
+      <app-discount-tiers [tiers]="tiers" />
+    } @else {
+      <strong>-{{ discount().percentage }}%</strong>
+    }
     <span
       class="badge"
       [class.badge--accent]="discount().status === 'Scheduled'"

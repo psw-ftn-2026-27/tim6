@@ -8,6 +8,8 @@ internal static class GiftCardSeed
     public static readonly GiftCard ExpiredCardReceivedByDemoExplorer;
     public static readonly GiftCard RedeemedCardReceivedByDemoExplorer;
     public static readonly GiftCard ValidCardReceivedByReturningBuyer;
+    public static readonly GiftCard ValidCardReceivedByJoinedFriend;
+    public static readonly GiftCard ValidCardReceivedByInvitedFriend;
 
     static GiftCardSeed()
     {
@@ -36,6 +38,18 @@ internal static class GiftCardSeed
             250,
             "Srećan put!",
             DateTime.UtcNow.AddDays(-1));
+        ValidCardReceivedByJoinedFriend = new GiftCard(
+            WalletSeed.GroupOrganizer,
+            WalletSeed.JoinedFriend,
+            150,
+            "Vidimo se na turi!",
+            DateTime.UtcNow.AddDays(-1));
+        ValidCardReceivedByInvitedFriend = new GiftCard(
+            WalletSeed.GroupOrganizer,
+            WalletSeed.InvitedFriend,
+            50,
+            "Vidimo se na turi!",
+            DateTime.UtcNow.AddDays(-1));
     }
 
     public static GiftCard[] All =>
@@ -43,6 +57,8 @@ internal static class GiftCardSeed
         ValidCardSentByDemoExplorer,
         ExpiredCardReceivedByDemoExplorer,
         RedeemedCardReceivedByDemoExplorer,
-        ValidCardReceivedByReturningBuyer
+        ValidCardReceivedByReturningBuyer,
+        ValidCardReceivedByJoinedFriend,
+        ValidCardReceivedByInvitedFriend
     ];
 }

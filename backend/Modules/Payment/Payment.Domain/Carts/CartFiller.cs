@@ -25,7 +25,7 @@ public sealed class CartFiller
 
         var activeDiscount = productDiscounts
             .FirstOrDefault(discount => discount.StatusOn(today) == DiscountStatus.Active);
-        var price = activeDiscount?.PriceFor(product.Price) ?? product.Price;
+        var price = activeDiscount?.PriceFor(product.Id, product.Price) ?? product.Price;
 
         cart.AddItem(product.EntityId, product.Name, price);
     }

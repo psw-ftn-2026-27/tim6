@@ -13,6 +13,7 @@ namespace Exploration.Tests.Integration.DemandInsight;
 public class DemandInsightQueryTests : BaseIntegrationTest
 {
     private const string NoviSadBounds = "south=45.20&west=19.80&north=45.30&east=19.95";
+    private const string SalashesBounds = "south=45.28&west=19.74&north=45.32&east=19.80";
 
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
     private static readonly string PeriodAroundToday = $"from={Today.AddDays(-14):yyyy-MM-dd}&to={Today.AddDays(1):yyyy-MM-dd}";
@@ -46,7 +47,7 @@ public class DemandInsightQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Search_inside_the_circle_near_its_edge_counts_in_the_area_demand()
+    public async Task Search_just_inside_the_northern_edge_of_the_area_circle_counts_in_the_area_demand()
     {
         var area = new DemandArea(new Location(45.2300, 19.9000), new SearchRadius(1));
         var searchesInArea = LocationSearchSeed.All.Where(search => area.Contains(search.Center)).ToList();
@@ -71,6 +72,68 @@ public class DemandInsightQueryTests : BaseIntegrationTest
 
         details!.Summary.SearchCount.Should().Be(searchesInZone.Count);
         details.Weeks.Sum(week => week.SearchCount).Should().Be(searchesInZone.Count);
+    }
+
+    [Fact]
+    public async Task Tour_suggestion_for_a_period_including_today_takes_the_most_requested_difficulty_and_tags_in_the_zone()
+    {
+        var zone = new DemandZone(LocationSearchSeed.FirstSearchInNoviSadCenterZone.Center);
+        var searchesInZone = LocationSearchSeed.All.Where(search => new DemandZone(search.Center) == zone).ToList();
+        var mostRequestedDifficulty = searchesInZone
+            .SelectMany(search => search.Filters.Difficulties)
+            .GroupBy(difficulty => difficulty)
+            .MaxBy(group => group.Count())!.Key;
+        var mostRequestedTag = searchesInZone
+            .SelectMany(search => search.Filters.Tags)
+            .GroupBy(tag => tag)
+            .MaxBy(group => group.Count())!.Key;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestion = await client.GetFromJsonAsync<DemandTourSuggestionDto>(
+            $"/api/exploration/demand/zones/{zone.Row}/{zone.Column}/tour-suggestion?{PeriodAroundToday}", JsonOptions);
+
+        suggestion!.Difficulty.Should().Be(mostRequestedDifficulty);
+        suggestion.Tags.First().Should().Be(mostRequestedTag);
+    }
+
+    [Fact]
+    public async Task Tour_suggestion_for_a_period_that_ended_yesterday_is_empty()
+    {
+        var zone = new DemandZone(LocationSearchSeed.FirstSearchInNoviSadCenterZone.Center);
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestion = await client.GetFromJsonAsync<DemandTourSuggestionDto>(
+            $"/api/exploration/demand/zones/{zone.Row}/{zone.Column}/tour-suggestion?{PeriodEndedYesterday}", JsonOptions);
+
+        suggestion!.Difficulty.Should().BeNull();
+        suggestion.Tags.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Tour_published_in_the_period_and_then_archived_still_covers_its_zone()
+    {
+        var salashZone = new DemandZone(TourSeed.ArchivedSalashes.KeyPoints[0].Location);
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var zones = await client.GetFromJsonAsync<List<DemandZoneDto>>(
+            $"/api/exploration/demand/zones/covered?{PeriodAroundToday}&{SalashesBounds}", JsonOptions);
+
+        zones!.Select(zone => (zone.Row, zone.Column)).Should().Contain((salashZone.Row, salashZone.Column));
+    }
+
+    [Fact]
+    public async Task Tour_with_a_key_point_near_the_corner_of_the_zone_counts_in_the_zone_coverage()
+    {
+        var tour = TourSeed.PublishedOldTownWithKeyPointNearNorthEastCornerOfNoviSadCenterZone;
+        var zone = new DemandZone(tour.KeyPoints[0].Location);
+        var searchesInZone = LocationSearchSeed.All.Count(search => new DemandZone(search.Center) == zone);
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var coverage = await client.GetFromJsonAsync<ZoneCoverageDto>(
+            $"/api/exploration/demand/zones/{zone.Row}/{zone.Column}/coverage?{PeriodAroundToday}", JsonOptions);
+
+        coverage!.FirstPublishedAt.Should().BeCloseTo(tour.PublishedAt!.Value, TimeSpan.FromMilliseconds(1));
+        (coverage.SearchCountBefore + coverage.SearchCountAfter).Should().Be(searchesInZone);
     }
 
     [Theory]
@@ -99,6 +162,9 @@ public class DemandInsightQueryTests : BaseIntegrationTest
     {
         $"/api/exploration/demand/zones?{PeriodAroundToday}&{NoviSadBounds}",
         $"/api/exploration/demand/area?latitude=45.2300&longitude=19.9000&radiusKilometers=1&{PeriodAroundToday}",
-        $"/api/exploration/demand/zones/5022/1551?{PeriodAroundToday}"
+        $"/api/exploration/demand/zones/5022/1551?{PeriodAroundToday}",
+        $"/api/exploration/demand/zones/5022/1551/tour-suggestion?{PeriodAroundToday}",
+        $"/api/exploration/demand/zones/covered?{PeriodAroundToday}&{NoviSadBounds}",
+        $"/api/exploration/demand/zones/5022/1551/coverage?{PeriodAroundToday}"
     };
 }

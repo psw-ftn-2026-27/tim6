@@ -59,17 +59,44 @@
                 } @else {
                   {{ product.price }} EC
                 }
+                @if (product.groupPrices.length > 0) {
+                  <p class="group-price">
+                    <button
+                      class="button"
+                      type="button"
+                      [attr.aria-expanded]="openGroupPrices().includes(product.id)"
+                      (click)="toggleGroupPrices(product.id)"
+                    >
+                      Grupna cena
+                    </button>
+                  </p>
+                  @if (openGroupPrices().includes(product.id)) {
+                    <ul class="group-price">
+                      @for (price of product.groupPrices; track price.minParticipants) {
+                        <li>
+                          Od {{ price.minParticipants }} učesnika: {{ price.pricePerPerson }} EC po
+                          osobi
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
               </td>
               @if (isExplorer()) {
                 <td>
-                  <button
-                    class="button"
-                    type="button"
-                    [disabled]="pending()"
-                    (click)="addToCart(product)"
-                  >
-                    Dodaj u korpu
-                  </button>
+                  <div class="actions">
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="addToCart(product)"
+                    >
+                      Dodaj u korpu
+                    </button>
+                    <a class="button" [routerLink]="['/payment/group-purchases/new', product.id]">
+                      Zajednička kupovina
+                    </a>
+                  </div>
                   @if (addOutcome(); as outcome) {
                     @if (outcome.productId === product.id) {
                       <p [class.meta]="outcome.added" [class.error]="!outcome.added">

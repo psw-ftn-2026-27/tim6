@@ -6,12 +6,17 @@ namespace Payment.Domain.Discounts;
 public sealed class Discount : AggregateRoot
 {
     public Guid OwnerId { get; private init; }
-    public int Percentage { get; private set; }
+    // A discount has either one percentage or tiers; the other one is null.
+    public int? Percentage { get; private set; }
+    public DiscountTiers? Tiers { get; private set; }
     public DiscountPeriod Period { get; private set; } = null!;
     public bool IsEndedEarly { get; private set; }
 
     private List<Guid> _productIds = [];
     public IReadOnlyList<Guid> ProductIds => _productIds.AsReadOnly();
+
+    private readonly List<TakenSeat> _takenSeats = [];
+    public IReadOnlyList<TakenSeat> TakenSeats => _takenSeats;
 
     private Discount() { }
 
@@ -23,7 +28,18 @@ public sealed class Discount : AggregateRoot
         DateOnly today) : base(Guid.NewGuid())
     {
         OwnerId = ownerId;
-        SetTerms(productIds, percentage, period, today);
+        SetTerms(productIds, percentage, null, period, today);
+    }
+
+    public Discount(
+        Guid ownerId,
+        IReadOnlyCollection<Guid> productIds,
+        DiscountTiers tiers,
+        DiscountPeriod period,
+        DateOnly today) : base(Guid.NewGuid())
+    {
+        OwnerId = ownerId;
+        SetTerms(productIds, null, tiers, period, today);
     }
 
     public void Change(
@@ -33,7 +49,17 @@ public sealed class Discount : AggregateRoot
         DateOnly today)
     {
         EnsureIsScheduled(today);
-        SetTerms(productIds, percentage, period, today);
+        SetTerms(productIds, percentage, null, period, today);
+    }
+
+    public void Change(
+        IReadOnlyCollection<Guid> productIds,
+        DiscountTiers tiers,
+        DiscountPeriod period,
+        DateOnly today)
+    {
+        EnsureIsScheduled(today);
+        SetTerms(productIds, null, tiers, period, today);
     }
 
     public void EnsureCanBeDeleted(DateOnly today)
@@ -61,9 +87,28 @@ public sealed class Discount : AggregateRoot
     }
 
     // The only place that computes a discounted price; rounded down.
-    public int PriceFor(int regularPrice)
+    // A tiered discount uses the tier valid for the product at this moment.
+    public int PriceFor(Guid productId, int regularPrice)
     {
-        return regularPrice * (100 - Percentage) / 100;
+        var percentage = Tiers?.PercentageAfter(TakenSeatCount(productId)) ?? Percentage!.Value;
+
+        return regularPrice * (100 - percentage) / 100;
+    }
+
+    public int TakenSeatCount(Guid productId)
+    {
+        return _takenSeats.Count(seat => seat.ProductId == productId);
+    }
+
+    public void TakeSeat(Guid productId)
+    {
+        var takenSeatCount = TakenSeatCount(productId);
+        if (Tiers?.RemainingSeatsAfter(takenSeatCount) is null)
+        {
+            return;
+        }
+
+        _takenSeats.Add(new TakenSeat(productId, takenSeatCount + 1));
     }
 
     public DiscountStatus StatusOn(DateOnly today)
@@ -83,7 +128,8 @@ public sealed class Discount : AggregateRoot
 
     private void SetTerms(
         IReadOnlyCollection<Guid> productIds,
-        int percentage,
+        int? percentage,
+        DiscountTiers? tiers,
         DiscountPeriod period,
         DateOnly today)
     {
@@ -104,6 +150,7 @@ public sealed class Discount : AggregateRoot
 
         _productIds = productIds.Distinct().ToList();
         Percentage = percentage;
+        Tiers = tiers;
         Period = period;
     }
 

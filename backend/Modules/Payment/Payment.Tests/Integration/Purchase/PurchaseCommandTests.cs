@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
 using FluentAssertions;
+using Payment.Application.Purchase;
 using Payment.Infrastructure.Persistence;
 using Payment.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -21,7 +23,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var paymentCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.ReturningBuyersWalletWithPayments.Id).Payments.Count;
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", SeenPricesOf(CartSeed.ReturningBuyersCartWithPaidTour));
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -50,7 +52,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var authorsSaleIncomeCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.UserId == authorsTour.OwnerId).SaleIncomes.Count;
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", SeenPricesOf(CartSeed.MultiAuthorBuyersCartWithToursOfTwoAuthors));
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -79,7 +81,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var itemCountBefore = arrangeContext.Carts
             .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id).Items.Count;
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", SeenPricesOf(CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors));
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -101,7 +103,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var tokenCountBefore = arrangeContext.PurchaseTokens.Count();
         var walletCountBefore = arrangeContext.Wallets.Count();
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", new PurchaseCartDto([]));
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -119,7 +121,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var itemCountBefore = arrangeContext.Carts
             .Single(cart => cart.Id == CartSeed.WalletlessBuyersCartWithFreeTour.Id).Items.Count;
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", SeenPricesOf(CartSeed.WalletlessBuyersCartWithFreeTour));
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -134,7 +136,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClient();
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", new PurchaseCartDto([]));
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -144,7 +146,7 @@ public class PurchaseCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var response = await client.PostAsync("/api/payment/purchases/mine", null);
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", new PurchaseCartDto([]));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
@@ -160,9 +162,9 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var paymentCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.ReturningBuyersWalletWithPayments.Id).Payments.Count;
 
-        var response = await client.PostAsync(
+        var response = await client.PostAsJsonAsync(
             $"/api/payment/purchases/mine?couponCode={coupon.Code}&giftCardId={giftCard.Id}",
-            null);
+            SeenPricesOf(CartSeed.ReturningBuyersCartWithPaidTour));
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -196,9 +198,9 @@ public class PurchaseCommandTests : BaseIntegrationTest
         var itemCountBefore = arrangeContext.Carts
             .Single(cart => cart.Id == CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors.Id).Items.Count;
 
-        var response = await client.PostAsync(
+        var response = await client.PostAsJsonAsync(
             $"/api/payment/purchases/mine?couponCode={coupon.Code}&giftCardId={foreignGiftCard.Id}",
-            null);
+            SeenPricesOf(CartSeed.UnderfundedBuyersCartWithToursOfTwoAuthors));
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
@@ -209,5 +211,58 @@ public class PurchaseCommandTests : BaseIntegrationTest
         assertContext.PurchaseTokens.Should().HaveCount(tokenCountBefore);
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).RedeemedByUserIds.Should().BeEmpty();
         assertContext.GiftCards.Single(stored => stored.Id == foreignGiftCard.Id).IsRedeemed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Buyer_purchasing_tours_on_a_tiered_discount_pays_the_valid_tiers_and_takes_a_seat_for_each_tour()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.TieredDiscountBuyer, "explorer");
+        var firstTierTour = ProductSeed.TourWithFreeSeatsInFirstTier;
+        var secondTierTour = ProductSeed.TourWithFullFirstTier;
+        var purchase = new PurchaseCartDto(new() { [firstTierTour.EntityId] = 140, [secondTierTour.EntityId] = 80 });
+
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", purchase);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var payments = assertContext.Wallets.Single(wallet => wallet.UserId == WalletSeed.TieredDiscountBuyer).Payments;
+        payments.Should().HaveCount(2);
+        payments.Single(payment => payment.EntityId == firstTierTour.EntityId).Price.Should().Be(140);
+        payments.Single(payment => payment.EntityId == secondTierTour.EntityId).Price.Should().Be(80);
+        assertContext.PurchaseTokens
+            .Where(token => token.UserId == WalletSeed.TieredDiscountBuyer)
+            .Select(token => token.EntityId)
+            .Should().BeEquivalentTo([firstTierTour.EntityId, secondTierTour.EntityId]);
+        var discount = assertContext.Discounts.Single(discount => discount.Id == DiscountSeed.ActiveTieredDiscountOnThreeTours.Id);
+        discount.TakenSeatCount(firstTierTour.Id).Should().Be(1);
+        discount.TakenSeatCount(secondTierTour.Id).Should().Be(2);
+        assertContext.Carts.Single(cart => cart.Id == CartSeed.TieredDiscountBuyersCartWithTwoTours.Id).Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Purchase_rejected_because_a_price_went_up_stores_nothing_and_the_cart_stays_the_same()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.TieredDiscountBuyer, "explorer");
+        var seenPrices = SeenPricesOf(CartSeed.TieredDiscountBuyersCartWithTwoTours);
+        using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
+        var walletCountBefore = arrangeContext.Wallets.Count();
+        var takenSeatCountBefore = arrangeContext.Discounts
+            .Single(discount => discount.Id == DiscountSeed.ActiveTieredDiscountOnThreeTours.Id).TakenSeats.Count;
+
+        var response = await client.PostAsJsonAsync("/api/payment/purchases/mine", seenPrices);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Wallets.Single(wallet => wallet.UserId == WalletSeed.TieredDiscountBuyer).Payments.Should().BeEmpty();
+        assertContext.Wallets.Count().Should().Be(walletCountBefore);
+        assertContext.PurchaseTokens.Any(token => token.UserId == WalletSeed.TieredDiscountBuyer).Should().BeFalse();
+        assertContext.Discounts.Single(discount => discount.Id == DiscountSeed.ActiveTieredDiscountOnThreeTours.Id)
+            .TakenSeats.Should().HaveCount(takenSeatCountBefore);
+        assertContext.Carts.Single(cart => cart.Id == CartSeed.TieredDiscountBuyersCartWithTwoTours.Id).Items.Should().HaveCount(2);
+    }
+
+    private static PurchaseCartDto SeenPricesOf(Payment.Domain.Carts.Cart cart)
+    {
+        return new PurchaseCartDto(cart.Items.ToDictionary(item => item.EntityId, item => item.Price));
     }
 }

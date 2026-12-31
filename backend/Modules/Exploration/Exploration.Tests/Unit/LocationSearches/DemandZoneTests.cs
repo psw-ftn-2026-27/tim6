@@ -36,4 +36,14 @@ public class DemandZoneTests
 
         zoneToTheEast.Should().NotBe(zone);
     }
+
+    [Fact]
+    public void Zone_center_lies_in_the_middle_of_its_square_and_not_in_a_corner()
+    {
+        var zone = new DemandZone(new Location(45.2480, 19.8530));
+
+        var center = zone.Center();
+
+        center.Should().Be(new Location((zone.South + zone.North) / 2, (zone.West + zone.East) / 2));
+    }
 }

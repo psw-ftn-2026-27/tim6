@@ -173,9 +173,86 @@ public class DiscountTests
             new DiscountPeriod(Today, Today.AddDays(3)),
             Today);
 
-        var price = discount.PriceFor(199);
+        var price = discount.PriceFor(discount.ProductIds.Single(), 199);
 
         price.Should().Be(139);
+    }
+
+    [Fact]
+    public void Scheduled_discount_with_one_percentage_changed_to_tiers_has_only_tiers()
+    {
+        var discount = CreateDiscountStartingInTwoDays();
+        var tiers = new DiscountTiers([new(3, 30)], 10);
+
+        discount.Change(discount.ProductIds.ToList(), tiers, discount.Period, Today);
+
+        discount.Tiers.Should().Be(tiers);
+        discount.Percentage.Should().BeNull();
+    }
+
+    [Fact]
+    public void Scheduled_tiered_discount_changed_to_one_percentage_has_only_the_percentage()
+    {
+        var discount = CreateTieredDiscountStartingInTwoDays();
+
+        discount.Change(discount.ProductIds.ToList(), 25, discount.Period, Today);
+
+        discount.Percentage.Should().Be(25);
+        discount.Tiers.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(6)]
+    public void Started_discount_cannot_get_new_tiers(int daysLater)
+    {
+        var discount = CreateTieredDiscountStartingInTwoDays();
+
+        var change = () => discount.Change(
+            discount.ProductIds.ToList(),
+            new DiscountTiers([new(5, 40)], 0),
+            new DiscountPeriod(Today.AddDays(10), Today.AddDays(12)),
+            Today.AddDays(daysLater));
+
+        change.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Taken_seats_of_one_product_do_not_change_the_price_of_another_product_on_the_same_discount()
+    {
+        var popularProduct = Guid.NewGuid();
+        var otherProduct = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(popularProduct, otherProduct);
+
+        discount.TakeSeat(popularProduct);
+
+        discount.PriceFor(popularProduct, 200).Should().Be(160);
+        discount.PriceFor(otherProduct, 200).Should().Be(140);
+    }
+
+    [Fact]
+    public void Buyer_after_the_last_seat_of_a_tier_takes_a_seat_in_the_next_tier()
+    {
+        var product = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(product);
+        discount.TakeSeat(product);
+
+        discount.TakeSeat(product);
+
+        discount.TakenSeats.Select(seat => seat.Number).Should().Equal(1, 2);
+    }
+
+    [Fact]
+    public void Buyer_after_all_tiers_are_full_takes_no_seat()
+    {
+        var product = Guid.NewGuid();
+        var discount = CreateActiveTieredDiscountOn(product);
+        discount.TakeSeat(product);
+        discount.TakeSeat(product);
+
+        discount.TakeSeat(product);
+
+        discount.TakenSeats.Should().HaveCount(2);
     }
 
     private static Discount CreateDiscountStartingInTwoDays()
@@ -184,6 +261,26 @@ public class DiscountTests
             WellKnownUsers.Explorer,
             [Guid.NewGuid()],
             20,
+            new DiscountPeriod(Today.AddDays(2), Today.AddDays(5)),
+            Today);
+    }
+
+    private static Discount CreateActiveTieredDiscountOn(params Guid[] productIds)
+    {
+        return new Discount(
+            WellKnownUsers.Explorer,
+            productIds,
+            new DiscountTiers([new(1, 30), new(1, 20)], 10),
+            new DiscountPeriod(Today, Today.AddDays(3)),
+            Today);
+    }
+
+    private static Discount CreateTieredDiscountStartingInTwoDays()
+    {
+        return new Discount(
+            WellKnownUsers.Explorer,
+            [Guid.NewGuid()],
+            new DiscountTiers([new(3, 30), new(5, 20)], 10),
             new DiscountPeriod(Today.AddDays(2), Today.AddDays(5)),
             Today);
     }

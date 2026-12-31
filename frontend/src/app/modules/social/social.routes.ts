@@ -38,9 +38,12 @@ import { PublicCollectionStories } from './travel-collection-reading/public-coll
 import { CreateTrip } from './trip-authoring/create-trip/create-trip';
 import { MyTrips } from './trip-authoring/my-trips/my-trips';
 import { TripDetail } from './trip-reading/trip-detail/trip-detail';
+import { TripSchedule } from './trip-scheduling/trip-schedule/trip-schedule';
 
 export const socialRoutes: Routes = [
-  { path: '', component: BlogList },
+  // The same page as following; it shows the published blogs to a guest.
+  { path: '', component: FollowedUsers },
+  { path: 'blogs', component: BlogList },
   { path: 'mine', component: MyBlogs, canActivate: [roleGuard('explorer')] },
   { path: 'create', component: CreateBlog, canActivate: [roleGuard('explorer')] },
   { path: 'requests', component: FollowRequests },
@@ -82,6 +85,7 @@ export const socialRoutes: Routes = [
   // create stays above :id, because the router picks the first path that matches.
   { path: 'trips/create', component: CreateTrip, canActivate: [roleGuard('explorer')] },
   { path: 'trips/:id', component: TripDetail, canActivate: [roleGuard('explorer')] },
+  { path: 'trips/:id/schedule', component: TripSchedule, canActivate: [roleGuard('explorer')] },
   { path: 'messages', component: ConversationList },
   { path: 'messages/:conversationId', component: DirectConversation },
   // Linked from other modules (Exploration's tour completion screen); renaming it is a cross-team change.

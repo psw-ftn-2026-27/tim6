@@ -1,5 +1,6 @@
 using Payment.Application.Carts;
 using Payment.Application.Coupons;
+using Payment.Application.Discounts;
 using Payment.Application.GiftCards;
 using Payment.Application.Products;
 using Payment.Application.PurchaseTokens;
@@ -18,6 +19,7 @@ public sealed class PurchaseService
     private readonly ICartRepository _cartRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IProductRepository _productRepository;
+    private readonly IDiscountRepository _discountRepository;
     private readonly IPurchaseTokenRepository _purchaseTokenRepository;
     private readonly ICouponRepository _couponRepository;
     private readonly IGiftCardRepository _giftCardRepository;
@@ -28,6 +30,7 @@ public sealed class PurchaseService
         ICartRepository cartRepository,
         IWalletRepository walletRepository,
         IProductRepository productRepository,
+        IDiscountRepository discountRepository,
         IPurchaseTokenRepository purchaseTokenRepository,
         ICouponRepository couponRepository,
         IGiftCardRepository giftCardRepository,
@@ -37,6 +40,7 @@ public sealed class PurchaseService
         _cartRepository = cartRepository;
         _walletRepository = walletRepository;
         _productRepository = productRepository;
+        _discountRepository = discountRepository;
         _purchaseTokenRepository = purchaseTokenRepository;
         _couponRepository = couponRepository;
         _giftCardRepository = giftCardRepository;
@@ -44,7 +48,11 @@ public sealed class PurchaseService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task PurchaseCartAsync(Guid userId, string? couponCode = null, Guid? giftCardId = null)
+    public async Task PurchaseCartAsync(
+        Guid userId,
+        PurchaseCartDto dto,
+        string? couponCode = null,
+        Guid? giftCardId = null)
     {
         var cart = await _cartRepository.GetByUserIdAsync(userId);
         if (cart is null)
@@ -56,11 +64,13 @@ public sealed class PurchaseService
             ?? throw new NotFoundException("You must open a wallet before continuing.");
 
         var products = await _productRepository.GetByEntityIdsAsync(cart.Items.Select(item => item.EntityId).ToList());
+        var discounts = await _discountRepository.GetByAnyProductAsync(products.Select(product => product.Id).ToList());
         var coupon = await GetCouponAsync(couponCode);
         var giftCard = await GetGiftCardAsync(giftCardId);
         var authorWallets = await GetAuthorWalletsAsync(products, wallet);
 
-        var tokens = _cartCheckout.Purchase(cart, wallet, authorWallets, products, coupon, giftCard, DateTime.UtcNow);
+        var tokens = _cartCheckout.Purchase(
+            cart, wallet, authorWallets, products, discounts, dto.SeenPrices, coupon, giftCard, DateTime.UtcNow);
         foreach (var token in tokens)
             _purchaseTokenRepository.Add(token);
 

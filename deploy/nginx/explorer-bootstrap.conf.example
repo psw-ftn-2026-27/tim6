@@ -1,0 +1,14 @@
+# Temporary HTTP-only configuration used before the first certificate is issued.
+server {
+    listen 80;
+    server_name explorer6.app;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:4200;
+        proxy_set_header Host $host;
+    }
+}

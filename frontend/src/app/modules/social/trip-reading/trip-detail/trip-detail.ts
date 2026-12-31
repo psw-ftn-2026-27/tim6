@@ -17,6 +17,7 @@ import {
   TripDto,
   TripInvitationDto,
 } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { FriendPicker } from '../../trip-authoring/friend-picker/friend-picker';
 import { ActivityProposals, ProposalVoteError } from '../activity-proposals/activity-proposals';
 import { LocationForm } from '../location-form/location-form';
@@ -34,6 +35,7 @@ import { TripReading } from '../trip-reading';
     LocationForm,
     PendingTripInvitations,
     RouterLink,
+    SocialMenu,
     TourPicker,
     TripMembers,
   ],
@@ -44,7 +46,7 @@ import { TripReading } from '../trip-reading';
 export class TripDetail {
   private readonly tripReading = inject(TripReading);
   private readonly router = inject(Router);
-  private readonly user = inject(Auth).user;
+  protected readonly user = inject(Auth).user;
 
   readonly id = input.required<string>();
 

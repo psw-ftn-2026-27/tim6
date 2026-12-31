@@ -1,18 +1,21 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { AudienceOfferDto, MyAudienceDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 import { AudienceMembership } from '../audience-membership';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, SocialMenu],
   selector: 'app-my-audiences',
   styleUrl: './my-audiences.scss',
   templateUrl: './my-audiences.html',
 })
 export class MyAudiences {
   private readonly audienceMembership = inject(AudienceMembership);
+  protected readonly auth = inject(Auth);
 
   protected readonly offers = httpResource<AudienceOfferDto[]>(
     () => '/api/social/audiences/offers',

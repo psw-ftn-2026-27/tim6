@@ -16,6 +16,11 @@
   margin-left: var(--space-2);
 }
 
+// The heading lines up with the button beside it.
+.page-header h2 {
+  margin: 0;
+}
+
 // Followed users with active stories sit side by side in one row that scrolls sideways.
 .story-row {
   display: flex;

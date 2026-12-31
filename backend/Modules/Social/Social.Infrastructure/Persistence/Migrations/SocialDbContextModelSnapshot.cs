@@ -115,6 +115,28 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("ActivityProposals", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.Audiences.AudienceAnnouncement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourId")
+                        .IsUnique();
+
+                    b.ToTable("AudienceAnnouncements", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.Audiences.AudienceMembership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -455,6 +477,23 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("TravelCollections", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.TripSchedules.TripSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .IsUnique();
+
+                    b.ToTable("TripSchedules", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.Trips.Trip", b =>
                 {
                     b.Property<Guid>("Id")
@@ -499,6 +538,24 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("Shared.Domain.Conversations.MessageContent", "Content", b1 =>
+                        {
+                            b1.Property<Guid>("ChatMessageId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("Content");
+
+                            b1.HasKey("ChatMessageId");
+
+                            b1.ToTable("ChatMessages", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ChatMessageId");
+                        });
+
                     b.OwnsOne("Shared.Domain.Conversations.MessageAttachment", "Attachment", b1 =>
                         {
                             b1.Property<Guid>("ChatMessageId")
@@ -513,24 +570,6 @@ namespace Social.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(20)
                                 .HasColumnType("character varying(20)")
                                 .HasColumnName("AttachmentType");
-
-                            b1.HasKey("ChatMessageId");
-
-                            b1.ToTable("ChatMessages", "social");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ChatMessageId");
-                        });
-
-                    b.OwnsOne("Shared.Domain.Conversations.MessageContent", "Content", b1 =>
-                        {
-                            b1.Property<Guid>("ChatMessageId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasColumnType("text")
-                                .HasColumnName("Content");
 
                             b1.HasKey("ChatMessageId");
 
@@ -657,6 +696,55 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.Navigation("Location");
 
                     b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("Social.Domain.Audiences.AudienceAnnouncement", b =>
+                {
+                    b.OwnsMany("Social.Domain.Audiences.AnnouncementRecipient", "Recipients", b1 =>
+                        {
+                            b1.Property<Guid>("AudienceAnnouncementId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("MemberId");
+
+                            b1.Property<Guid>("MessageId");
+
+                            b1.HasKey("AudienceAnnouncementId", "__synthesizedOrdinal");
+
+                            b1.ToTable("AudienceAnnouncements", "social");
+
+                            b1
+                                .ToJson("Recipients")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AudienceAnnouncementId");
+                        });
+
+                    b.OwnsOne("Shared.Domain.Conversations.MessageContent", "Text", b1 =>
+                        {
+                            b1.Property<Guid>("AudienceAnnouncementId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("Text");
+
+                            b1.HasKey("AudienceAnnouncementId");
+
+                            b1.ToTable("AudienceAnnouncements", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AudienceAnnouncementId");
+                        });
+
+                    b.Navigation("Recipients");
+
+                    b.Navigation("Text")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Social.Domain.Blogs.Comment", b =>
@@ -868,6 +956,53 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Views");
+                });
+
+            modelBuilder.Entity("Social.Domain.TripSchedules.TripSchedule", b =>
+                {
+                    b.OwnsMany("Social.Domain.TripSchedules.ScheduledActivity", "Activities", b1 =>
+                        {
+                            b1.Property<Guid>("TripScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("ProposalId");
+
+                            b1.HasKey("TripScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TripSchedules", "social");
+
+                            b1
+                                .ToJson("Activities")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TripScheduleId");
+
+                            b1.OwnsOne("Social.Domain.TripSchedules.ActivityStart", "Start", b2 =>
+                                {
+                                    b2.Property<Guid>("ScheduledActivityTripScheduleId");
+
+                                    b2.Property<int>("ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.Property<DateOnly>("Date");
+
+                                    b2.Property<TimeOnly>("Time");
+
+                                    b2.HasKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+
+                                    b2.ToTable("TripSchedules", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScheduledActivityTripScheduleId", "ScheduledActivity__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Start")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("Social.Domain.Trips.Trip", b =>

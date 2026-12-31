@@ -24,7 +24,7 @@ public class CartRepricerTests
 
         _cartRepricer.StartDiscount(discount, [discountedProduct, otherProduct], [cart]);
 
-        PriceOf(cart, discountedProduct).Should().Be(discount.PriceFor(discountedProduct.Price));
+        PriceOf(cart, discountedProduct).Should().Be(discount.PriceFor(discountedProduct.Id, discountedProduct.Price));
         PriceOf(cart, otherProduct).Should().Be(otherProduct.Price);
     }
 

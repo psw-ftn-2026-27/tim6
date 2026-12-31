@@ -1,0 +1,45 @@
+@for (tier of tiers(); track $index; let tierIndex = $index) {
+  <fieldset class="tier">
+    <legend>{{ tierIndex + 1 }}. stavka</legend>
+
+    <div class="field">
+      <label for="min-participants-{{ tierIndex }}">Najmanji broj učesnika</label>
+      <input
+        id="min-participants-{{ tierIndex }}"
+        type="number"
+        step="1"
+        [formField]="tier.minParticipants"
+      />
+      @if (tier.minParticipants().touched() && minParticipantsMessage(tierIndex)) {
+        <p class="error">{{ minParticipantsMessage(tierIndex) }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="tier-percentage-{{ tierIndex }}">Procenat popusta (%)</label>
+      <input
+        id="tier-percentage-{{ tierIndex }}"
+        type="number"
+        step="1"
+        [formField]="tier.percentage"
+      />
+      @if (tier.percentage().touched() && percentageMessage(tierIndex)) {
+        <p class="error">{{ percentageMessage(tierIndex) }}</p>
+      }
+    </div>
+
+    <button
+      class="button"
+      type="button"
+      [attr.aria-label]="'Ukloni ' + (tierIndex + 1) + '. stavku'"
+      [disabled]="!canRemoveTier()"
+      (click)="removeTier(tierIndex)"
+    >
+      Ukloni
+    </button>
+  </fieldset>
+}
+
+<p>
+  <button class="button" type="button" (click)="addTier()">Dodaj stavku</button>
+</p>

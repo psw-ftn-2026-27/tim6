@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+// The form also opens inside a narrow day of the calendar.
+.field input {
+  min-width: 0;
+  width: 100%;
+}
+
+.compact {
+  font-size: var(--font-size-sm);
+  min-height: auto;
+  padding: var(--space-1) var(--space-2);
+}

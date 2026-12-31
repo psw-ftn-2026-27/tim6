@@ -6,4 +6,5 @@ public sealed record OfferProductDto(
     string Name,
     int Price,
     int? DiscountedPrice,
-    int? DiscountPercentage);
+    int? DiscountPercentage,
+    List<OfferGroupPriceDto> GroupPrices);

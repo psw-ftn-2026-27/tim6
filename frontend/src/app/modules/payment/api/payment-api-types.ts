@@ -90,6 +90,11 @@ export interface ProductDto {
   price: number;
 }
 
+export interface OfferGroupPriceDto {
+  minParticipants: number;
+  pricePerPerson: number;
+}
+
 export interface OfferProductDto {
   id: string;
   entityId: string;
@@ -97,6 +102,22 @@ export interface OfferProductDto {
   price: number;
   discountedPrice: number | null;
   discountPercentage: number | null;
+  groupPrices: OfferGroupPriceDto[];
+}
+
+export interface GroupPriceTierDto {
+  minParticipants: number;
+  percentage: number;
+}
+
+export interface SetGroupPriceScaleDto {
+  tiers: GroupPriceTierDto[];
+}
+
+export interface ProductGroupPricesDto {
+  productId: string;
+  productName: string;
+  tiers: GroupPriceTierDto[];
 }
 
 export interface CreateCouponDto {
@@ -124,6 +145,8 @@ export interface CartItemDto {
   isAvailable: boolean;
   couponDiscount: number;
   priceAfterCoupon: number;
+  tierPercentage: number | null;
+  remainingSeats: number | null;
 }
 
 export interface CartDto {
@@ -134,6 +157,10 @@ export interface CartDto {
   giftCardCoverage: number;
   walletCharge: number;
   giftCardWaste: number;
+}
+
+export interface PurchaseCartDto {
+  seenPrices: Record<string, number>;
 }
 
 export interface PurchaseDto {
@@ -150,12 +177,30 @@ export interface SaveDiscountDto {
   end: string;
 }
 
+export interface DiscountTierDto {
+  buyerCount: number;
+  percentage: number;
+}
+
+export interface DiscountTiersDto {
+  items: DiscountTierDto[];
+  remainingPercentage: number;
+}
+
+export interface SaveTieredDiscountDto {
+  productIds: string[];
+  tiers: DiscountTiersDto;
+  start: string;
+  end: string;
+}
+
 export type DiscountStatus = 'Scheduled' | 'Active' | 'Ended';
 
 export interface DiscountDto {
   id: string;
   products: ProductDto[];
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   status: DiscountStatus;
@@ -170,7 +215,8 @@ export interface ProductSalesDto {
 }
 
 export interface DiscountReportDto {
-  percentage: number;
+  percentage: number | null;
+  tiers: DiscountTiersDto | null;
   start: string;
   end: string;
   precedingStart: string;
@@ -183,6 +229,52 @@ export interface SoldProductDto {
   name: string;
   saleCount: number;
   earnings: number;
+}
+
+export interface OpenGroupPurchaseDto {
+  productId: string;
+  deadline: string;
+  amount: number;
+  giftCardId: string | null;
+}
+
+export interface AddParticipantDto {
+  email: string;
+}
+
+export interface ContributeDto {
+  amount: number;
+  giftCardId: string | null;
+}
+
+export type GroupPurchaseStatus = 'Open' | 'Completed' | 'Expired';
+
+export interface GroupPurchaseParticipantDto {
+  userId: string;
+  email: string | null;
+  shareAmount: number | null;
+  lacksCoverage: boolean;
+  alreadyOwnsTour: boolean;
+}
+
+export interface GroupPurchaseDetailsDto {
+  id: string;
+  productName: string;
+  groupPrice: number;
+  coveredAmount: number;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
+  myGiftCardId: string | null;
+  participants: GroupPurchaseParticipantDto[];
+}
+
+export interface GroupPurchaseSummaryDto {
+  id: string;
+  productName: string;
+  deadline: string;
+  status: GroupPurchaseStatus;
+  isOrganizer: boolean;
 }
 
 export interface SalesOverviewDto {

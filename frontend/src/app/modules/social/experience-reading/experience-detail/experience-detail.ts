@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { CopyLink } from '../../../../shared/copy-link/copy-link';
 import { ExperienceDto } from '../../api/social-api-types';
+import { SocialMenu } from '../../social-home/social-menu/social-menu';
 
 // The page anyone with the link can open, logged in or not.
 @Component({
-  imports: [CopyLink, RouterLink],
+  imports: [CopyLink, RouterLink, SocialMenu],
   selector: 'app-experience-detail',
   styleUrl: './experience-detail.scss',
   templateUrl: './experience-detail.html',

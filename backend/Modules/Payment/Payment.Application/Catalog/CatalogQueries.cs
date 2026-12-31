@@ -59,7 +59,7 @@ public sealed class CatalogQueries
             product => product.EntityId,
             product => activeDiscounts
                 .FirstOrDefault(discount => discount.ProductIds.Contains(product.Id))
-                ?.PriceFor(product.Price) ?? product.Price);
+                ?.PriceFor(product.Id, product.Price) ?? product.Price);
     }
 
     private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);

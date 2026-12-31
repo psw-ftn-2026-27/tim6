@@ -14,7 +14,7 @@ public sealed class CartRepricer
 
         foreach (var product in discountedProducts)
         {
-            ChangePriceInCarts(product.EntityId, discount.PriceFor(product.Price), carts);
+            ChangePriceInCarts(product.EntityId, discount.PriceFor(product.Id, product.Price), carts);
         }
     }
 

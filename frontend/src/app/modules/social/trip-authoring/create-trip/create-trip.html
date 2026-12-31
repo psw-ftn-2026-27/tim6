@@ -1,3 +1,5 @@
+<app-social-menu topic="trips" [user]="auth.user()" />
+
 <div class="card stack narrow">
   <h1>Create trip</h1>
 
@@ -23,6 +25,7 @@
         id="end-date"
         type="date"
         [min]="form.startDate().value() || today"
+        [max]="latestEndDate()"
         [formField]="form.endDate"
       />
       @if (form.endDate().touched() || form.endDate().value() !== '') {

@@ -571,6 +571,42 @@ export interface ProposeLocationDto {
   longitude: number | null;
 }
 
+export interface ScheduledActivityDto {
+  proposalId: string;
+  date: string;
+  startTime: string;
+  name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface UnscheduledProposalDto {
+  proposalId: string;
+  name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  voteCount: number;
+}
+
+export interface TripScheduleDto {
+  startDate: string;
+  endDate: string;
+  destination: DestinationDto;
+  scheduledActivities: ScheduledActivityDto[];
+  unscheduledProposals: UnscheduledProposalDto[];
+}
+
+export interface ScheduleActivityDto {
+  proposalId: string;
+  date: string;
+  startTime: string;
+}
+
+export interface MoveActivityDto {
+  date: string;
+  startTime: string;
+}
+
 export interface AudienceOfferDto {
   authorId: string;
   authorEmail: string | null;
@@ -610,4 +646,26 @@ export interface AudienceOverviewDto {
   topOriginTours: AudienceTourDto[];
   averageRating: number | null;
   members: AudienceMemberDto[];
+}
+
+export interface AnnounceTourDto {
+  tourId: string;
+  text: string;
+}
+
+export interface AnnounceableTourDto {
+  tourId: string;
+  tourName: string;
+}
+
+export interface MyAnnouncementDto {
+  id: string;
+  tourId: string;
+  tourName: string | null;
+  text: string;
+  sentAt: string;
+  receivedCount: number;
+  readCount: number;
+  startedCount: number;
+  completedCount: number;
 }
