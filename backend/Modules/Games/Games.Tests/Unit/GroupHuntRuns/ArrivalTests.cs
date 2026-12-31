@@ -10,6 +10,7 @@ public class ArrivalTests
 
     [Theory]
     [InlineData(299, true)]
+    [InlineData(300, true)]
     [InlineData(301, false)]
     public void Arrival_is_valid_for_five_minutes(int secondsLater, bool isValid)
     {

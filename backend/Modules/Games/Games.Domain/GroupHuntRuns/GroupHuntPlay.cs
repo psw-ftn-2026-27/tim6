@@ -16,7 +16,9 @@ public sealed class GroupHuntPlay
         _experienceAwarding = experienceAwarding;
     }
 
-    // The progresses and experiences hold one of each for every member of the run.
+    // The progresses and experiences hold one of each for every member of the run. A member who
+    // already solved the hunt with another group is skipped: they keep that result and get no XP now,
+    // while the rest of the group is still rewarded (P9).
     public CheckInResult CheckIn(GroupHuntRun run, GroupHunt hunt, IReadOnlyList<ChallengeProgress> memberProgresses,
         IReadOnlyList<ExplorerExperience> memberExperiences, CheckInRequest request, Random random)
     {
@@ -29,6 +31,10 @@ public sealed class GroupHuntPlay
         foreach (var member in run.Members)
         {
             var progress = memberProgresses.Single(progress => progress.TouristId == member);
+            if (progress.IsSolved())
+            {
+                continue;
+            }
             var experience = memberExperiences.Single(experience => experience.TouristId == member);
             _experienceAwarding.Award(progress, experience, hunt.Xp, true, request.Moment);
         }

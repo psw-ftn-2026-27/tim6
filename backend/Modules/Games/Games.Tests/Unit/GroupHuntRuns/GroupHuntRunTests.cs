@@ -96,6 +96,19 @@ public class GroupHuntRunTests
     }
 
     [Fact]
+    public void Newer_arrival_of_a_member_replaces_the_earlier_one_and_still_finds_the_station_with_another_member()
+    {
+        var hunt = CreatePublishedHunt();
+        var run = CreateRun(hunt);
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(10)), hunt, new Random(7));
+        run.CheckIn(new CheckInRequest(First, PointNear(1, 0), FormedAt.AddMinutes(14)), hunt, new Random(7));
+
+        var result = run.CheckIn(new CheckInRequest(Second, PointNear(1, 0), FormedAt.AddMinutes(17)), hunt, new Random(7));
+
+        result.Should().Be(CheckInResult.StationFound);
+    }
+
+    [Fact]
     public void Arrival_with_a_valid_arrival_of_another_member_finds_the_station()
     {
         var hunt = CreatePublishedHunt();

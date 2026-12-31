@@ -66,22 +66,36 @@ export class GroupHuntRun {
     return run === null ? 0 : Math.floor((Date.now() - Date.parse(run.formedAt)) / 60_000);
   });
 
-  // The station the explorer last arrived at during this visit. When it is still the active station
-  // but the server no longer shows them waiting, nobody arrived in time.
-  private readonly arrivedAtStation = signal<number | null>(null);
+  // The station the explorer last arrived at during this visit, with the state of the run that was
+  // shown when the arrival succeeded. When a newer state still has that station active but no longer
+  // shows them waiting, nobody arrived in time. The older state never shows them waiting, so it is
+  // not read as an expired arrival.
+  private readonly arrival = signal<{ station: number; shownRun: GroupHuntRunStateDto | null } | null>(
+    null,
+  );
   protected readonly myArrivalExpired = computed(() => {
     const run = this.run();
+    const arrival = this.arrival();
     const me = run?.members.find((member) => member.id === this.myId());
     return (
       run !== null &&
+      arrival !== null &&
+      run !== arrival.shownRun &&
       me !== undefined &&
-      this.arrivedAtStation() === run.activeStationNumber &&
+      arrival.station === run.activeStationNumber &&
       me.waitingSecondsLeft === null
     );
   });
 
   protected readonly checkingIn = signal(false);
-  protected readonly checkInError = signal<string | null>(null);
+  // A failed arrival belongs to the station it was sent at; once the group moves on, it is not shown.
+  private readonly checkInFailure = signal<{ message: string; station: number } | null>(null);
+  protected readonly checkInError = computed(() => {
+    const failure = this.checkInFailure();
+    return failure !== null && failure.station === this.run()?.activeStationNumber
+      ? failure.message
+      : null;
+  });
 
   private intervalId: number | null = null;
 
@@ -91,9 +105,17 @@ export class GroupHuntRun {
     inject(DestroyRef).onDestroy(() => this.stopChecking());
   }
 
-  // The duration comes as hh:mm:ss with fractions of a second, which the page leaves out.
+  // The duration as hours, minutes and seconds, computed from the two moments so that a hunt longer
+  // than a day shows its hours too (the server's duration then starts with a number of days).
   protected duration(run: GroupHuntRunStateDto): string {
-    return run.duration === null ? '' : run.duration.split('.')[0];
+    if (run.completedAt === null) {
+      return '';
+    }
+    const totalSeconds = Math.floor((Date.parse(run.completedAt) - Date.parse(run.formedAt)) / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
   protected async onExplorerMoved(coordinates: MapCoordinate): Promise<void> {
@@ -124,15 +146,18 @@ export class GroupHuntRun {
     }
 
     this.checkingIn.set(true);
-    this.checkInError.set(null);
+    this.checkInFailure.set(null);
     try {
       await this.groupHuntPlaying.checkIn(this.runId(), {
         latitude: position.latitude,
         longitude: position.longitude,
       });
-      this.arrivedAtStation.set(run.activeStationNumber);
+      this.arrival.set({ station: run.activeStationNumber, shownRun: this.run() });
     } catch (failure) {
-      this.checkInError.set(serverMessage(failure, 'Your arrival could not be sent.'));
+      this.checkInFailure.set({
+        message: serverMessage(failure, 'Your arrival could not be sent.'),
+        station: run.activeStationNumber,
+      });
     } finally {
       this.runResource.reload();
       this.checkingIn.set(false);

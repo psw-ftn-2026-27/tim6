@@ -60,6 +60,24 @@ public class GroupHuntPlayTests
     }
 
     [Fact]
+    public void Member_who_already_solved_the_hunt_with_another_group_is_skipped_and_the_others_are_still_rewarded()
+    {
+        var hunt = CreatePublishedHunt();
+        var run = CreateRunAtLastStation(hunt);
+        var solvedEarlier = new ChallengeProgress(hunt.Id, First);
+        new ExperienceAwarding().Award(solvedEarlier, new ExplorerExperience(First, 0), HuntXp, true, FormedAt);
+        ChallengeProgress[] progresses = [solvedEarlier, new(hunt.Id, Second)];
+        ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
+
+        var result = _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
+
+        result.Should().Be(CheckInResult.HuntCompleted);
+        solvedEarlier.SolvedAt.Should().Be(FormedAt);
+        progresses[1].IsSolved().Should().BeTrue();
+        experiences.Select(experience => experience.TotalXp).Should().Equal(200, HuntXp);
+    }
+
+    [Fact]
     public void Nobody_gets_anything_while_the_hunt_is_not_completed()
     {
         var hunt = CreatePublishedHunt();

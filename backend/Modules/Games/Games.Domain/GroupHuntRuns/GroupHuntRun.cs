@@ -69,10 +69,16 @@ public sealed class GroupHuntRun : AggregateRoot
             return CheckInResult.Waiting;
         }
 
-        // P7, P8
-        _foundStations.Add(new FoundStation(station.Number, now));
+        return FindStation(hunt, now, random);
+    }
+
+    // P7, P8: the active station is recorded as found and its arrivals cleared; the last one
+    // completes the hunt, any other unlocks the next station.
+    private CheckInResult FindStation(GroupHunt hunt, DateTime now, Random random)
+    {
+        _foundStations.Add(new FoundStation(ActiveStationNumber, now));
         _arrivals.Clear();
-        if (station.Number == hunt.Stations.Count)
+        if (ActiveStationNumber == hunt.Stations.Count)
         {
             Status = GroupHuntRunStatus.Succeeded;
             CompletedAt = now;

@@ -62,6 +62,25 @@ public class GroupHuntPlayingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Arrival_that_finds_a_station_stores_the_next_station_with_its_clues_and_no_arrivals()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.MemberNotYetAtFirstStation, "explorer");
+        var run = GroupHuntRunSeed.FortressGateGroupWaitingAtFirstStation;
+        var hunt = GroupHuntSeed.PublishedFortressGateForUpToFour;
+        var atFirstStation = new LocationDto(hunt.Stations[0].Location!.Latitude, hunt.Stations[0].Location!.Longitude);
+
+        var response = await client.PostAsJsonAsync($"/api/games/group-hunt-runs/{run.Id}/check-in",
+            atFirstStation, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var stored = ReadRun(run.Id);
+        stored.ActiveStationNumber.Should().Be(2);
+        stored.FoundStations.Select(found => found.Number).Should().Equal(1);
+        stored.AssignedClues.Select(assigned => assigned.Clue).Should().BeEquivalentTo(hunt.Stations[1].Clues);
+        stored.Arrivals.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Arrival_in_a_run_that_does_not_exist_is_reported_as_missing()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

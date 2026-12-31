@@ -23,6 +23,8 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress SecondExplorerHalfwayThroughSynagogueYard;
     public static readonly ChallengeProgress ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge;
     public static readonly ChallengeProgress ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet;
+    public static readonly ChallengeProgress ExplorerRewardedByCityCenterGroupSolvedCityCenter;
+    public static readonly ChallengeProgress ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter;
 
     static ChallengeProgressSeed()
     {
@@ -82,6 +84,20 @@ internal static class ChallengeProgressSeed
         // Solved within GamePlanSeed.ActivePlanOneQuizFromFinishing, which started ten minutes ago.
         ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet = new(QuizSeed.PublishedMuseumStreet.Id, GamePlanSeed.ExplorerOneQuizFromFinishingAPlan);
         ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet.RecordResult(QuizSeed.PublishedMuseumStreet.Xp, true, DateTime.UtcNow.AddMinutes(-5));
+
+        // Solved when GroupHuntRunSeed.CityCenterGroupThatCompletedTheHunt completed, with the award
+        // ExplorerExperienceSeed recorded for it.
+        var cityCenter = GroupHuntSeed.PublishedCityCenter;
+        ExplorerRewardedByCityCenterGroupSolvedCityCenter = new(cityCenter.Id, ExplorerExperienceSeed.ExplorerRewardedByCityCenterGroup);
+        ExplorerRewardedByCityCenterGroupSolvedCityCenter.RecordResult(cityCenter.Xp, true,
+            GroupHuntRunSeed.CityCenterGroupThatCompletedTheHunt.CompletedAt!.Value);
+        ExplorerRewardedByCityCenterGroupSolvedCityCenter.RecordAward(ExplorerExperienceSeed.CityCenterGroupAward);
+
+        // Solved with another group before that group formed, so that group gave no XP.
+        ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter = new(cityCenter.Id, ExplorerExperienceSeed.ExplorerWhoSolvedCityCenterEarlier);
+        ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter.RecordResult(cityCenter.Xp, true,
+            new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc));
+        ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter.RecordAward(ExplorerExperienceSeed.CityCenterEarlierAward);
     }
 
     public static ChallengeProgress[] All =>
@@ -89,5 +105,6 @@ internal static class ChallengeProgressSeed
         SecondExplorerSolvedArchivedFortressLegends, SecondExplorerSolvedDeletedChallenge, ExplorerWithRecordedTotalXpHalfwayThroughFortressGates,
         ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic, ExplorerScoredNothingOnCathedralSquare,
         ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard,
-        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge, ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet];
+        ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge, ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet,
+        ExplorerRewardedByCityCenterGroupSolvedCityCenter, ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter];
 }

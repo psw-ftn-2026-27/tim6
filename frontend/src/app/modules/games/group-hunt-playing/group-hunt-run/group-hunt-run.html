@@ -9,7 +9,12 @@
     @if (run.status === 'Succeeded') {
       <h2>Hunt completed!</h2>
       <p>Finished {{ run.completedAt | date: 'dd.MM.yyyy. HH:mm' }} · in {{ duration(run) }}</p>
-      <app-solved-panel [award]="run.xpAward" [earnedXp]="run.xpAward?.awardedXp ?? 0" />
+      @if (run.xpAward) {
+        <app-solved-panel [award]="run.xpAward" [earnedXp]="run.xpAward.awardedXp" />
+      } @else {
+        <p>You had already solved this hunt with another group, so this group gives you no XP.</p>
+        <p><a class="button" routerLink="/games">Back to Games</a></p>
+      }
     } @else {
       <p>Station {{ run.activeStationNumber }} of {{ run.stationCount }} · {{ elapsedMinutes() }} min</p>
 

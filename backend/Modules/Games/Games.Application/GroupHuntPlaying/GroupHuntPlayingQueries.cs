@@ -32,8 +32,9 @@ public sealed class GroupHuntPlayingQueries
     }
 
     // Who waits and for how long comes from the loaded run, so the rule of five minutes exists only in
-    // the domain (P6). A run is reported as missing to a tourist who is not its member. A group hunt
-    // awards XP only when it is completed, so a recorded award belongs to the successful run.
+    // the domain (P6). A run is reported as missing to a tourist who is not its member. A member is
+    // rewarded by this run only if they solved the hunt at the moment it completed, so a member who
+    // solved it earlier with another group sees no award (P9).
     public async Task<GroupHuntRunStateDto> GetRunAsync(Guid runId, Guid touristId)
     {
         var run = await _runRepository.GetByIdAsync(runId);
@@ -43,7 +44,9 @@ public sealed class GroupHuntPlayingQueries
         }
         var hunt = await _huntReadRepository.GetForRunAsync(run.HuntId)
             ?? throw new NotFoundException($"Group hunt {run.HuntId} does not exist.");
-        var award = await _progressReadRepository.GetLastXpAwardAsync(run.HuntId, touristId);
+        var award = run.CompletedAt is { } completedAt
+            ? await _progressReadRepository.GetXpAwardOfSolutionAtAsync(run.HuntId, touristId, completedAt)
+            : null;
         var now = DateTime.UtcNow;
 
         return new GroupHuntRunStateDto(
