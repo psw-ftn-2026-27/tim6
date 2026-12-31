@@ -71,16 +71,22 @@ export class GroupHuntRun {
 
   protected readonly myId = computed(() => this.auth.user()?.id ?? null);
 
-  // Read only after the hunt is completed. A failed read, such as 404 for a run that is not
-  // successful, shows no section.
+  // Read only after the hunt is completed. A 404, for a run that is not successful, shows no section.
   protected readonly teamOfferResource = httpResource<TeamOfferDto>(() =>
     this.run()?.status === 'Succeeded'
       ? `/api/games/group-hunt-runs/${this.runId()}/team-offer`
       : undefined,
   );
+  // The offer read last, kept before every new read, so a read that fails for another reason does not
+  // hide the section; the next check reads it again.
+  private readonly lastTeamOffer = signal<TeamOfferDto | null>(null);
   protected readonly teamOffer = computed(() =>
-    this.teamOfferResource.hasValue() ? this.teamOfferResource.value() : null,
+    this.teamOfferResource.hasValue() ? this.teamOfferResource.value() : this.lastTeamOffer(),
   );
+  private readonly teamOfferNotFound = computed(() => {
+    const error = this.teamOfferResource.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
   protected readonly accepting = signal(false);
   protected readonly acceptError = signal<string | null>(null);
 
@@ -205,7 +211,7 @@ export class GroupHuntRun {
         this.acceptError.set('Try again.');
       }
     } finally {
-      this.teamOfferResource.reload();
+      this.reloadTeamOffer();
       this.accepting.set(false);
     }
   }
@@ -230,14 +236,22 @@ export class GroupHuntRun {
   }
 
   // After the hunt the check serves the offer only: it stops once the ten minutes have run out or the
-  // offer cannot be read.
+  // offer is reported as missing (404). After any other failure it reads the offer again ten seconds
+  // later.
   private checkTeamOffer(): void {
-    if (this.teamOfferResource.error() || this.teamOffer()?.secondsLeft === 0) {
+    if (this.teamOfferNotFound() || this.teamOffer()?.secondsLeft === 0) {
       this.stopChecking();
       return;
     }
     if (this.teamOfferResource.isLoading()) {
       return;
+    }
+    this.reloadTeamOffer();
+  }
+
+  private reloadTeamOffer(): void {
+    if (this.teamOfferResource.hasValue()) {
+      this.lastTeamOffer.set(this.teamOfferResource.value());
     }
     this.teamOfferResource.reload();
   }
