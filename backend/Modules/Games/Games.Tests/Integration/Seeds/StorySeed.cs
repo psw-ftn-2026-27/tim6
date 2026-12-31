@@ -12,6 +12,8 @@ internal static class StorySeed
     public static readonly Story PublishedPainter;
     public static readonly Story RetiredMusician;
     public static readonly Story ArchivedPostman;
+    // Started by an explorer before it was archived, see StoryPlaySeed.
+    public static readonly Story ArchivedGardener;
 
     static StorySeed()
     {
@@ -74,7 +76,21 @@ internal static class StorySeed
         ArchivedPostman.Publish(new DateTime(2026, 9, 1, 12, 0, 0, DateTimeKind.Utc));
         ArchivedPostman.Retire();
         ArchivedPostman.Archive();
+
+        ArchivedGardener = new("Baštovan sa tvrđave", 40, 1, "Ruža je ponovo procvetala.");
+        ArchivedGardener.AddEpisode(new EpisodeContent("Seme", "Trag počinje na trgu.",
+            new Location(45.2551, 19.8451),
+            new Question("Kako se zove trg?", [new AnswerOption("Trg slobode", true), new AnswerOption("Trg mladenaca", false)]), null));
+        ArchivedGardener.AddEpisode(new EpisodeContent("Pupoljak", "Trag vodi u park.",
+            new Location(45.2550, 19.8510),
+            new Question("Šta je na jezeru?", [new AnswerOption("Ostrvo", true), new AnswerOption("Most", false)]), 6));
+        ArchivedGardener.AddEpisode(new EpisodeContent("Cvet", "Trag se završava na keju.",
+            new Location(45.2556, 19.8560),
+            new Question("Šta je na keju?", [new AnswerOption("Spomenik", true), new AnswerOption("Fontana", false)]), 9));
+        ArchivedGardener.Publish(new DateTime(2026, 9, 10, 12, 0, 0, DateTimeKind.Utc));
+        ArchivedGardener.Retire();
+        ArchivedGardener.Archive();
     }
 
-    public static Story[] All => [DraftWithoutEpisodesMissingFinalText, CompleteDraftClockmaker, IncompleteDraftFerryman, PublishedPainter, RetiredMusician, ArchivedPostman];
+    public static Story[] All => [DraftWithoutEpisodesMissingFinalText, CompleteDraftClockmaker, IncompleteDraftFerryman, PublishedPainter, RetiredMusician, ArchivedPostman, ArchivedGardener];
 }

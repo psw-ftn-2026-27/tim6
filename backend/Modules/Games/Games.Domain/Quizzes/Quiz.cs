@@ -86,7 +86,7 @@ public sealed class Quiz : ThemedChallenge
             }
         }
 
-        var correctAnswers = answers.Count(answer => _questions[answer.QuestionIndex].Options[answer.OptionIndex].IsCorrect);
+        var correctAnswers = answers.Count(answer => _questions[answer.QuestionIndex].IsCorrectOption(answer.OptionIndex));
         return new QuizScore(correctAnswers, Xp * correctAnswers / _questions.Count, correctAnswers == _questions.Count);
     }
 

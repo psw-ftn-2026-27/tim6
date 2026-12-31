@@ -13,5 +13,14 @@
         </a>
       </article>
     }
+    @for (story of stories(); track story.id) {
+      <article class="card stack">
+        <h3>{{ story.name }}</h3>
+        <p>{{ story.solvedEpisodeCount }}/{{ story.episodeCount }} episodes solved</p>
+        <a class="button button--primary" [routerLink]="['/games/stories', story.id, 'play']">
+          Continue
+        </a>
+      </article>
+    }
   </div>
 </section>

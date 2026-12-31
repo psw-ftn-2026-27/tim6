@@ -64,4 +64,34 @@ public class CoinAccountTests
 
         account.Changes.Should().BeEmpty();
     }
+
+    [Fact]
+    public void Spending_lowers_the_balance_and_records_one_negative_change_with_its_reason_and_time()
+    {
+        var account = new CoinAccount(Guid.NewGuid(), 120);
+        var reason = new CoinReason(CoinReasonKind.UnlockedEpisode, "Tajna časovničara: Radionica");
+
+        account.Spend(20, reason, Moment);
+
+        account.Balance().Should().Be(100);
+        account.Changes.Should().HaveCount(2);
+        var change = account.Changes[1];
+        change.Amount.Should().Be(-20);
+        change.Reason.Should().Be(reason);
+        change.OccurredAt.Should().Be(Moment);
+    }
+
+    [Theory]
+    [InlineData(121)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Spending_more_than_the_balance_or_no_positive_amount_is_rejected_and_leaves_no_change(int amount)
+    {
+        var account = new CoinAccount(Guid.NewGuid(), 120);
+
+        var spending = () => account.Spend(amount, new CoinReason(CoinReasonKind.UnlockedEpisode, "Tajna časovničara: Radionica"), Moment);
+
+        spending.Should().Throw<DomainException>();
+        account.Changes.Should().ContainSingle();
+    }
 }

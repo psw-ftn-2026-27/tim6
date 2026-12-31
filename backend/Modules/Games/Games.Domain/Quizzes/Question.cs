@@ -40,4 +40,15 @@ public sealed record Question
         Text = text;
         _options.AddRange(options);
     }
+
+    // The option is picked by its position in the question.
+    public bool IsCorrectOption(int optionIndex)
+    {
+        if (optionIndex < 0 || optionIndex >= _options.Count)
+        {
+            throw new DomainException($"The question has no answer option {optionIndex}.");
+        }
+
+        return _options[optionIndex].IsCorrect;
+    }
 }

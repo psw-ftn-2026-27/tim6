@@ -27,13 +27,26 @@ public sealed class ExplorerExperience : AggregateRoot
 
     public XpAward Award(int xp)
     {
+        var totalBefore = TotalXp;
+        Raise(xp);
+        return new XpAward(xp, totalBefore, TotalXp);
+    }
+
+    // The XP of a finished story brings no coins (P10 of playing stories).
+    public XpAward AwardWithoutCoins(int xp)
+    {
+        var totalBefore = TotalXp;
+        Raise(xp);
+        return XpAward.WithoutCoins(xp, totalBefore, TotalXp);
+    }
+
+    private void Raise(int xp)
+    {
         if (xp < 0)
         {
             throw new DomainException("An award of XP cannot be negative.");
         }
 
-        var totalBefore = TotalXp;
         TotalXp += xp;
-        return new XpAward(xp, totalBefore, TotalXp);
     }
 }

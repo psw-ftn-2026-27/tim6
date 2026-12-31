@@ -1,0 +1,53 @@
+<div class="stack">
+  <p>
+    <a class="button" [routerLink]="['/games/stories', id()]">Back to story</a>
+  </p>
+
+  @if (statistics.hasValue()) {
+    <h1>Statistics of “{{ statistics.value().storyName }}”</h1>
+
+    @if (statistics.value().startedCount === 0) {
+      <app-empty-state icon="bar_chart" message="No data yet" />
+    } @else {
+      <dl class="totals">
+        <div class="card">
+          <dt>Started</dt>
+          <dd>{{ statistics.value().startedCount }}</dd>
+        </div>
+        <div class="card">
+          <dt>Finished</dt>
+          <dd>
+            {{ statistics.value().finishedCount }}
+            ({{ statistics.value().finishedPercentage | number: '1.0-1' }}%)
+          </dd>
+        </div>
+        <div class="card">
+          <dt>Game coins spent</dt>
+          <dd><app-coin-icon /> {{ statistics.value().spentCoins }}</dd>
+        </div>
+        <div class="card">
+          <dt>Average duration</dt>
+          <dd>{{ averageDuration() ?? 'No data yet' }}</dd>
+        </div>
+      </dl>
+
+      <h2>Episodes</h2>
+      <p>
+        An explorer gave up on an episode if they did not solve it within 14 days of when they
+        could, even if they never unlocked it. Waiting for an episode to be released does not count.
+      </p>
+
+      <ol class="episodes stack">
+        @for (episode of statistics.value().episodes; track episode.number) {
+          <li>
+            <app-episode-row [episode]="episode" [startedCount]="statistics.value().startedCount" />
+          </li>
+        }
+      </ol>
+    }
+  } @else if (notFound()) {
+    <p class="notice notice--danger" role="alert">Story not found.</p>
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
+  }
+</div>

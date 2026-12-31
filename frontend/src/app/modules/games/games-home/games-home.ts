@@ -5,6 +5,7 @@ import { Auth } from '../../../core/auth/auth';
 import { PageResult } from '../../../shared/api/page-result';
 import {
   AvailableLocationChallengeDto,
+  AvailableStoryDto,
   CoinBalanceDto,
   CompletedChallengeDto,
   ExplorerLevelDto,
@@ -66,6 +67,18 @@ export class GamesHome {
   // A failed request shows no section, like an empty list, and the rest of the page stays.
   protected readonly inProgress = computed<AvailableLocationChallengeDto[]>(() =>
     this.inProgressPage.hasValue() ? this.inProgressPage.value().items : [],
+  );
+
+  // The published stories and the ones the explorer started. Only explorers send the request.
+  protected readonly stories = httpResource<AvailableStoryDto[]>(() =>
+    this.isExplorer() ? '/api/games/stories/available' : undefined,
+  );
+
+  // A failed request shows no stories, like an empty list, and the rest of the page stays.
+  protected readonly startedStories = computed<AvailableStoryDto[]>(() =>
+    this.stories.hasValue()
+      ? this.stories.value().filter((story) => story.state === 'Started')
+      : [],
   );
 
   // Quizzes the explorer submitted but has not solved. Only explorers send the request.

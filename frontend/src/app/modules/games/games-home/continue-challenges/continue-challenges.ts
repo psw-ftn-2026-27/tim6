@@ -1,9 +1,9 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AvailableLocationChallengeDto } from '../../api/games-api-types';
+import { AvailableLocationChallengeDto, AvailableStoryDto } from '../../api/games-api-types';
 
 // The location challenges the explorer started and has not solved, each with how many places
-// they found and a link back to it.
+// they found and a link back to it, and the stories they started and have not finished.
 @Component({
   imports: [RouterLink],
   selector: 'app-continue-challenges',
@@ -12,4 +12,5 @@ import { AvailableLocationChallengeDto } from '../../api/games-api-types';
 })
 export class ContinueChallenges {
   readonly challenges = input.required<AvailableLocationChallengeDto[]>();
+  readonly stories = input.required<AvailableStoryDto[]>();
 }

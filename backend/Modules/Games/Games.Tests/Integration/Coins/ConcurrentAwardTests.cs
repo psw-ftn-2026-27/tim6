@@ -69,6 +69,26 @@ public class ConcurrentAwardTests : BaseIntegrationTest
         assertContext.CoinAccounts.Single(account => account.TouristId == Explorer).Balance().Should().Be(balanceBefore);
     }
 
+    // As when an explorer unlocks episodes of two stories at the same moment with coins for only one.
+    [Fact]
+    public async Task Second_spending_from_the_same_coin_account_is_rejected_and_spends_nothing()
+    {
+        using var firstContext = Factory.CreateContext<GamesDbContext>();
+        using var secondContext = Factory.CreateContext<GamesDbContext>();
+        var firstAccount = await firstContext.CoinAccounts.SingleAsync(account => account.TouristId == Explorer);
+        var secondAccount = await secondContext.CoinAccounts.SingleAsync(account => account.TouristId == Explorer);
+        var balance = firstAccount.Balance();
+        firstAccount.Spend(balance, new CoinReason(CoinReasonKind.UnlockedEpisode, "Slikar bez potpisa: Skica"), Moment);
+        secondAccount.Spend(balance, new CoinReason(CoinReasonKind.UnlockedEpisode, "Tajna časovničara: Radionica"), Moment);
+        await firstContext.SaveChangesAsync();
+
+        var secondSave = () => secondContext.SaveChangesAsync();
+
+        await secondSave.Should().ThrowAsync<DomainException>();
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.CoinAccounts.Single(account => account.TouristId == Explorer).Balance().Should().Be(0);
+    }
+
     // Neither request finds an account, so both add one, as for a member of a hunt without earlier XP.
     [Fact]
     public async Task Second_first_account_of_the_same_explorer_is_rejected()

@@ -1,4 +1,5 @@
 using Games.Application.Stories;
+using Games.Application.StoryPlays;
 using Games.Domain.Stories;
 using Shared.Domain.Exceptions;
 
@@ -7,11 +8,14 @@ namespace Games.Application.StoryAuthoring;
 public sealed class StoryAuthoringService
 {
     private readonly IStoryRepository _storyRepository;
+    private readonly IStoryPlayRepository _playRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public StoryAuthoringService(IStoryRepository storyRepository, IUnitOfWork unitOfWork)
+    public StoryAuthoringService(IStoryRepository storyRepository, IStoryPlayRepository playRepository,
+        IUnitOfWork unitOfWork)
     {
         _storyRepository = storyRepository;
+        _playRepository = playRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -37,7 +41,7 @@ public sealed class StoryAuthoringService
     {
         var story = await GetStoryAsync(storyId);
 
-        story.Delete();
+        story.Delete(await _playRepository.ExistsForStoryAsync(storyId));
         _storyRepository.Remove(story);
         await _unitOfWork.SaveChangesAsync();
     }

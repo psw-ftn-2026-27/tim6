@@ -449,7 +449,7 @@ public class StoryTests
     {
         var story = CreateStory(1);
 
-        var deletion = () => story.Delete();
+        var deletion = () => story.Delete(false);
 
         deletion.Should().NotThrow();
     }
@@ -459,9 +459,19 @@ public class StoryTests
     {
         var story = CreateArchivedStory();
 
-        var deletion = () => story.Delete();
+        var deletion = () => story.Delete(false);
 
         deletion.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Archived_story_that_somebody_started_cannot_be_deleted()
+    {
+        var story = CreateArchivedStory();
+
+        var deletion = () => story.Delete(true);
+
+        deletion.Should().Throw<DomainException>();
     }
 
     [Fact]
@@ -469,7 +479,7 @@ public class StoryTests
     {
         var story = CreatePublishedStory();
 
-        var deletion = () => story.Delete();
+        var deletion = () => story.Delete(false);
 
         deletion.Should().Throw<DomainException>();
     }
@@ -479,7 +489,7 @@ public class StoryTests
     {
         var story = CreateRetiredStory();
 
-        var deletion = () => story.Delete();
+        var deletion = () => story.Delete(false);
 
         deletion.Should().Throw<DomainException>();
     }

@@ -171,6 +171,18 @@ public class StoryAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Archived_story_that_an_explorer_started_cannot_be_deleted_and_remains()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.DeleteAsync($"/api/games/stories/{StorySeed.ArchivedGardener.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Stories.Any(story => story.Id == StorySeed.ArchivedGardener.Id).Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Published_story_cannot_be_deleted_and_remains()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");

@@ -1,0 +1,22 @@
+<form class="stack" (submit)="submit($event)">
+  <fieldset class="stack">
+    <legend>{{ question().text }}</legend>
+
+    @for (option of question().options; track $index) {
+      <label class="option">
+        <input type="radio" value="{{ $index }}" [formField]="form.option" />
+        {{ option }}
+      </label>
+    }
+  </fieldset>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div>
+    <button class="button button--primary" type="submit" [disabled]="!form().valid() || disabled()">
+      Answer
+    </button>
+  </div>
+</form>

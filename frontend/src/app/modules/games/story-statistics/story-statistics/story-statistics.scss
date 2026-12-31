@@ -1,0 +1,28 @@
+// A long name without spaces wraps instead of widening the page.
+h1 {
+  overflow-wrap: anywhere;
+}
+
+.totals {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-bottom: 0;
+}
+
+.totals dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.totals dd {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+.episodes {
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+}

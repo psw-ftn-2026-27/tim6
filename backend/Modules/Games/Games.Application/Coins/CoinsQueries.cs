@@ -54,8 +54,8 @@ public sealed class CoinsQueries
     }
 
     // What the account of a tourist who has none yet will start from (P4). It is only read here and
-    // never stored; the account is created with the next award. The total XP is read as for the level:
-    // without a recorded total it is the sum of the XP earned on challenges.
+    // never stored; the account is created with the next award or spending. The total XP is read as for
+    // the level: without a recorded total it is the sum of the XP earned on challenges.
     private async Task<CoinAccount> PreviewStartingAccountAsync(Guid touristId)
     {
         var totalXp = await _experienceReadRepository.GetTotalXpAsync(touristId)

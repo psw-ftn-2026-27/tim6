@@ -5,5 +5,6 @@ public enum CoinReasonKind
     StartingBalance,
     Challenge,
     Plan,
-    ApprovedSpot
+    ApprovedSpot,
+    UnlockedEpisode
 }

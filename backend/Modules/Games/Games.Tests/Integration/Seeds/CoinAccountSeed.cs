@@ -10,6 +10,10 @@ internal static class CoinAccountSeed
 
     public static readonly CoinAccount AccountOfExplorerWhoSolvedFortressGateHuntEarlier;
 
+    // Both paid for the second and the third episode of the painter story.
+    public static readonly CoinAccount AccountOfExplorerAtLastEpisodeOfPainter;
+    public static readonly CoinAccount AccountOfExplorerWhoFinishedPainter;
+
     static CoinAccountSeed()
     {
         AccountOfExplorerWithRecordedTotalXp = new(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp,
@@ -25,8 +29,27 @@ internal static class CoinAccountSeed
         AccountOfExplorerWhoSolvedFortressGateHuntEarlier.Earn(ExplorerExperienceSeed.FortressGateHuntEarlierAward,
             new CoinReason(CoinReasonKind.Challenge, GroupHuntSeed.PublishedFortressGateForUpToFour.Name),
             new DateTime(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc));
+
+        AccountOfExplorerAtLastEpisodeOfPainter = new(ExplorerExperienceSeed.ExplorerAtLastEpisodeOfPainter,
+            ExplorerExperienceSeed.ExperienceOfExplorerAtLastEpisodeOfPainter.TotalXp);
+        AccountOfExplorerAtLastEpisodeOfPainter.Spend(StorySeed.PublishedPainter.Episodes[1].Content.Price!.Value,
+            new CoinReason(CoinReasonKind.UnlockedEpisode, "Slikar bez potpisa: Skica"),
+            new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc));
+        AccountOfExplorerAtLastEpisodeOfPainter.Spend(StorySeed.PublishedPainter.Episodes[2].Content.Price!.Value,
+            new CoinReason(CoinReasonKind.UnlockedEpisode, "Slikar bez potpisa: Potpis"),
+            new DateTime(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc));
+
+        AccountOfExplorerWhoFinishedPainter = new(ExplorerExperienceSeed.ExplorerWhoFinishedPainter,
+            ExplorerExperienceSeed.FinishedPainterAward.TotalBefore);
+        AccountOfExplorerWhoFinishedPainter.Spend(StorySeed.PublishedPainter.Episodes[1].Content.Price!.Value,
+            new CoinReason(CoinReasonKind.UnlockedEpisode, "Slikar bez potpisa: Skica"),
+            new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc));
+        AccountOfExplorerWhoFinishedPainter.Spend(StorySeed.PublishedPainter.Episodes[2].Content.Price!.Value,
+            new CoinReason(CoinReasonKind.UnlockedEpisode, "Slikar bez potpisa: Potpis"),
+            new DateTime(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc));
     }
 
     public static CoinAccount[] All =>
-        [AccountOfExplorerWithRecordedTotalXp, AccountOfExplorerWhoSolvedFortressGateHuntEarlier];
+        [AccountOfExplorerWithRecordedTotalXp, AccountOfExplorerWhoSolvedFortressGateHuntEarlier,
+        AccountOfExplorerAtLastEpisodeOfPainter, AccountOfExplorerWhoFinishedPainter];
 }

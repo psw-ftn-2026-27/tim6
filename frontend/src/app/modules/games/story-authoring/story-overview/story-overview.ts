@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Confirmation } from '../../../../shared/confirmation/confirmation';
 import { StoryDto } from '../../api/games-api-types';
 
@@ -46,7 +47,7 @@ const CONFIRMATIONS: Record<ConfirmedStoryAction, ConfirmationTexts> = {
 
 // The basic data of a story on its page, with the actions its status allows.
 @Component({
-  imports: [Confirmation, DatePipe],
+  imports: [Confirmation, DatePipe, RouterLink],
   selector: 'app-story-overview',
   styleUrl: './story-overview.scss',
   templateUrl: './story-overview.html',

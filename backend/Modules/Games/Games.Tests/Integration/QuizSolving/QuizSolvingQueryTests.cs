@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.ExplorerExperiences;
 using Games.Application.QuizSolving;
+using Games.Application.Quizzes;
 using Games.Domain.Challenges;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;

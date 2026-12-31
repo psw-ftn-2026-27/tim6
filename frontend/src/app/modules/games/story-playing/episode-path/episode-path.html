@@ -1,0 +1,113 @@
+<ol class="path">
+  @for (station of stations(); track station.episode.id) {
+    <li
+      class="station"
+      [class.station--solved]="station.episode.state === 'Solved'"
+      [class.station--current]="station.episode.state === 'Unlocked'"
+    >
+      <span class="marker" aria-hidden="true">
+        @switch (station.episode.state) {
+          @case ('Solved') {
+            <span class="material-symbols-outlined">check</span>
+          }
+          @case ('Unlocked') {
+            {{ station.episode.number }}
+          }
+          @case ('Locked') {
+            <span class="material-symbols-outlined">lock</span>
+          }
+        }
+      </span>
+
+      <div class="content">
+        @if (station.episode.state === 'Locked') {
+          <p class="title">{{ station.episode.number }}. {{ station.episode.title }}</p>
+        } @else {
+          <div class="actions">
+            <button
+              class="button title"
+              type="button"
+              [class.title--selected]="station.episode.id === selectedId()"
+              [attr.aria-pressed]="station.episode.id === selectedId()"
+              [disabled]="pending()"
+              (click)="episodeSelected.emit(station.episode.id)"
+            >
+              {{ station.episode.number }}. {{ station.episode.title }}
+            </button>
+            @if (station.episode.state === 'Solved') {
+              <span class="badge badge--success">Solved</span>
+            } @else {
+              <span class="badge badge--accent">Current</span>
+            }
+          </div>
+        }
+
+        <p class="meta">
+          @if (station.episode.price === null) {
+            Free
+          } @else {
+            <app-coin-icon /> {{ station.episode.price }} Game coins
+          }
+          ·
+          @if (station.timeLeft) {
+            Releases {{ station.episode.releaseMoment | date: 'dd.MM.yyyy. HH:mm' }} · in
+            {{ station.timeLeft }}
+          } @else {
+            Released {{ station.episode.releaseMoment | date: 'dd.MM.yyyy. HH:mm' }}
+          }
+        </p>
+
+        @if (station.isNext && station.timeLeft === null) {
+          @if (confirmingId() === station.episode.id) {
+            <app-confirmation
+              [question]="'Unlock “' + station.episode.title + '”?'"
+              [consequence]="'You will spend ' + station.episode.price + ' Game coins.'"
+              confirmLabel="Unlock"
+              pendingLabel="Unlocking..."
+              [pending]="pending()"
+              [error]="confirmationError()"
+              (cancelled)="cancelUnlock.emit()"
+              (confirmed)="confirmUnlock.emit(station.episode.id)"
+            />
+          } @else {
+            <div class="actions">
+              <button
+                class="button button--primary"
+                type="button"
+                [disabled]="disabled() || missingCoins(station.episode.price) > 0"
+                (click)="startUnlock.emit(station.episode.id)"
+              >
+                Unlock
+              </button>
+              @if (missingCoins(station.episode.price) > 0) {
+                <span>You need {{ missingCoins(station.episode.price) }} more Game coins.</span>
+                <a class="button" routerLink="/games">Earn coins</a>
+              }
+            </div>
+          }
+        }
+      </div>
+    </li>
+  }
+
+  @if (finished()) {
+    <li class="station station--solved">
+      <span class="marker" aria-hidden="true">
+        <span class="material-symbols-outlined">flag</span>
+      </span>
+      <div class="content">
+        <div class="actions">
+          <button
+            class="button title"
+            type="button"
+            [class.title--selected]="selectedId() === null"
+            [attr.aria-pressed]="selectedId() === null"
+            (click)="finalTextSelected.emit()"
+          >
+            Final text
+          </button>
+        </div>
+      </div>
+    </li>
+  }
+</ol>

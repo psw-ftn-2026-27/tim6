@@ -163,11 +163,16 @@ public sealed class Story : AggregateRoot
         Status = ChallengeStatus.Archived;
     }
 
-    public void Delete()
+    // A story that somebody started stays, so they can finish it (P10).
+    public void Delete(bool hasPlays)
     {
         if (Status != ChallengeStatus.Draft && Status != ChallengeStatus.Archived)
         {
             throw new DomainException("Only a draft or archived story can be deleted.");
+        }
+        if (hasPlays)
+        {
+            throw new DomainException("A story that somebody started cannot be deleted.");
         }
     }
 
@@ -196,7 +201,7 @@ public sealed class Story : AggregateRoot
         episode.Renumber(neighbourNumber);
     }
 
-    private Episode GetEpisode(Guid episodeId)
+    internal Episode GetEpisode(Guid episodeId)
     {
         return _episodes.SingleOrDefault(episode => episode.Id == episodeId)
             ?? throw new NotFoundException($"Episode {episodeId} does not exist in story {Id}.");
