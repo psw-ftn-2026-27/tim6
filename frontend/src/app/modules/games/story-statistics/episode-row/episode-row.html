@@ -1,0 +1,21 @@
+<article class="card stack">
+  <div class="heading">
+    <h3>{{ episode().number }}. {{ episode().title }}</h3>
+    @if (episode().isHighlighted) {
+      <span class="badge badge--warning">Most gave up here</span>
+    }
+  </div>
+
+  <p>Unlocked: {{ episode().unlockedCount }} · Solved: {{ episode().solvedCount }}</p>
+
+  <div class="progress">
+    <p>Gave up: {{ episode().abandonedCount }} of {{ startedCount() }} who started</p>
+    <div class="progress__track" aria-hidden="true">
+      <div
+        class="progress__fill"
+        [class.progress__fill--highlighted]="episode().isHighlighted"
+        [style.width.%]="abandonedPercent()"
+      ></div>
+    </div>
+  </div>
+</article>

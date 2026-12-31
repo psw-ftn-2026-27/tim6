@@ -593,6 +593,25 @@ export interface SolveEpisodeDto {
   optionIndex: number;
 }
 
+export interface EpisodeStatisticsDto {
+  number: number;
+  title: string;
+  unlockedCount: number;
+  solvedCount: number;
+  abandonedCount: number;
+  isHighlighted: boolean;
+}
+
+export interface StoryStatisticsDto {
+  storyName: string;
+  startedCount: number;
+  finishedCount: number;
+  finishedPercentage: number | null;
+  spentCoins: number;
+  averageDuration: string | null;
+  episodes: EpisodeStatisticsDto[];
+}
+
 export interface WaitingRoomHuntDto {
   id: string;
   name: string;

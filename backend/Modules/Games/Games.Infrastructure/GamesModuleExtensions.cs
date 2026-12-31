@@ -39,6 +39,7 @@ using Games.Application.StoryEpisodeAuthoring;
 using Games.Application.StoryPlaying;
 using Games.Application.StoryPlays;
 using Games.Application.StoryPublishing;
+using Games.Application.StoryStatistics;
 using Games.Application.TeamForming;
 using Games.Application.TeamManaging;
 using Games.Application.TeamOffers;
@@ -176,6 +177,8 @@ public static class GamesModuleExtensions
         services.AddScoped<StoryProgression>();
         services.AddScoped<StoryPlayingService>();
         services.AddScoped<StoryPlayingQueries>();
+        services.AddScoped<StoryStatisticsCalculator>();
+        services.AddScoped<StoryStatisticsQueries>();
         services.AddScoped<TeamFormer>();
         services.AddScoped<TeamFormingService>();
         services.AddScoped<TeamFormingQueries>();

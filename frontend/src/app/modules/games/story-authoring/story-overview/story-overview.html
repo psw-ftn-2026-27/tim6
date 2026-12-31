@@ -112,6 +112,9 @@
           </button>
         }
       }
+      @if (story().firstPublishedAt !== null) {
+        <a class="button" [routerLink]="['/games/stories', story().id, 'statistics']">Statistics</a>
+      }
     </div>
 
     @if (story().status === 'Draft' && story().missingForPublishing.length > 0) {

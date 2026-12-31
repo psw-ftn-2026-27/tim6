@@ -28,6 +28,7 @@ import { StoryDetail } from './story-authoring/story-detail/story-detail';
 import { StoryList } from './story-authoring/story-list/story-list';
 import { AvailableStories } from './story-playing/available-stories/available-stories';
 import { PlayStory } from './story-playing/play-story/play-story';
+import { StoryStatistics } from './story-statistics/story-statistics/story-statistics';
 import { TeamDetail } from './team-managing/team-detail/team-detail';
 import { TeamList } from './team-managing/team-list/team-list';
 import { roleGuard } from '../../core/auth/role-guard';
@@ -61,6 +62,7 @@ export const gamesRoutes: Routes = [
   { path: 'stories/create', component: CreateStory, canActivate: [roleGuard('administrator')] },
   { path: 'stories/available', component: AvailableStories, canActivate: [roleGuard('explorer')] },
   { path: 'stories/:id', component: StoryDetail, canActivate: [roleGuard('administrator')] },
+  { path: 'stories/:id/statistics', component: StoryStatistics, canActivate: [roleGuard('administrator')] },
   { path: 'stories/:id/play', component: PlayStory, canActivate: [roleGuard('explorer')] },
   { path: 'teams', component: TeamList, canActivate: [roleGuard('explorer')] },
   { path: 'teams/:teamId', component: TeamDetail, canActivate: [roleGuard('explorer')] },

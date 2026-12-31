@@ -18,6 +18,13 @@ internal sealed class StoryPlayRepository : IStoryPlayRepository
         return _dbContext.StoryPlays.FirstOrDefaultAsync(play => play.StoryId == storyId && play.ExplorerId == explorerId);
     }
 
+    public Task<List<StoryPlay>> GetAllForStoryAsync(Guid storyId)
+    {
+        return _dbContext.StoryPlays
+            .Where(play => play.StoryId == storyId)
+            .ToListAsync();
+    }
+
     public Task<bool> ExistsForStoryAsync(Guid storyId)
     {
         return _dbContext.StoryPlays.AnyAsync(play => play.StoryId == storyId);
