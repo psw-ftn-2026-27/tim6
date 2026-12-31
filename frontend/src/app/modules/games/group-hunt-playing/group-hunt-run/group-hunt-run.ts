@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { httpResource } from '@angular/common/http';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
@@ -7,18 +7,29 @@ import { CoordinatesDto } from '../../../../shared/api/coordinates-dto';
 import { ExplorerPositioning } from '../../../../shared/explorer-positioning/explorer-positioning';
 import { GeographicMap, MapCoordinate } from '../../../../shared/geographic-map/geographic-map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { GroupHuntRunStateDto } from '../../api/games-api-types';
+import { GroupHuntRunStateDto, TeamOfferDto } from '../../api/games-api-types';
 import { SolvedPanel } from '../../explorer-experiences/solved-panel/solved-panel';
 import { FoundStations } from '../found-stations/found-stations';
 import { GroupHuntPlaying } from '../group-hunt-playing';
 import { RunClues } from '../run-clues/run-clues';
 import { RunMembers } from '../run-members/run-members';
+import { TeamOffer } from '../team-offer/team-offer';
 
 // The run of a group hunt. Every 10 s the page reads the run again, so it sees other members
 // arrive, stations found because of them and arrivals that expired; the time left comes from the
 // server with each read. The map shows only the explorer's position, never the station (P3).
+// After the hunt the same check reads the offer "Stay a team" until its ten minutes run out.
 @Component({
-  imports: [DatePipe, FoundStations, GeographicMap, RouterLink, RunClues, RunMembers, SolvedPanel],
+  imports: [
+    DatePipe,
+    FoundStations,
+    GeographicMap,
+    RouterLink,
+    RunClues,
+    RunMembers,
+    SolvedPanel,
+    TeamOffer,
+  ],
   selector: 'app-group-hunt-run',
   styleUrl: './group-hunt-run.scss',
   templateUrl: './group-hunt-run.html',
@@ -59,6 +70,19 @@ export class GroupHuntRun {
   );
 
   protected readonly myId = computed(() => this.auth.user()?.id ?? null);
+
+  // Read only after the hunt is completed. A failed read, such as 404 for a run that is not
+  // successful, shows no section.
+  protected readonly teamOfferResource = httpResource<TeamOfferDto>(() =>
+    this.run()?.status === 'Succeeded'
+      ? `/api/games/group-hunt-runs/${this.runId()}/team-offer`
+      : undefined,
+  );
+  protected readonly teamOffer = computed(() =>
+    this.teamOfferResource.hasValue() ? this.teamOfferResource.value() : null,
+  );
+  protected readonly accepting = signal(false);
+  protected readonly acceptError = signal<string | null>(null);
 
   // Minutes since the group formed, recomputed on every read of the run.
   protected readonly elapsedMinutes = computed(() => {
@@ -164,6 +188,28 @@ export class GroupHuntRun {
     }
   }
 
+  // "Stay a team"; afterwards the page reads the offer again. A rejection (400) needs no message of
+  // its own, because the offer read afterwards shows why: the time ran out, five teams, or the team
+  // is gone. Any other failure, such as two first acceptances at once, asks to try again.
+  protected async acceptTeamOffer(): Promise<void> {
+    if (this.accepting()) {
+      return;
+    }
+
+    this.accepting.set(true);
+    this.acceptError.set(null);
+    try {
+      await this.groupHuntPlaying.acceptTeamOffer(this.runId());
+    } catch (failure) {
+      if (!(failure instanceof HttpErrorResponse && failure.status === 400)) {
+        this.acceptError.set('Try again.');
+      }
+    } finally {
+      this.teamOfferResource.reload();
+      this.accepting.set(false);
+    }
+  }
+
   private stopChecking(): void {
     if (this.intervalId !== null) {
       clearInterval(this.intervalId);
@@ -172,9 +218,8 @@ export class GroupHuntRun {
   }
 
   private check(): void {
-    // The check serves the game only: it stops once the hunt is completed.
     if (this.run()?.status === 'Succeeded') {
-      this.stopChecking();
+      this.checkTeamOffer();
       return;
     }
     // While the previous read is pending, this check is skipped.
@@ -182,5 +227,18 @@ export class GroupHuntRun {
       return;
     }
     this.runResource.reload();
+  }
+
+  // After the hunt the check serves the offer only: it stops once the ten minutes have run out or the
+  // offer cannot be read.
+  private checkTeamOffer(): void {
+    if (this.teamOfferResource.error() || this.teamOffer()?.secondsLeft === 0) {
+      this.stopChecking();
+      return;
+    }
+    if (this.teamOfferResource.isLoading()) {
+      return;
+    }
+    this.teamOfferResource.reload();
   }
 }

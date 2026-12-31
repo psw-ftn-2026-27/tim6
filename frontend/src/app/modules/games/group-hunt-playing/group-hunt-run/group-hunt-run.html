@@ -15,6 +15,15 @@
         <p>You had already solved this hunt with another group, so this group gives you no XP.</p>
         <p><a class="button" routerLink="/games">Back to Games</a></p>
       }
+      @if (teamOffer(); as offer) {
+        <app-team-offer
+          [offer]="offer"
+          [myId]="myId()"
+          [pending]="accepting()"
+          [error]="acceptError()"
+          (accept)="acceptTeamOffer()"
+        />
+      }
     } @else {
       <p>Station {{ run.activeStationNumber }} of {{ run.stationCount }} · {{ elapsedMinutes() }} min</p>
 
