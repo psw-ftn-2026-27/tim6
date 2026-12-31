@@ -2,6 +2,8 @@ using System.Net;
 using FluentAssertions;
 using Games.Application.GamePlanning;
 using Games.Domain.Challenges;
+using Games.Domain.CoinAccounts;
+using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
@@ -207,5 +209,25 @@ public class QuizPublishingCommandTests : BaseIntegrationTest
         plan.Status.Should().Be(GamePlanStatus.Cancelled);
         plan.BonusAward.Should().BeNull();
         Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
+    }
+
+    [Fact]
+    public async Task Retiring_the_only_unsolved_challenge_of_an_active_plan_completes_it_and_gives_its_owner_the_coins_of_the_bonus()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var explorerId = GamePlanSeed.ExplorerOneQuizFromFinishingAPlan;
+
+        var response = await client.PostAsync($"/api/games/quizzes/{QuizSeed.PublishedOldTown.Id}/retire", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.GamePlans.Single(stored => stored.Id == GamePlanSeed.ActivePlanOneQuizFromFinishing.Id)
+            .Status.Should().Be(GamePlanStatus.Succeeded);
+        assertContext.CoinAccounts.Single(account => account.TouristId == explorerId).Changes
+            .Select(change => (change.Amount, change.Reason)).Should().BeEquivalentTo(new[]
+            {
+                (ChallengeProgressSeed.ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet.EarnedXp, new CoinReason(CoinReasonKind.StartingBalance, null)),
+                (PlanSettler.BonusXp, new CoinReason(CoinReasonKind.Plan, null))
+            });
     }
 }

@@ -39,7 +39,7 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Attempt_result_opened_after_a_later_award_shows_the_xp_earned_on_the_quiz_and_the_total_xp_and_level_from_the_moment_of_the_attempt()
+    public async Task Attempt_result_opened_after_a_later_award_shows_the_xp_earned_on_the_quiz_and_the_coins_total_xp_and_level_from_the_moment_of_the_attempt()
     {
         var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
         var attempt = QuizAttemptSeed.ExplorerWithRecordedTotalXpHalfCorrectOnFortressGates;
@@ -55,7 +55,7 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
             ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp,
             QuizSeed.PublishedFortressGates.Xp,
             attempt.SolvedQuiz,
-            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false),
+            new XpAwardDto(award.Amount, award.TotalAfter, 1, "Newcomer", false, award.Coins),
             null);
         result.Should().Be(expected);
     }
@@ -164,7 +164,7 @@ public class QuizSolvingQueryTests : BaseIntegrationTest
         var result = await client.GetFromJsonAsync<QuizAttemptResultDto>(
             $"/api/games/quizzes/attempts/{QuizAttemptSeed.ExplorerWithEndedPlansSolvedMuseumStreet.Id}", JsonOptions);
 
-        result!.PlanBonus.Should().Be(XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter));
+        result!.PlanBonus.Should().Be(XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter, bonus.Coins));
     }
 
     [Fact]

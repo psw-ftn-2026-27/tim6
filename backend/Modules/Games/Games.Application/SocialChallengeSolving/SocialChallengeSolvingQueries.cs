@@ -50,7 +50,7 @@ public sealed class SocialChallengeSolvingQueries
             challenge.RequiredPeople,
             solved ? progress!.EarnedXp : null,
             solved ? challenge.ExitMessage : null,
-            award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter));
+            award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter, award.Coins));
     }
 
     // A solved challenge stays solved whatever the run is doing now.

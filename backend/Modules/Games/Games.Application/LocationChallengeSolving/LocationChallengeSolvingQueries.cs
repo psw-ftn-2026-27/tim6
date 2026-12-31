@@ -52,8 +52,8 @@ public sealed class LocationChallengeSolvingQueries
         var bonus = await _planReadRepository.GetBonusCompletedByAsync(explorerId, challengeId);
         return attempt with
         {
-            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter),
-            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter)
+            XpAward = award is null ? null : XpAwardDto.From(award.Amount, award.TotalBefore, award.TotalAfter, award.Coins),
+            PlanBonus = bonus is null ? null : XpAwardDto.From(bonus.Amount, bonus.TotalBefore, bonus.TotalAfter, bonus.Coins)
         };
     }
 }

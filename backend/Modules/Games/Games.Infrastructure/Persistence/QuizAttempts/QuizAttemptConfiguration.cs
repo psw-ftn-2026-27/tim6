@@ -19,6 +19,9 @@ internal static class QuizAttemptConfiguration
         {
             answers.ToJson();
         });
-        builder.OwnsOne(attempt => attempt.XpAward);
+        // An award stored before coins were introduced brought none, so its column starts from
+        // zero; a new award always writes its own number.
+        builder.OwnsOne(attempt => attempt.XpAward, award =>
+            award.Property(value => value.Coins).HasDefaultValue(0).ValueGeneratedNever());
     }
 }

@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Games.Domain.ChallengeProgresses;
 using Games.Domain.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GroupHuntRuns;
 using Games.Domain.GroupHunts;
@@ -46,17 +47,19 @@ public class GroupHuntPlayTests
     }
 
     [Fact]
-    public void Every_member_of_a_group_that_completes_the_hunt_solves_it_and_gets_its_xp()
+    public void Every_member_of_a_group_that_completes_the_hunt_solves_it_and_gets_its_xp_and_as_many_coins()
     {
         var hunt = CreatePublishedHunt();
         var run = CreateRunAtLastStation(hunt);
         ChallengeProgress[] progresses = [new(hunt.Id, First), new(hunt.Id, Second)];
         ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
+        CoinAccount[] accounts = [new(First, 200), new(Second, 0)];
 
-        _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
+        _play.CheckIn(run, hunt, progresses, experiences, accounts, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
 
         progresses.Should().OnlyContain(progress => progress.IsSolved());
         experiences.Select(experience => experience.TotalXp).Should().Equal(200 + HuntXp, HuntXp);
+        accounts.Select(account => account.Balance()).Should().Equal(200 + HuntXp, HuntXp);
     }
 
     [Fact]
@@ -65,16 +68,19 @@ public class GroupHuntPlayTests
         var hunt = CreatePublishedHunt();
         var run = CreateRunAtLastStation(hunt);
         var solvedEarlier = new ChallengeProgress(hunt.Id, First);
-        new ExperienceAwarding().Award(solvedEarlier, new ExplorerExperience(First, 0), HuntXp, true, FormedAt);
+        new ExperienceAwarding().Award(solvedEarlier, new ExplorerExperience(First, 0),
+            new CoinAccount(First, 0), hunt.Name, HuntXp, true, FormedAt);
         ChallengeProgress[] progresses = [solvedEarlier, new(hunt.Id, Second)];
         ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
+        CoinAccount[] accounts = [new(First, 200), new(Second, 0)];
 
-        var result = _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
+        var result = _play.CheckIn(run, hunt, progresses, experiences, accounts, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(31)), new Random(7));
 
         result.Should().Be(CheckInResult.HuntCompleted);
         solvedEarlier.SolvedAt.Should().Be(FormedAt);
         progresses[1].IsSolved().Should().BeTrue();
         experiences.Select(experience => experience.TotalXp).Should().Equal(200, HuntXp);
+        accounts.Select(account => account.Balance()).Should().Equal(200, HuntXp);
     }
 
     [Fact]
@@ -84,11 +90,13 @@ public class GroupHuntPlayTests
         var run = new GroupHuntRun(hunt, [First, Second], FormedAt, new Random(7));
         ChallengeProgress[] progresses = [new(hunt.Id, First), new(hunt.Id, Second)];
         ExplorerExperience[] experiences = [new(First, 200), new(Second, 0)];
+        CoinAccount[] accounts = [new(First, 200), new(Second, 0)];
         run.CheckIn(new CheckInRequest(First, StationLocation, FormedAt.AddMinutes(10)), hunt, new Random(7));
 
-        _play.CheckIn(run, hunt, progresses, experiences, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(11)), new Random(7));
+        _play.CheckIn(run, hunt, progresses, experiences, accounts, new CheckInRequest(Second, StationLocation, FormedAt.AddMinutes(11)), new Random(7));
 
         progresses.Should().OnlyContain(progress => !progress.IsSolved());
         experiences.Select(experience => experience.TotalXp).Should().Equal(200, 0);
+        accounts.Select(account => account.Balance()).Should().Equal(200, 0);
     }
 }

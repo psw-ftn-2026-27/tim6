@@ -1,0 +1,132 @@
+<div class="stack">
+  <p>
+    <a class="button" routerLink="/games/stories">Back to stories</a>
+  </p>
+
+  @if (story.hasValue()) {
+    @if (pageError()) {
+      <p class="notice notice--danger" role="alert">{{ pageError() }}</p>
+    }
+
+    <app-story-overview
+      [story]="story.value()"
+      [confirming]="confirmingAction()"
+      [pending]="pending()"
+      [disabled]="busy()"
+      [confirmationError]="confirmationError()"
+      (editDetails)="openDetails(story.value())"
+      (startAction)="startAction($event)"
+      (confirmAction)="confirmAction($event)"
+      (cancelAction)="cancelConfirmation()"
+    />
+
+    @if (section() === 'details') {
+      <form class="card stack" (submit)="saveDetails($event)">
+        <h2>Edit details</h2>
+
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <app-story-details-fields [fields]="detailsForm" />
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!detailsForm().valid() || pending()"
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelSection()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="page-header">
+      <h2>Episodes</h2>
+      @if (editable()) {
+        <button class="button" type="button" [disabled]="busy()" (click)="openEpisode(null)">
+          Add episode
+        </button>
+      }
+    </div>
+
+    <section class="card stack">
+      <dl class="coins">
+        <div>
+          <dt>Price of the whole story</dt>
+          <dd><app-coin-icon /> {{ story.value().totalPrice }} Game coins</dd>
+        </div>
+        <div>
+          <dt>All published challenges bring</dt>
+          <dd><app-coin-icon /> {{ story.value().availableCoins }} Game coins</dd>
+        </div>
+      </dl>
+      @if (story.value().totalPrice > story.value().availableCoins) {
+        <p class="coins__warning">
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          The story costs more Game coins than all published challenges bring. It can still be
+          published.
+        </p>
+      }
+    </section>
+
+    @if (section() === 'episode') {
+      <form class="card stack" (submit)="saveEpisode($event)">
+        <h3>{{ editingEpisodeId() === null ? 'New episode' : 'Edit episode' }}</h3>
+
+        <app-episode-fields
+          [fields]="episodeForm"
+          [isFirst]="enteringFirstEpisode()"
+          [disabled]="pending()"
+          (locationSelected)="selectLocation($event)"
+          (optionAdded)="addOption()"
+          (optionRemoved)="removeOption($event)"
+          (optionMarkedCorrect)="markCorrect($event)"
+        />
+
+        <!-- Next to "Save", because the form is long and its top may be out of view. -->
+        @if (formError()) {
+          <p class="notice notice--danger" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!episodeForm().valid() || pending()"
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelSection()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    @for (episode of story.value().episodes; track episode.id; let last = $last) {
+      <app-episode-card
+        [episode]="episode"
+        [editable]="editable()"
+        [isLast]="last"
+        [disabled]="busy()"
+        [confirmingRemove]="removingEpisodeId() === episode.id"
+        [pending]="pending()"
+        [confirmationError]="confirmationError()"
+        (edit)="openEpisode(episode)"
+        (move)="moveEpisode(episode.id, $event)"
+        (startRemove)="startRemove(episode.id)"
+        (confirmRemove)="removeEpisode(episode.id)"
+        (cancelRemove)="cancelConfirmation()"
+      />
+    } @empty {
+      <p class="meta no-episodes">The story has no episodes yet.</p>
+    }
+  } @else {
+    <app-list-state [error]="loadError()" (tryAgain)="tryAgain()" />
+  }
+</div>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.GroupHuntRuns;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
@@ -33,6 +34,12 @@ public class GroupHuntPlayingCommandTests : BaseIntegrationTest
         using var context = Factory.CreateContext<GamesDbContext>();
         return context.ExplorerExperiences.AsNoTracking()
             .SingleOrDefault(experience => experience.TouristId == touristId)?.TotalXp;
+    }
+
+    private IReadOnlyList<CoinChange> ReadCoinChanges(Guid touristId)
+    {
+        using var context = Factory.CreateContext<GamesDbContext>();
+        return context.CoinAccounts.AsNoTracking().Single(account => account.TouristId == touristId).Changes;
     }
 
     [Fact]
@@ -139,5 +146,28 @@ public class GroupHuntPlayingCommandTests : BaseIntegrationTest
             AtFirstCityCenterStation, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Arrival_that_completes_the_hunt_gives_coins_to_every_member_who_gets_xp_and_none_to_a_member_who_already_solved_it()
+    {
+        var client = Factory.CreateClientFor(GroupHuntRunSeed.MemberNotYetAtLastStation, "explorer");
+        var run = GroupHuntRunSeed.FortressGateGroupWaitingAtLastStation;
+        var hunt = GroupHuntSeed.PublishedFortressGateForUpToFour;
+        var solvedEarlier = CoinAccountSeed.AccountOfExplorerWhoSolvedFortressGateHuntEarlier;
+        var lastStation = hunt.Stations[2].Location!;
+
+        var response = await client.PostAsJsonAsync($"/api/games/group-hunt-runs/{run.Id}/check-in",
+            new LocationDto(lastStation.Latitude, lastStation.Longitude), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        ReadRun(run.Id).Status.Should().Be(GroupHuntRunStatus.Succeeded);
+        var reason = new CoinReason(CoinReasonKind.Challenge, hunt.Name);
+        ReadCoinChanges(GroupHuntRunSeed.MemberWaitingAtLastStation)
+            .Select(change => (change.Amount, change.Reason)).Should().Equal((hunt.Xp, reason));
+        ReadCoinChanges(GroupHuntRunSeed.MemberNotYetAtLastStation)
+            .Select(change => (change.Amount, change.Reason)).Should().Equal((hunt.Xp, reason));
+        ReadCoinChanges(solvedEarlier.TouristId)
+            .Select(change => change.Id).Should().BeEquivalentTo(solvedEarlier.Changes.Select(change => change.Id));
     }
 }

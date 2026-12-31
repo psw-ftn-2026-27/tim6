@@ -1,0 +1,55 @@
+<div class="field">
+  <label for="story-name">Name</label>
+  <p id="story-name-help" class="meta">Name explorers see, at most 200 characters</p>
+  <input
+    id="story-name"
+    type="text"
+    aria-describedby="story-name-help"
+    [formField]="fields().name"
+  />
+  @if (fields().name().touched()) {
+    @for (message of fields().name().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="field">
+  <label for="story-xp">XP</label>
+  <p id="story-xp-help" class="meta">XP awarded for the whole story, 1–100</p>
+  <input id="story-xp" type="number" aria-describedby="story-xp-help" [formField]="fields().xp" />
+  @if (fields().xp().touched()) {
+    @for (message of fields().xp().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="field">
+  <label for="story-gap">Days between episodes</label>
+  <p id="story-gap-help" class="meta">0–30; with 0 all episodes come out at once</p>
+  <input
+    id="story-gap"
+    type="number"
+    aria-describedby="story-gap-help"
+    [formField]="fields().releaseGapInDays"
+  />
+  @if (fields().releaseGapInDays().touched()) {
+    @for (message of fields().releaseGapInDays().errors(); track $index) {
+      <p class="error">{{ message.message }}</p>
+    }
+  }
+</div>
+
+<div class="field">
+  <label for="story-final-text">Final text (optional)</label>
+  <p id="story-final-text-help" class="meta">
+    How the story ends; it can be added later, but the story needs it to be published
+  </p>
+  <textarea
+    id="story-final-text"
+    rows="4"
+    aria-describedby="story-final-text-help"
+    [formField]="fields().finalText"
+  ></textarea>
+</div>

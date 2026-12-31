@@ -21,4 +21,6 @@ public interface IGroupHuntReadRepository
     Task<List<InvitableHuntDto>> GetInvitableAsync(Guid touristId, int teamSize);
     // Only the name and whether the hunt accepts players; null when the hunt does not exist.
     Task<InvitationHuntDto?> GetForInvitationAsync(Guid id);
+    // The XP of all published ones together, zero when there is none.
+    Task<int> SumPublishedXpAsync();
 }

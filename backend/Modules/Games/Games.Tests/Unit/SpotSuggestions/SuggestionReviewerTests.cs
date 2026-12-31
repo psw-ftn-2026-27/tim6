@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Games.Domain.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.SpotSuggestions;
 using Shared.Tests;
@@ -20,14 +21,16 @@ public class SuggestionReviewerTests
             new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc));
 
     [Fact]
-    public void Approving_gives_the_author_exactly_50_xp_and_records_the_same_award_on_the_suggestion()
+    public void Approving_gives_the_author_exactly_50_xp_and_50_coins_and_records_the_same_award_on_the_suggestion()
     {
         var suggestion = CreatePending();
         var authorExperience = new ExplorerExperience(WellKnownUsers.Explorer, 3200);
+        var authorAccount = new CoinAccount(WellKnownUsers.Explorer, 3200);
 
-        _reviewer.Approve(suggestion, authorExperience, Now);
+        _reviewer.Approve(suggestion, authorExperience, authorAccount, Now);
 
         authorExperience.TotalXp.Should().Be(3250);
         suggestion.ApprovalAward.Should().Be(new XpAward(50, 3200, 3250));
+        authorAccount.Balance().Should().Be(3250);
     }
 }

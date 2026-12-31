@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.header {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+// A long name or text without spaces wraps instead of widening the card.
+.header h1,
+.text {
+  overflow-wrap: anywhere;
+}
+
+// The final text keeps the line breaks the administrator entered.
+.text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+// Draft keeps the plain grey badge; Archived is a darker grey than it.
+.badge--archived {
+  background: var(--color-text-muted);
+  color: var(--color-surface);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-bottom: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+}
+
+// The global .meta has no margin, which also removes the space a .stack gives its parts.
+.card > .meta {
+  margin-top: var(--space-4);
+}
+
+.missing {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}

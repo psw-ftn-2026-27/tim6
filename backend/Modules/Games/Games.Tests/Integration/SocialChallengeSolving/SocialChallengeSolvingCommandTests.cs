@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.Challenges;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.SocialChallenges;
 using Games.Infrastructure.Persistence;
@@ -216,5 +217,26 @@ public class SocialChallengeSolvingCommandTests : BaseIntegrationTest
             AtRiversidePicnic, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Every_explorer_who_solves_a_social_challenge_together_gets_its_coins_on_their_own_account()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedOpenNowFountainWithFullRun;
+        var solverIds = challenge.ActiveRun!.Participants.Select(participant => participant.TouristId).ToList();
+
+        var response = await client.PostAsJsonAsync($"/api/games/social-challenges/{challenge.Id}/check-position",
+            new LocationDto(challenge.Location!.Latitude, challenge.Location.Longitude), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.CoinAccounts
+            .Where(account => solverIds.Contains(account.TouristId))
+            .ToList()
+            .Select(account => (account.TouristId, Earned: account.Changes
+                .Where(change => change.Reason == new CoinReason(CoinReasonKind.Challenge, challenge.Name))
+                .Sum(change => change.Amount)))
+            .Should().BeEquivalentTo(solverIds.Select(solverId => (solverId, challenge.Xp)));
     }
 }

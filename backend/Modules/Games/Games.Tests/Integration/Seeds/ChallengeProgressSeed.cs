@@ -25,6 +25,7 @@ internal static class ChallengeProgressSeed
     public static readonly ChallengeProgress ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet;
     public static readonly ChallengeProgress ExplorerRewardedByCityCenterGroupSolvedCityCenter;
     public static readonly ChallengeProgress ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter;
+    public static readonly ChallengeProgress ExplorerWhoSolvedFortressGateHuntEarlierSolvedFortressGateHunt;
 
     static ChallengeProgressSeed()
     {
@@ -98,6 +99,13 @@ internal static class ChallengeProgressSeed
         ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter.RecordResult(cityCenter.Xp, true,
             new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc));
         ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter.RecordAward(ExplorerExperienceSeed.CityCenterEarlierAward);
+
+        // Solved with another group before GroupHuntRunSeed.FortressGateGroupWaitingAtLastStation formed.
+        var fortressGateHunt = GroupHuntSeed.PublishedFortressGateForUpToFour;
+        ExplorerWhoSolvedFortressGateHuntEarlierSolvedFortressGateHunt = new(fortressGateHunt.Id, ExplorerExperienceSeed.ExplorerWhoSolvedFortressGateHuntEarlier);
+        ExplorerWhoSolvedFortressGateHuntEarlierSolvedFortressGateHunt.RecordResult(fortressGateHunt.Xp, true,
+            new DateTime(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc));
+        ExplorerWhoSolvedFortressGateHuntEarlierSolvedFortressGateHunt.RecordAward(ExplorerExperienceSeed.FortressGateHuntEarlierAward);
     }
 
     public static ChallengeProgress[] All =>
@@ -106,5 +114,6 @@ internal static class ChallengeProgressSeed
         ExplorerWithRecordedTotalXpSolvedSquareStatues, ExplorerWithRecordedTotalXpSolvedRiversidePicnic, ExplorerScoredNothingOnCathedralSquare,
         ExplorerHalfwayThroughRetiredRiversideParks, ExplorerHalfwayThroughArchivedWinterFair, SecondExplorerHalfwayThroughSynagogueYard,
         ExplorerAtLevelTenWithoutRecordedTotalXpSolvedDeletedChallenge, ExplorerOneQuizFromFinishingAPlanSolvedMuseumStreet,
-        ExplorerRewardedByCityCenterGroupSolvedCityCenter, ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter];
+        ExplorerRewardedByCityCenterGroupSolvedCityCenter, ExplorerWhoSolvedCityCenterEarlierSolvedCityCenter,
+        ExplorerWhoSolvedFortressGateHuntEarlierSolvedFortressGateHunt];
 }

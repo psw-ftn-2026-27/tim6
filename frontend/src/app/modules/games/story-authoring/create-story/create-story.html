@@ -1,0 +1,28 @@
+<div class="card stack narrow">
+  <h1>New story</h1>
+
+  <p>
+    <a class="button" routerLink="/games/stories">Back to stories</a>
+  </p>
+
+  <p class="meta">Save the basic data first; the episodes are added on the story's page.</p>
+
+  @if (error()) {
+    <p class="notice notice--danger" role="alert">{{ error() }}</p>
+  }
+
+  <form class="stack" (submit)="submit($event)">
+    <app-story-details-fields [fields]="detailsForm" />
+
+    <div class="actions">
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="!detailsForm().valid() || pending()"
+      >
+        Save
+      </button>
+      <a class="button" routerLink="/games/stories">Cancel</a>
+    </div>
+  </form>
+</div>

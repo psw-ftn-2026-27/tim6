@@ -1,0 +1,102 @@
+<div class="field">
+  <label for="episode-title">Title</label>
+  <p id="episode-title-help" class="meta">
+    Explorers see the title while the episode is still locked, so it should not reveal what follows
+  </p>
+  <input
+    id="episode-title"
+    type="text"
+    aria-describedby="episode-title-help"
+    [formField]="fields().title"
+  />
+</div>
+
+<div class="field">
+  <label for="episode-story-part">Story part</label>
+  <textarea id="episode-story-part" rows="6" [formField]="fields().storyPart"></textarea>
+</div>
+
+<div class="field">
+  <span class="meta">Location</span>
+  <p class="meta">Click the map on the place where the episode happens</p>
+  <app-geographic-map
+    [pins]="pins()"
+    [selectionEnabled]="true"
+    [showSelectedLocation]="false"
+    (locationSelected)="locationSelected.emit($event)"
+  />
+</div>
+
+<fieldset class="question stack">
+  <legend>Question</legend>
+  <p class="meta">
+    2 to 6 answers, with the correct one marked; leave everything empty to add the question later
+  </p>
+
+  <div class="field">
+    <label for="episode-question">Question text</label>
+    <input id="episode-question" type="text" [formField]="fields().question.text" />
+  </div>
+
+  @for (option of fields().question.options; track $index; let optionIndex = $index) {
+    <div class="field option">
+      <input
+        type="radio"
+        name="episode-correct-answer"
+        [attr.aria-label]="'Answer ' + (optionIndex + 1) + ' is correct'"
+        [checked]="option.isCorrect().value()"
+        (change)="optionMarkedCorrect.emit(optionIndex)"
+      />
+      <input
+        type="text"
+        [attr.aria-label]="'Answer ' + (optionIndex + 1)"
+        [formField]="option.text"
+      />
+      <button
+        class="button"
+        type="button"
+        [attr.aria-label]="'Remove answer ' + (optionIndex + 1)"
+        [disabled]="disabled() || !canRemoveOption()"
+        (click)="optionRemoved.emit(optionIndex)"
+      >
+        Remove
+      </button>
+    </div>
+  }
+
+  <!-- Shown at once, because it is the reason why "Save" is disabled. -->
+  @for (message of fields().question().errors(); track $index) {
+    <p class="error">{{ message.message }}</p>
+  }
+
+  <div class="actions">
+    <button
+      class="button"
+      type="button"
+      [disabled]="disabled() || !canAddOption()"
+      (click)="optionAdded.emit()"
+    >
+      Add answer
+    </button>
+  </div>
+</fieldset>
+
+@if (isFirst()) {
+  <p class="meta free">The first episode is free, so it has no price.</p>
+} @else {
+  <div class="field">
+    <label for="episode-price"><app-coin-icon /> Price in Game coins</label>
+    <p id="episode-price-help" class="meta">1–100</p>
+    <input
+      id="episode-price"
+      type="number"
+      aria-describedby="episode-price-help"
+      [formField]="fields().price"
+    />
+    @if (fields().price().touched()) {
+      @for (message of fields().price().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+}

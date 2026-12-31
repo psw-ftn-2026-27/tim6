@@ -4,6 +4,7 @@ using FluentAssertions;
 using Games.Application.Challenges;
 using Games.Application.GamePlanning;
 using Games.Application.QuizSolving;
+using Games.Domain.CoinAccounts;
 using Games.Domain.ExplorerExperiences;
 using Games.Domain.GamePlanning;
 using Games.Domain.GamePlans;
@@ -115,7 +116,7 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Attempt_with_no_correct_answer_records_an_award_of_no_xp_and_leaves_the_total_xp_unchanged()
+    public async Task Attempt_with_no_correct_answer_records_an_award_of_no_xp_and_no_coins_and_leaves_the_total_xp_unchanged()
     {
         var client = Factory.CreateClientFor(ExplorerExperienceSeed.ExplorerWithRecordedTotalXp, "explorer");
         var totalBefore = ExplorerExperienceSeed.ExperienceOfExplorerWithRecordedTotalXp.TotalXp;
@@ -129,6 +130,9 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
         var attempt = assertContext.QuizAttempts.Single(stored => stored.Id == attemptId);
         attempt.CorrectAnswers.Should().Be(0);
         attempt.XpAward.Should().Be(new XpAward(0, totalBefore, totalBefore));
+        assertContext.ChallengeProgresses
+            .Single(stored => stored.Id == ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.Id)
+            .LastXpAward.Should().Be(new XpAward(0, totalBefore, totalBefore));
         assertContext.ExplorerExperiences
             .Single(stored => stored.TouristId == ExplorerExperienceSeed.ExplorerWithRecordedTotalXp)
             .TotalXp.Should().Be(totalBefore);
@@ -222,5 +226,50 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
         assertContext.ExplorerExperiences.Single(stored => stored.TouristId == explorerId)
             .TotalXp.Should().Be(totalBeforeBonus + PlanSettler.BonusXp);
         Factory.Jobs.Cancelled.Should().Contain(new RecordedJob(PlanDeadlineJobHandler.Name, plan.Id, null));
+    }
+
+    [Fact]
+    public async Task First_award_to_an_explorer_with_earlier_xp_but_no_coin_account_stores_the_xp_from_before_it_as_the_starting_balance_and_the_award_as_a_change()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var quiz = QuizSeed.PublishedFortressGates;
+        var earnedBefore = ChallengeProgressSeed.All
+            .Where(progress => progress.TouristId == WellKnownUsers.Explorer)
+            .Sum(progress => progress.EarnedXp);
+        var awardedXp = quiz.Xp - ChallengeProgressSeed.ExplorerHalfwayThroughFortressGates.EarnedXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{quiz.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var account = assertContext.CoinAccounts.Single(stored => stored.TouristId == WellKnownUsers.Explorer);
+        account.Changes.Select(change => (change.Amount, change.Reason)).Should().BeEquivalentTo(new[]
+        {
+            (earnedBefore, new CoinReason(CoinReasonKind.StartingBalance, null)),
+            (awardedXp, new CoinReason(CoinReasonKind.Challenge, quiz.Name))
+        });
+    }
+
+    [Fact]
+    public async Task Award_to_an_explorer_with_a_coin_account_adds_one_change_to_it_and_no_second_account_or_starting_balance_is_stored()
+    {
+        var seeded = CoinAccountSeed.AccountOfExplorerWithRecordedTotalXp;
+        var client = Factory.CreateClientFor(seeded.TouristId, "explorer");
+        var quiz = QuizSeed.PublishedFortressGates;
+        var awardedXp = quiz.Xp - ChallengeProgressSeed.ExplorerWithRecordedTotalXpHalfwayThroughFortressGates.EarnedXp;
+
+        var response = await client.PostAsJsonAsync($"/api/games/quizzes/{quiz.Id}/attempts",
+            new SubmitAttemptDto(AtFortressGates, AllCorrectFortressGatesAnswers), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var account = assertContext.CoinAccounts.Where(stored => stored.TouristId == seeded.TouristId)
+            .Should().ContainSingle().Subject;
+        var added = account.Changes.ExceptBy(seeded.Changes.Select(change => change.Id), change => change.Id)
+            .Should().ContainSingle().Subject;
+        added.Amount.Should().Be(awardedXp);
+        added.Reason.Should().Be(new CoinReason(CoinReasonKind.Challenge, quiz.Name));
+        account.Balance().Should().Be(seeded.Balance() + awardedXp);
     }
 }

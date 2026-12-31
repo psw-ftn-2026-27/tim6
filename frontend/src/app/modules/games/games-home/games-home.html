@@ -27,6 +27,11 @@
         <a class="button" routerLink="/games/group-hunts">Manage</a>
       </section>
       <section class="card stack">
+        <h2>Stories</h2>
+        <p>Explorers follow a story told in episodes, each with a place and a question.</p>
+        <a class="button" routerLink="/games/stories">Manage</a>
+      </section>
+      <section class="card stack">
         <h2>Spot suggestions</h2>
         <p>Approve or reject the hidden spots explorers suggest for the spot bank.</p>
         <a class="button" routerLink="/games/spot-suggestions">Manage</a>
@@ -37,7 +42,7 @@
     <p>Solve challenges around the city, earn XP and level up.</p>
 
     @if (level.hasValue()) {
-      <app-level-summary [level]="level.value()" />
+      <app-level-summary [level]="level.value()" [coinBalance]="coinBalance()" />
     }
 
     @if (inProgress().length > 0) {

@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+// A long text without spaces wraps instead of widening the card.
+h3,
+.text,
+.options {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// The story part keeps the line breaks the administrator entered.
+.text {
+  white-space: pre-line;
+}
+
+.options {
+  padding-left: var(--space-5);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-bottom: 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+}
+
+// The shared map is 24rem high by default; the card shows a small one.
+app-geographic-map {
+  height: 12rem;
+  min-height: 12rem;
+}

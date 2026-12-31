@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+// The shared map is 24rem high by default; the episode form shows a smaller one.
+app-geographic-map {
+  height: 16rem;
+  min-height: 16rem;
+}
+
+.question {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-inline: 0;
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+// One answer: the "correct" radio, the answer text and Remove in one row.
+// It is a .field, so its inputs get the field styles; this only turns it into a row.
+.option {
+  align-items: center;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+
+.option input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+// The global messages have no margin, which also removes the space a .stack gives its parts.
+.question > .error,
+.free {
+  margin-top: var(--space-4);
+}

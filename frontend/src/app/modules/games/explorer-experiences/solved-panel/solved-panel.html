@@ -3,6 +3,12 @@
 
   @if (award(); as award) {
     <p class="xp">+{{ award.awardedXp }} XP</p>
+    @if (award.coins > 0) {
+      <p class="coins">
+        <app-coin-icon />
+        +{{ award.coins }} Game coins
+      </p>
+    }
     <p class="total">Total: {{ award.totalXp }} XP · Level {{ award.level }}</p>
     @if (award.raisedLevel) {
       <div class="level-up">

@@ -23,6 +23,9 @@ internal static class GamePlanConfiguration
         builder.OwnsOne(plan => plan.End);
 
         builder.OwnsMany(plan => plan.Steps, steps => steps.ToJson());
-        builder.OwnsOne(plan => plan.BonusAward);
+        // An award stored before coins were introduced brought none, so its column starts from
+        // zero; a new award always writes its own number.
+        builder.OwnsOne(plan => plan.BonusAward, award =>
+            award.Property(value => value.Coins).HasDefaultValue(0).ValueGeneratedNever());
     }
 }
