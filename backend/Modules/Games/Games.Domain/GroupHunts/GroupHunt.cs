@@ -29,6 +29,14 @@ public sealed class GroupHunt : Challenge
     protected override string KindName => "group hunt";
     public override int ActivationRadiusInMeters => ActivationRadius;
 
+    // Whether a tourist at the position can enter the waiting room of a published hunt with the meeting
+    // point, for a read use case that shows hunts without loading them. A solved hunt is not entered
+    // again, as joining rejects it.
+    public static bool CanBeActivated(Location meetingPoint, Location? position, bool isSolved)
+    {
+        return !isSolved && IsWithinRadius(meetingPoint, ActivationRadius, position);
+    }
+
     private GroupHunt()
     {
         Name = null!;

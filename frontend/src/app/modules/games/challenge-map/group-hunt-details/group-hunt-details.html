@@ -26,6 +26,10 @@
 
   <p>{{ groupHunt().waitingCount }} waiting</p>
 
+  @if (challenge().isSolved) {
+    <p>You have solved this challenge.</p>
+  }
+
   @if (groupHunt().isWaiting) {
     <p>You are waiting here</p>
     <div>
@@ -47,7 +51,7 @@
         Join waiting room
       </button>
     </div>
-    @if (!challenge().canActivate) {
+    @if (!challenge().canActivate && !challenge().isSolved) {
       <p class="meta">Get within 100 m of the meeting point</p>
     }
   }

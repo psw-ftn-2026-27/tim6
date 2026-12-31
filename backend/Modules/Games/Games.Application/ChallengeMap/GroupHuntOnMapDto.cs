@@ -10,4 +10,5 @@ public sealed record GroupHuntOnMapDto(
     int MinGroupSize,
     int MaxGroupSize,
     int Xp,
-    LocationDto MeetingPoint);
+    LocationDto MeetingPoint,
+    bool IsSolved);

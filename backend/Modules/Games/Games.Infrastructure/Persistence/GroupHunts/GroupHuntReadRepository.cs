@@ -68,7 +68,7 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.Stations.OrderBy(station => station.Number).Select(ToStationDto).ToList());
     }
 
-    public Task<List<GroupHuntOnMapDto>> GetPublishedForMapAsync()
+    public Task<List<GroupHuntOnMapDto>> GetPublishedForMapAsync(Guid touristId)
     {
         return _dbContext.GroupHunts
             .Where(hunt => hunt.Status == ChallengeStatus.Published)
@@ -80,7 +80,9 @@ internal sealed class GroupHuntReadRepository : IGroupHuntReadRepository
                 hunt.MinGroupSize,
                 hunt.MaxGroupSize,
                 hunt.Xp,
-                new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude)))
+                new LocationDto(hunt.Location!.Latitude, hunt.Location.Longitude),
+                _dbContext.ChallengeProgresses.Any(progress =>
+                    progress.ChallengeId == hunt.Id && progress.TouristId == touristId && progress.SolvedAt != null)))
             .ToListAsync();
     }
 
